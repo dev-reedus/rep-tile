@@ -9,6 +9,10 @@ import { useTranslation } from "react-i18next";
 import { Menu, type MenuEntry } from "../../components/Popup.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
+import { setExerciseRest } from "../rest/actions.ts";
+import { RestPicker } from "../rest/RestPicker.tsx";
+import { useRest } from "../rest/RestProvider.tsx";
+import { formatRest } from "../rest/restTimer.ts";
 import { formatLastLine, setLabels } from "./setLabels.ts";
 import { SetRow, type Queue } from "./SetRow.tsx";
 import type { LoggedExercise } from "./useWorkoutDetail.ts";
@@ -50,6 +54,9 @@ export function ExerciseCard({
   const kind = exerciseKindOf(item.exercise.equipment);
   const labels = setLabels(item.sets);
   const [menu, setMenu] = useState(false);
+  const [restOpen, setRestOpen] = useState(false);
+  const rest = useRest();
+  const restSec = item.exercise.default_rest_sec;
   const addSetRef = useRef<HTMLButtonElement>(null);
 
   return (
@@ -131,6 +138,15 @@ export function ExerciseCard({
             setMenu(false);
           }}
           entries={[
+            {
+              kind: "item",
+              label: t("rest.menu", {
+                time: restSec === 0 ? t("rest.off") : formatRest(restSec),
+              }),
+              onSelect: () => {
+                setRestOpen(true);
+              },
+            },
             ...extraMenu,
             {
               kind: "item",
@@ -139,6 +155,20 @@ export function ExerciseCard({
               onSelect: onRemove,
             },
           ]}
+        />
+      )}
+      {restOpen && (
+        <RestPicker
+          exerciseName={name}
+          value={restSec}
+          onClose={() => {
+            setRestOpen(false);
+          }}
+          onSave={(sec) => {
+            const id = item.exercise.id;
+            queue((ctx) => setExerciseRest(ctx, id, sec));
+            rest.remember(sec);
+          }}
         />
       )}
     </article>
