@@ -14,6 +14,7 @@ export {
   getRow,
   insertRow,
   listRows,
+  restoreRow,
   softDeleteRow,
   updateRow,
   type NewRow,
@@ -35,3 +36,4 @@ export {
   getWorkoutDetail,
   type WorkoutDetail,
 } from "./queries.ts";
+export { seedExercises } from "./seed.ts";

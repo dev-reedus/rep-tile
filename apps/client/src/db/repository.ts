@@ -179,6 +179,52 @@ export async function softDeleteRow(
   });
 }
 
+async function restoreCascade(
+  tx: SqlDriver,
+  spec: TableSpec,
+  id: string,
+  deletedAt: string,
+  now: string,
+): Promise<void> {
+  await tx.run(
+    `UPDATE ${spec.name} SET deleted_at = NULL, updated_at = ? WHERE id = ?`,
+    [now, id],
+  );
+  await recordChange(tx, spec.name, id, "upsert", now);
+  for (const child of spec.children) {
+    const childSpec = TABLES[child.table];
+    // Only children deleted together with this row; ones deleted earlier
+    // on their own stay deleted.
+    const rows = await tx.all<{ id: string }>(
+      `SELECT id FROM ${childSpec.name} WHERE ${child.column} = ? AND deleted_at = ?`,
+      [id, deletedAt],
+    );
+    for (const r of rows)
+      await restoreCascade(tx, childSpec, r.id, deletedAt, now);
+  }
+}
+
+/** Undoes softDeleteRow: restores the row and the children deleted with it. */
+export async function restoreRow(
+  ctx: DbContext,
+  table: TableName,
+  id: string,
+): Promise<void> {
+  const spec = TABLES[table];
+  const now = ctx.now();
+  await ctx.db.transaction(async (tx) => {
+    const found = await tx.all<{ deleted_at: string | null }>(
+      `SELECT deleted_at FROM ${spec.name} WHERE id = ?`,
+      [id],
+    );
+    const row = found[0];
+    if (row === undefined)
+      throw new NotFoundError(`${spec.name} ${id} not found`);
+    if (row.deleted_at === null) return;
+    await restoreCascade(tx, spec, id, row.deleted_at, now);
+  });
+}
+
 export async function getRow<N extends TableName>(
   ctx: DbContext,
   table: N,

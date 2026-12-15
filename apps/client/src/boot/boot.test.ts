@@ -54,4 +54,16 @@ describe("boot", () => {
     expect(state.status).toBe("ready");
     expect(state.status === "ready" && state.storagePersisted).toBe(false);
   });
+
+  it("seeds the exercise library", async () => {
+    const state = await boot({
+      lock: ok,
+      connect: () => Promise.resolve(nodeConnection()),
+      persist: ok,
+    });
+    expect(state.status).toBe("ready");
+    if (state.status !== "ready") return;
+    const rows = await state.ctx.db.all("SELECT id FROM exercises");
+    expect(rows.length).toBeGreaterThanOrEqual(45);
+  });
 });
