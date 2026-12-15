@@ -1,0 +1,99 @@
+import { describe, expect, test } from "vitest";
+import { calculatePlates } from "./plates.ts";
+
+const KG = [25, 20, 15, 10, 5, 2.5, 1.25].map((weight) => ({ weight }));
+const LB = [45, 35, 25, 10, 5, 2.5].map((weight) => ({ weight }));
+
+describe("calculatePlates", () => {
+  test("exact load", () => {
+    expect(calculatePlates({ target: 100, bar: 20, plates: KG })).toEqual({
+      perSide: [25, 15],
+      total: 100,
+      exact: true,
+    });
+  });
+
+  test("rounds to the closest achievable, above when closer", () => {
+    expect(calculatePlates({ target: 61.5, bar: 20, plates: KG })).toEqual({
+      perSide: [20, 1.25],
+      total: 62.5,
+      exact: false,
+    });
+  });
+
+  test("a tie goes to the lighter load", () => {
+    expect(calculatePlates({ target: 21.25, bar: 20, plates: KG })).toEqual({
+      perSide: [],
+      total: 20,
+      exact: false,
+    });
+  });
+
+  test("respects per-side plate counts", () => {
+    const plates = [{ weight: 20, count: 1 }, { weight: 10 }];
+    expect(calculatePlates({ target: 100, bar: 20, plates })).toEqual({
+      perSide: [20, 10, 10],
+      total: 100,
+      exact: true,
+    });
+  });
+
+  test("does not round up with a plate that is out of stock", () => {
+    const plates = [{ weight: 20 }, { weight: 1.25, count: 0 }];
+    expect(calculatePlates({ target: 61.5, bar: 20, plates })).toEqual({
+      perSide: [20],
+      total: 60,
+      exact: false,
+    });
+  });
+
+  test("lb plates", () => {
+    expect(calculatePlates({ target: 135, bar: 45, plates: LB })).toEqual({
+      perSide: [45],
+      total: 135,
+      exact: true,
+    });
+  });
+
+  test("fractional plates give exact totals without float drift", () => {
+    const r = calculatePlates({
+      target: 23.5,
+      bar: 20,
+      plates: [{ weight: 1.25 }, { weight: 0.5 }],
+    });
+    expect(r.perSide).toEqual([1.25, 0.5]);
+    expect(r.total).toBe(23.5);
+    expect(r.exact).toBe(true);
+  });
+
+  test("unsorted plate list still loads heaviest first", () => {
+    const plates = [{ weight: 5 }, { weight: 25 }, { weight: 10 }];
+    expect(calculatePlates({ target: 100, bar: 20, plates }).perSide).toEqual([
+      25, 10, 5,
+    ]);
+  });
+
+  test("a target below the bar gives the bar alone", () => {
+    expect(calculatePlates({ target: 10, bar: 20, plates: KG })).toEqual({
+      perSide: [],
+      total: 20,
+      exact: false,
+    });
+  });
+
+  test("a target equal to the bar is exact", () => {
+    expect(calculatePlates({ target: 20, bar: 20, plates: KG })).toEqual({
+      perSide: [],
+      total: 20,
+      exact: true,
+    });
+  });
+
+  test("no plates available gives the bar alone", () => {
+    expect(calculatePlates({ target: 60, bar: 20, plates: [] })).toEqual({
+      perSide: [],
+      total: 20,
+      exact: false,
+    });
+  });
+});
