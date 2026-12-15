@@ -96,4 +96,37 @@ describe("calculatePlates", () => {
       exact: false,
     });
   });
+
+  test("limited counts: a lighter load is closer than adding a plate", () => {
+    const plates = [
+      { weight: 10, count: 1 },
+      { weight: 2.5, count: 1 },
+    ];
+    expect(calculatePlates({ target: 38, bar: 20, plates })).toEqual({
+      perSide: [10],
+      total: 40,
+      exact: false,
+    });
+  });
+
+  test("limited counts: finds an exact load greedy misses", () => {
+    const plates = [
+      { weight: 25, count: 1 },
+      { weight: 20, count: 2 },
+    ];
+    expect(calculatePlates({ target: 100, bar: 20, plates })).toEqual({
+      perSide: [20, 20],
+      total: 100,
+      exact: true,
+    });
+  });
+
+  test("non-canonical plates: finds an exact load greedy misses", () => {
+    const plates = [{ weight: 15 }, { weight: 10 }];
+    expect(calculatePlates({ target: 60, bar: 20, plates })).toEqual({
+      perSide: [10, 10],
+      total: 60,
+      exact: true,
+    });
+  });
 });

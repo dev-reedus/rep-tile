@@ -39,21 +39,30 @@ describe("e1rm", () => {
 
 describe("setE1rmKg", () => {
   test("working set", () => {
-    expect(setE1rmKg(mkSet())).toBeCloseTo(116.667, 3);
+    expect(setE1rmKg(mkSet(), "weighted")).toBeCloseTo(116.667, 3);
   });
 
   test("failure set counts", () => {
-    expect(setE1rmKg(mkSet({ set_type: "failure" }))).toBeCloseTo(116.667, 3);
+    expect(setE1rmKg(mkSet({ set_type: "failure" }), "weighted")).toBeCloseTo(
+      116.667,
+      3,
+    );
   });
 
   test("converts lb to kg", () => {
     expect(
-      setE1rmKg(mkSet({ weight_value: 225, weight_unit: "lb" })),
+      setE1rmKg(mkSet({ weight_value: 225, weight_unit: "lb" }), "weighted"),
     ).toBeCloseTo(toKg(225, "lb") * (1 + 5 / 30), 9);
   });
 
   test("passes the formula through", () => {
-    expect(setE1rmKg(mkSet(), "brzycki")).toBeCloseTo(112.5, 9);
+    expect(setE1rmKg(mkSet(), "weighted", "brzycki")).toBeCloseTo(112.5, 9);
+  });
+
+  test("bodyweight exercises have no e1RM, even with added load", () => {
+    expect(
+      setE1rmKg(mkSet({ weight_value: 20, reps: 5 }), "bodyweight"),
+    ).toBeNull();
   });
 
   test.each([
@@ -63,6 +72,6 @@ describe("setE1rmKg", () => {
     ["deleted set", { deleted_at: "2026-12-15T11:00:00.000Z" }],
     ["null weight", { weight_value: null }],
   ])("%s gives null", (_label, patch) => {
-    expect(setE1rmKg(mkSet(patch))).toBeNull();
+    expect(setE1rmKg(mkSet(patch), "weighted")).toBeNull();
   });
 });

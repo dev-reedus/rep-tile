@@ -1,3 +1,4 @@
+import type { ExerciseKind } from "./exercise-kind.ts";
 import { countsForStats, type StatsSet } from "./stats-set.ts";
 import { toKg } from "./units.ts";
 
@@ -19,16 +20,18 @@ export function e1rm(
     : (weightKg * 36) / (37 - reps);
 }
 
-/** e1RM in kg of a working or failure set, or null if it doesn't qualify. */
+/**
+ * e1RM in kg of a working or failure set, or null if it doesn't qualify.
+ * Bodyweight exercises never get one: their weight is added load only.
+ */
 export function setE1rmKg(
   s: StatsSet,
+  kind: ExerciseKind,
   formula: E1rmFormula = "epley",
 ): number | null {
-  if (
-    !countsForStats(s) ||
-    (s.set_type !== "working" && s.set_type !== "failure")
-  )
-    return null;
+  if (kind === "bodyweight") return null;
+  if (!countsForStats(s)) return null;
+  if (s.set_type !== "working" && s.set_type !== "failure") return null;
   if (s.weight_value === null || s.reps === null) return null;
   return e1rm(toKg(s.weight_value, s.weight_unit), s.reps, formula);
 }

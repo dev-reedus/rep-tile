@@ -1,9 +1,8 @@
 import { setE1rmKg, type E1rmFormula } from "./e1rm.ts";
-import type { Equipment } from "./schemas.ts";
+import type { ExerciseKind } from "./exercise-kind.ts";
 import { countsForStats, type StatsSet } from "./stats-set.ts";
 import { toKg } from "./units.ts";
 
-export type ExerciseKind = "weighted" | "bodyweight";
 export type PrType = "max_weight" | "max_e1rm" | "max_added_load" | "max_reps";
 
 /** One workout's sets for a single exercise, in position order. */
@@ -25,16 +24,12 @@ export type PrEvent = {
 /** Absorbs float noise from kg/lb conversion when comparing weights. */
 export const PR_EPSILON = 1e-9;
 
-export function exerciseKindOf(equipment: Equipment): ExerciseKind {
-  return equipment === "bodyweight" ? "bodyweight" : "weighted";
-}
-
 type Metric = (s: StatsSet, formula: E1rmFormula) => number | null;
 
 const METRICS: Record<PrType, Metric> = {
   max_weight: (s) =>
     s.weight_value === null ? null : toKg(s.weight_value, s.weight_unit),
-  max_e1rm: (s, formula) => setE1rmKg(s, formula),
+  max_e1rm: (s, formula) => setE1rmKg(s, "weighted", formula),
   max_added_load: (s) => toKg(s.weight_value ?? 0, s.weight_unit),
   max_reps: (s) => s.reps,
 };

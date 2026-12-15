@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   ExerciseSchema,
+  RoutineExerciseBaseSchema,
   RoutineExerciseSchema,
   SetSchema,
   SettingSchema,
@@ -130,6 +131,14 @@ describe("RoutineExerciseSchema", () => {
 
   test("accepts a valid routine exercise", () => {
     expect(RoutineExerciseSchema.safeParse(valid).success).toBe(true);
+  });
+
+  test("the base schema supports omit/partial/pick for derived schemas", () => {
+    expect(() => RoutineExerciseBaseSchema.omit({ id: true })).not.toThrow();
+    expect(() => RoutineExerciseBaseSchema.partial()).not.toThrow();
+    expect(() =>
+      RoutineExerciseBaseSchema.pick({ rest_sec: true }),
+    ).not.toThrow();
   });
 
   test("rejects reps min greater than max", () => {

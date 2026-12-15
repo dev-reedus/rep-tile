@@ -84,7 +84,8 @@ export const RoutineSchema = SyncColumns.extend({
 });
 export type Routine = z.infer<typeof RoutineSchema>;
 
-export const RoutineExerciseSchema = SyncColumns.extend({
+/** Unrefined, so .omit/.partial/.pick work for derived (form, patch) schemas. */
+export const RoutineExerciseBaseSchema = SyncColumns.extend({
   routine_id: z.uuid(),
   exercise_id: z.uuid(),
   position: nonNegInt,
@@ -93,10 +94,15 @@ export const RoutineExerciseSchema = SyncColumns.extend({
   target_reps_max: nonNegInt,
   rest_sec: nonNegInt,
   group_id: z.uuid().nullable(),
-}).refine((r) => r.target_reps_min <= r.target_reps_max, {
-  error: "target_reps_min must be <= target_reps_max",
-  path: ["target_reps_min"],
 });
+
+export const RoutineExerciseSchema = RoutineExerciseBaseSchema.refine(
+  (r) => r.target_reps_min <= r.target_reps_max,
+  {
+    error: "target_reps_min must be <= target_reps_max",
+    path: ["target_reps_min"],
+  },
+);
 export type RoutineExercise = z.infer<typeof RoutineExerciseSchema>;
 
 export const WorkoutSchema = SyncColumns.extend({

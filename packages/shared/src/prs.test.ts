@@ -1,11 +1,6 @@
 import { describe, expect, test } from "vitest";
-import {
-  detectPrs,
-  exerciseKindOf,
-  type PrEvent,
-  type PrSession,
-  type PrType,
-} from "./prs.ts";
+import { exerciseKindOf } from "./exercise-kind.ts";
+import { detectPrs, type PrEvent, type PrSession, type PrType } from "./prs.ts";
 import type { StatsSet } from "./stats-set.ts";
 import { toKg } from "./units.ts";
 import { mkSet } from "./test/fixtures.ts";
