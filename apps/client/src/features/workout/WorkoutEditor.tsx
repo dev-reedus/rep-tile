@@ -1,0 +1,134 @@
+import { useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { EmptyState } from "../../components/EmptyState.tsx";
+import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
+import {
+  addExercises,
+  addSet,
+  deleteSet,
+  moveExercise,
+  removeExercise,
+  undoDelete,
+} from "./actions.ts";
+import { ExerciseCard } from "./ExerciseCard.tsx";
+import type { Queue } from "./SetRow.tsx";
+import { SortableExercises } from "./SortableExercises.tsx";
+import type { useUndo } from "./useUndo.tsx";
+import { useWorkoutDetail } from "./useWorkoutDetail.ts";
+
+export type UndoApi = ReturnType<typeof useUndo>;
+
+/**
+ * The editable list of a workout: exercise cards, + Add exercise and the
+ * picker. The caller owns the write queue and the undo message (and renders
+ * `undo.toast`), so its own buttons can go through the same queue.
+ */
+export function WorkoutEditor({
+  workoutId,
+  queue,
+  undo,
+  emptyState,
+}: {
+  workoutId: string;
+  queue: Queue;
+  undo: UndoApi;
+  /** Shown when the workout has no exercises; defaults to the live-workout hint. */
+  emptyState?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const [picking, setPicking] = useState(false);
+  const addExerciseRef = useRef<HTMLButtonElement>(null);
+  const { data } = useWorkoutDetail(workoutId);
+  const exercises = data?.exercises ?? [];
+
+  return (
+    <>
+      {data !== undefined &&
+        exercises.length === 0 &&
+        (emptyState ?? (
+          <EmptyState
+            title={t("workout.surface.empty.title")}
+            body={t("workout.surface.empty.body")}
+          />
+        ))}
+      <SortableExercises
+        items={exercises}
+        onMove={(id, to) => {
+          queue((ctx) => moveExercise(ctx, workoutId, id, to));
+        }}
+        renderItem={(item, handle) => {
+          const index = exercises.indexOf(item);
+          const move = (to: number) => {
+            queue((ctx) =>
+              moveExercise(ctx, workoutId, item.workoutExercise.id, to),
+            );
+          };
+          return (
+            <ExerciseCard
+              item={item}
+              handle={handle}
+              queue={queue}
+              extraMenu={[
+                {
+                  kind: "item",
+                  label: t("log.moveUp"),
+                  disabled: index <= 0,
+                  onSelect: () => {
+                    move(index - 1);
+                  },
+                },
+                {
+                  kind: "item",
+                  label: t("log.moveDown"),
+                  disabled: index >= exercises.length - 1,
+                  onSelect: () => {
+                    move(index + 1);
+                  },
+                },
+              ]}
+              onAddSet={() => {
+                queue((ctx) => addSet(ctx, item.workoutExercise.id));
+              }}
+              onDeleteSet={(set) => {
+                queue((ctx) => deleteSet(ctx, set.id));
+                undo.offer(t("log.setDeleted"), () => {
+                  queue((ctx) => undoDelete(ctx, "sets", set.id));
+                });
+              }}
+              onRemove={() => {
+                const id = item.workoutExercise.id;
+                queue((ctx) => removeExercise(ctx, id));
+                // The card goes away: keep focus on the list's action.
+                addExerciseRef.current?.focus();
+                undo.offer(t("log.exerciseRemoved"), () => {
+                  queue((ctx) => undoDelete(ctx, "workout_exercises", id));
+                });
+              }}
+            />
+          );
+        }}
+      />
+      <button
+        ref={addExerciseRef}
+        type="button"
+        onClick={() => {
+          setPicking(true);
+        }}
+        className="mt-3 min-h-11 w-full rounded-xl border border-dashed border-border font-medium text-accent"
+      >
+        {t("log.addExercise")}
+      </button>
+      {picking && (
+        <ExercisePicker
+          onClose={() => {
+            setPicking(false);
+          }}
+          onAdd={(ids) => {
+            setPicking(false);
+            queue((ctx) => addExercises(ctx, workoutId, ids));
+          }}
+        />
+      )}
+    </>
+  );
+}

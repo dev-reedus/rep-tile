@@ -2,24 +2,11 @@ import type { Workout } from "@reptile/shared";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
-import { EmptyState } from "../../components/EmptyState.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
-import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
-import {
-  addExercises,
-  addSet,
-  countNotDone,
-  finishRemovingNotDone,
-  deleteSet,
-  moveExercise,
-  removeExercise,
-  undoDelete,
-} from "./actions.ts";
-import { ExerciseCard } from "./ExerciseCard.tsx";
-import { SortableExercises } from "./SortableExercises.tsx";
+import { countNotDone, finishRemovingNotDone } from "./actions.ts";
 import { useUndo } from "./useUndo.tsx";
-import { useWorkoutDetail } from "./useWorkoutDetail.ts";
+import { WorkoutEditor } from "./WorkoutEditor.tsx";
 import type { LayoutMode } from "../../shell/layout.ts";
 import { discardWorkout, finishWorkout } from "./startWorkout.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
@@ -45,15 +32,11 @@ export function WorkoutSurface({
   const action = useDbAction();
   const nav = useWorkoutNav();
   const [confirming, setConfirming] = useState(false);
-  const [picking, setPicking] = useState(false);
   const [notDone, setNotDone] = useState(0);
   const finishing = useRef(false);
-  const addExerciseRef = useRef<HTMLButtonElement>(null);
   // One queue for every edit on this screen, so they land in order.
   const queue = useQueuedWrite();
   const undo = useUndo();
-  const { data } = useWorkoutDetail(workout.id);
-  const exercises = data?.exercises ?? [];
 
   return (
     <section
@@ -87,79 +70,7 @@ export function WorkoutSurface({
         />
       </header>
       <div className="flex-1 overflow-y-auto p-1.5">
-        {data !== undefined && exercises.length === 0 && (
-          <EmptyState
-            title={t("workout.surface.empty.title")}
-            body={t("workout.surface.empty.body")}
-          />
-        )}
-        <SortableExercises
-          items={exercises}
-          onMove={(id, to) => {
-            queue((ctx) => moveExercise(ctx, workout.id, id, to));
-          }}
-          renderItem={(item, handle) => {
-            const index = exercises.indexOf(item);
-            const move = (to: number) => {
-              queue((ctx) =>
-                moveExercise(ctx, workout.id, item.workoutExercise.id, to),
-              );
-            };
-            return (
-              <ExerciseCard
-                item={item}
-                handle={handle}
-                queue={queue}
-                extraMenu={[
-                  {
-                    kind: "item",
-                    label: t("log.moveUp"),
-                    disabled: index <= 0,
-                    onSelect: () => {
-                      move(index - 1);
-                    },
-                  },
-                  {
-                    kind: "item",
-                    label: t("log.moveDown"),
-                    disabled: index >= exercises.length - 1,
-                    onSelect: () => {
-                      move(index + 1);
-                    },
-                  },
-                ]}
-                onAddSet={() => {
-                  queue((ctx) => addSet(ctx, item.workoutExercise.id));
-                }}
-                onDeleteSet={(set) => {
-                  queue((ctx) => deleteSet(ctx, set.id));
-                  undo.offer(t("log.setDeleted"), () => {
-                    queue((ctx) => undoDelete(ctx, "sets", set.id));
-                  });
-                }}
-                onRemove={() => {
-                  const id = item.workoutExercise.id;
-                  queue((ctx) => removeExercise(ctx, id));
-                  // The card goes away: keep focus on the list's action.
-                  addExerciseRef.current?.focus();
-                  undo.offer(t("log.exerciseRemoved"), () => {
-                    queue((ctx) => undoDelete(ctx, "workout_exercises", id));
-                  });
-                }}
-              />
-            );
-          }}
-        />
-        <button
-          ref={addExerciseRef}
-          type="button"
-          onClick={() => {
-            setPicking(true);
-          }}
-          className="mt-3 min-h-11 w-full rounded-xl border border-dashed border-border font-medium text-accent"
-        >
-          {t("log.addExercise")}
-        </button>
+        <WorkoutEditor workoutId={workout.id} queue={queue} undo={undo} />
       </div>
       {undo.toast}
       <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -197,17 +108,6 @@ export function WorkoutSurface({
           {t("workout.finish")}
         </button>
       </footer>
-      {picking && (
-        <ExercisePicker
-          onClose={() => {
-            setPicking(false);
-          }}
-          onAdd={(ids) => {
-            setPicking(false);
-            queue((ctx) => addExercises(ctx, workout.id, ids));
-          }}
-        />
-      )}
       {notDone > 0 && (
         <ConfirmDialog
           title={t("workout.finishConfirm.title")}

@@ -3,7 +3,7 @@ import en from "../src/i18n/en.json" with { type: "json" };
 import it from "../src/i18n/it.json" with { type: "json" };
 
 const surface = (page: Page) =>
-  page.getByRole("region", { name: en.workout.title });
+  page.getByRole("region", { name: en.workout.title, exact: true });
 const BENCH = "Barbell bench press";
 
 async function startWith(page: Page, names: string[]) {
@@ -89,8 +89,8 @@ test("finish removes unticked sets after confirmation", async ({ page }) => {
     .click();
   await expect(surface(page)).toBeHidden();
   await expect(
-    page.getByRole("button", { name: en.workout.start }),
-  ).toBeVisible();
+    page.getByRole("region", { name: en.history.summary.title }),
+  ).toContainText("1 set");
 });
 
 test("set rows still fit at 200% text size", async ({ page }) => {

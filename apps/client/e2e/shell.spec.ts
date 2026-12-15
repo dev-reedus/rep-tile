@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 
 const surface = (page: Page) =>
-  page.getByRole("region", { name: en.workout.title });
+  page.getByRole("region", { name: en.workout.title, exact: true });
 const bar = (page: Page) => page.getByRole("button", { name: en.workout.open });
 
 async function startWorkout(page: Page) {
@@ -40,6 +40,10 @@ test("back closes the surface to the minimized bar", async ({ page }) => {
 test("finish clears the active workout", async ({ page }) => {
   await startWorkout(page);
   await page.getByRole("button", { name: en.workout.finish }).click();
+  await expect(
+    page.getByRole("region", { name: en.history.summary.title }),
+  ).toBeVisible();
+  await page.goto("/workout");
   await expect(
     page.getByRole("button", { name: en.workout.start }),
   ).toBeVisible();
