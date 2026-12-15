@@ -48,9 +48,6 @@ export function RestBar() {
 
   return (
     <>
-      <div role="status" className="sr-only">
-        {rest.over ? t("rest.over") : ""}
-      </div>
       {rest.over && state === null && (
         <div
           aria-hidden="true"

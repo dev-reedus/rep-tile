@@ -35,6 +35,8 @@ export const OVER_MS = 10_000;
 /** An end noticed later than this (or while hidden) happened "while away". */
 const LATE_MS = 2_000;
 const EXACT_ASKED_KEY = "reptile.exactAsked";
+/** While the app is open, the system notification is withdrawn this early. */
+const PRE_CANCEL_MS = 1_500;
 
 export type StartInput = {
   workoutId: string;
@@ -95,6 +97,8 @@ export function RestProvider({
   const [over, setOver] = useState(false);
   const [recent, setRecent] = useState<number[]>(() => loadRecent(storage));
   const [exactPrompt, setExactPrompt] = useState(false);
+  /** An unannounced end happened while hidden: show "Rest over" on return. */
+  const overOnReturn = useRef(false);
 
   const commit = useCallback(
     (next: RestState | null) => {
@@ -127,6 +131,16 @@ export function RestProvider({
     enqueue(async () => {
       const s = current.current;
       if (s?.notified !== true) return;
+      // About to end while the app is open (e.g. −15 past zero): the app
+      // alerts by itself; a past time would fire the system one at once too.
+      // Once the app is left, firing at once is what they need.
+      if (
+        document.visibilityState === "visible" &&
+        remainingMs(s, new Date()) <= PRE_CANCEL_MS
+      ) {
+        await notifications.cancel();
+        return;
+      }
       await notifications.schedule(new Date(s.endsAt), ...titleBody(s));
     });
   }, [enqueue, notifications, titleBody]);
@@ -220,10 +234,17 @@ export function RestProvider({
   const active = invalid ? null : rest;
   useEffect(() => {
     if (!invalid || current.current?.setId !== rest.setId) return;
-    // Dropped without a state update: `active` already hides it.
+    // `active` hides it at once; then drop it for good, so undoing a delete
+    // can't bring back a rest whose notification is gone.
     current.current = null;
     saveRest(storage, null);
     cancelNotification();
+    const id = setTimeout(() => {
+      if (current.current === null) setRest(null);
+    }, 0);
+    return () => {
+      clearTimeout(id);
+    };
   }, [invalid, rest, storage, cancelNotification]);
 
   // What the end-of-rest callback reads (refs: it runs outside render).
@@ -243,8 +264,12 @@ export function RestProvider({
         const away = document.visibilityState === "hidden" || lateBy > LATE_MS;
         commit(null);
         if (away) {
-          // The notification already told them; otherwise show it quietly.
-          setOver(!s.notified);
+          // The notification already told them; otherwise show it quietly,
+          // when they can see it.
+          if (s.notified) return;
+          if (document.visibilityState === "hidden")
+            overOnReturn.current = true;
+          else setOver(true);
           return;
         }
         setOver(true);
@@ -258,6 +283,36 @@ export function RestProvider({
       clearTimeout(id);
     };
   }, [active, commit, haptics, sound, cancelNotification]);
+
+  // While visible, withdraw the system notification just before the end
+  // (the app alerts by itself); put it back if the app is left before then.
+  useEffect(() => {
+    if (active === null || !active.notified) return;
+    const id = setTimeout(
+      () => {
+        if (document.visibilityState === "visible") cancelNotification();
+      },
+      Math.max(0, remainingMs(active, new Date()) - PRE_CANCEL_MS),
+    );
+    return () => {
+      clearTimeout(id);
+    };
+  }, [active, cancelNotification]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        reschedule();
+      } else if (overOnReturn.current) {
+        overOnReturn.current = false;
+        setOver(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [reschedule]);
 
   useEffect(() => {
     if (!over) return;
@@ -287,6 +342,10 @@ export function RestProvider({
   return (
     <RestContext.Provider value={api}>
       {children}
+      {/* Announced wherever the user is (the bar may be minimized). */}
+      <div role="status" className="sr-only">
+        {over ? t("rest.over") : ""}
+      </div>
       {exactPrompt && (
         <ConfirmDialog
           title={t("rest.exact.title")}

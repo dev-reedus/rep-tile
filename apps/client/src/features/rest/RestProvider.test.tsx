@@ -27,7 +27,7 @@ import {
   PlatformProvider,
   silentPlatform,
 } from "../../platform/PlatformContext.tsx";
-import { deleteSet, removeExercise } from "../workout/actions.ts";
+import { deleteSet, removeExercise, undoDelete } from "../workout/actions.ts";
 import { discardWorkout, finishWorkout } from "../workout/startWorkout.ts";
 import { RestProvider, useRest } from "./RestProvider.tsx";
 import { saveRest } from "./restStore.ts";
@@ -164,7 +164,17 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  setVisibility("visible", false);
 });
+
+/** Pretends the page went to the background (or came back). */
+function setVisibility(v: "visible" | "hidden", dispatch = true) {
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    get: () => v,
+  });
+  if (dispatch) document.dispatchEvent(new Event("visibilitychange"));
+}
 
 describe("RestProvider", () => {
   it("start persists, asks permission and schedules the notification", async () => {
@@ -329,6 +339,131 @@ describe("RestProvider", () => {
     await advance(90_000);
     expect(f.haptics.alert).not.toHaveBeenCalled();
     expect(text("over")).toBe("false");
+  });
+
+  it("undoing the delete doesn't bring back a dead rest", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await advance(10);
+    await act(async () => {
+      await deleteSet(ctx, set.id);
+      notifyDbChanged();
+    });
+    await waitFor(() => {
+      expect(text("state")).toBe("none");
+    });
+    await act(async () => {
+      await undoDelete(ctx, "sets", set.id);
+      notifyDbChanged();
+    });
+    await advance(10);
+    expect(text("state")).toBe("none");
+  });
+
+  it("an adjust that ends the rest never schedules a notification for a past time", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenCalledTimes(1);
+    });
+    await advance(80_000);
+    click("minus");
+    click("minus");
+    await advance(100);
+    expect(f.notifications.schedule).toHaveBeenCalledTimes(1);
+    expect(f.haptics.alert).toHaveBeenCalledTimes(1);
+  });
+
+  it("while the app is open, the system notification is cancelled just before the end", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenCalledTimes(1);
+    });
+    expect(f.notifications.cancel).not.toHaveBeenCalled();
+    await advance(88_600);
+    expect(f.notifications.cancel).toHaveBeenCalled();
+    expect(f.haptics.alert).not.toHaveBeenCalled();
+    expect(text("state")).not.toBe("none");
+  });
+
+  it("leaving the app before the end puts the notification back", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenCalledTimes(1);
+    });
+    await advance(30_000);
+    act(() => {
+      setVisibility("hidden");
+    });
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenCalledTimes(2);
+    });
+    expect(f.notifications.schedule).toHaveBeenLastCalledWith(
+      new Date("2026-03-01T10:01:30.000Z"),
+      expect.any(String),
+      expect.any(String),
+    );
+  });
+
+  it("leaving in the last moment still gets the notification", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenCalledTimes(1);
+    });
+    await advance(88_800);
+    expect(f.notifications.cancel).toHaveBeenCalled();
+    act(() => {
+      setVisibility("hidden");
+    });
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("without a notification, an end while away shows 'Rest over' on return", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes({
+      ensurePermission: vi.fn(() => Promise.resolve("denied" as const)),
+    });
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    act(() => {
+      setVisibility("hidden");
+    });
+    await advance(150_000);
+    expect(text("state")).toBe("none");
+    expect(text("over")).toBe("false");
+    act(() => {
+      setVisibility("visible");
+    });
+    expect(text("over")).toBe("true");
+    expect(f.haptics.alert).not.toHaveBeenCalled();
+    await advance(10_000);
+    expect(text("over")).toBe("false");
+  });
+
+  it("'Rest over' is announced wherever you are in the app", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await advance(90_000);
+    expect(screen.getByRole("status").textContent).toBe(en.rest.over);
+    await advance(10_000);
+    expect(screen.getByRole("status").textContent).toBe("");
   });
 
   it("restores a running rest after a reload", async () => {
