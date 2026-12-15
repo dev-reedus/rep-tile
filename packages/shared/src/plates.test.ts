@@ -129,4 +129,16 @@ describe("calculatePlates", () => {
       exact: true,
     });
   });
+
+  test("fractional counts round down to whole plates", () => {
+    const plates = [
+      { weight: 20, count: 1.5 },
+      { weight: 10, count: 0.5 },
+    ];
+    expect(calculatePlates({ target: 100, bar: 20, plates })).toEqual({
+      perSide: [20],
+      total: 60,
+      exact: false,
+    });
+  });
 });

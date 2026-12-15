@@ -8,8 +8,8 @@ import { mkSet } from "./test/fixtures.ts";
 let day = 0;
 function session(...sets: StatsSet[]): PrSession {
   day += 1;
-  const d = String(day).padStart(2, "0");
-  return { workoutId: `w-${d}`, startedAt: `2026-01-${d}T10:00:00.000Z`, sets };
+  const startedAt = new Date(Date.UTC(2026, 0, day, 10)).toISOString();
+  return { workoutId: `w-${String(day)}`, startedAt, sets };
 }
 const kg = (weight_value: number, reps = 5): StatsSet =>
   mkSet({ weight_value, reps });
@@ -82,6 +82,22 @@ describe("detectPrs: weighted", () => {
       "weighted",
     );
     expect(ofType(events, "max_weight")).toEqual([]);
+  });
+
+  test("float noise above the previous best is not a PR", () => {
+    // e.g. the same load reached via a lb→kg conversion or summed micro-plates
+    const events = detectPrs(
+      [session(kg(100)), session(kg(100 + 5e-10))],
+      "weighted",
+    );
+    expect(ofType(events, "max_weight")).toEqual([]);
+  });
+
+  test("an invalid startedAt throws instead of ordering arbitrarily", () => {
+    const bad = { ...session(kg(100)), startedAt: "not a date" };
+    expect(() => detectPrs([session(kg(90)), bad], "weighted")).toThrow(
+      RangeError,
+    );
   });
 
   test("mixed units: 225 lb beats 100 kg, reported in kg", () => {

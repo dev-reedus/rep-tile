@@ -49,9 +49,18 @@ export function detectPrs(
   kind: ExerciseKind,
   formula: E1rmFormula = "epley",
 ): PrEvent[] {
-  const ordered = [...sessions].sort(
-    (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt),
-  );
+  const ordered = sessions
+    .map((session) => {
+      const time = Date.parse(session.startedAt);
+      if (Number.isNaN(time)) {
+        throw new RangeError(
+          `Invalid startedAt for workout ${session.workoutId}`,
+        );
+      }
+      return { session, time };
+    })
+    .sort((a, b) => a.time - b.time)
+    .map(({ session }) => session);
   const types = TYPES_BY_KIND[kind];
   const best = new Map<PrType, number>();
   const events: PrEvent[] = [];
