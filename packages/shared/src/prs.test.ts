@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 import { exerciseKindOf } from "./exercise-kind.ts";
-import { detectPrs, type PrEvent, type PrSession, type PrType } from "./prs.ts";
+import {
+  detectPrs,
+  mergePrRecords,
+  prSetIds,
+  type PrEvent,
+  type PrSession,
+  type PrType,
+} from "./prs.ts";
 import type { StatsSet } from "./stats-set.ts";
 import { toKg } from "./units.ts";
 import { mkSet } from "./test/fixtures.ts";
@@ -236,5 +243,96 @@ describe("exerciseKindOf", () => {
 
   test("other equipment is weighted", () => {
     expect(exerciseKindOf("barbell")).toBe("weighted");
+  });
+});
+
+describe("prSetIds", () => {
+  test("stars every set that beats the running record", () => {
+    const a = kg(102.5);
+    const b = kg(105);
+    const ids = prSetIds(
+      [session(kg(100)), session(a, b, kg(101))],
+      "weighted",
+    );
+    expect(ids).toEqual(new Set([a.id, b.id]));
+  });
+
+  test("gives no stars in the first session", () => {
+    expect(prSetIds([session(kg(60), kg(80))], "weighted").size).toBe(0);
+  });
+
+  test("ignores warm-ups and not-done sets", () => {
+    const ids = prSetIds(
+      [
+        session(kg(100)),
+        session(
+          mkSet({ weight_value: 120, reps: 1, set_type: "warmup" }),
+          mkSet({ weight_value: 110, completed_at: null }),
+        ),
+      ],
+      "weighted",
+    );
+    expect(ids.size).toBe(0);
+  });
+
+  test("compares mixed units in kg", () => {
+    const heavier = mkSet({ weight_value: 225, weight_unit: "lb" });
+    const lighter = mkSet({ weight_value: 220, weight_unit: "lb" });
+    const ids = prSetIds(
+      [session(kg(100)), session(heavier), session(lighter)],
+      "weighted",
+    );
+    expect(ids).toEqual(new Set([heavier.id]));
+  });
+
+  test("for bodyweight uses added load and reps", () => {
+    const assisted = mkSet({ weight_value: -20, reps: 10 });
+    const loaded = mkSet({ weight_value: 10, reps: 5 });
+    const neither = mkSet({ weight_value: 5, reps: 6 });
+    const ids = prSetIds(
+      [
+        session(mkSet({ weight_value: null, reps: 8 })),
+        session(assisted, loaded, neither),
+      ],
+      "bodyweight",
+    );
+    expect(ids).toEqual(new Set([assisted.id, loaded.id]));
+  });
+
+  test("includes every set detectPrs reports", () => {
+    const sessions = [
+      session(kg(100, 5), kg(90, 10)),
+      session(kg(102.5, 3), kg(95, 8)),
+      session(kg(80, 12), kg(105, 1)),
+      session(kg(100, 6), kg(107.5, 2)),
+    ];
+    const ids = prSetIds(sessions, "weighted");
+    const events = detectPrs(sessions, "weighted");
+    expect(events.length).toBeGreaterThan(0);
+    for (const e of events) expect(ids.has(e.setId)).toBe(true);
+  });
+});
+
+describe("mergePrRecords", () => {
+  test("joins events on the same set", () => {
+    const ev = (type: PrType, setId: string): PrEvent => ({
+      type,
+      workoutId: "w",
+      setId,
+      value: 1,
+      previous: 0,
+    });
+    const events = [
+      ev("max_weight", "s1"),
+      ev("max_e1rm", "s1"),
+      ev("max_e1rm", "s2"),
+    ];
+    expect(
+      mergePrRecords(events).map(({ setId, types }) => ({ setId, types })),
+    ).toEqual([
+      { setId: "s1", types: ["max_weight", "max_e1rm"] },
+      { setId: "s2", types: ["max_e1rm"] },
+    ]);
+    expect(mergePrRecords(events)[0]?.events).toHaveLength(2);
   });
 });

@@ -44,12 +44,8 @@ const TYPES_BY_KIND: Record<ExerciseKind, readonly PrType[]> = {
  * the baseline; after that, a session sets a PR of a type when its best set
  * strictly beats every earlier session. Pure: recompute after edits/deletes.
  */
-export function detectPrs(
-  sessions: readonly PrSession[],
-  kind: ExerciseKind,
-  formula: E1rmFormula = "epley",
-): PrEvent[] {
-  const ordered = sessions
+function chronological(sessions: readonly PrSession[]): PrSession[] {
+  return sessions
     .map((session) => {
       const time = Date.parse(session.startedAt);
       if (Number.isNaN(time)) {
@@ -61,6 +57,14 @@ export function detectPrs(
     })
     .sort((a, b) => a.time - b.time)
     .map(({ session }) => session);
+}
+
+export function detectPrs(
+  sessions: readonly PrSession[],
+  kind: ExerciseKind,
+  formula: E1rmFormula = "epley",
+): PrEvent[] {
+  const ordered = chronological(sessions);
   const types = TYPES_BY_KIND[kind];
   const best = new Map<PrType, number>();
   const events: PrEvent[] = [];
@@ -93,4 +97,62 @@ export function detectPrs(
     }
   }
   return events;
+}
+
+/**
+ * Every set that beat the record standing when it was done: earlier sessions
+ * plus earlier sets of its own session, for any of the kind's PR types. The
+ * first session with a value for a type is that type's baseline (no stars).
+ */
+export function prSetIds(
+  sessions: readonly PrSession[],
+  kind: ExerciseKind,
+  formula: E1rmFormula = "epley",
+): Set<string> {
+  const types = TYPES_BY_KIND[kind];
+  const best = new Map<PrType, number>();
+  const ids = new Set<string>();
+  for (const session of chronological(sessions)) {
+    // Types first seen in this session: baseline, no stars for them here.
+    const baseline = new Set(types.filter((type) => !best.has(type)));
+    for (const set of session.sets.filter(countsForStats)) {
+      for (const type of types) {
+        const value = METRICS[type](set, formula);
+        if (value === null) continue;
+        const previous = best.get(type);
+        if (previous === undefined || value > previous + PR_EPSILON) {
+          if (previous !== undefined && !baseline.has(type)) ids.add(set.id);
+          best.set(type, value);
+        }
+      }
+    }
+  }
+  return ids;
+}
+
+/** PR events of one set, merged: "best weight and estimated 1RM" is one record. */
+export type PrRecord = {
+  setId: string;
+  workoutId: string;
+  types: PrType[];
+  events: PrEvent[];
+};
+
+export function mergePrRecords(events: readonly PrEvent[]): PrRecord[] {
+  const bySet = new Map<string, PrRecord>();
+  for (const event of events) {
+    let record = bySet.get(event.setId);
+    if (record === undefined) {
+      record = {
+        setId: event.setId,
+        workoutId: event.workoutId,
+        types: [],
+        events: [],
+      };
+      bySet.set(event.setId, record);
+    }
+    record.types.push(event.type);
+    record.events.push(event);
+  }
+  return [...bySet.values()];
 }
