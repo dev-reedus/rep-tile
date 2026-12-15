@@ -2,8 +2,15 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     // Shipped code runs in browsers and WebViews: no Node globals.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "types": []
   },
   "include": ["src"],
-  "exclude": ["src/**/*.test.ts", "src/db/test"]
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/db/test",
+    "src/test"
+  ]
 }
