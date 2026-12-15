@@ -7,6 +7,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@reptile/shared": "workspace:*"
+    "@reptile/shared": "workspace:*",
+    "zod": "^4.6.7"
   }
 }

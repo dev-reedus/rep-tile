@@ -1,0 +1,223 @@
+import { decodeRow, encodeRow, encodeValue } from "./codec.ts";
+import type { DbContext } from "./context.ts";
+import type { SqlDriver, SqlValue } from "./driver.ts";
+import { IntegrityError, NotFoundError } from "./errors.ts";
+import { recordChange } from "./outbox.ts";
+import {
+  TABLES,
+  type RowTypes,
+  type TableName,
+  type TableSpec,
+} from "./tables.ts";
+
+export type { TableName } from "./tables.ts";
+export type RowOf<N extends TableName> = RowTypes[N];
+type SyncColumnName =
+  "id" | "created_at" | "updated_at" | "deleted_at" | "user_id";
+export type NewRow<N extends TableName> = Omit<RowOf<N>, SyncColumnName>;
+
+const placeholders = (n: number): string =>
+  Array.from({ length: n }, () => "?").join(", ");
+
+function assertColumn(spec: TableSpec, column: string): void {
+  if (!spec.columns.includes(column)) {
+    throw new Error(`Unknown column ${column} on ${spec.name}`);
+  }
+}
+
+async function fetchRow(
+  db: SqlDriver,
+  spec: TableSpec,
+  id: string,
+  includeDeleted: boolean,
+): Promise<unknown> {
+  const rows = await db.all(
+    `SELECT * FROM ${spec.name} WHERE id = ?${includeDeleted ? "" : " AND deleted_at IS NULL"}`,
+    [id],
+  );
+  const raw = rows[0];
+  return raw === undefined ? null : decodeRow(spec, raw);
+}
+
+async function checkParents(
+  tx: SqlDriver,
+  spec: TableSpec,
+  row: Record<string, unknown>,
+  only?: readonly string[],
+): Promise<void> {
+  for (const { column, table } of spec.parents) {
+    if (only !== undefined && !only.includes(column)) continue;
+    const value = row[column];
+    if (value === null || value === undefined) continue;
+    const found = await tx.all<{ deleted_at: string | null }>(
+      `SELECT deleted_at FROM ${table} WHERE id = ?`,
+      [value as SqlValue],
+    );
+    const parent = found[0];
+    if (parent === undefined || parent.deleted_at !== null) {
+      throw new IntegrityError(
+        `${spec.name}.${column} references a missing or deleted ${table} row`,
+      );
+    }
+  }
+}
+
+export async function insertRow<N extends TableName>(
+  ctx: DbContext,
+  table: N,
+  input: NewRow<N>,
+): Promise<RowOf<N>> {
+  const spec = TABLES[table];
+  const now = ctx.now();
+  const row = spec.schema.parse({
+    ...input,
+    id: ctx.newId(),
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    user_id: null,
+  }) as Record<string, unknown>;
+
+  await ctx.db.transaction(async (tx) => {
+    await checkParents(tx, spec, row);
+    await tx.run(
+      `INSERT INTO ${spec.name} (${spec.columns.join(", ")}) VALUES (${placeholders(spec.columns.length)})`,
+      encodeRow(spec, row),
+    );
+    await recordChange(tx, spec.name, row.id as string, "upsert", now);
+  });
+  return row as RowOf<N>;
+}
+
+export async function updateRow<N extends TableName>(
+  ctx: DbContext,
+  table: N,
+  id: string,
+  patch: Partial<NewRow<N>>,
+): Promise<RowOf<N>> {
+  const spec = TABLES[table];
+  const now = ctx.now();
+  return ctx.db.transaction(async (tx) => {
+    const existing = (await fetchRow(tx, spec, id, false)) as Record<
+      string,
+      unknown
+    > | null;
+    if (existing === null)
+      throw new NotFoundError(`${spec.name} ${id} not found`);
+
+    // Sync columns always come from the stored row, never the patch.
+    const row = spec.schema.parse({
+      ...existing,
+      ...patch,
+      id: existing.id,
+      created_at: existing.created_at,
+      deleted_at: null,
+      user_id: existing.user_id,
+      updated_at: now,
+    }) as Record<string, unknown>;
+
+    await checkParents(tx, spec, row, Object.keys(patch));
+    const cols = spec.columns.filter((c) => c !== "id");
+    await tx.run(
+      `UPDATE ${spec.name} SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`,
+      [...cols.map((c) => encodeValue(spec, c, row[c])), id],
+    );
+    await recordChange(tx, spec.name, id, "upsert", now);
+    return row as RowOf<N>;
+  });
+}
+
+async function softDeleteCascade(
+  tx: SqlDriver,
+  spec: TableSpec,
+  id: string,
+  now: string,
+): Promise<void> {
+  await tx.run(
+    `UPDATE ${spec.name} SET deleted_at = ?, updated_at = ? WHERE id = ?`,
+    [now, now, id],
+  );
+  await recordChange(tx, spec.name, id, "delete", now);
+  for (const child of spec.children) {
+    const childSpec = TABLES[child.table];
+    const rows = await tx.all<{ id: string }>(
+      `SELECT id FROM ${childSpec.name} WHERE ${child.column} = ? AND deleted_at IS NULL`,
+      [id],
+    );
+    for (const r of rows) await softDeleteCascade(tx, childSpec, r.id, now);
+  }
+}
+
+/** Soft-deletes a row and its children. Already deleted: no-op. */
+export async function softDeleteRow(
+  ctx: DbContext,
+  table: TableName,
+  id: string,
+): Promise<void> {
+  const spec = TABLES[table];
+  const now = ctx.now();
+  await ctx.db.transaction(async (tx) => {
+    const found = await tx.all<{ deleted_at: string | null }>(
+      `SELECT deleted_at FROM ${spec.name} WHERE id = ?`,
+      [id],
+    );
+    const row = found[0];
+    if (row === undefined)
+      throw new NotFoundError(`${spec.name} ${id} not found`);
+    if (row.deleted_at !== null) return;
+    await softDeleteCascade(tx, spec, id, now);
+  });
+}
+
+export async function getRow<N extends TableName>(
+  ctx: DbContext,
+  table: N,
+  id: string,
+  opts: { includeDeleted?: boolean } = {},
+): Promise<RowOf<N> | null> {
+  return (await fetchRow(
+    ctx.db,
+    TABLES[table],
+    id,
+    opts.includeDeleted ?? false,
+  )) as RowOf<N> | null;
+}
+
+export async function listRows<N extends TableName>(
+  ctx: DbContext,
+  table: N,
+  opts: {
+    where?: Partial<RowOf<N>>;
+    includeDeleted?: boolean;
+    orderBy?: string;
+  } = {},
+): Promise<RowOf<N>[]> {
+  const spec = TABLES[table];
+  const clauses: string[] = [];
+  const params: SqlValue[] = [];
+  for (const [column, value] of Object.entries(opts.where ?? {})) {
+    assertColumn(spec, column);
+    if (value === null) {
+      clauses.push(`${column} IS NULL`);
+    } else {
+      clauses.push(`${column} = ?`);
+      params.push(encodeValue(spec, column, value));
+    }
+  }
+  if (opts.includeDeleted !== true) clauses.push("deleted_at IS NULL");
+
+  let orderBy = spec.columns.includes("position")
+    ? "position, id"
+    : "created_at, id";
+  if (opts.orderBy !== undefined) {
+    assertColumn(spec, opts.orderBy);
+    orderBy = `${opts.orderBy}, id`;
+  }
+
+  const where = clauses.length > 0 ? ` WHERE ${clauses.join(" AND ")}` : "";
+  const rows = await ctx.db.all(
+    `SELECT * FROM ${spec.name}${where} ORDER BY ${orderBy}`,
+    params,
+  );
+  return rows.map((r) => decodeRow(spec, r) as RowOf<N>);
+}
