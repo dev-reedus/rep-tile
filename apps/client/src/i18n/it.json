@@ -64,7 +64,23 @@
     "listLabel": "Allenamenti passati",
     "more": "+{{count}}",
     "emptyWorkout": "Allenamento vuoto",
-    "showMore": "Mostra altri"
+    "showMore": "Mostra altri",
+    "edit": {
+      "title": "Modifica allenamento",
+      "edit": "Modifica",
+      "done": "Fine modifica",
+      "start": "Inizio",
+      "end": "Fine",
+      "removeTitle": "Rimuovere le serie non spuntate?",
+      "removeConfirm": "Rimuovile",
+      "errors": {
+        "endBeforeStart": "La fine deve essere dopo l'inizio.",
+        "future": "Quest'ora è nel futuro.",
+        "tooLong": "Un allenamento può durare al massimo 24 ore.",
+        "afterActive": "Deve iniziare prima dell'allenamento in corso.",
+        "invalid": "Inserisci data e ora."
+      }
+    }
   },
   "exercises": {
     "title": "Esercizi"

@@ -64,7 +64,23 @@
     "listLabel": "Past workouts",
     "more": "+{{count}}",
     "emptyWorkout": "Empty workout",
-    "showMore": "Show more"
+    "showMore": "Show more",
+    "edit": {
+      "title": "Edit workout",
+      "edit": "Edit",
+      "done": "Done editing",
+      "start": "Start",
+      "end": "End",
+      "removeTitle": "Remove unticked sets?",
+      "removeConfirm": "Remove them",
+      "errors": {
+        "endBeforeStart": "The end must be after the start.",
+        "future": "That time is in the future.",
+        "tooLong": "A workout can last 24 hours at most.",
+        "afterActive": "It must start before your current workout.",
+        "invalid": "Enter a date and time."
+      }
+    }
   },
   "exercises": {
     "title": "Exercises"
