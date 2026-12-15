@@ -1,13 +1,16 @@
 import { detectPrs } from "@reptile/shared";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { DbContext } from "./context.ts";
 import { NotFoundError } from "./errors.ts";
 import {
   getActiveWorkout,
+  getAllExerciseHistories,
   getExerciseHistory,
   getPreviousPerformance,
   getWorkoutDetail,
+  getWorkoutsDetail,
   listExercises,
+  listFinishedWorkouts,
 } from "./queries.ts";
 import { softDeleteRow } from "./repository.ts";
 import {
@@ -307,5 +310,74 @@ describe("listExercises", () => {
     const b = await addExercise(ctx, { name: "B" });
     await softDeleteRow(ctx, "exercises", b.id);
     expect((await listExercises(ctx)).map((e) => e.id)).toEqual([a.id]);
+  });
+});
+
+describe("listFinishedWorkouts", () => {
+  test("lists finished workouts newest first, skipping deleted and in-progress", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const a = await session(ctx, ex.id, 1, [100]);
+    const c = await session(ctx, ex.id, 3, [100]);
+    const b = await session(ctx, ex.id, 2, [100]);
+    const gone = await session(ctx, ex.id, 4, [100]);
+    await softDeleteRow(ctx, "workouts", gone.w.id);
+    await session(ctx, ex.id, 5, [100], { ended: false });
+    const list = await listFinishedWorkouts(ctx, { limit: 10, offset: 0 });
+    expect(list.map((w) => w.id)).toEqual([c.w.id, b.w.id, a.w.id]);
+  });
+
+  test("pages with limit and offset", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const ids = [];
+    for (const d of [1, 2, 3, 4])
+      ids.push((await session(ctx, ex.id, d, [1])).w.id);
+    const page = await listFinishedWorkouts(ctx, { limit: 2, offset: 1 });
+    expect(page.map((w) => w.id)).toEqual([ids[2], ids[1]]);
+  });
+});
+
+describe("getAllExerciseHistories", () => {
+  async function twoExercises() {
+    const ctx = await testContext();
+    const x = await addExercise(ctx, { name: "X" });
+    const y = await addExercise(ctx, { name: "Y" });
+    await session(ctx, x.id, 2, [100, 105]);
+    await session(ctx, y.id, 1, [50]);
+    await session(ctx, x.id, 1, [90]);
+    await session(ctx, y.id, 3, [55], { ended: false });
+    return { ctx, x, y };
+  }
+
+  test("groups every exercise's sessions like getExerciseHistory", async () => {
+    const { ctx, x, y } = await twoExercises();
+    const all = await getAllExerciseHistories(ctx);
+    expect(all.get(x.id)).toEqual(await getExerciseHistory(ctx, x.id));
+    expect(all.get(y.id)).toEqual(await getExerciseHistory(ctx, y.id));
+    expect([...all.keys()].sort()).toEqual([x.id, y.id].sort());
+  });
+
+  test("loads all histories in one query", async () => {
+    const { ctx } = await twoExercises();
+    const spy = vi.spyOn(ctx.db, "all");
+    await getAllExerciseHistories(ctx);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("getWorkoutsDetail", () => {
+  test("returns details in the given order and skips deleted", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const a = await session(ctx, ex.id, 1, [100, 105]);
+    const b = await session(ctx, ex.id, 2, [110]);
+    const gone = await session(ctx, ex.id, 3, [1]);
+    await softDeleteRow(ctx, "workouts", gone.w.id);
+    const details = await getWorkoutsDetail(ctx, [b.w.id, gone.w.id, a.w.id]);
+    expect(details).toEqual([
+      await getWorkoutDetail(ctx, b.w.id),
+      await getWorkoutDetail(ctx, a.w.id),
+    ]);
   });
 });

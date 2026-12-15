@@ -17,6 +17,7 @@ import {
   finishRemovingNotDone,
   moveExercise,
   removeExercise,
+  removeNotDone,
   setDone,
   undoDelete,
   updateSet,
@@ -314,6 +315,16 @@ describe("finishing", () => {
     const { ctx, w, weA, weB, a1, a2 } = await mixed();
     await finishRemovingNotDone(ctx, w.id);
     expect((await getRow(ctx, "workouts", w.id))?.ended_at).not.toBeNull();
+    expect(await getRow(ctx, "sets", a1?.id ?? "")).not.toBeNull();
+    expect(await getRow(ctx, "sets", a2.id)).toBeNull();
+    expect(await getRow(ctx, "workout_exercises", weA.id)).not.toBeNull();
+    expect(await getRow(ctx, "workout_exercises", weB.id)).toBeNull();
+  });
+
+  it("removeNotDone removes not-done sets and emptied exercises without ending the workout", async () => {
+    const { ctx, w, weA, weB, a1, a2 } = await mixed();
+    await removeNotDone(ctx, w.id);
+    expect((await getRow(ctx, "workouts", w.id))?.ended_at).toBeNull();
     expect(await getRow(ctx, "sets", a1?.id ?? "")).not.toBeNull();
     expect(await getRow(ctx, "sets", a2.id)).toBeNull();
     expect(await getRow(ctx, "workout_exercises", weA.id)).not.toBeNull();

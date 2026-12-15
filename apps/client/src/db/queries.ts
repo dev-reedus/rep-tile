@@ -1,6 +1,7 @@
 import type { PrSession } from "@reptile/shared";
 import { decodeRow, decodeRows } from "./codec.ts";
 import type { DbContext } from "./context.ts";
+import type { Row } from "./driver.ts";
 import { NotFoundError } from "./errors.ts";
 import { getRow, listRows, type RowOf } from "./repository.ts";
 import { TABLES } from "./tables.ts";
@@ -101,7 +102,42 @@ export async function getExerciseHistory(
      ORDER BY w.started_at, w.id, we.position, we.id, s.position, s.id`,
     [exerciseId],
   );
+  return groupSessions(ctx, rows);
+}
 
+/** getExerciseHistory for every exercise at once, in one query. */
+export async function getAllExerciseHistories(
+  ctx: DbContext,
+): Promise<Map<string, PrSession[]>> {
+  const rows = await ctx.db.all(
+    `SELECT s.*, we.exercise_id AS session_exercise_id,
+            w.id AS session_workout_id, w.started_at AS session_started_at
+       FROM sets s
+       JOIN workout_exercises we ON we.id = s.workout_exercise_id AND we.deleted_at IS NULL
+       JOIN workouts w ON w.id = we.workout_id AND w.deleted_at IS NULL
+      WHERE s.deleted_at IS NULL
+      ORDER BY we.exercise_id, w.started_at, w.id, we.position, we.id, s.position, s.id`,
+  );
+  const byExercise = new Map<string, Row[]>();
+  for (const raw of rows) {
+    const id = String(raw.session_exercise_id);
+    let list = byExercise.get(id);
+    if (list === undefined) {
+      list = [];
+      byExercise.set(id, list);
+    }
+    list.push(raw);
+  }
+  const out = new Map<string, PrSession[]>();
+  for (const [id, list] of byExercise) {
+    const sessions = groupSessions(ctx, list);
+    if (sessions.length > 0) out.set(id, sessions);
+  }
+  return out;
+}
+
+/** Rows ordered by workout (with session_* columns) → one session per workout. */
+function groupSessions(ctx: DbContext, rows: readonly Row[]): PrSession[] {
   const sessions: {
     workoutId: string;
     startedAt: string;
@@ -122,6 +158,80 @@ export async function getExerciseHistory(
     if (set !== undefined) last.sets.push(set);
   }
   return sessions.filter((session) => session.sets.length > 0);
+}
+
+/** Finished, live workouts, newest first. */
+export async function listFinishedWorkouts(
+  ctx: DbContext,
+  opts: { limit: number; offset: number },
+): Promise<Workout[]> {
+  const rows = await ctx.db.all(
+    `SELECT * FROM workouts WHERE ended_at IS NOT NULL AND deleted_at IS NULL
+     ORDER BY started_at DESC, id DESC LIMIT ? OFFSET ?`,
+    [opts.limit, opts.offset],
+  );
+  return decodeRows(TABLES.workouts, rows, ctx.onInvalidRow) as Workout[];
+}
+
+/** getWorkoutDetail for many workouts in three queries, in `ids` order; missing or deleted skipped. */
+export async function getWorkoutsDetail(
+  ctx: DbContext,
+  ids: readonly string[],
+): Promise<WorkoutDetail[]> {
+  if (ids.length === 0) return [];
+  const marks = ids.map(() => "?").join(", ");
+  const workouts = decodeRows(
+    TABLES.workouts,
+    await ctx.db.all(
+      `SELECT * FROM workouts WHERE deleted_at IS NULL AND id IN (${marks})`,
+      [...ids],
+    ),
+    ctx.onInvalidRow,
+  ) as Workout[];
+  const wes = decodeRows(
+    TABLES.workout_exercises,
+    await ctx.db.all(
+      `SELECT * FROM workout_exercises WHERE deleted_at IS NULL AND workout_id IN (${marks})
+       ORDER BY position, id`,
+      [...ids],
+    ),
+    ctx.onInvalidRow,
+  ) as WorkoutExercise[];
+  const weIds = wes.map((we) => we.id);
+  const sets =
+    weIds.length === 0
+      ? []
+      : (decodeRows(
+          TABLES.sets,
+          await ctx.db.all(
+            `SELECT * FROM sets WHERE deleted_at IS NULL AND workout_exercise_id IN (${weIds.map(() => "?").join(", ")})
+             ORDER BY position, id`,
+            weIds,
+          ),
+          ctx.onInvalidRow,
+        ) as WorkoutSet[]);
+  const setsByWe = new Map<string, WorkoutSet[]>();
+  for (const set of sets) {
+    const list = setsByWe.get(set.workout_exercise_id) ?? [];
+    list.push(set);
+    setsByWe.set(set.workout_exercise_id, list);
+  }
+  const byWorkout = new Map(
+    workouts.map((workout) => [
+      workout.id,
+      { workout, exercises: [] as WorkoutDetail["exercises"] },
+    ]),
+  );
+  for (const workoutExercise of wes) {
+    byWorkout.get(workoutExercise.workout_id)?.exercises.push({
+      workoutExercise,
+      sets: setsByWe.get(workoutExercise.id) ?? [],
+    });
+  }
+  return ids.flatMap((id) => {
+    const detail = byWorkout.get(id);
+    return detail === undefined ? [] : [detail];
+  });
 }
 
 /** Every live exercise (library and custom), unsorted: the UI sorts by display name. */

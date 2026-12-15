@@ -5,7 +5,7 @@ import { insertRow, softDeleteRow, updateRow } from "../../db/repository.ts";
 import { withTransaction } from "../../db/transaction.ts";
 
 /** YYYY-MM-DD of `now` in `timeZone`. */
-function localDate(now: Date, timeZone: string): string {
+export function localDate(now: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",

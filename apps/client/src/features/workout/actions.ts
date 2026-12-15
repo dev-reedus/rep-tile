@@ -238,8 +238,8 @@ export async function countNotDone(
   );
 }
 
-/** Deletes not-done sets and exercises left without done sets, then ends the workout. */
-export function finishRemovingNotDone(
+/** Deletes not-done sets and exercises left without done sets. */
+export function removeNotDone(
   ctx: DbContext,
   workoutId: string,
 ): Promise<void> {
@@ -252,6 +252,16 @@ export function finishRemovingNotDone(
         for (const s of notDone) await softDeleteRow(tx, "sets", s.id);
       }
     }
+  });
+}
+
+/** removeNotDone, then ends the workout, in one transaction. */
+export function finishRemovingNotDone(
+  ctx: DbContext,
+  workoutId: string,
+): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    await removeNotDone(tx, workoutId);
     await updateRow(tx, "workouts", workoutId, { ended_at: tx.now() });
   });
 }
