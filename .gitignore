@@ -11,3 +11,4 @@ dist/
 # local-only
 AGENT.md
 docs/
+apps/client/public/assets/sql-wasm.wasm

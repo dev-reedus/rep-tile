@@ -27,7 +27,7 @@ export default tseslint.config(
     ...reactHooks.configs.flat.recommended,
   },
   {
-    files: ["*.js", "*.ts"],
+    files: ["*.js", "*.ts", "**/scripts/*.mjs"],
     ...tseslint.configs.disableTypeChecked,
   },
   prettier,
