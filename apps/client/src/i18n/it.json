@@ -76,5 +76,36 @@
   "pwa": {
     "updateReady": "È pronta una nuova versione di RepTile.",
     "reload": "Ricarica"
+  },
+  "muscles": {
+    "chest": "Petto",
+    "front_delts": "Deltoidi anteriori",
+    "side_delts": "Deltoidi laterali",
+    "rear_delts": "Deltoidi posteriori",
+    "biceps": "Bicipiti",
+    "triceps": "Tricipiti",
+    "forearms": "Avambracci",
+    "traps": "Trapezi",
+    "upper_back": "Dorso alto",
+    "lats": "Dorsali",
+    "lower_back": "Lombari",
+    "abs": "Addominali",
+    "obliques": "Obliqui",
+    "glutes": "Glutei",
+    "quads": "Quadricipiti",
+    "hamstrings": "Femorali",
+    "adductors": "Adduttori",
+    "abductors": "Abduttori",
+    "calves": "Polpacci"
+  },
+  "equipment": {
+    "barbell": "Bilanciere",
+    "dumbbell": "Manubri",
+    "machine": "Macchina",
+    "cable": "Cavi",
+    "kettlebell": "Kettlebell",
+    "bodyweight": "Corpo libero",
+    "band": "Elastico",
+    "other": "Altro"
   }
 }
