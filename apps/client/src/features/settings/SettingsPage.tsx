@@ -1,8 +1,10 @@
 import type { WeightUnit } from "@reptile/shared";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { getSetting, setSetting } from "../../db/settings.ts";
+import { usePlatform } from "../../platform/PlatformContext.tsx";
+import { getRestFeedback } from "../rest/restStore.ts";
 import { resolveLanguage, type Language } from "../../i18n/language.ts";
 import { isThemeSetting, type ThemeSetting } from "../../theme/theme.ts";
 
@@ -36,6 +38,120 @@ function Choice({
       />
       <span>{label}</span>
     </label>
+  );
+}
+
+function Switch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => {
+        onChange(!checked);
+      }}
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left"
+    >
+      <span className="flex-1">{label}</span>
+      <span
+        aria-hidden="true"
+        className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 ${
+          checked ? "justify-end bg-accent" : "justify-start bg-border"
+        }`}
+      >
+        <span className="h-5 w-5 rounded-full bg-bg" />
+      </span>
+    </button>
+  );
+}
+
+type AlertNote = "none" | "notificationsOff" | "exactOff";
+
+/** What the system lets rest alerts do; checked again on return to the app. */
+function useAlertNote(): AlertNote {
+  const { notifications } = usePlatform();
+  const [note, setNote] = useState<AlertNote>("none");
+  useEffect(() => {
+    let live = true;
+    const check = async () => {
+      const permission = await notifications.permission();
+      let next: AlertNote = "none";
+      if (permission === "denied") next = "notificationsOff";
+      else if (
+        permission === "granted" &&
+        !(await notifications.exactAllowed())
+      )
+        next = "exactOff";
+      if (live) setNote(next);
+    };
+    void check();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      live = false;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [notifications]);
+  return note;
+}
+
+function RestSettings() {
+  const { t } = useTranslation();
+  const action = useDbAction();
+  const { notifications } = usePlatform();
+  const feedback = useDbQuery((ctx) => getRestFeedback(ctx), []);
+  const note = useAlertNote();
+  if (feedback.data === undefined) return null;
+  const { vibration, sound } = feedback.data;
+  return (
+    <fieldset className="rounded-2xl bg-surface p-2">
+      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+        {t("settings.rest.title")}
+      </legend>
+      <Switch
+        label={t("settings.rest.vibration")}
+        checked={vibration}
+        onChange={(next) => {
+          action.run((ctx) => setSetting(ctx, "rest_vibration", next));
+        }}
+      />
+      <Switch
+        label={t("settings.rest.sound")}
+        checked={sound}
+        onChange={(next) => {
+          action.run((ctx) => setSetting(ctx, "rest_sound", next));
+        }}
+      />
+      {note === "notificationsOff" && (
+        <p className="px-3 py-2 text-sm text-muted">
+          {t("settings.rest.notificationsOff")}
+        </p>
+      )}
+      {note === "exactOff" && (
+        <div className="flex flex-col gap-2 px-3 py-2">
+          <p className="text-sm text-muted">{t("settings.rest.exactOff")}</p>
+          <button
+            type="button"
+            className="min-h-11 self-start rounded-xl border border-border px-4 font-medium text-accent"
+            onClick={() => {
+              void notifications.openExactSettings();
+            }}
+          >
+            {t("rest.exact.open")}
+          </button>
+        </div>
+      )}
+    </fieldset>
   );
 }
 
@@ -104,6 +220,7 @@ export function SettingsPage() {
           />
         ))}
       </fieldset>
+      <RestSettings />
     </div>
   );
 }

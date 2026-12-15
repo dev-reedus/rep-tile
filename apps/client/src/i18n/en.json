@@ -138,6 +138,13 @@
     "units": {
       "kg": "Kilograms (kg)",
       "lb": "Pounds (lb)"
+    },
+    "rest": {
+      "title": "Rest timer",
+      "vibration": "Vibration",
+      "sound": "Sound",
+      "notificationsOff": "Notifications are off for RepTile in system settings. Rests still run in the app.",
+      "exactOff": "Rest alerts may arrive late: “Alarms & reminders” is off."
     }
   },
   "pwa": {

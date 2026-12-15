@@ -108,3 +108,90 @@ describe("SettingsPage", () => {
     expect(set?.weight_unit).toBe("lb");
   });
 });
+
+function notifications(
+  permission: "granted" | "denied" | "prompt" | "unsupported",
+  exact: boolean,
+) {
+  return {
+    permission: vi.fn(() => Promise.resolve(permission)),
+    ensurePermission: vi.fn(() =>
+      Promise.resolve<"granted" | "denied">(
+        permission === "granted" ? "granted" : "denied",
+      ),
+    ),
+    exactAllowed: vi.fn(() => Promise.resolve(exact)),
+    openExactSettings: vi.fn(() => Promise.resolve()),
+    schedule: vi.fn(() => Promise.resolve()),
+    cancel: vi.fn(() => Promise.resolve()),
+  } as const;
+}
+
+describe("Rest timer settings", () => {
+  it("vibration on and sound off by default; toggling saves", async () => {
+    const { ctx } = await renderApp("/settings");
+    const vibration = await screen.findByRole("switch", {
+      name: en.settings.rest.vibration,
+    });
+    const sound = screen.getByRole("switch", { name: en.settings.rest.sound });
+    expect(vibration.getAttribute("aria-checked")).toBe("true");
+    expect(sound.getAttribute("aria-checked")).toBe("false");
+    expect(
+      screen.getByRole("group", { name: en.settings.rest.title }),
+    ).toContainElement(vibration);
+    await userEvent.click(vibration);
+    await userEvent.click(sound);
+    await waitFor(async () => {
+      expect(await getSetting(ctx, "rest_vibration")).toBe(false);
+      expect(await getSetting(ctx, "rest_sound")).toBe(true);
+    });
+    await waitFor(() => {
+      expect(vibration.getAttribute("aria-checked")).toBe("false");
+      expect(sound.getAttribute("aria-checked")).toBe("true");
+    });
+  });
+
+  it("notes when notifications are off in the system", async () => {
+    await renderApp("/settings", {
+      notifications: notifications("denied", true),
+    });
+    expect(
+      await screen.findByText(en.settings.rest.notificationsOff),
+    ).toBeTruthy();
+    expect(screen.queryByText(en.settings.rest.exactOff)).toBeNull();
+  });
+
+  it("notes late alerts on Android and opens Alarms & reminders", async () => {
+    const n = notifications("granted", false);
+    await renderApp("/settings", { notifications: n });
+    expect(await screen.findByText(en.settings.rest.exactOff)).toBeTruthy();
+    await userEvent.click(
+      screen.getByRole("button", { name: en.rest.exact.open }),
+    );
+    expect(n.openExactSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks again when you come back from system settings", async () => {
+    const n = notifications("granted", false);
+    await renderApp("/settings", { notifications: n });
+    await screen.findByText(en.settings.rest.exactOff);
+    n.exactAllowed.mockImplementation(() => Promise.resolve(true));
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(() => {
+      expect(screen.queryByText(en.settings.rest.exactOff)).toBeNull();
+    });
+  });
+
+  it.each([
+    ["web", notifications("unsupported", true)],
+    ["all allowed", notifications("granted", true)],
+  ])("%s: no notes", async (_, n) => {
+    await renderApp("/settings", { notifications: n });
+    await screen.findByRole("switch", { name: en.settings.rest.sound });
+    await waitFor(() => {
+      expect(n.permission).toHaveBeenCalled();
+    });
+    expect(screen.queryByText(en.settings.rest.notificationsOff)).toBeNull();
+    expect(screen.queryByText(en.settings.rest.exactOff)).toBeNull();
+  });
+});

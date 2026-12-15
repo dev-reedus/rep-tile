@@ -1,7 +1,9 @@
 import type { LocalNotificationsPlugin } from "@capacitor/local-notifications";
 import { warnOnce } from "./warn.ts";
 
-export type NotificationPermission = "granted" | "denied" | "prompt";
+/** "unsupported": no system notifications here (the web build). */
+export type NotificationPermission =
+  "granted" | "denied" | "prompt" | "unsupported";
 
 /** The one "rest over" system notification (native only). */
 export type Notifications = {
@@ -38,7 +40,7 @@ export function createNotifications({
 }: Deps): Notifications {
   if (!native || plugin === undefined) {
     return {
-      permission: () => Promise.resolve("denied"),
+      permission: () => Promise.resolve("unsupported"),
       ensurePermission: () => Promise.resolve("denied"),
       exactAllowed: () => Promise.resolve(true),
       openExactSettings: () => Promise.resolve(),
@@ -71,7 +73,8 @@ export function createNotifications({
     permission,
     async ensurePermission() {
       const now = await permission();
-      if (now !== "prompt") return now;
+      if (now === "granted") return "granted";
+      if (now !== "prompt") return "denied";
       try {
         const asked = (await plugin.requestPermissions()).display;
         return asked === "granted" ? "granted" : "denied";

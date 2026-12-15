@@ -138,6 +138,13 @@
     "units": {
       "kg": "Chilogrammi (kg)",
       "lb": "Libbre (lb)"
+    },
+    "rest": {
+      "title": "Timer di recupero",
+      "vibration": "Vibrazione",
+      "sound": "Suono",
+      "notificationsOff": "Le notifiche di RepTile sono disattivate nelle impostazioni di sistema. Il recupero funziona comunque nell’app.",
+      "exactOff": "Gli avvisi possono arrivare in ritardo: “Sveglie e promemoria” è disattivato."
     }
   },
   "pwa": {

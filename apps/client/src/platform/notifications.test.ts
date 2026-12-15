@@ -102,7 +102,7 @@ describe("createNotifications", () => {
   it("web: no system notifications, and no plugin calls", async () => {
     const { p, plugin } = fakePlugin();
     const n = createNotifications({ native: false, android: false, plugin });
-    expect(await n.permission()).toBe("denied");
+    expect(await n.permission()).toBe("unsupported");
     expect(await n.ensurePermission()).toBe("denied");
     expect(await n.exactAllowed()).toBe(true);
     await n.schedule(at, "t", "b");
