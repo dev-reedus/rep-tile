@@ -1,0 +1,94 @@
+import { expect, test, type Page } from "@playwright/test";
+import en from "../src/i18n/en.json" with { type: "json" };
+import it from "../src/i18n/it.json" with { type: "json" };
+
+const surface = (page: Page) =>
+  page.getByRole("region", { name: en.workout.title });
+const BENCH = "Barbell bench press";
+
+async function startWith(page: Page, names: string[]) {
+  await page.goto("/workout");
+  await page.getByRole("button", { name: en.workout.start }).click();
+  await surface(page).getByRole("button", { name: en.log.addExercise }).click();
+  const picker = page.getByRole("dialog", { name: en.picker.title });
+  for (const n of names) {
+    await picker.getByRole("searchbox").fill(n);
+    await picker.getByRole("button", { name: n, exact: true }).click();
+  }
+  await picker.getByRole("button", { name: /^Add \(/ }).click();
+  await expect(picker).toBeHidden();
+}
+
+const card = (page: Page, name: string) =>
+  surface(page).getByRole("article", { name });
+const firstSet = (page: Page, name: string) =>
+  card(page, name).getByRole("group", { name: /^Set / }).first();
+
+test("log a set and keep it across a reload", async ({ page }) => {
+  await startWith(page, [BENCH]);
+  const row = firstSet(page, BENCH);
+  await row.getByRole("button", { name: /^Weight,/ }).click();
+  await row.getByRole("textbox", { name: en.log.weight }).fill("60");
+  await row.getByRole("textbox", { name: en.log.weight }).press("Enter");
+  await row.getByRole("button", { name: /^Reps,/ }).click();
+  await row.getByRole("textbox", { name: en.log.reps }).fill("8");
+  await row.getByRole("textbox", { name: en.log.reps }).press("Enter");
+  await row.getByRole("button", { name: en.log.done }).click();
+  await expect(row.getByRole("button", { name: en.log.done })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+
+  // The tick shows at once; its save lands a few ms later (under 50 ms
+  // measured). A reload that same instant would lose it, so give it time.
+  await page.waitForTimeout(300);
+  await page.reload();
+  const again = firstSet(page, BENCH);
+  await expect(
+    again.getByRole("button", { name: /^Weight,/ }),
+  ).toHaveAccessibleName("Weight, 60 kg");
+  await expect(
+    again.getByRole("button", { name: /^Reps,/ }),
+  ).toHaveAccessibleName("Reps, 8");
+  await expect(
+    again.getByRole("button", { name: en.log.done }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("search finds exercises in Italian", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "Italiano" }).click();
+  await page.getByRole("link", { name: it.nav.workout }).click();
+  await page.getByRole("button", { name: it.workout.start }).click();
+  const surfaceIt = page.getByRole("region", { name: it.workout.title });
+  await surfaceIt.getByRole("button", { name: it.log.addExercise }).click();
+  const picker = page.getByRole("dialog", { name: it.picker.title });
+  await picker.getByRole("searchbox").fill("stacco");
+  await expect(
+    picker.getByRole("button", { name: "Stacco da terra", exact: true }),
+  ).toBeVisible();
+});
+
+test("finish removes unticked sets after confirmation", async ({ page }) => {
+  await startWith(page, [BENCH, "Pull-up"]);
+  const row = firstSet(page, BENCH);
+  await row.getByRole("button", { name: en.log.repsUp }).click();
+  await row.getByRole("button", { name: en.log.done }).click();
+  await card(page, BENCH).getByRole("button", { name: en.log.addSet }).click();
+  await expect(
+    card(page, BENCH).getByRole("group", { name: /^Set / }),
+  ).toHaveCount(2);
+
+  await surface(page).getByRole("button", { name: en.workout.finish }).click();
+  const dialog = page.getByRole("dialog", {
+    name: en.workout.finishConfirm.title,
+  });
+  await expect(dialog).toContainText("2 sets aren't marked done.");
+  await dialog
+    .getByRole("button", { name: en.workout.finishConfirm.confirm })
+    .click();
+  await expect(surface(page)).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+});
