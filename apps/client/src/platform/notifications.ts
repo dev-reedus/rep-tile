@@ -28,7 +28,12 @@ type Deps = {
   native: boolean;
   android: boolean;
   plugin?: LocalNotificationsPlugin;
+  /** Android channel name shown in system settings (read when first needed). */
+  channelName?: () => string;
 };
+
+/** Android channel: heads-up (importance 4), on the lock screen, vibrating. */
+const CHANNEL_ID = "rest";
 
 const asPermission = (s: string): NotificationPermission =>
   s === "granted" ? "granted" : s === "denied" ? "denied" : "prompt";
@@ -37,6 +42,7 @@ export function createNotifications({
   native,
   android,
   plugin,
+  channelName = () => "Rest timer",
 }: Deps): Notifications {
   if (!native || plugin === undefined) {
     return {
@@ -69,6 +75,38 @@ export function createNotifications({
     }
   };
 
+  /** Resolves to whether the channel exists; a failure is retried next time. */
+  let channel: Promise<boolean> | null = null;
+  const ensureChannel = (): Promise<boolean> =>
+    (channel ??= plugin
+      .createChannel({
+        id: CHANNEL_ID,
+        name: channelName(),
+        importance: 4,
+        visibility: 1,
+        vibration: true,
+      })
+      .then(
+        () => true,
+        (e: unknown) => {
+          warnOnce("notifications.channel", e);
+          channel = null;
+          return false;
+        },
+      ));
+
+  const exactAllowed = async (): Promise<boolean> => {
+    if (!android) return true;
+    try {
+      return (
+        (await plugin.checkExactNotificationSetting()).exact_alarm === "granted"
+      );
+    } catch (e) {
+      warnOnce("notifications.exact", e);
+      return false;
+    }
+  };
+
   return {
     permission,
     async ensurePermission() {
@@ -83,18 +121,7 @@ export function createNotifications({
         return "denied";
       }
     },
-    async exactAllowed() {
-      if (!android) return true;
-      try {
-        return (
-          (await plugin.checkExactNotificationSetting()).exact_alarm ===
-          "granted"
-        );
-      } catch (e) {
-        warnOnce("notifications.exact", e);
-        return false;
-      }
-    },
+    exactAllowed,
     async openExactSettings() {
       if (!android) return;
       try {
@@ -105,6 +132,11 @@ export function createNotifications({
     },
     async schedule(at, title, body) {
       try {
+        // On Android, asking for an exact alarm while it isn't allowed makes
+        // the plugin open "Alarms & reminders" on every schedule; ask only
+        // when allowed (else inexact). The app prompts once on its own.
+        const exact = android ? await exactAllowed() : null;
+        const ownChannel = android && (await ensureChannel());
         await plugin.cancel(ref);
         await plugin.schedule({
           notifications: [
@@ -113,6 +145,11 @@ export function createNotifications({
               title,
               body,
               schedule: { at, allowWhileIdle: true },
+              ...(exact === null ? {} : { isExactNotification: exact }),
+              // Android: a heads-up banner. iOS: none while the app is open
+              // (it alerts by itself then).
+              foreground: android,
+              ...(ownChannel ? { channelId: CHANNEL_ID } : {}),
             },
           ],
         });

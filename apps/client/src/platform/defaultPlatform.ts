@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import i18next from "i18next";
 import { KeepAwake as KeepAwakePlugin } from "@capacitor-community/keep-awake";
 import { Haptics as HapticsPlugin } from "@capacitor/haptics";
 import { LocalNotifications } from "@capacitor/local-notifications";
@@ -21,6 +22,7 @@ export function defaultPlatform(): Platform {
       native,
       android: Capacitor.getPlatform() === "android",
       plugin: LocalNotifications,
+      channelName: () => i18next.t("settings.rest.title"),
     }),
     haptics: createHaptics({
       native,

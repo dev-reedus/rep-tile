@@ -6,6 +6,7 @@ function fakePlugin(over: Partial<Record<string, unknown>> = {}) {
   const p = {
     schedule: vi.fn(() => Promise.resolve({ notifications: [] })),
     cancel: vi.fn(() => Promise.resolve()),
+    createChannel: vi.fn(() => Promise.resolve()),
     removeDeliveredNotifications: vi.fn(() => Promise.resolve()),
     checkPermissions: vi.fn(() => Promise.resolve({ display: "prompt" })),
     requestPermissions: vi.fn(() => Promise.resolve({ display: "granted" })),
@@ -37,12 +38,96 @@ describe("createNotifications", () => {
           title: "Rest over",
           body: "Bench: next set",
           schedule: { at, allowWhileIdle: true },
+          isExactNotification: false,
+          foreground: true,
+          channelId: "rest",
         },
       ],
     });
     expect(p.cancel.mock.invocationCallOrder[0]).toBeLessThan(
       p.schedule.mock.invocationCallOrder[0] ?? 0,
     );
+  });
+
+  it("asks for an exact alarm only when Android allows it (else the plugin opens settings itself)", async () => {
+    const allowed = fakePlugin({
+      checkExactNotificationSetting: vi.fn(() =>
+        Promise.resolve({ exact_alarm: "granted" }),
+      ),
+    });
+    await createNotifications({
+      native: true,
+      android: true,
+      plugin: allowed.plugin,
+    }).schedule(at, "t", "b");
+    expect(allowed.p.schedule).toHaveBeenCalledWith({
+      notifications: [
+        expect.objectContaining({ isExactNotification: true }) as unknown,
+      ],
+    });
+    const ios = fakePlugin();
+    await createNotifications({
+      native: true,
+      android: false,
+      plugin: ios.plugin,
+    }).schedule(at, "t", "b");
+    expect(ios.p.schedule).toHaveBeenCalledWith({
+      notifications: [
+        expect.not.objectContaining({ isExactNotification: false }) as unknown,
+      ],
+    });
+    // iOS: the app alerts by itself while open, so no banner then.
+    expect(ios.p.schedule).toHaveBeenCalledWith({
+      notifications: [
+        expect.objectContaining({ foreground: false }) as unknown,
+      ],
+    });
+  });
+
+  it("Android: its own high-importance, vibrating channel, created once", async () => {
+    const { p, plugin } = fakePlugin();
+    const n = createNotifications({
+      native: true,
+      android: true,
+      plugin,
+      channelName: () => "Rest timer",
+    });
+    await n.schedule(at, "t", "b");
+    await n.schedule(at, "t", "b");
+    expect(p.createChannel).toHaveBeenCalledTimes(1);
+    expect(p.createChannel).toHaveBeenCalledWith({
+      id: "rest",
+      name: "Rest timer",
+      importance: 4,
+      visibility: 1,
+      vibration: true,
+    });
+    const ios = fakePlugin();
+    await createNotifications({
+      native: true,
+      android: false,
+      plugin: ios.plugin,
+    }).schedule(at, "t", "b");
+    expect(ios.p.createChannel).not.toHaveBeenCalled();
+    expect(ios.p.schedule).toHaveBeenCalledWith({
+      notifications: [
+        expect.not.objectContaining({ channelId: "rest" }) as unknown,
+      ],
+    });
+  });
+
+  it("a channel that can't be created doesn't stop the notification", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { p, plugin } = fakePlugin({
+      createChannel: vi.fn(() => Promise.reject(new Error("no"))),
+    });
+    const n = createNotifications({ native: true, android: true, plugin });
+    await n.schedule(at, "t", "b");
+    expect(p.schedule).toHaveBeenCalledWith({
+      notifications: [
+        expect.not.objectContaining({ channelId: "rest" }) as unknown,
+      ],
+    });
   });
 
   it("cancel drops the pending one and clears a shown one", async () => {
