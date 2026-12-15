@@ -73,6 +73,9 @@ describe("record star while training", () => {
     await waitFor(() => {
       expect(starred(row)).toBe(true);
     });
+    expect(
+      within(row).getByRole("button", { name: en.log.done }),
+    ).toHaveAccessibleDescription(en.history.pr);
   });
 
   it("unticking removes it", async () => {

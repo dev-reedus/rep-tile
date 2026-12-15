@@ -52,6 +52,12 @@ describe("format", () => {
     ).toBe("102,5 kg");
   });
 
+  it("no added load reads BW, without a unit", () => {
+    expect(
+      formatRecordValue(event("max_added_load", 0), "kg", "bodyweight", "en"),
+    ).toBe("BW");
+  });
+
   it("bodyweight added load and reps", () => {
     expect(
       formatRecordValue(event("max_added_load", 10), "kg", "bodyweight", "en"),
@@ -77,6 +83,20 @@ describe("format", () => {
       expect(thisYear).not.toMatch(/2026/);
       expect(thisYear).toMatch(/· 10:00$/);
       expect(label("2025-12-24T09:00:00.000Z")).toMatch(/2025/);
+    });
+
+    it("yesterday is the previous calendar day across a clock change", () => {
+      // Mon 30 Mar 00:30 in Rome (summer time began Sun 29 Mar).
+      const justAfter = new Date("2026-03-29T22:30:00.000Z");
+      expect(
+        historyDateLabel(
+          "2026-03-29T08:00:00.000Z",
+          "Europe/Rome",
+          justAfter,
+          "en",
+          i18.t,
+        ),
+      ).toBe("Yesterday · 10:00");
     });
 
     it("uses the workout's timezone", () => {

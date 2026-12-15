@@ -7,6 +7,7 @@ import {
   sessionVolumeKg,
   type Exercise,
   type Muscle,
+  type PrEvent,
   type PrRecord,
   type PrSession,
   type Workout,
@@ -30,6 +31,8 @@ export function summarizeWorkout(
   workout: Workout,
   exercises: readonly SummaryExercise[],
   histories: ReadonlyMap<string, readonly PrSession[]>,
+  /** Records worked out elsewhere (History list); stars are then skipped. */
+  precomputed?: { records: PrRecord[] },
 ): WorkoutSummary {
   const allSets = exercises.flatMap((e) => e.sets);
   const ownSetIds = new Set(allSets.map((s) => s.id));
@@ -37,7 +40,8 @@ export function summarizeWorkout(
   const records: PrRecord[] = [];
   const stars = new Set<string>();
   const seen = new Set<string>();
-  for (const { exercise } of exercises) {
+  if (precomputed !== undefined) records.push(...precomputed.records);
+  for (const { exercise } of precomputed === undefined ? exercises : []) {
     if (seen.has(exercise.id)) continue;
     seen.add(exercise.id);
     const history = histories.get(exercise.id) ?? [];
@@ -75,4 +79,28 @@ export function summarizeWorkout(
     prSetIds: stars,
     muscles: { primary, secondary },
   };
+}
+
+/** Every workout's records in one pass over each exercise's history. */
+export function recordsByWorkout(
+  histories: ReadonlyMap<string, readonly PrSession[]>,
+  kinds: ReadonlyMap<string, Exercise>,
+): Map<string, PrRecord[]> {
+  const out = new Map<string, PrRecord[]>();
+  for (const [exerciseId, history] of histories) {
+    const exercise = kinds.get(exerciseId);
+    if (exercise === undefined) continue;
+    const byWorkout = new Map<string, PrEvent[]>();
+    for (const e of detectPrs(history, exerciseKindOf(exercise.equipment))) {
+      const list = byWorkout.get(e.workoutId) ?? [];
+      list.push(e);
+      byWorkout.set(e.workoutId, list);
+    }
+    for (const [workoutId, events] of byWorkout) {
+      const list = out.get(workoutId) ?? [];
+      list.push(...mergePrRecords(events));
+      out.set(workoutId, list);
+    }
+  }
+  return out;
 }

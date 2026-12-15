@@ -52,12 +52,12 @@ export function EditTimes({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-3">
-        <label className="flex flex-col text-sm text-muted">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
+        <label className="flex min-w-0 flex-col text-sm text-muted">
           {t("history.edit.start")}
           <input
             type="datetime-local"
-            className={`${field} text-base text-text`}
+            className={`${field} w-full min-w-0 text-base text-text`}
             value={start}
             {...described}
             onChange={(e) => {
@@ -73,17 +73,22 @@ export function EditTimes({
             }}
           />
         </label>
-        <label className="flex flex-col text-sm text-muted">
+        <label className="flex min-w-0 flex-col text-sm text-muted">
           {t("history.edit.end")}
           <input
             type="datetime-local"
-            className={`${field} text-base text-text`}
+            className={`${field} w-full min-w-0 text-base text-text`}
             value={end}
             {...described}
             onChange={(e) => {
               setEnd(e.target.value);
               const iso = fromLocalInput(e.target.value, tz);
-              const startIso = fromLocalInput(start, tz);
+              // An untouched Start keeps its exact stored instant (seconds,
+              // and the right hour when clocks go back).
+              const startIso =
+                start === toLocalInput(workout.started_at, tz)
+                  ? workout.started_at
+                  : fromLocalInput(start, tz);
               attempt(
                 iso === null || startIso === null
                   ? null

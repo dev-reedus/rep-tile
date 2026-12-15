@@ -80,8 +80,17 @@ describe("workout summary", () => {
       ),
     ).toBeTruthy();
     expect(within(page).getByText("Chest")).toBeTruthy();
-    const set = within(page).getByRole("listitem", { name: /102\.5×5/ });
-    expect(within(set).getByText(en.history.pr)).toBeTruthy();
+    // Secondary muscles are told apart by text, not only by colour.
+    expect(
+      within(page).getByText(en.history.summary.secondary).parentElement
+        ?.textContent,
+    ).toMatch(/Also:.*Triceps/);
+    // Read from its text once: no aria-label repeating it.
+    const set = within(page)
+      .getByText(/102\.5×5/)
+      .closest("li");
+    expect(set?.hasAttribute("aria-label")).toBe(false);
+    expect(set?.textContent).toContain(en.history.pr);
   });
 
   it("Back from the summary after Finish goes to the page under the workout", async () => {

@@ -1,5 +1,4 @@
 import type { Exercise, Workout } from "@reptile/shared";
-import { useState } from "react";
 import type { DbContext } from "../../db/context.ts";
 import {
   getAllExerciseHistories,
@@ -9,6 +8,7 @@ import {
 import { useDbQuery } from "../../db/react/hooks.ts";
 import { listRows } from "../../db/repository.ts";
 import {
+  recordsByWorkout,
   summarizeWorkout,
   type SummaryExercise,
   type WorkoutSummary,
@@ -47,6 +47,7 @@ export async function loadHistory(
   const byId = new Map(all.map((e) => [e.id, e]));
   // One pass over every set gives each workout's PRs.
   const histories = await getAllExerciseHistories(ctx);
+  const records = recordsByWorkout(histories, byId);
   const rows = details.map(({ workout, exercises }) => {
     const items: SummaryExercise[] = exercises.flatMap(
       ({ workoutExercise, sets }) => {
@@ -57,7 +58,9 @@ export async function loadHistory(
     return {
       workout,
       exercises: items.map((i) => i.exercise),
-      summary: summarizeWorkout(workout, items, histories),
+      summary: summarizeWorkout(workout, items, histories, {
+        records: records.get(workout.id) ?? [],
+      }),
     };
   });
   return {
@@ -67,17 +70,10 @@ export async function loadHistory(
   };
 }
 
-/** Finished workouts, newest first, `pageSize` more per showMore(). */
-export function useHistoryList(pageSize = 30) {
-  const [pages, setPages] = useState(1);
-  const { data } = useDbQuery(
+/** Finished workouts, newest first: `pages` × `pageSize` of them. */
+export function useHistoryList(pages: number, pageSize = 30) {
+  return useDbQuery(
     (ctx) => loadHistory(ctx, pageSize * pages),
     [pageSize, pages],
   );
-  return {
-    data,
-    showMore: () => {
-      setPages((p) => p + 1);
-    },
-  };
 }

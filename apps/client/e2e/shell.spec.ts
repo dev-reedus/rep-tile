@@ -119,3 +119,21 @@ test("desktop shows the workout next to the content", async ({
   await expect(page.getByText(en.history.empty.title)).toBeVisible();
   await expect(surface(page)).toBeVisible();
 });
+
+test("tab labels stay inside their tabs at 200% text size", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/workout");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  const nav = page.getByRole("navigation", { name: en.nav.label });
+  for (const key of ["workout", "history", "exercises", "settings"] as const) {
+    const link = nav.getByRole("link", { name: en.nav[key] });
+    const box = await link.boundingBox();
+    const label = await link.locator("span").last().boundingBox();
+    expect(label?.x ?? -1).toBeGreaterThanOrEqual((box?.x ?? 0) - 0.5);
+    expect((label?.x ?? 0) + (label?.width ?? 0)).toBeLessThanOrEqual(
+      (box?.x ?? 0) + (box?.width ?? 0) + 0.5,
+    );
+  }
+});

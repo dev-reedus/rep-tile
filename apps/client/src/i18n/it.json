@@ -43,7 +43,8 @@
       "title": "Riepilogo allenamento",
       "stats_one": "{{duration}} · {{count}} serie · {{volume}}",
       "stats_other": "{{duration}} · {{count}} serie · {{volume}}",
-      "muscles": "Muscoli allenati"
+      "muscles": "Muscoli allenati",
+      "secondary": "Anche:"
     },
     "records_one": "{{count}} record personale",
     "records_other": "{{count}} record personali",

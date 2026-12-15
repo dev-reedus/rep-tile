@@ -34,11 +34,23 @@ export type LoggedExercise = {
 export type LoggedWorkout = { workout: Workout; exercises: LoggedExercise[] };
 
 /**
- * Last time's sets per exercise for one workout. They come from earlier,
- * finished workouts, so they can't change while this one is open: load once.
+ * Bumped whenever another workout's history changes (a past workout edited,
+ * moved or deleted), so open workouts reload "Last:" and earlier sessions.
+ */
+let pastHistoryVersion = 0;
+
+/** Call before writing to a workout other than the one being logged live. */
+export function markPastHistoryChanged(): void {
+  pastHistoryVersion += 1;
+}
+
+/**
+ * Last time's sets and earlier sessions per exercise for one workout. They
+ * come from other workouts, so they're loaded once and kept until this
+ * workout's start moves or another workout changes (markPastHistoryChanged).
  */
 export type LoadCache = {
-  /** The start `previous` was loaded for (edit mode can move it). */
+  /** The start and history version `previous`/`before` were loaded for. */
   previousFor: string | null;
   previous: Map<string, WorkoutSet[]>;
   /**
@@ -76,9 +88,11 @@ export async function loadLoggedWorkout(
 ): Promise<LoggedWorkout | null> {
   const detail = await getWorkoutDetail(ctx, workoutId);
   if (detail === null) return null;
-  if (cache.previousFor !== detail.workout.started_at) {
+  const key = `${detail.workout.started_at}#${String(pastHistoryVersion)}`;
+  if (cache.previousFor !== key) {
     cache.previous.clear();
-    cache.previousFor = detail.workout.started_at;
+    cache.before.clear();
+    cache.previousFor = key;
   }
   const setting = await getSetting(ctx, "weight_unit");
   const fallback: WeightUnit = setting === "lb" ? "lb" : "kg";
@@ -107,7 +121,8 @@ export async function loadLoggedWorkout(
       const own = detail.exercises
         .filter((e) => e.workoutExercise.exercise_id === exercise.id)
         .flatMap((e) => e.sets);
-      starred = prSetIds(
+      const ownIds = new Set(own.map((x) => x.id));
+      const all = prSetIds(
         [
           ...(await sessionsBefore(ctx, exercise.id, detail.workout, cache)),
           {
@@ -118,6 +133,7 @@ export async function loadLoggedWorkout(
         ],
         exerciseKindOf(exercise.equipment),
       );
+      starred = new Set([...all].filter((id) => ownIds.has(id)));
       stars.set(exercise.id, starred);
     }
     exercises.push({

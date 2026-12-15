@@ -37,9 +37,14 @@ const workoutRoute = createRoute({
   path: "/workout",
   component: WorkoutPage,
 });
+/** `pages` = how many pages of History are shown (Show more), kept for Back. */
+export const HistorySearchSchema = z.object({
+  pages: z.number().int().min(1).max(1000).optional().catch(undefined),
+});
 const historyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/history",
+  validateSearch: HistorySearchSchema,
   component: HistoryPage,
 });
 const workoutSummaryRoute = createRoute({

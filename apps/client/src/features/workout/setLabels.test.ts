@@ -71,3 +71,25 @@ describe("formatLastLine", () => {
     ).toBe("32,5×5");
   });
 });
+
+describe("other-unit bodyweight loads", () => {
+  it("show their unit; BW never does", () => {
+    expect(
+      formatLastLine(
+        [
+          { set_type: "working", weight_value: 10, weight_unit: "lb", reps: 5 },
+          {
+            set_type: "working",
+            weight_value: null,
+            weight_unit: "lb",
+            reps: 8,
+          },
+          { set_type: "working", weight_value: 5, weight_unit: "kg", reps: 6 },
+        ],
+        "kg",
+        "bodyweight",
+        "en",
+      ),
+    ).toBe("+10 lb×5 · BW×8 · +5×6");
+  });
+});

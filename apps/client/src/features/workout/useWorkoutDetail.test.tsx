@@ -11,6 +11,7 @@ import {
   testContext,
 } from "../../db/test/helpers.ts";
 import { updateRow } from "../../db/repository.ts";
+import { deleteWorkout, updateWorkoutTimes } from "../history/actions.ts";
 import { addExercises } from "./actions.ts";
 import type { DbContext } from "../../db/context.ts";
 import {
@@ -146,5 +147,45 @@ describe("useWorkoutDetail", () => {
     });
     const moved = await loadLoggedWorkout(ctx, w.id, cache);
     expect(moved?.exercises[0]?.previous).toEqual([]);
+  });
+
+  it("deleting or moving a past workout refreshes the live stars and last time", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const a = await addWorkout(ctx, {
+      started_at: "2026-01-05T10:00:00.000Z",
+      ended_at: "2026-01-05T11:00:00.000Z",
+    });
+    const aWe = await addWorkoutExercise(ctx, a.id, ex.id);
+    await addSet(ctx, aWe.id, { weight_value: 100, reps: 5 });
+    const b = await addWorkout(ctx, {
+      started_at: "2026-01-10T10:00:00.000Z",
+      ended_at: "2026-01-10T11:00:00.000Z",
+    });
+    const bWe = await addWorkoutExercise(ctx, b.id, ex.id);
+    await addSet(ctx, bWe.id, { weight_value: 110, reps: 5 });
+    const live = await addWorkout(ctx, {
+      started_at: "2026-02-01T10:00:00.000Z",
+      ended_at: null,
+    });
+    const we = await addWorkoutExercise(ctx, live.id, ex.id);
+    const set = await addSet(ctx, we.id, { weight_value: 105, reps: 5 });
+    const cache = createLoadCache();
+    const before = await loadLoggedWorkout(ctx, live.id, cache);
+    expect(before?.exercises[0]?.prSetIds.size).toBe(0);
+    expect(before?.exercises[0]?.previous[0]?.weight_value).toBe(110);
+
+    await deleteWorkout(ctx, b.id);
+    const afterDelete = await loadLoggedWorkout(ctx, live.id, cache);
+    expect(afterDelete?.exercises[0]?.prSetIds).toEqual(new Set([set.id]));
+    expect(afterDelete?.exercises[0]?.previous[0]?.weight_value).toBe(100);
+
+    // Moving A after the live workout's start removes it from "before".
+    await updateWorkoutTimes(ctx, a.id, {
+      startedAt: "2026-02-02T10:00:00.000Z",
+      endedAt: "2026-02-02T11:00:00.000Z",
+    });
+    const afterMove = await loadLoggedWorkout(ctx, live.id, cache);
+    expect(afterMove?.exercises[0]?.previous).toEqual([]);
   });
 });

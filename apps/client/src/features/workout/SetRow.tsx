@@ -3,7 +3,7 @@ import {
   type ExerciseKind,
   type WorkoutSet,
 } from "@reptile/shared";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu } from "../../components/Popup.tsx";
 import type { DbContext } from "../../db/context.ts";
@@ -84,6 +84,7 @@ export function SetRow({
   });
   const [menu, setMenu] = useState(false);
   const [rirOpen, setRirOpen] = useState(false);
+  const prId = useId();
 
   useEffect(() => {
     if (
@@ -217,6 +218,7 @@ export function SetRow({
         type="button"
         aria-label={t("log.done")}
         aria-pressed={shown.done}
+        {...(pr && shown.done ? { "aria-describedby": prId } : {})}
         disabled={!shown.done && !canFinish}
         onClick={() => {
           const next = !latest.current.done;
@@ -228,7 +230,11 @@ export function SetRow({
       >
         <span aria-hidden="true">{pr && shown.done ? "★" : "✓"}</span>
       </button>
-      {pr && shown.done && <span className="sr-only">{t("history.pr")}</span>}
+      {pr && shown.done && (
+        <span id={prId} className="sr-only">
+          {t("history.pr")}
+        </span>
+      )}
       {menu && (
         <Menu
           label={t("log.setOptions", { label })}

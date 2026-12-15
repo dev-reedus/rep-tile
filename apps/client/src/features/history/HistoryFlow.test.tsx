@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { SEED_EXERCISES } from "@reptile/exercise-data";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
@@ -125,6 +125,25 @@ describe("history list", () => {
     expect(
       screen.queryByRole("button", { name: en.history.showMore }),
     ).toBeNull();
+  });
+
+  it("Back from a summary keeps the rows shown with Show more", async () => {
+    const ctx = await seeded();
+    for (let day = 1; day <= 31; day++)
+      await workout(ctx, day > 28 ? day - 28 : day, ["barbell-bench-press"]);
+    const { router } = await renderApp("/history", { ctx });
+    await within(await list()).findAllByRole("link");
+    await userEvent.click(
+      screen.getByRole("button", { name: en.history.showMore }),
+    );
+    const links = await within(await list()).findAllByRole("link");
+    expect(links).toHaveLength(31);
+    await userEvent.click(links[30] as HTMLElement);
+    await screen.findByRole("region", { name: en.history.summary.title });
+    router.history.back();
+    await waitFor(async () => {
+      expect(await within(await list()).findAllByRole("link")).toHaveLength(31);
+    });
   });
 
   it("empty state with no finished workouts", async () => {

@@ -313,6 +313,18 @@ describe("prSetIds", () => {
   });
 });
 
+describe("detectPrs and prSetIds agree on float ties", () => {
+  test("a set only float-noise better than an earlier one in the session isn't the record set", () => {
+    // Epley: 27.5×1 = 27.5; 25×3 = 27.500000000000004.
+    const first = kg(27.5, 1);
+    const tie = kg(25, 3);
+    const sessions = [session(kg(20, 5)), session(first, tie)];
+    const e1rm = ofType(detectPrs(sessions, "weighted"), "max_e1rm");
+    expect(e1rm.map((e) => e.setId)).toEqual([first.id]);
+    expect(prSetIds(sessions, "weighted").has(tie.id)).toBe(false);
+  });
+});
+
 describe("mergePrRecords", () => {
   test("joins events on the same set", () => {
     const ev = (type: PrType, setId: string): PrEvent => ({

@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
-import { getRow, listRows } from "../../db/repository.ts";
+import { getRow, listRows, updateRow } from "../../db/repository.ts";
 import { seedExercises } from "../../db/seed.ts";
 import {
   addSet,
@@ -120,6 +120,25 @@ describe("editing a past workout", () => {
     expect(
       within(layer).getByLabelText<HTMLInputElement>(en.history.edit.end).value,
     ).toBe("2025-11-02T12:00");
+  });
+
+  it("changing only the end keeps the exact start", async () => {
+    const { ctx, w } = await setup();
+    await updateRow(ctx, "workouts", w.id, {
+      started_at: "2025-11-03T10:00:30.000Z",
+    });
+    const layer = await openEditor(ctx, w.id);
+    fireEvent.change(within(layer).getByLabelText(en.history.edit.end), {
+      target: { value: "2025-11-03T12:30" },
+    });
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workouts", w.id))?.ended_at).toBe(
+        "2025-11-03T11:30:00.000Z",
+      );
+    });
+    expect((await getRow(ctx, "workouts", w.id))?.started_at).toBe(
+      "2025-11-03T10:00:30.000Z",
+    );
   });
 
   it("an invalid end shows an error and isn't saved", async () => {

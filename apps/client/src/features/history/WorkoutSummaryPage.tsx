@@ -45,40 +45,42 @@ export function WorkoutSummaryPage() {
       aria-label={t("history.summary.title")}
       className="mx-auto flex max-w-2xl flex-col gap-2 p-4"
     >
-      <div className="contents" inert={editing}>
-        <header className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/history"
-            activeOptions={{ exact: true }}
-            className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pr-3 text-accent"
-          >
-            <span aria-hidden>‹</span>
-            {t("history.back")}
-          </Link>
-          <span className="flex-1" />
-          <button
-            ref={editRef}
-            type="button"
-            onClick={() => {
-              setEditing(true);
-            }}
-            className="min-h-11 shrink-0 rounded-xl border border-border px-4 font-medium text-accent"
-          >
-            {t("history.edit.edit")}
-          </button>
-          <button
-            type="button"
-            aria-label={t("history.actions")}
-            onClick={() => {
-              setMenu(true);
-            }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted"
-          >
-            <span aria-hidden="true">⋮</span>
-          </button>
-        </header>
-        <SummaryView data={data} />
-      </div>
+      {!editing && (
+        <div className="contents">
+          <header className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/history"
+              activeOptions={{ exact: true }}
+              className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pr-3 text-accent"
+            >
+              <span aria-hidden>‹</span>
+              {t("history.back")}
+            </Link>
+            <span className="flex-1" />
+            <button
+              ref={editRef}
+              type="button"
+              onClick={() => {
+                setEditing(true);
+              }}
+              className="min-h-11 shrink-0 rounded-xl border border-border px-4 font-medium text-accent"
+            >
+              {t("history.edit.edit")}
+            </button>
+            <button
+              type="button"
+              aria-label={t("history.actions")}
+              onClick={() => {
+                setMenu(true);
+              }}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted"
+            >
+              <span aria-hidden="true">⋮</span>
+            </button>
+          </header>
+          <SummaryView data={data} />
+        </div>
+      )}
       {menu && (
         <Menu
           label={t("history.actions")}

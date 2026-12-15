@@ -38,6 +38,9 @@ export function formatRecordValue(
 ): string {
   if (event.type === "max_reps") return String(event.value);
   const value = Math.round(fromKg(event.value, unit) * 100) / 100;
+  // "BW" (no added load) has no unit.
+  if (kind === "bodyweight" && value === 0)
+    return formatWeight(0, kind, locale);
   return `${formatWeight(value, kind, locale)} ${unit}`;
 }
 
@@ -67,7 +70,11 @@ export function historyDateLabel(
   }).format(start);
   const day = dayKey(start, timeZone);
   const today = dayKey(now, timeZone);
-  const yesterday = dayKey(new Date(now.getTime() - 86_400_000), timeZone);
+  // The calendar day before today (not now − 24 h, which DST changes break).
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const yesterday = new Date(Date.UTC(y, m - 1, d - 1))
+    .toISOString()
+    .slice(0, 10);
   let date: string;
   if (day === today) date = t("history.today");
   else if (day === yesterday) date = t("history.yesterday");

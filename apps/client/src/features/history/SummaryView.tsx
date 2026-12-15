@@ -1,14 +1,8 @@
-import {
-  exerciseKindOf,
-  type Exercise,
-  type PrRecord,
-  type WeightUnit,
-} from "@reptile/shared";
+import { exerciseKindOf, type Exercise, type PrRecord } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
-import { setLabels } from "../workout/setLabels.ts";
-import { formatWeight } from "../workout/weight.ts";
+import { setLabels, setWeightText } from "../workout/setLabels.ts";
 import {
   formatDuration,
   formatRecordValue,
@@ -108,12 +102,12 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                   {muscle(m)}
                 </span>
               ))}
-              {summary.muscles.secondary.map((m) => (
-                <span key={m} className="text-muted">
-                  <span aria-hidden>· </span>
-                  {muscle(m)}
+              {summary.muscles.secondary.length > 0 && (
+                <span className="text-muted">
+                  <span>{t("history.summary.secondary")}</span>{" "}
+                  {summary.muscles.secondary.map(muscle).join(" · ")}
                 </span>
-              ))}
+              )}
             </p>
           </section>
 
@@ -132,21 +126,11 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                 <h3 className="font-semibold">{name}</h3>
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   {done.map((s, j) => {
-                    const weight = weightText(
-                      s.weight_value,
-                      s.weight_unit,
-                      kind,
-                      unit,
-                      locale,
-                    );
+                    const weight = setWeightText(s, unit, kind, locale);
                     const text = `${labels[j] ?? ""} ${weight}×${String(s.reps ?? 0)}`;
                     const pr = summary.prSetIds.has(s.id);
                     return (
-                      <li
-                        key={s.id}
-                        aria-label={pr ? `${text}, ${t("history.pr")}` : text}
-                        className="tabular-nums"
-                      >
+                      <li key={s.id} className="tabular-nums">
                         {text}
                         {pr && (
                           <>
@@ -166,15 +150,4 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
       )}
     </div>
   );
-}
-
-function weightText(
-  value: number | null,
-  setUnit: WeightUnit,
-  kind: ReturnType<typeof exerciseKindOf>,
-  unit: WeightUnit,
-  locale: string,
-): string {
-  const w = formatWeight(value, kind, locale) || "–";
-  return kind === "weighted" && setUnit !== unit ? `${w} ${setUnit}` : w;
 }

@@ -76,7 +76,7 @@ export function detectPrs(
       let top: { set: StatsSet; value: number } | null = null;
       for (const set of sets) {
         const value = metric(set, formula);
-        if (value !== null && (top === null || value > top.value))
+        if (value !== null && (top === null || value > top.value + PR_EPSILON))
           top = { set, value };
       }
       if (top === null) continue;

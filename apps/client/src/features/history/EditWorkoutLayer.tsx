@@ -3,23 +3,18 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
-import type { LayoutMode } from "../../shell/layout.ts";
-import { useLayoutMode } from "../../shell/useLayoutMode.ts";
 import { countNotDone, removeNotDone } from "../workout/actions.ts";
 import { useActiveWorkout } from "../workout/useActiveWorkout.ts";
 import { useUndo } from "../workout/useUndo.tsx";
+import type { Queue } from "../workout/SetRow.tsx";
+import { markPastHistoryChanged } from "../workout/useWorkoutDetail.ts";
 import { WorkoutEditor } from "../workout/WorkoutEditor.tsx";
 import { updateWorkoutTimes } from "./actions.ts";
 import { EditTimes } from "./EditTimes.tsx";
 
-// Like the live workout surface: its own screen, so the picker and long
-// lists never depend on how far the page underneath was scrolled.
-const placement: Record<LayoutMode, string> = {
-  phone: "fixed inset-0 z-40",
-  tablet: "absolute inset-0 z-30",
-  desktop: "absolute inset-0 z-30",
-};
-
+// Fills the content area (main is its positioning box) and scrolls on its
+// own, so the picker never depends on the page's scroll; the tab bar and
+// the live workout's bar stay reachable.
 /** Edits a finished workout in place; every change is saved at once. */
 export function EditWorkoutLayer({
   workout,
@@ -29,8 +24,15 @@ export function EditWorkoutLayer({
   onDone: () => void;
 }) {
   const { t } = useTranslation();
-  const mode = useLayoutMode();
-  const queue = useQueuedWrite();
+  const write = useQueuedWrite();
+  // Every edit here changes a past workout: open workouts must reload
+  // "Last:" and records.
+  const queue: Queue = (fn) => {
+    write((ctx) => {
+      markPastHistoryChanged();
+      return fn(ctx);
+    });
+  };
   const undo = useUndo();
   const active = useActiveWorkout();
   const [notDone, setNotDone] = useState(0);
@@ -58,7 +60,7 @@ export function EditWorkoutLayer({
   return (
     <section
       aria-label={t("history.edit.title")}
-      className={`${placement[mode]} flex flex-col bg-surface pt-[env(safe-area-inset-top)]`}
+      className="absolute inset-0 z-30 flex flex-col bg-surface pt-[env(safe-area-inset-top)]"
     >
       <header className="flex flex-col gap-2 border-b border-border p-3">
         <div className="flex items-center gap-2">

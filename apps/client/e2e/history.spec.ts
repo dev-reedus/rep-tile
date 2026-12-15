@@ -74,3 +74,83 @@ test("summary and history fit at 200% text size", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
 });
+
+const editLayer = (page: Page) =>
+  page.getByRole("region", { name: en.history.edit.title });
+
+async function editFirstWorkout(page: Page) {
+  await page
+    .getByRole("navigation", { name: en.nav.label })
+    .getByRole("link", { name: en.nav.history })
+    .click();
+  await page
+    .getByRole("list", { name: en.history.listLabel })
+    .getByRole("link")
+    .first()
+    .click();
+  await summary(page)
+    .getByRole("button", { name: en.history.edit.edit })
+    .click();
+  await expect(editLayer(page)).toBeVisible();
+}
+
+test("the edit screen fits at 200% text size", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await finishOneSet(page);
+  await editFirstWorkout(page);
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  expect(
+    await overflowsIn(page, `section[aria-label="${en.history.edit.title}"]`),
+  ).toBe(false);
+  const start = await editLayer(page)
+    .getByLabel(en.history.edit.start)
+    .boundingBox();
+  expect((start?.x ?? 0) + (start?.width ?? 0)).toBeLessThanOrEqual(360);
+});
+
+test("tabs and the live workout stay reachable while editing", async ({
+  page,
+}) => {
+  await finishOneSet(page);
+  // A new live workout, minimized.
+  await page.goto("/workout");
+  await page.getByRole("button", { name: en.workout.start }).click();
+  await surface(page)
+    .getByRole("button", { name: en.workout.minimize })
+    .click();
+  await editFirstWorkout(page);
+  await expect(
+    page.getByRole("button", { name: en.workout.open }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: en.nav.label })
+    .getByRole("link", { name: en.nav.exercises })
+    .click();
+  await expect(editLayer(page)).toBeHidden();
+  await expect(page).toHaveURL(/\/exercises/);
+});
+
+test("Back from a summary returns to the same place in History", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 420 });
+  for (let i = 0; i < 4; i++) await finishOneSet(page);
+  await page
+    .getByRole("navigation", { name: en.nav.label })
+    .getByRole("link", { name: en.nav.history })
+    .click();
+  const links = page
+    .getByRole("list", { name: en.history.listLabel })
+    .getByRole("link");
+  await expect(links).toHaveCount(4);
+  await links.last().scrollIntoViewIfNeeded();
+  const before = await page.locator("main").evaluate((m) => m.scrollTop);
+  expect(before).toBeGreaterThan(0);
+  await links.last().click();
+  await expect(summary(page)).toBeVisible();
+  await page.goBack();
+  await expect(links).toHaveCount(4);
+  await expect
+    .poll(() => page.locator("main").evaluate((m) => m.scrollTop))
+    .toBe(before);
+});

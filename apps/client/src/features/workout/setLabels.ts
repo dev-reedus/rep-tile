@@ -15,6 +15,23 @@ export function setLabels(
   });
 }
 
+/**
+ * A set's weight for display: a unit only when it differs from `currentUnit`
+ * (and never on "BW" or a missing weight).
+ */
+export function setWeightText(
+  s: Pick<WorkoutSet, "weight_value" | "weight_unit">,
+  currentUnit: WeightUnit,
+  kind: ExerciseKind,
+  locale: string,
+): string {
+  const weight = formatWeight(s.weight_value, kind, locale) || "–";
+  const loaded = s.weight_value !== null && s.weight_value !== 0;
+  return loaded && s.weight_unit !== currentUnit
+    ? `${weight} ${s.weight_unit}`
+    : weight;
+}
+
 /** "100×5 · 100×5 · 97.5×6"; a unit only where it differs from the current one. */
 export function formatLastLine(
   sets: readonly Pick<
@@ -27,13 +44,8 @@ export function formatLastLine(
 ): string {
   return sets
     .map((s) => {
-      const weight = formatWeight(s.weight_value, kind, locale) || "–";
-      const unit =
-        s.weight_unit !== currentUnit && kind === "weighted"
-          ? ` ${s.weight_unit}`
-          : "";
       const prefix = s.set_type === "warmup" ? "W " : "";
-      return `${prefix}${weight}${unit}×${String(s.reps ?? 0)}`;
+      return `${prefix}${setWeightText(s, currentUnit, kind, locale)}×${String(s.reps ?? 0)}`;
     })
     .join(" · ");
 }

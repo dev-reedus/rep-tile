@@ -43,7 +43,8 @@
       "title": "Workout summary",
       "stats_one": "{{duration}} · {{count}} set · {{volume}}",
       "stats_other": "{{duration}} · {{count}} sets · {{volume}}",
-      "muscles": "Muscles trained"
+      "muscles": "Muscles trained",
+      "secondary": "Also:"
     },
     "records_one": "{{count}} personal record",
     "records_other": "{{count}} personal records",

@@ -33,7 +33,7 @@ export function AppShell({
     <div className="flex h-dvh">
       <Nav placement="side" />
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <main className="flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
+        <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
           <div className="mx-auto max-w-2xl">{children}</div>
         </main>
         {bar}

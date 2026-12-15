@@ -48,7 +48,12 @@ export function Nav({ placement }: { placement: "bottom" | "side" }) {
               }
             >
               <Icon />
-              <span>{t(key)}</span>
+              {/* Large text: shorten with "…" inside the tab (the link's name stays whole). */}
+              <span
+                className={bottom ? "w-full truncate px-0.5 text-center" : ""}
+              >
+                {t(key)}
+              </span>
             </Link>
           </li>
         ))}
