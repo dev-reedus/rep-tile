@@ -47,18 +47,19 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
     });
   };
 
+  const date = historyDateLabel(
+    workout.started_at,
+    workout.timezone,
+    new Date(),
+    locale,
+    t,
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-bold">
-          {historyDateLabel(
-            workout.started_at,
-            workout.timezone,
-            new Date(),
-            locale,
-            t,
-          )}
-        </h1>
+        <h1 className="text-2xl font-bold">{workout.title ?? date}</h1>
+        {workout.title !== null && <p className="text-muted">{date}</p>}
         <p className="text-muted">
           {summary.setsDone === 0
             ? formatDuration(summary.durationMs, t)

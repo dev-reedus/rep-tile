@@ -7,7 +7,11 @@ import {
   addWorkoutExercise,
   testContext,
 } from "../../db/test/helpers.ts";
-import { deleteWorkout, updateWorkoutTimes } from "./actions.ts";
+import {
+  deleteWorkout,
+  updateWorkoutTimes,
+  updateWorkoutTitle,
+} from "./actions.ts";
 
 describe("updateWorkoutTimes", () => {
   it("moves start and end and recomputes local_date in the workout's timezone", async () => {
@@ -34,5 +38,16 @@ describe("deleteWorkout", () => {
     await deleteWorkout(ctx, w.id);
     expect(await getRow(ctx, "workouts", w.id)).toBeNull();
     expect(await getRow(ctx, "sets", set.id)).toBeNull();
+  });
+});
+
+describe("updateWorkoutTitle", () => {
+  it("trims; blank clears to null", async () => {
+    const ctx = await testContext();
+    const w = await addWorkout(ctx);
+    await updateWorkoutTitle(ctx, w.id, "  Push day ");
+    expect((await getRow(ctx, "workouts", w.id))?.title).toBe("Push day");
+    await updateWorkoutTitle(ctx, w.id, "   ");
+    expect((await getRow(ctx, "workouts", w.id))?.title).toBeNull();
   });
 });

@@ -192,4 +192,37 @@ describe("editing a past workout", () => {
     const card = await within(layer).findByRole("article", { name: BENCH });
     expect(card.textContent).toContain("Last: 90×5");
   });
+
+  it("the Title field saves trimmed; clearing it returns to exercise names", async () => {
+    const { ctx, w } = await setup();
+    const layer = await openEditor(ctx, w.id);
+    const field = within(layer).getByRole("textbox", {
+      name: en.history.edit.titleField,
+    });
+    expect(field).toHaveValue("");
+    await userEvent.type(field, "  Push  ");
+    await userEvent.tab();
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workouts", w.id))?.title).toBe("Push");
+    });
+    await doneEditing(layer);
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Push" }),
+    ).toBeTruthy();
+    await userEvent.click(
+      within(await summary()).getByRole("button", {
+        name: en.history.edit.edit,
+      }),
+    );
+    const again = await editor();
+    const field2 = within(again).getByRole("textbox", {
+      name: en.history.edit.titleField,
+    });
+    expect(field2).toHaveValue("Push");
+    await userEvent.clear(field2);
+    await userEvent.tab();
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workouts", w.id))?.title).toBeNull();
+    });
+  });
 });

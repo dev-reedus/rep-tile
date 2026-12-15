@@ -11,6 +11,19 @@ export function deleteWorkout(ctx: DbContext, id: string): Promise<void> {
   return softDeleteRow(ctx, "workouts", id);
 }
 
+/** Trimmed; blank clears the title. */
+export async function updateWorkoutTitle(
+  ctx: DbContext,
+  id: string,
+  title: string,
+): Promise<void> {
+  markPastHistoryChanged();
+  const trimmed = title.trim();
+  await updateRow(ctx, "workouts", id, {
+    title: trimmed === "" ? null : trimmed,
+  });
+}
+
 /** New start and end; local_date follows the start in the workout's timezone. */
 export function updateWorkoutTimes(
   ctx: DbContext,

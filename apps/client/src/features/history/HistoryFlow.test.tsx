@@ -14,6 +14,11 @@ import {
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
+import {
+  createRoutine,
+  deleteRoutine,
+  renameRoutine,
+} from "../routines/actions.ts";
 
 beforeAll(async () => {
   await initI18n("en");
@@ -37,13 +42,15 @@ async function workout(
   day: number,
   slugs: string[],
   weight = 100,
-  opts: { ended?: boolean } = {},
+  opts: { ended?: boolean; title?: string; routine_id?: string } = {},
 ) {
   const d = String(day).padStart(2, "0");
   const w = await addWorkout(ctx, {
     started_at: `2025-11-${d}T10:00:00.000Z`,
     ended_at: opts.ended === false ? null : `2025-11-${d}T11:00:00.000Z`,
     local_date: `2025-11-${d}`,
+    title: opts.title ?? null,
+    routine_id: opts.routine_id ?? null,
   });
   for (const [i, slug] of slugs.entries()) {
     const we = await addWorkoutExercise(ctx, w.id, id(slug), { position: i });
@@ -158,5 +165,54 @@ describe("history list", () => {
     expect(within(await list()).getByRole("link").textContent).toContain(
       en.history.emptyWorkout,
     );
+  });
+});
+
+describe("workout titles", () => {
+  it("a titled row leads with the title, exercises below; untitled unchanged", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 3, ["barbell-bench-press", "overhead-press"], 100, {
+      title: "Push",
+    });
+    await renderApp("/history", { ctx });
+    const [titled, plain] = within(await list()).getAllByRole("link");
+    const titledLines = [...(titled?.children ?? [])].map((c) => c.textContent);
+    expect(titledLines.slice(1, 3)).toEqual([
+      "Push",
+      "Barbell bench press, Overhead press",
+    ]);
+    const plainLines = [...(plain?.children ?? [])].map((c) => c.textContent);
+    expect(plainLines[1]).toBe("Barbell bench press");
+    expect(plainLines).toHaveLength(3);
+  });
+
+  it("the summary heading is the title, with the date below", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, ["barbell-bench-press"], 100, {
+      title: "Push",
+    });
+    await renderApp(`/history/${w.id}`, { ctx });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Push" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/1 November 2025|November 1, 2025|Nov/),
+    ).toBeTruthy();
+  });
+
+  it("renaming or deleting the routine leaves past titles alone", async () => {
+    const ctx = await seeded();
+    const r = await createRoutine(ctx, "Push");
+    const w = await workout(ctx, 1, ["barbell-bench-press"], 100, {
+      title: "Push",
+      routine_id: r.id,
+    });
+    await renameRoutine(ctx, r.id, "Push day");
+    await deleteRoutine(ctx, r.id);
+    await renderApp(`/history/${w.id}`, { ctx });
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Push" }),
+    ).toBeTruthy();
   });
 });

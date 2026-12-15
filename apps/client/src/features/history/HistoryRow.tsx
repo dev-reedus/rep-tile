@@ -22,7 +22,7 @@ export function HistoryRow({
   const lang = isLanguage(locale) ? locale : "en";
   const { workout, exercises, summary } = row;
   const names = exercises.map((e) => exerciseDisplayName(e, lang));
-  const title =
+  const exerciseLine =
     names.length === 0
       ? t("history.emptyWorkout")
       : names.slice(0, SHOWN).join(", ") +
@@ -57,7 +57,14 @@ export function HistoryRow({
           </span>
         )}
       </span>
-      <span className="font-semibold">{title}</span>
+      {workout.title === null ? (
+        <span className="font-semibold">{exerciseLine}</span>
+      ) : (
+        <>
+          <span className="font-semibold">{workout.title}</span>
+          <span className="text-sm text-muted">{exerciseLine}</span>
+        </>
+      )}
       <span className="text-sm text-muted">
         {summary.setsDone === 0
           ? formatDuration(summary.durationMs, t)

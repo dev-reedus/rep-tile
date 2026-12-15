@@ -9,8 +9,9 @@ import { useUndo } from "../workout/useUndo.tsx";
 import type { Queue } from "../workout/SetRow.tsx";
 import { markPastHistoryChanged } from "../workout/useWorkoutDetail.ts";
 import { WorkoutEditor } from "../workout/WorkoutEditor.tsx";
-import { updateWorkoutTimes } from "./actions.ts";
+import { updateWorkoutTimes, updateWorkoutTitle } from "./actions.ts";
 import { EditTimes } from "./EditTimes.tsx";
+import { TitleField } from "./TitleField.tsx";
 
 // Fills the content area (main is its positioning box) and scrolls on its
 // own, so the picker never depends on the page's scroll; the tab bar and
@@ -79,6 +80,12 @@ export function EditWorkoutLayer({
             {t("history.edit.done")}
           </button>
         </div>
+        <TitleField
+          initial={workout.title ?? ""}
+          onSave={(title) => {
+            queue((ctx) => updateWorkoutTitle(ctx, workout.id, title));
+          }}
+        />
         <EditTimes
           workout={workout}
           activeStartedAt={active.data?.started_at ?? null}
