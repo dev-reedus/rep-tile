@@ -60,7 +60,11 @@
       "title": "Workout not found",
       "body": "It may have been deleted.",
       "link": "Go to History"
-    }
+    },
+    "listLabel": "Past workouts",
+    "more": "+{{count}}",
+    "emptyWorkout": "Empty workout",
+    "showMore": "Show more"
   },
   "exercises": {
     "title": "Exercises"

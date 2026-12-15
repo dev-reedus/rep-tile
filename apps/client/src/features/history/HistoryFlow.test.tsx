@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { DbContext } from "../../db/context.ts";
+import { seedExercises } from "../../db/seed.ts";
+import {
+  addSet,
+  addWorkout,
+  addWorkoutExercise,
+  testContext,
+} from "../../db/test/helpers.ts";
+import en from "../../i18n/en.json";
+import { initI18n } from "../../i18n/i18n.ts";
+import { renderApp } from "../../test/renderApp.tsx";
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const id = (slug: string) =>
+  SEED_EXERCISES.find((e) => e.slug === slug)?.id ?? "";
+
+async function seeded(): Promise<DbContext> {
+  const ctx = await testContext();
+  await seedExercises(ctx, SEED_EXERCISES);
+  return ctx;
+}
+
+/** A finished workout on 2025-11-<day> with one 5-rep set per exercise at `weight`. */
+async function workout(
+  ctx: DbContext,
+  day: number,
+  slugs: string[],
+  weight = 100,
+  opts: { ended?: boolean } = {},
+) {
+  const d = String(day).padStart(2, "0");
+  const w = await addWorkout(ctx, {
+    started_at: `2025-11-${d}T10:00:00.000Z`,
+    ended_at: opts.ended === false ? null : `2025-11-${d}T11:00:00.000Z`,
+    local_date: `2025-11-${d}`,
+  });
+  for (const [i, slug] of slugs.entries()) {
+    const we = await addWorkoutExercise(ctx, w.id, id(slug), { position: i });
+    await addSet(ctx, we.id, { weight_value: weight, reps: 5 });
+  }
+  return w;
+}
+
+const list = () => screen.findByRole("list", { name: en.history.listLabel });
+
+describe("history list", () => {
+  it("lists finished workouts newest first with their stats", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 3, ["barbell-back-squat"]);
+    await workout(
+      ctx,
+      5,
+      [
+        "barbell-bench-press",
+        "barbell-deadlift",
+        "romanian-deadlift",
+        "barbell-back-squat",
+      ],
+      105,
+    );
+    await renderApp("/history", { ctx });
+    const links = within(await list()).getAllByRole("link");
+    expect(links).toHaveLength(3);
+    const newest = links[0];
+    if (newest === undefined) throw new Error("no rows");
+    expect(newest.textContent).toContain(
+      "Barbell bench press, Deadlift, Romanian deadlift +1",
+    );
+    expect(newest.textContent).toContain("1 h 00 min · 4 sets · 2,100 kg");
+    // Bench 105 beats 100; squat 105 beats 100.
+    expect(within(newest).getByLabelText("2 personal records")).toBeTruthy();
+    expect(links[2]?.textContent).toContain("Barbell bench press");
+    expect(links[2]?.textContent).not.toContain("★");
+  });
+
+  it("the in-progress workout is not listed", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 2, ["barbell-deadlift"], 100, { ended: false });
+    await renderApp("/history", { ctx });
+    expect(within(await list()).getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("opens a workout's summary", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, ["barbell-bench-press"]);
+    const { router } = await renderApp("/history", { ctx });
+    await userEvent.click(
+      within(await list()).getAllByRole("link")[0] as HTMLElement,
+    );
+    expect(
+      await screen.findByRole("region", { name: en.history.summary.title }),
+    ).toBeTruthy();
+    expect(router.state.location.pathname).toBe(`/history/${w.id}`);
+    const nav = screen.getByRole("navigation", { name: en.nav.label });
+    expect(
+      within(nav)
+        .getByRole("link", { name: en.nav.history })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+  });
+
+  it("shows more after 30", async () => {
+    const ctx = await seeded();
+    for (let day = 1; day <= 31; day++)
+      await workout(ctx, day > 28 ? day - 28 : day, ["barbell-bench-press"]);
+    await renderApp("/history", { ctx });
+    expect(within(await list()).getAllByRole("link")).toHaveLength(30);
+    await userEvent.click(
+      screen.getByRole("button", { name: en.history.showMore }),
+    );
+    expect(await within(await list()).findAllByRole("link")).toHaveLength(31);
+    expect(
+      screen.queryByRole("button", { name: en.history.showMore }),
+    ).toBeNull();
+  });
+
+  it("empty state with no finished workouts", async () => {
+    await renderApp("/history", { ctx: await seeded() });
+    expect(await screen.findByText(en.history.empty.title)).toBeTruthy();
+  });
+
+  it("an empty workout is titled Empty workout", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, []);
+    await renderApp("/history", { ctx });
+    expect(within(await list()).getByRole("link").textContent).toContain(
+      en.history.emptyWorkout,
+    );
+  });
+});

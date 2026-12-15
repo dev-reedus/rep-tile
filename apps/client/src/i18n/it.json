@@ -60,7 +60,11 @@
       "title": "Allenamento non trovato",
       "body": "Potrebbe essere stato eliminato.",
       "link": "Vai allo storico"
-    }
+    },
+    "listLabel": "Allenamenti passati",
+    "more": "+{{count}}",
+    "emptyWorkout": "Allenamento vuoto",
+    "showMore": "Mostra altri"
   },
   "exercises": {
     "title": "Esercizi"
