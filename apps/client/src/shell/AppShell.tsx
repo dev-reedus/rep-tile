@@ -11,17 +11,23 @@ export function AppShell({
   children,
   surface,
   bar,
+  overlay,
 }: {
   children: ReactNode;
   surface?: ReactNode;
   bar?: ReactNode;
+  /** Pinned to the bottom of the content area (the page undo message). */
+  overlay?: ReactNode;
 }) {
   const mode = useLayoutMode();
   if (mode === "phone") {
     return (
       <div className="flex h-dvh flex-col">
         <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
-          {children}
+          <div className="flex min-h-full flex-col">
+            <div className="flex-1">{children}</div>
+            {overlay}
+          </div>
         </main>
         {bar}
         <Nav placement="bottom" />
@@ -34,7 +40,10 @@ export function AppShell({
       <Nav placement="side" />
       <div className="relative flex min-w-0 flex-1 flex-col">
         <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
-          <div className="mx-auto max-w-2xl">{children}</div>
+          <div className="flex min-h-full flex-col">
+            <div className="mx-auto w-full max-w-2xl flex-1">{children}</div>
+            {overlay}
+          </div>
         </main>
         {bar}
         {mode === "tablet" && surface}

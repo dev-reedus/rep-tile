@@ -70,7 +70,9 @@ export function EditWorkoutLayer({
             tabIndex={-1}
             className="min-w-0 flex-1 truncate text-lg font-semibold outline-none"
           >
-            {t("history.edit.title")}
+            {workout.title === null
+              ? t("history.edit.title")
+              : t("history.edit.titleNamed", { name: workout.title })}
           </h2>
           <button
             type="button"

@@ -152,3 +152,21 @@ test("a horizontal swipe on the calendar changes the month", async ({
   await touch("touchEnd", box.x + 260);
   await expect(grid).toHaveAccessibleName("November 2026");
 });
+
+test("the page undo message sits at the bottom of the content area", async ({
+  page,
+}) => {
+  // Taller than the page's content, so the message can't ride on it.
+  const width = page.viewportSize()?.width ?? 400;
+  await page.setViewportSize({ width, height: 2000 });
+  await addPushPullLegs(page);
+  const toast = page.getByRole("status", { name: en.log.undoRegionPage });
+  await expect(toast).toContainText("3 routines added");
+  const main = await page.locator("main").boundingBox();
+  const box = await toast.boundingBox();
+  if (main === null || box === null) throw new Error("no boxes");
+  // The message keeps its own 8 px bottom margin.
+  expect(Math.abs(main.y + main.height - (box.y + box.height))).toBeLessThan(
+    12,
+  );
+});

@@ -82,7 +82,8 @@
         "afterActive": "It must start before your current workout.",
         "invalid": "Enter a date and time."
       },
-      "titleField": "Title"
+      "titleField": "Title",
+      "titleNamed": "Edit {{name}}"
     },
     "actions": "Workout actions",
     "delete": {
@@ -134,6 +135,7 @@
       "pick": "Pick a workout",
       "none": "No workouts yet.",
       "sets": "{{count}} × {{reps}} @ {{weight}}",
+      "emptySet": "1 empty set",
       "setCount_one": "{{count}} set",
       "setCount_other": "{{count}} sets"
     }
@@ -259,7 +261,8 @@
       "end": "{{name}} dropped at position {{pos}} of {{total}}.",
       "cancel": "Reordering cancelled."
     },
-    "undoRegion": "Undo messages"
+    "undoRegion": "Undo messages",
+    "undoRegionPage": "Page undo messages"
   },
   "rest": {
     "title": "Rest",

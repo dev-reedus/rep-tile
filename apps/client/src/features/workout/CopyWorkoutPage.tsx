@@ -31,6 +31,7 @@ export function setsSummary(
   locale: string,
   t: TFunction,
 ): string {
+  if (sets.length === 0) return t("workout.copy.emptySet");
   const working = sets.filter((s) => s.set_type !== "warmup");
   const [first] = working;
   const same =

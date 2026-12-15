@@ -6,6 +6,7 @@ import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { deviceTimeZone, startFromRoutine } from "../workout/startWorkout.ts";
 import { useWorkoutNav } from "../workout/WorkoutNav.tsx";
+import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
 import { usePageUndo } from "../../shell/PageUndo.tsx";
 import { deleteRoutine } from "./actions.ts";
 import { NewRoutineSheet } from "./NewRoutineSheet.tsx";
@@ -19,6 +20,8 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
   const action = useDbAction();
   const nav = useWorkoutNav();
   const offerUndo = usePageUndo();
+  // Undo goes through the queue: it must not be dropped while Start runs.
+  const queue = useQueuedWrite();
   const [sheet, setSheet] = useState(false);
   const headingId = useId();
   const openSheet = () => {
@@ -97,7 +100,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
           }}
           onAdded={(made) => {
             offerUndo(t("routines.added", { count: made.length }), () => {
-              action.run(async (ctx) => {
+              queue(async (ctx) => {
                 for (const r of made) await deleteRoutine(ctx, r.id);
               });
             });

@@ -225,4 +225,13 @@ describe("editing a past workout", () => {
       expect((await getRow(ctx, "workouts", w.id))?.title).toBeNull();
     });
   });
+
+  it("the edit heading names a titled workout", async () => {
+    const { ctx, w } = await setup();
+    await updateRow(ctx, "workouts", w.id, { title: "Push" });
+    const layer = await openEditor(ctx, w.id);
+    expect(
+      within(layer).getByRole("heading", { level: 2, name: "Edit Push" }),
+    ).toBeTruthy();
+  });
 });

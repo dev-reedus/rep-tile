@@ -28,4 +28,9 @@ describe("translations", () => {
     // "Panca piana rimosso" is wrong; exercise names are of either gender.
     expect(itFlat["routines.editor.removed"]).toBe("Rimosso: {{name}}");
   });
+  it("Italian drop announcement doesn't gender the exercise name", () => {
+    expect(itFlat["log.dnd.end"]).toBe(
+      "Rilasciato: {{name}}, posizione {{pos}} di {{total}}.",
+    );
+  });
 });

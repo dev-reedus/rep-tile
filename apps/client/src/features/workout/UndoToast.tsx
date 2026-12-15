@@ -6,11 +6,14 @@ import { useTranslation } from "react-i18next";
  */
 export function UndoToast({
   offer,
+  label,
   onUndo,
   onPause,
   onResume,
 }: {
   offer: { key: number; message: string } | null;
+  /** The live region's name; defaults to "Undo messages". */
+  label?: string;
   onUndo: () => void;
   onPause: () => void;
   onResume: () => void;
@@ -19,7 +22,7 @@ export function UndoToast({
   return (
     <div
       role="status"
-      aria-label={t("log.undoRegion")}
+      aria-label={label ?? t("log.undoRegion")}
       className="pointer-events-none"
     >
       {offer !== null && (

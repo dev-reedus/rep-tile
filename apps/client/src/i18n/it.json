@@ -82,7 +82,8 @@
         "afterActive": "Deve iniziare prima dell'allenamento in corso.",
         "invalid": "Inserisci data e ora."
       },
-      "titleField": "Titolo"
+      "titleField": "Titolo",
+      "titleNamed": "Modifica {{name}}"
     },
     "actions": "Azioni allenamento",
     "delete": {
@@ -134,6 +135,7 @@
       "pick": "Scegli un allenamento",
       "none": "Ancora nessun allenamento.",
       "sets": "{{count}} × {{reps}} @ {{weight}}",
+      "emptySet": "1 serie vuota",
       "setCount_one": "{{count}} serie",
       "setCount_other": "{{count}} serie"
     }
@@ -256,10 +258,11 @@
       "instructions": "Per riordinare, premi spazio o invio per prendere l'esercizio, usa le frecce per spostarlo, poi premi di nuovo spazio o invio per lasciarlo, oppure esc per annullare.",
       "start": "Hai preso {{name}}.",
       "over": "{{name}} è in posizione {{pos}} di {{total}}.",
-      "end": "{{name}} lasciato in posizione {{pos}} di {{total}}.",
+      "end": "Rilasciato: {{name}}, posizione {{pos}} di {{total}}.",
       "cancel": "Riordino annullato."
     },
-    "undoRegion": "Messaggi di annullamento"
+    "undoRegion": "Messaggi di annullamento",
+    "undoRegionPage": "Messaggi di annullamento della pagina"
   },
   "rest": {
     "title": "Recupero",

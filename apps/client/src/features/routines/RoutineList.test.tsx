@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { SEED_EXERCISES } from "@reptile/exercise-data";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
@@ -111,6 +111,38 @@ describe("Workout tab routines", () => {
       expect(within(region).queryAllByRole("link")).toHaveLength(0);
     });
     expect(await listRows(ctx, "routines")).toHaveLength(0);
+  });
+
+  it("the page undo region has its own name", async () => {
+    await renderApp("/workout", { ctx: await seeded() });
+    await routinesRegion();
+    expect(
+      screen.getByRole("status", { name: en.log.undoRegionPage }),
+    ).toBeEmptyDOMElement();
+    expect(en.log.undoRegionPage).not.toBe(en.log.undoRegion);
+  });
+
+  it("Undo still works while another action is running", async () => {
+    const ctx = await seeded();
+    await renderApp("/workout", { ctx });
+    await userEvent.click(
+      within(await routinesRegion()).getByRole("button", {
+        name: en.routines.new,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^Push \/ Pull \/ Legs/ }),
+    );
+    const region = await routinesRegion();
+    const start = await within(region).findByRole("button", {
+      name: "Start Legs",
+    });
+    // Start is still saving when Undo is tapped.
+    fireEvent.click(start);
+    fireEvent.click(screen.getByRole("button", { name: /undo/i }));
+    await waitFor(async () => {
+      expect(await listRows(ctx, "routines")).toHaveLength(0);
+    });
   });
 
   it("Blank asks for a name, then opens the editor", async () => {

@@ -321,7 +321,7 @@ export function RoutineEditorPage() {
               () => {
                 void navigate({ to: "/workout" });
                 offerUndo(t("routines.deleted", { name: routine.name }), () => {
-                  action.run((ctx) => restoreRoutine(ctx, routine.id));
+                  queue((ctx) => restoreRoutine(ctx, routine.id));
                 });
               },
             );

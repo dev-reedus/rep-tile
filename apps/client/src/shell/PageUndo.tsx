@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useUndo } from "../features/workout/useUndo.tsx";
 
 type Offer = (message: string, undo: () => void) => void;
@@ -14,7 +15,8 @@ const PageUndoContext = createContext<{ offer: Offer; toast: ReactNode }>({
  * routine editor.
  */
 export function PageUndoProvider({ children }: { children: ReactNode }) {
-  const undo = useUndo();
+  const { t } = useTranslation();
+  const undo = useUndo(t("log.undoRegionPage"));
   return (
     <PageUndoContext.Provider value={undo}>{children}</PageUndoContext.Provider>
   );

@@ -16,7 +16,7 @@ type Offer = { key: number; message: string; undo: () => void };
  * The countdown pauses while Undo has keyboard focus or the pointer is on
  * the message (WCAG 2.2.1).
  */
-export function useUndo(): {
+export function useUndo(label?: string): {
   offer: (message: string, undo: () => void) => void;
   toast: ReactNode;
 } {
@@ -65,6 +65,7 @@ export function useUndo(): {
   const toast = (
     <UndoToast
       offer={current}
+      label={label}
       onPause={pause}
       onResume={resume}
       onUndo={() => {

@@ -10,9 +10,8 @@ function Layout() {
   useAppearanceSync();
   const { surface, bar } = useWorkoutLayer();
   return (
-    <AppShell surface={surface} bar={bar}>
+    <AppShell surface={surface} bar={bar} overlay={<PageUndoToast />}>
       <Outlet />
-      <PageUndoToast />
     </AppShell>
   );
 }

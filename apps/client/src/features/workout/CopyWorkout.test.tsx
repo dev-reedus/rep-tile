@@ -2,6 +2,7 @@
 import { SEED_EXERCISES } from "@reptile/exercise-data";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout, getWorkoutDetail } from "../../db/queries.ts";
@@ -16,6 +17,7 @@ import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { createRoutine, deleteRoutine } from "../routines/actions.ts";
+import { setsSummary } from "./CopyWorkoutPage.tsx";
 import { startEmptyWorkout } from "./startWorkout.ts";
 
 beforeAll(async () => {
@@ -165,6 +167,28 @@ describe("copy a past workout", () => {
       screen.queryByRole("button", { name: en.workout.copy.start }),
     ).toBeNull();
     expect(screen.getByText(en.routines.inProgress)).toBeInTheDocument();
+  });
+});
+
+describe("copy preview lines", () => {
+  it("an exercise with no done sets says it brings one empty set", () => {
+    expect(setsSummary([], "weighted", "en", i18next.t)).toBe("1 empty set");
+  });
+
+  it("Start a copy never shows while a workout runs, even while loading", async () => {
+    const ctx = await seeded();
+    await done(ctx, "2026-12-08", { title: "Push" });
+    await startEmptyWorkout(ctx, new Date(), "UTC");
+    let seen = false;
+    const observer = new MutationObserver(() => {
+      if (screen.queryByRole("button", { name: en.workout.copy.start }))
+        seen = true;
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    await renderApp("/workout/copy", { ctx });
+    await screen.findByText(en.routines.inProgress);
+    observer.disconnect();
+    expect(seen).toBe(false);
   });
 });
 
