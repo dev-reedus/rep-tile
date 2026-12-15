@@ -4,8 +4,14 @@ import type { DbContext } from "../db/context.ts";
 import { DbProvider } from "../db/react/DbProvider.tsx";
 import { testContext } from "../db/test/helpers.ts";
 import en from "../i18n/en.json";
+import type { Haptics } from "../platform/haptics.ts";
 import type { KeepAwake } from "../platform/keepAwake.ts";
-import { PlatformProvider } from "../platform/PlatformContext.tsx";
+import type { Notifications } from "../platform/notifications.ts";
+import {
+  PlatformProvider,
+  silentPlatform,
+} from "../platform/PlatformContext.tsx";
+import type { Sound } from "../platform/sound.ts";
 import { createAppRouter } from "../router.tsx";
 import { stubViewport } from "./viewport.ts";
 
@@ -16,6 +22,9 @@ export async function renderApp(
     width?: number;
     ctx?: DbContext;
     keepAwake?: KeepAwake;
+    notifications?: Notifications;
+    haptics?: Haptics;
+    sound?: Sound;
     reducedMotion?: boolean;
   } = {},
 ) {
@@ -33,7 +42,14 @@ export async function renderApp(
     allowSleep: () => Promise.resolve(),
   };
   render(
-    <PlatformProvider value={{ keepAwake }}>
+    <PlatformProvider
+      value={{
+        keepAwake,
+        notifications: opts.notifications ?? silentPlatform.notifications,
+        haptics: opts.haptics ?? silentPlatform.haptics,
+        sound: opts.sound ?? silentPlatform.sound,
+      }}
+    >
       <DbProvider ctx={ctx}>
         <RouterProvider router={router} />
       </DbProvider>

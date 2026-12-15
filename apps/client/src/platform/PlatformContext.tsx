@@ -1,12 +1,25 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { createHaptics, type Haptics } from "./haptics.ts";
 import type { KeepAwake } from "./keepAwake.ts";
+import { createNotifications, type Notifications } from "./notifications.ts";
+import { createSound, type Sound } from "./sound.ts";
 
-export type Platform = { keepAwake: KeepAwake };
+export type Platform = {
+  keepAwake: KeepAwake;
+  notifications: Notifications;
+  haptics: Haptics;
+  sound: Sound;
+};
 
 const noop = () => Promise.resolve();
-const PlatformContext = createContext<Platform>({
+/** Silent defaults: nothing native, no vibration, no sound. */
+export const silentPlatform: Platform = {
   keepAwake: { keepAwake: noop, allowSleep: noop },
-});
+  notifications: createNotifications({ native: false, android: false }),
+  haptics: createHaptics({ native: false }),
+  sound: createSound(undefined),
+};
+const PlatformContext = createContext<Platform>(silentPlatform);
 
 export function PlatformProvider({
   value,

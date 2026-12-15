@@ -1,6 +1,11 @@
 import { Capacitor } from "@capacitor/core";
 import { KeepAwake as KeepAwakePlugin } from "@capacitor-community/keep-awake";
+import { Haptics as HapticsPlugin } from "@capacitor/haptics";
+import { LocalNotifications } from "@capacitor/local-notifications";
+import { createHaptics } from "./haptics.ts";
 import { createKeepAwake } from "./keepAwake.ts";
+import { createNotifications } from "./notifications.ts";
+import { createSound } from "./sound.ts";
 import type { Platform } from "./PlatformContext.tsx";
 
 export function defaultPlatform(): Platform {
@@ -12,5 +17,20 @@ export function defaultPlatform(): Platform {
       ...("wakeLock" in navigator ? { wakeLock: navigator.wakeLock } : {}),
       doc: document,
     }),
+    notifications: createNotifications({
+      native,
+      android: Capacitor.getPlatform() === "android",
+      plugin: LocalNotifications,
+    }),
+    haptics: createHaptics({
+      native,
+      plugin: HapticsPlugin,
+      ...("vibrate" in navigator
+        ? { vibrate: (p: number | number[]) => navigator.vibrate(p) }
+        : {}),
+    }),
+    sound: createSound(
+      "AudioContext" in window ? window.AudioContext : undefined,
+    ),
   };
 }
