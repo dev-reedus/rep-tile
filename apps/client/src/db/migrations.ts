@@ -1,12 +1,14 @@
 import { NewerSchemaError } from "./errors.ts";
 import type { SqlDriver } from "./driver.ts";
 import { SCHEMA_V1 } from "./schema-v1.ts";
+import { SCHEMA_V2 } from "./schema-v2.ts";
 
 export type Migration = { version: number; statements: readonly string[] };
 
 /** Append-only. Never edit a migration that has shipped. */
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, statements: SCHEMA_V1 },
+  { version: 2, statements: SCHEMA_V2 },
 ];
 
 async function currentVersion(db: SqlDriver): Promise<number> {

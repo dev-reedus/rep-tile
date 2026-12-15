@@ -20,9 +20,9 @@ const version = async (db: SqlDriver) =>
 const V1 = MIGRATIONS[0] as Migration;
 
 describe("migrate", () => {
-  test("a fresh database reaches version 1 with all tables", async () => {
+  test("a fresh database reaches the latest version with all tables", async () => {
     const db = fresh();
-    expect(await migrate(db)).toBe(1);
+    expect(await migrate(db)).toBe(2);
     expect(await tables(db)).toEqual([
       "device",
       "exercises",
@@ -40,8 +40,26 @@ describe("migrate", () => {
   test("running again is a no-op", async () => {
     const db = fresh();
     await migrate(db);
-    expect(await migrate(db)).toBe(1);
-    expect(await version(db)).toBe(1);
+    expect(await migrate(db)).toBe(2);
+    expect(await version(db)).toBe(2);
+  });
+
+  test("v2 adds an empty workout title to existing workouts", async () => {
+    const db = fresh();
+    await migrate(db, [V1]);
+    await db.run(
+      `INSERT INTO workouts (id, created_at, updated_at, deleted_at, user_id, started_at,
+         ended_at, local_date, timezone, routine_id, notes)
+       VALUES ('w1', 't', 't', NULL, NULL, 't', 't', '2026-12-15', 'Europe/Rome', NULL, NULL)`,
+    );
+    expect(await migrate(db)).toBe(2);
+    expect(await db.all("SELECT id, title FROM workouts")).toEqual([
+      { id: "w1", title: null },
+    ]);
+    await db.run("UPDATE workouts SET title = 'Push' WHERE id = 'w1'");
+    expect(await db.all("SELECT title FROM workouts")).toEqual([
+      { title: "Push" },
+    ]);
   });
 
   test("upgrading keeps existing data", async () => {
@@ -85,8 +103,8 @@ describe("migrate", () => {
 
   test("concurrent migrate calls on one connection both succeed", async () => {
     const db = fresh();
-    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([1, 1]);
-    expect(await version(db)).toBe(1);
+    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([2, 2]);
+    expect(await version(db)).toBe(2);
   });
 
   test("a database newer than the known migrations is refused", async () => {

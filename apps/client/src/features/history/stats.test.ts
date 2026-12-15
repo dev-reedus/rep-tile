@@ -51,6 +51,7 @@ function workout(start: string, end: string | null): Workout {
     timezone: "UTC",
     routine_id: null,
     notes: null,
+    title: null,
   };
 }
 

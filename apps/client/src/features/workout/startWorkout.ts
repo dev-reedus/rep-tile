@@ -30,6 +30,7 @@ export function startEmptyWorkout(
       timezone: timeZone,
       routine_id: null,
       notes: null,
+      title: null,
     });
   });
 }

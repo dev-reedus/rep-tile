@@ -112,6 +112,8 @@ export const WorkoutSchema = SyncColumns.extend({
   timezone: z.string().min(1),
   routine_id: z.uuid().nullable(),
   notes: z.string().nullable(),
+  /** The workout's own title (v2); null = untitled. */
+  title: z.string().min(1).nullable(),
 });
 export type Workout = z.infer<typeof WorkoutSchema>;
 

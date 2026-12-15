@@ -40,6 +40,7 @@ const validWorkout = {
   timezone: "Europe/Rome",
   routine_id: null,
   notes: null,
+  title: null,
 };
 
 const validExercise = {
@@ -93,6 +94,18 @@ describe("WorkoutSchema", () => {
     expect(
       WorkoutSchema.safeParse({ ...validWorkout, local_date: "2026-13-01" })
         .success,
+    ).toBe(false);
+  });
+
+  test("accepts a title or none, rejects an empty one", () => {
+    expect(
+      WorkoutSchema.safeParse({ ...validWorkout, title: "Push" }).success,
+    ).toBe(true);
+    expect(
+      WorkoutSchema.safeParse({ ...validWorkout, title: null }).success,
+    ).toBe(true);
+    expect(
+      WorkoutSchema.safeParse({ ...validWorkout, title: "" }).success,
     ).toBe(false);
   });
 

@@ -60,6 +60,7 @@ export function addWorkout(
     timezone: "Europe/Rome",
     routine_id: null,
     notes: null,
+    title: null,
     ...patch,
   });
 }
