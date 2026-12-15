@@ -150,7 +150,7 @@ export function MonthCalendar({
 
   return (
     <div
-      className="flex flex-col gap-2"
+      className="@container flex flex-col gap-2"
       onPointerDown={(e) => {
         swipeX.current = e.clientX;
       }}
@@ -162,7 +162,7 @@ export function MonthCalendar({
         if (Math.abs(dx) > SWIPE_PX) goMonth(dx > 0 ? -1 : 1);
       }}
     >
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-1">
         <button
           type="button"
           aria-label={t("calendar.prev")}
@@ -178,7 +178,7 @@ export function MonthCalendar({
           type="button"
           aria-label={`${title}, ${t("calendar.pickMonth")}`}
           aria-haspopup="dialog"
-          className="min-h-11 flex-1 rounded-lg font-semibold capitalize"
+          className="order-first min-h-11 basis-full rounded-lg font-semibold capitalize @[16rem]:order-none @[16rem]:flex-1 @[16rem]:basis-0"
           onClick={() => {
             setPicking(true);
           }}

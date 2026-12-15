@@ -55,7 +55,11 @@ function Counter({
   onChange: (value: number) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-1">
+    <div
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap items-center gap-1"
+    >
       <span className="text-sm text-muted" aria-hidden="true">
         {label}
       </span>
@@ -157,7 +161,7 @@ export function RoutineEditorPage() {
             <span aria-hidden="true">✕</span>
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-9">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Counter
             label={t("routines.editor.sets")}
             value={item.row.target_sets}
