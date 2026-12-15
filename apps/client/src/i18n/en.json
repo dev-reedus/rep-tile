@@ -24,5 +24,17 @@
   },
   "gecko": {
     "label": "RepTile gecko"
+  },
+  "history": {
+    "empty": {
+      "title": "No workouts yet",
+      "body": "Your finished workouts will show up here."
+    }
+  },
+  "exercises": {
+    "empty": {
+      "title": "Exercise library",
+      "body": "The exercise library is coming soon."
+    }
   }
 }

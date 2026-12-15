@@ -24,5 +24,17 @@
   },
   "gecko": {
     "label": "Geco di RepTile"
+  },
+  "history": {
+    "empty": {
+      "title": "Ancora nessun allenamento",
+      "body": "I tuoi allenamenti finiti compariranno qui."
+    }
+  },
+  "exercises": {
+    "empty": {
+      "title": "Libreria esercizi",
+      "body": "La libreria degli esercizi arriverà presto."
+    }
   }
 }
