@@ -1,0 +1,16 @@
+{
+  "app": { "name": "RepTile" },
+  "nav": {
+    "label": "Principale",
+    "workout": "Allenamento",
+    "history": "Storico",
+    "exercises": "Esercizi",
+    "settings": "Impostazioni"
+  },
+  "common": {
+    "loading": "Caricamento…",
+    "retry": "Riprova",
+    "cancel": "Annulla",
+    "confirm": "Conferma"
+  }
+}

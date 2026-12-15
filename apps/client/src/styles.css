@@ -1,5 +1,38 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Placeholder values; the visual pass replaces them here. */
+.dark {
+  --rt-bg: #0e1110;
+  --rt-surface: #181d1b;
+  --rt-text: #eef2ef;
+  --rt-muted: #9aa5a0;
+  --rt-accent: #7bd88f;
+  --rt-danger: #ff6b6b;
+  --rt-border: #2a312e;
+}
+
+.light {
+  --rt-bg: #f7f8f7;
+  --rt-surface: #ffffff;
+  --rt-text: #141816;
+  --rt-muted: #5b6661;
+  --rt-accent: #1f8a3b;
+  --rt-danger: #c62828;
+  --rt-border: #d9dfdc;
+}
+
+@theme inline {
+  --color-bg: var(--rt-bg);
+  --color-surface: var(--rt-surface);
+  --color-text: var(--rt-text);
+  --color-muted: var(--rt-muted);
+  --color-accent: var(--rt-accent);
+  --color-danger: var(--rt-danger);
+  --color-border: var(--rt-border);
+}
+
 html {
   font-family:
     system-ui,
@@ -7,4 +40,15 @@ html {
     "Segoe UI",
     Roboto,
     sans-serif;
+  background: var(--rt-bg);
+  color: var(--rt-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

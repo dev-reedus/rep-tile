@@ -3,3 +3,4 @@ packages:
   - "packages/*"
 minimumReleaseAgeExclude:
   - "@types/react@19.3.4"
+  - i18next@27.2.13

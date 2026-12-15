@@ -4,6 +4,7 @@
     // Shipped code runs in browsers and WebViews: no Node globals.
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
+    "resolveJsonModule": true,
     "types": []
   },
   "include": ["src"],
