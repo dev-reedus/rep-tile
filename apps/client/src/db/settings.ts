@@ -18,6 +18,8 @@ export const SETTING_IDS = {
   e1rm_formula: "01a277b5-1293-752f-bd46-63f079959f62",
   keep_awake: "01a277b5-1293-752f-bd46-63f079959f63",
   last_backup_at: "01a277b5-1293-752f-bd46-63f079959f64",
+  rest_vibration: "01a277b5-1293-752f-bd46-63f079959f65",
+  rest_sound: "01a277b5-1293-752f-bd46-63f079959f66",
 } as const;
 
 export type SettingKey = keyof typeof SETTING_IDS;
