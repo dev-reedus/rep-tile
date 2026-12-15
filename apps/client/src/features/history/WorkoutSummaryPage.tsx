@@ -5,6 +5,9 @@ import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { Menu } from "../../components/Popup.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
+import { deviceTimeZone, startFromWorkout } from "../workout/startWorkout.ts";
+import { useActiveWorkout } from "../workout/useActiveWorkout.ts";
+import { useWorkoutNav } from "../workout/WorkoutNav.tsx";
 import { deleteWorkout } from "./actions.ts";
 import { EditWorkoutLayer } from "./EditWorkoutLayer.tsx";
 import { historyDateLabel } from "./format.ts";
@@ -21,6 +24,8 @@ export function WorkoutSummaryPage() {
   const editRef = useRef<HTMLButtonElement>(null);
   const action = useDbAction();
   const navigate = useNavigate();
+  const active = useActiveWorkout();
+  const nav = useWorkoutNav();
 
   if (data === undefined) return null;
   if (data === null) {
@@ -79,6 +84,27 @@ export function WorkoutSummaryPage() {
             </button>
           </header>
           <SummaryView data={data} />
+          {!active.loading && (active.data ?? null) === null && (
+            <button
+              type="button"
+              disabled={action.pending}
+              className="mt-2 min-h-11 rounded-xl border border-border px-5 font-medium text-accent disabled:opacity-50"
+              onClick={() => {
+                action.run(
+                  (ctx) =>
+                    startFromWorkout(
+                      ctx,
+                      data.workout.id,
+                      new Date(),
+                      deviceTimeZone(),
+                    ),
+                  nav.open,
+                );
+              }}
+            >
+              {t("history.repeat")}
+            </button>
+          )}
         </div>
       )}
       {menu && (
