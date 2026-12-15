@@ -60,5 +60,15 @@
         "body": "Esercizi e serie arrivano nel prossimo aggiornamento."
       }
     }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "language": "Lingua",
+    "theme": "Tema",
+    "themes": {
+      "dark": "Scuro",
+      "light": "Chiaro",
+      "system": "Come il dispositivo"
+    }
   }
 }

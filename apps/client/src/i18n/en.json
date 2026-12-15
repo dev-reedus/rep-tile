@@ -60,5 +60,15 @@
         "body": "Exercises and sets arrive in the next update."
       }
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "themes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Same as device"
+    }
   }
 }
