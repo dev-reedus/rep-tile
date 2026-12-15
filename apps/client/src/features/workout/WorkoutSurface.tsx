@@ -2,7 +2,13 @@ import type { Workout } from "@reptile/shared";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
-import { useDbAction } from "../../db/react/hooks.ts";
+import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
+import { usePlatform } from "../../platform/PlatformContext.tsx";
+import { RestBar } from "../rest/RestBar.tsx";
+import { useRest } from "../rest/RestProvider.tsx";
+import { getRestFeedback } from "../rest/restStore.ts";
+import { restDurationFor } from "../rest/restTimer.ts";
+import type { SetDoneEvent } from "./ExerciseCard.tsx";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
 import { countNotDone, finishRemovingNotDone } from "./actions.ts";
 import { useUndo } from "./useUndo.tsx";
@@ -37,6 +43,25 @@ export function WorkoutSurface({
   // One queue for every edit on this screen, so they land in order.
   const queue = useQueuedWrite();
   const undo = useUndo();
+  const rest = useRest();
+  const { haptics } = usePlatform();
+  const feedback = useDbQuery((ctx) => getRestFeedback(ctx), []);
+  const onSetDone = (e: SetDoneEvent) => {
+    if (!e.done) {
+      rest.cancelFor(e.setId);
+      return;
+    }
+    if (feedback.data?.vibration !== false) void haptics.tap();
+    const durationSec = restDurationFor(e.setType, e.exercise.default_rest_sec);
+    if (durationSec === null) return;
+    rest.start({
+      workoutId: workout.id,
+      setId: e.setId,
+      exerciseName: e.exerciseName,
+      durationSec,
+      remember: true,
+    });
+  };
 
   return (
     <section
@@ -70,8 +95,14 @@ export function WorkoutSurface({
         />
       </header>
       <div className="flex-1 overflow-y-auto p-1.5">
-        <WorkoutEditor workoutId={workout.id} queue={queue} undo={undo} />
+        <WorkoutEditor
+          workoutId={workout.id}
+          queue={queue}
+          undo={undo}
+          onSetDone={onSetDone}
+        />
       </div>
+      <RestBar />
       {undo.toast}
       <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button

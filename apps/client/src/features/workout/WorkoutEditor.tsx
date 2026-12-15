@@ -10,7 +10,7 @@ import {
   removeExercise,
   undoDelete,
 } from "./actions.ts";
-import { ExerciseCard } from "./ExerciseCard.tsx";
+import { ExerciseCard, type SetDoneEvent } from "./ExerciseCard.tsx";
 import type { Queue } from "./SetRow.tsx";
 import { SortableExercises } from "./SortableExercises.tsx";
 import type { useUndo } from "./useUndo.tsx";
@@ -28,12 +28,15 @@ export function WorkoutEditor({
   queue,
   undo,
   emptyState,
+  onSetDone,
 }: {
   workoutId: string;
   queue: Queue;
   undo: UndoApi;
   /** Shown when the workout has no exercises; defaults to the live-workout hint. */
   emptyState?: ReactNode;
+  /** Ticks and unticks (the live workout starts rests from these). */
+  onSetDone?: (event: SetDoneEvent) => void;
 }) {
   const { t } = useTranslation();
   const [picking, setPicking] = useState(false);
@@ -68,6 +71,7 @@ export function WorkoutEditor({
               item={item}
               handle={handle}
               queue={queue}
+              {...(onSetDone === undefined ? {} : { onSetDone })}
               extraMenu={[
                 {
                   kind: "item",

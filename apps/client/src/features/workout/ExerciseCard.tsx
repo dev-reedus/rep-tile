@@ -1,4 +1,9 @@
-import { exerciseKindOf, type WorkoutSet } from "@reptile/shared";
+import {
+  exerciseKindOf,
+  type Exercise,
+  type SetType,
+  type WorkoutSet,
+} from "@reptile/shared";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, type MenuEntry } from "../../components/Popup.tsx";
@@ -8,6 +13,15 @@ import { formatLastLine, setLabels } from "./setLabels.ts";
 import { SetRow, type Queue } from "./SetRow.tsx";
 import type { LoggedExercise } from "./useWorkoutDetail.ts";
 
+export type SetDoneEvent = {
+  exercise: Exercise;
+  /** Display name in the current language. */
+  exerciseName: string;
+  setId: string;
+  setType: SetType;
+  done: boolean;
+};
+
 export function ExerciseCard({
   item,
   queue,
@@ -16,6 +30,7 @@ export function ExerciseCard({
   onRemove,
   extraMenu = [],
   handle,
+  onSetDone,
 }: {
   item: LoggedExercise;
   queue: Queue;
@@ -26,6 +41,8 @@ export function ExerciseCard({
   extraMenu?: readonly MenuEntry[];
   /** Drag handle from SortableExercises. */
   handle?: ReactNode;
+  /** A set of this exercise was ticked or unticked (live workout only). */
+  onSetDone?: (event: SetDoneEvent) => void;
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
@@ -77,6 +94,19 @@ export function ExerciseCard({
             kind={kind}
             queue={queue}
             pr={item.prSetIds.has(set.id)}
+            {...(onSetDone === undefined
+              ? {}
+              : {
+                  onDoneChange: (done: boolean, setType: SetType) => {
+                    onSetDone({
+                      exercise: item.exercise,
+                      exerciseName: name,
+                      setId: set.id,
+                      setType,
+                      done,
+                    });
+                  },
+                })}
             onDelete={(deleted) => {
               onDeleteSet(deleted);
               // The row (and its menu button) goes away: keep focus in the card.

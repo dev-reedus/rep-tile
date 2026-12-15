@@ -1,6 +1,7 @@
 import {
   SetTypeSchema,
   type ExerciseKind,
+  type SetType,
   type WorkoutSet,
 } from "@reptile/shared";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -62,6 +63,7 @@ export function SetRow({
   queue,
   onDelete,
   pr = false,
+  onDoneChange,
 }: {
   set: WorkoutSet;
   label: string;
@@ -70,6 +72,8 @@ export function SetRow({
   onDelete: (set: WorkoutSet) => void;
   /** A record set: ★ instead of ✓, plus text for screen readers. */
   pr?: boolean;
+  /** The user ticked (true) or unticked (false) this set. */
+  onDoneChange?: (done: boolean, setType: SetType) => void;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -223,6 +227,7 @@ export function SetRow({
         onClick={() => {
           const next = !latest.current.done;
           write({ done: next }, (ctx) => setDone(ctx, set.id, next));
+          onDoneChange?.(next, latest.current.set_type);
         }}
         className={`ml-auto flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-lg disabled:opacity-30 ${
           shown.done ? "bg-accent text-bg" : "border border-border text-muted"
