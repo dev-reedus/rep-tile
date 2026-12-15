@@ -1,28 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import it from "../src/i18n/it.json" with { type: "json" };
-
-const surface = (page: Page) =>
-  page.getByRole("region", { name: en.workout.title, exact: true });
-const BENCH = "Barbell bench press";
-
-async function startWith(page: Page, names: string[]) {
-  await page.goto("/workout");
-  await page.getByRole("button", { name: en.workout.start }).click();
-  await surface(page).getByRole("button", { name: en.log.addExercise }).click();
-  const picker = page.getByRole("dialog", { name: en.picker.title });
-  for (const n of names) {
-    await picker.getByRole("searchbox").fill(n);
-    await picker.getByRole("button", { name: n, exact: true }).click();
-  }
-  await picker.getByRole("button", { name: /^Add \(/ }).click();
-  await expect(picker).toBeHidden();
-}
-
-const card = (page: Page, name: string) =>
-  surface(page).getByRole("article", { name });
-const firstSet = (page: Page, name: string) =>
-  card(page, name).getByRole("group", { name: /^Set / }).first();
+import { BENCH, card, firstSet, startWith, surface } from "./helpers.ts";
 
 test("log a set and keep it across a reload", async ({ page }) => {
   await startWith(page, [BENCH]);

@@ -101,7 +101,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
             <h2 id="summary-muscles" className="sr-only">
               {t("history.summary.muscles")}
             </h2>
-            <p className="flex flex-wrap gap-x-2">
+            <p className="flex flex-wrap gap-x-1">
               {summary.muscles.primary.map((m, i) => (
                 <span key={m}>
                   {i > 0 && <span aria-hidden>· </span>}

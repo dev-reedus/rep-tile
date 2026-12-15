@@ -46,11 +46,11 @@ export function WorkoutSummaryPage() {
       className="mx-auto flex max-w-2xl flex-col gap-2 p-4"
     >
       <div className="contents" inert={editing}>
-        <header className="flex items-center gap-2">
+        <header className="flex flex-wrap items-center gap-2">
           <Link
             to="/history"
             activeOptions={{ exact: true }}
-            className="flex min-h-11 items-center gap-1 rounded-lg pr-3 text-accent"
+            className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pr-3 text-accent"
           >
             <span aria-hidden>‹</span>
             {t("history.back")}
@@ -62,7 +62,7 @@ export function WorkoutSummaryPage() {
             onClick={() => {
               setEditing(true);
             }}
-            className="min-h-11 rounded-xl border border-border px-4 font-medium text-accent"
+            className="min-h-11 shrink-0 rounded-xl border border-border px-4 font-medium text-accent"
           >
             {t("history.edit.edit")}
           </button>
@@ -72,7 +72,7 @@ export function WorkoutSummaryPage() {
             onClick={() => {
               setMenu(true);
             }}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-xl text-muted"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted"
           >
             <span aria-hidden="true">⋮</span>
           </button>
