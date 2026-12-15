@@ -1,0 +1,105 @@
+import type { Workout } from "@reptile/shared";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
+import { EmptyState } from "../../components/EmptyState.tsx";
+import { useDbWrite } from "../../db/react/hooks.ts";
+import type { LayoutMode } from "../../shell/layout.ts";
+import { discardWorkout, finishWorkout } from "./startWorkout.ts";
+import { useWorkoutNav } from "./WorkoutNav.tsx";
+import { WorkoutTimer } from "./WorkoutTimer.tsx";
+
+const placement: Record<LayoutMode, string> = {
+  // Covers everything, tab bar included.
+  phone: "fixed inset-0 z-40",
+  // Covers the content area; the sidebar stays.
+  tablet: "absolute inset-0 z-30",
+  // A column next to the content.
+  desktop: "h-dvh w-96 shrink-0 border-l border-border",
+};
+
+export function WorkoutSurface({
+  workout,
+  mode,
+}: {
+  workout: Workout;
+  mode: LayoutMode;
+}) {
+  const { t } = useTranslation();
+  const write = useDbWrite();
+  const nav = useWorkoutNav();
+  const [confirming, setConfirming] = useState(false);
+
+  return (
+    <section
+      aria-label={t("workout.title")}
+      className={`${placement[mode]} flex flex-col bg-surface pt-[env(safe-area-inset-top)]`}
+    >
+      <header className="flex items-center gap-2 border-b border-border p-2">
+        <button
+          type="button"
+          className="min-h-11 min-w-11 rounded-lg text-muted"
+          aria-label={t("workout.minimize")}
+          onClick={nav.minimize}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="mx-auto h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            aria-hidden
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <h2 className="flex-1 text-lg font-semibold">{t("workout.title")}</h2>
+        <WorkoutTimer startedAt={workout.started_at} className="px-3 text-lg" />
+      </header>
+      <div className="flex-1 overflow-y-auto">
+        <EmptyState
+          title={t("workout.surface.empty.title")}
+          body={t("workout.surface.empty.body")}
+        />
+      </div>
+      <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          className="min-h-11 rounded-xl px-4 text-danger"
+          onClick={() => {
+            setConfirming(true);
+          }}
+        >
+          {t("workout.discard")}
+        </button>
+        <button
+          type="button"
+          className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg"
+          onClick={() => {
+            void write((ctx) => finishWorkout(ctx, workout.id)).then(nav.close);
+          }}
+        >
+          {t("workout.finish")}
+        </button>
+      </footer>
+      {confirming && (
+        <ConfirmDialog
+          title={t("workout.discardConfirm.title")}
+          body={t("workout.discardConfirm.body")}
+          confirmLabel={t("workout.discardConfirm.confirm")}
+          cancelLabel={t("common.cancel")}
+          danger
+          onCancel={() => {
+            setConfirming(false);
+          }}
+          onConfirm={() => {
+            setConfirming(false);
+            void write((ctx) => discardWorkout(ctx, workout.id)).then(
+              nav.close,
+            );
+          }}
+        />
+      )}
+    </section>
+  );
+}

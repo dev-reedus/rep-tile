@@ -2,7 +2,6 @@ import {
   createRootRoute,
   createRoute,
   createRouter,
-  Outlet,
   Navigate,
   retainSearchParams,
   type RouterHistory,
@@ -12,7 +11,7 @@ import { ExercisesPage } from "./features/exercises/ExercisesPage.tsx";
 import { HistoryPage } from "./features/history/HistoryPage.tsx";
 import { SettingsPage } from "./features/settings/SettingsPage.tsx";
 import { WorkoutPage } from "./features/workout/WorkoutPage.tsx";
-import { AppShell } from "./shell/AppShell.tsx";
+import { RootLayout } from "./shell/RootLayout.tsx";
 
 /** `workout=open` shows the active workout surface; anything else is dropped. */
 export const RootSearchSchema = z.object({
@@ -23,11 +22,7 @@ export type RootSearch = z.infer<typeof RootSearchSchema>;
 const rootRoute = createRootRoute({
   validateSearch: RootSearchSchema,
   search: { middlewares: [retainSearchParams(["workout"])] },
-  component: () => (
-    <AppShell>
-      <Outlet />
-    </AppShell>
-  ),
+  component: RootLayout,
 });
 
 const indexRoute = createRoute({

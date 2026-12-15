@@ -36,5 +36,29 @@
       "title": "Libreria esercizi",
       "body": "La libreria degli esercizi arriverà presto."
     }
+  },
+  "workout": {
+    "title": "Allenamento",
+    "start": "Inizia allenamento vuoto",
+    "resume": "Riprendi allenamento",
+    "finish": "Termina",
+    "discard": "Elimina",
+    "minimize": "Riduci allenamento",
+    "open": "Apri allenamento",
+    "discardConfirm": {
+      "title": "Eliminare questo allenamento?",
+      "body": "Verrà rimosso dal tuo storico.",
+      "confirm": "Elimina"
+    },
+    "empty": {
+      "title": "Pronto quando vuoi",
+      "body": "Inizia un allenamento vuoto e aggiungi gli esercizi strada facendo."
+    },
+    "surface": {
+      "empty": {
+        "title": "Allenamento in corso",
+        "body": "Esercizi e serie arrivano nel prossimo aggiornamento."
+      }
+    }
   }
 }

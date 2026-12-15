@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "^9.0.0",
     "@capacitor-community/sqlite": "^9.0.0",
     "@capacitor/core": "^9.2.0",
     "@reptile/shared": "workspace:*",

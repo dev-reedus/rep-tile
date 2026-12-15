@@ -36,5 +36,29 @@
       "title": "Exercise library",
       "body": "The exercise library is coming soon."
     }
+  },
+  "workout": {
+    "title": "Workout",
+    "start": "Start empty workout",
+    "resume": "Resume workout",
+    "finish": "Finish",
+    "discard": "Discard",
+    "minimize": "Minimize workout",
+    "open": "Open workout",
+    "discardConfirm": {
+      "title": "Discard this workout?",
+      "body": "It will be removed from your history.",
+      "confirm": "Discard"
+    },
+    "empty": {
+      "title": "Ready when you are",
+      "body": "Start an empty workout and add exercises as you go."
+    },
+    "surface": {
+      "empty": {
+        "title": "Workout in progress",
+        "body": "Exercises and sets arrive in the next update."
+      }
+    }
   }
 }

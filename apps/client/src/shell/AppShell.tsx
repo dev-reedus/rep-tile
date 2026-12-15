@@ -3,24 +3,27 @@ import { Nav } from "./Nav.tsx";
 import { useLayoutMode } from "./useLayoutMode.ts";
 
 /**
- * Phone: content above a bottom tab bar. Tablet/desktop: sidebar plus a
- * centered content column. `surface` (the active workout) is placed by its
- * own component; the shell only reserves where it goes.
+ * Phone: content, minimized bar, bottom tab bar; the open surface covers all.
+ * Tablet: sidebar + content; the surface covers the content area.
+ * Desktop: sidebar + content + the surface as a right-hand column.
  */
 export function AppShell({
   children,
   surface,
+  bar,
 }: {
   children: ReactNode;
   surface?: ReactNode;
+  bar?: ReactNode;
 }) {
   const mode = useLayoutMode();
   if (mode === "phone") {
     return (
       <div className="flex h-dvh flex-col">
         <main className="relative flex-1 overflow-y-auto">{children}</main>
-        {surface}
+        {bar}
         <Nav placement="bottom" />
+        {surface}
       </div>
     );
   }
@@ -31,6 +34,7 @@ export function AppShell({
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-2xl">{children}</div>
         </main>
+        {bar}
         {mode === "tablet" && surface}
       </div>
       {mode === "desktop" && surface}

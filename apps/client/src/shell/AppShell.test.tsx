@@ -3,8 +3,9 @@ import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { DbContext } from "../db/context.ts";
 import { DbProvider } from "../db/react/DbProvider.tsx";
-import { testContext } from "../db/test/helpers.ts";
+import { addWorkout, testContext } from "../db/test/helpers.ts";
 import en from "../i18n/en.json";
 import { initI18n } from "../i18n/i18n.ts";
 import { createAppRouter } from "../router.tsx";
@@ -17,12 +18,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function renderAt(url: string, width: number) {
+async function renderAt(url: string, width: number, given?: DbContext) {
   stubViewport(width);
   const router = createAppRouter({
     history: createMemoryHistory({ initialEntries: [url] }),
   });
-  const ctx = await testContext();
+  const ctx = given ?? (await testContext());
   render(
     <DbProvider ctx={ctx}>
       <RouterProvider router={router} />
@@ -61,7 +62,9 @@ describe("AppShell", () => {
   });
 
   it("workout=open survives tab navigation", async () => {
-    const router = await renderAt("/workout?workout=open", 390);
+    const ctx = await testContext();
+    await addWorkout(ctx, { ended_at: null });
+    const router = await renderAt("/workout?workout=open", 390, ctx);
     await userEvent.click(screen.getByRole("link", { name: en.nav.exercises }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/exercises");
