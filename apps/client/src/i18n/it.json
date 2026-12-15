@@ -240,5 +240,30 @@
       "cancel": "Riordino annullato."
     },
     "undoRegion": "Messaggi di annullamento"
+  },
+  "rest": {
+    "title": "Recupero",
+    "over": "Recupero finito",
+    "left": "Recupero, mancano {{time}}",
+    "minus": "Togli 15 secondi",
+    "plus": "Aggiungi 15 secondi",
+    "chip": "Recupero {{time}}",
+    "skip": "Salta",
+    "off": "No",
+    "notification": {
+      "title": "Recupero finito",
+      "body": "{{exercise}}: prossima serie"
+    },
+    "menu": "Recupero · {{time}}",
+    "picker": {
+      "title": "Recupero per {{exercise}}",
+      "save": "Salva"
+    },
+    "exact": {
+      "title": "Avvisi di recupero puntuali",
+      "body": "Per avvisarti esattamente a fine recupero, Android richiede di attivare “Sveglie e promemoria” per RepTile.",
+      "open": "Apri impostazioni",
+      "later": "Non ora"
+    }
   }
 }

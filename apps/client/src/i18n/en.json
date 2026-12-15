@@ -240,5 +240,30 @@
       "cancel": "Reordering cancelled."
     },
     "undoRegion": "Undo messages"
+  },
+  "rest": {
+    "title": "Rest",
+    "over": "Rest over",
+    "left": "Rest, {{time}} left",
+    "minus": "Subtract 15 seconds",
+    "plus": "Add 15 seconds",
+    "chip": "Rest {{time}}",
+    "skip": "Skip",
+    "off": "Off",
+    "notification": {
+      "title": "Rest over",
+      "body": "{{exercise}}: next set"
+    },
+    "menu": "Rest time · {{time}}",
+    "picker": {
+      "title": "Rest time for {{exercise}}",
+      "save": "Save"
+    },
+    "exact": {
+      "title": "On-time rest alerts",
+      "body": "To alert you exactly when a rest ends, Android needs “Alarms & reminders” turned on for RepTile.",
+      "open": "Open settings",
+      "later": "Not now"
+    }
   }
 }
