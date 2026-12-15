@@ -57,3 +57,40 @@ export function nextSetFor(
   const prev = previous[existing.length];
   return prev !== undefined ? fromPrevious(prev) : empty(currentUnit);
 }
+
+/**
+ * Sets for a routine exercise: last time's warm-ups, then exactly
+ * `targetSets` sets — last time's i-th non-warm-up set, else a copy of the
+ * set just created, else an empty working set with the routine's reps.
+ */
+export function routineSetsFor(
+  previous: readonly WorkoutSet[],
+  targetSets: number,
+  reps: number,
+  unit: WeightUnit,
+): NewSet[] {
+  const warmups = previous.filter((s) => s.set_type === "warmup");
+  const others = previous.filter((s) => s.set_type !== "warmup");
+  const out: NewSet[] = [];
+  for (let i = 0; i < targetSets; i++) {
+    const source = others[i];
+    const last = out[out.length - 1];
+    out.push(
+      source !== undefined
+        ? fromPrevious(source)
+        : last !== undefined
+          ? { ...last }
+          : { ...empty(unit), reps },
+    );
+  }
+  return [...warmups.map(fromPrevious), ...out];
+}
+
+/** A past workout's done sets (warm-ups too), in order; none done → one empty set. */
+export function copiedSetsFor(
+  sets: readonly WorkoutSet[],
+  unit: WeightUnit,
+): NewSet[] {
+  const done = sets.filter((s) => s.completed_at !== null).map(fromPrevious);
+  return done.length > 0 ? done : [empty(unit)];
+}
