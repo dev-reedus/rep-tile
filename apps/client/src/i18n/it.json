@@ -70,5 +70,9 @@
       "light": "Chiaro",
       "system": "Come il dispositivo"
     }
+  },
+  "pwa": {
+    "updateReady": "È pronta una nuova versione di RepTile.",
+    "reload": "Ricarica"
   }
 }

@@ -6,7 +6,12 @@ import { DbProvider } from "./db/react/DbProvider.tsx";
 import { initI18n } from "./i18n/i18n.ts";
 import { resolveLanguage } from "./i18n/language.ts";
 
-type Props = { bootDeps: BootDeps; children: ReactNode };
+type Props = {
+  bootDeps: BootDeps;
+  children: ReactNode;
+  /** "Reload to update" on the newer-schema screen. */
+  onReload?: () => void;
+};
 
 async function bootAndApply(deps: BootDeps): Promise<BootState> {
   const state = await boot(deps);
@@ -15,7 +20,7 @@ async function bootAndApply(deps: BootDeps): Promise<BootState> {
 }
 
 /** Opens the database, then renders the app; boot screens until then. */
-export function App({ bootDeps, children }: Props) {
+export function App({ bootDeps, children, onReload }: Props) {
   const [i18nReady, setI18nReady] = useState(false);
   const [state, setState] = useState<BootState>({ status: "opening" });
   const [attempt, setAttempt] = useState(0);
@@ -65,9 +70,12 @@ export function App({ bootDeps, children }: Props) {
             setState({ status: "opening" });
             setAttempt((a) => a + 1);
           }}
-          onReload={() => {
-            window.location.reload();
-          }}
+          onReload={
+            onReload ??
+            (() => {
+              window.location.reload();
+            })
+          }
         />
       )}
     </div>

@@ -70,5 +70,9 @@
       "light": "Light",
       "system": "Same as device"
     }
+  },
+  "pwa": {
+    "updateReady": "A new version of RepTile is ready.",
+    "reload": "Reload"
   }
 }
