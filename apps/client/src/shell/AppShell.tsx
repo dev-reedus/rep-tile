@@ -20,7 +20,9 @@ export function AppShell({
   if (mode === "phone") {
     return (
       <div className="flex h-dvh flex-col">
-        <main className="relative flex-1 overflow-y-auto">{children}</main>
+        <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
+          {children}
+        </main>
         {bar}
         <Nav placement="bottom" />
         {surface}
@@ -31,7 +33,7 @@ export function AppShell({
     <div className="flex h-dvh">
       <Nav placement="side" />
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
           <div className="mx-auto max-w-2xl">{children}</div>
         </main>
         {bar}

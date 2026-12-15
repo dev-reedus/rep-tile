@@ -10,12 +10,16 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.json",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "cap:sync": "pnpm build && cap sync"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^9.0.0",
     "@capacitor-community/sqlite": "^9.0.0",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "@reptile/shared": "workspace:*",
     "@tanstack/react-router": "^1.171.0",
     "i18next": "^27.2.13",
@@ -27,6 +31,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",

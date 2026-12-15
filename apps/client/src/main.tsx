@@ -1,10 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
+import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { RouterProvider } from "@tanstack/react-router";
 import { registerSW } from "virtual:pwa-register";
 import { defaultBootDeps } from "./boot/defaultDeps.ts";
+import { installBackButton } from "./platform/backButton.ts";
 import { defaultPlatform } from "./platform/defaultPlatform.ts";
 import { PlatformProvider } from "./platform/PlatformContext.tsx";
 import { PwaUpdatePrompt } from "./pwa/PwaUpdatePrompt.tsx";
@@ -16,6 +18,14 @@ const root = document.getElementById("root");
 if (root === null) throw new Error("Missing #root element");
 const bootDeps = defaultBootDeps();
 const router = createAppRouter();
+installBackButton({
+  native: Capacitor.isNativePlatform(),
+  addListener: (event, fn) => void CapApp.addListener(event, fn),
+  back: () => {
+    router.history.back();
+  },
+  exit: () => void CapApp.exitApp(),
+});
 const pwa = registerPwa({
   native: Capacitor.isNativePlatform(),
   register: registerSW,

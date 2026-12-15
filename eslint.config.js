@@ -10,6 +10,8 @@ export default tseslint.config(
       "**/coverage/**",
       "**/dist/**",
       ".superpowers/**",
+      "apps/client/android/**",
+      "apps/client/ios/**",
     ],
   },
   js.configs.recommended,

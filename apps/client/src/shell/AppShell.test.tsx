@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../db/context.ts";
@@ -77,5 +77,15 @@ describe("AppShell", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/workout");
     });
+  });
+
+  it("content clears the device's top safe area (status bar, notch)", async () => {
+    for (const width of [390, 800]) {
+      await renderAt("/workout", width);
+      expect(screen.getByRole("main").className).toContain(
+        "safe-area-inset-top",
+      );
+      cleanup();
+    }
   });
 });

@@ -30,7 +30,7 @@ export function Nav({ placement }: { placement: "bottom" | "side" }) {
       className={
         bottom
           ? "border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
-          : "flex h-dvh w-52 shrink-0 flex-col gap-1 border-r border-border bg-surface p-3"
+          : "flex h-dvh w-52 shrink-0 flex-col gap-1 border-r border-border bg-surface p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pl-[max(0.75rem,env(safe-area-inset-left))]"
       }
     >
       {!bottom && (
