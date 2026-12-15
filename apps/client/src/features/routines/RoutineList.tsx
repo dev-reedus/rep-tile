@@ -5,8 +5,8 @@ import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { deviceTimeZone, startFromRoutine } from "../workout/startWorkout.ts";
-import { useUndo } from "../workout/useUndo.tsx";
 import { useWorkoutNav } from "../workout/WorkoutNav.tsx";
+import { usePageUndo } from "../../shell/PageUndo.tsx";
 import { deleteRoutine } from "./actions.ts";
 import { NewRoutineSheet } from "./NewRoutineSheet.tsx";
 import { listRoutines } from "./queries.ts";
@@ -18,7 +18,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
   const list = useDbQuery((ctx) => listRoutines(ctx), []);
   const action = useDbAction();
   const nav = useWorkoutNav();
-  const undo = useUndo();
+  const offerUndo = usePageUndo();
   const [sheet, setSheet] = useState(false);
   const headingId = useId();
   const openSheet = () => {
@@ -96,7 +96,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
             setSheet(false);
           }}
           onAdded={(made) => {
-            undo.offer(t("routines.added", { count: made.length }), () => {
+            offerUndo(t("routines.added", { count: made.length }), () => {
               action.run(async (ctx) => {
                 for (const r of made) await deleteRoutine(ctx, r.id);
               });
@@ -104,7 +104,6 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
           }}
         />
       )}
-      <div className="sticky bottom-0">{undo.toast}</div>
     </section>
   );
 }

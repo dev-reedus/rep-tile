@@ -20,7 +20,7 @@ import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
 import { usePrefersReducedMotion } from "../../platform/usePrefersReducedMotion.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
-import type { LoggedExercise } from "./useWorkoutDetail.ts";
+import type { Exercise } from "@reptile/shared";
 
 function SortableItem({
   id,
@@ -85,19 +85,22 @@ function SortableItem({
  * Exercise cards in a vertical sortable list: drag by the handle (touch,
  * mouse or keyboard). Shows the new order at once while the move is saved.
  */
-export function SortableExercises({
+export function SortableExercises<T extends { exercise: Exercise }>({
   items,
+  idOf,
   onMove,
   renderItem,
 }: {
-  items: readonly LoggedExercise[];
-  onMove: (workoutExerciseId: string, toIndex: number) => void;
-  renderItem: (item: LoggedExercise, handle: ReactNode) => ReactNode;
+  items: readonly T[];
+  /** The row id passed to `onMove` (a workout or routine exercise id). */
+  idOf: (item: T) => string;
+  onMove: (id: string, toIndex: number) => void;
+  renderItem: (item: T, handle: ReactNode) => ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
   const reducedMotion = usePrefersReducedMotion();
-  const stored = useMemo(() => items.map((i) => i.workoutExercise.id), [items]);
+  const stored = useMemo(() => items.map(idOf), [items, idOf]);
   const [moved, setMoved] = useState<string[] | null>(null);
   // Drop the local order once the saved order matches it (or the list changed).
   if (
@@ -107,7 +110,7 @@ export function SortableExercises({
     setMoved(null);
   }
   const order = moved ?? stored;
-  const byId = new Map(items.map((i) => [i.workoutExercise.id, i]));
+  const byId = new Map(items.map((i) => [idOf(i), i]));
 
   const sensors = useSensors(
     useSensor(PointerSensor, {

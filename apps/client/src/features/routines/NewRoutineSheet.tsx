@@ -1,10 +1,11 @@
 import type { Routine } from "@reptile/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
 import { createFromStarter, createRoutine } from "./actions.ts";
+import { NameForm } from "./NameForm.tsx";
 import { STARTERS, type StarterId } from "./starters.ts";
 
 const PLANS: readonly { id: StarterId; nameKey: string }[] = [
@@ -28,11 +29,8 @@ export function NewRoutineSheet({
   const action = useDbAction();
   const navigate = useNavigate();
   const [naming, setNaming] = useState(false);
-  const [name, setName] = useState(() => t("routines.defaultName"));
-  const inputId = useId();
 
-  const createBlank = () => {
-    if (name.trim() === "") return;
+  const createBlank = (name: string) => {
     action.run(
       (ctx) => createRoutine(ctx, name),
       (routine) => {
@@ -50,42 +48,12 @@ export function NewRoutineSheet({
       <div className="flex flex-col gap-2 p-2">
         <h2 className="font-semibold">{t("routines.sheet.title")}</h2>
         {naming ? (
-          <form
-            className="flex flex-col gap-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              createBlank();
-            }}
-          >
-            <label htmlFor={inputId} className="text-sm text-muted">
-              {t("routines.renameLabel")}
-            </label>
-            <input
-              id={inputId}
-              value={name}
-              maxLength={60}
-              onChange={(e) => {
-                setName(e.target.value);
-              }}
-              className="min-h-11 rounded-xl border border-border bg-bg px-3"
-            />
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className="min-h-11 flex-1 rounded-xl px-4"
-                onClick={onClose}
-              >
-                {t("common.cancel")}
-              </button>
-              <button
-                type="submit"
-                disabled={name.trim() === "" || action.pending}
-                className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg disabled:opacity-50"
-              >
-                {t("common.save")}
-              </button>
-            </div>
-          </form>
+          <NameForm
+            initial={t("routines.defaultName")}
+            busy={action.pending}
+            onCancel={onClose}
+            onSave={createBlank}
+          />
         ) : (
           <>
             <button

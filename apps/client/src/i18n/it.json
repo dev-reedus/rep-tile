@@ -321,7 +321,9 @@
       "reps": "Ripetizioni",
       "setsReps": "{{sets}} × {{reps}}",
       "remove": "Rimuovi {{name}}",
-      "removed": "{{name}} rimosso"
+      "removed": "{{name}} rimosso",
+      "setsDown": "Diminuisci serie",
+      "setsUp": "Aumenta serie"
     },
     "rename": "Rinomina",
     "renameLabel": "Nome della scheda",
@@ -330,7 +332,8 @@
     "deleteBody": "Gli allenamenti già fatti restano come sono.",
     "deleted": "{{name}} eliminata",
     "notFound": "Scheda non trovata",
-    "inProgress": "Termina l'allenamento in corso per iniziarne un altro."
+    "inProgress": "Termina l'allenamento in corso per iniziarne un altro.",
+    "notFoundBody": "Potrebbe essere stata eliminata."
   },
   "calendar": {
     "prev": "Mese precedente",

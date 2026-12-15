@@ -1,4 +1,323 @@
-/** Routine editor (Task 5). */
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
+import { EmptyState } from "../../components/EmptyState.tsx";
+import { Menu, Popup } from "../../components/Popup.tsx";
+import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
+import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
+import { isLanguage } from "../../i18n/language.ts";
+import { usePageUndo } from "../../shell/PageUndo.tsx";
+import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
+import { exerciseDisplayName } from "../exercises/names.ts";
+import { SortableExercises } from "../workout/SortableExercises.tsx";
+import { deviceTimeZone, startFromRoutine } from "../workout/startWorkout.ts";
+import { useActiveWorkout } from "../workout/useActiveWorkout.ts";
+import { useWorkoutNav } from "../workout/WorkoutNav.tsx";
+import {
+  addRoutineExercises,
+  deleteRoutine,
+  moveRoutineExercise,
+  removeRoutineExercise,
+  renameRoutine,
+  REPS_MAX,
+  REPS_MIN,
+  restoreRoutine,
+  restoreRoutineExercise,
+  SETS_MAX,
+  SETS_MIN,
+  updateRoutineExercise,
+} from "./actions.ts";
+import { NameForm } from "./NameForm.tsx";
+import { getRoutineDetail, type RoutineItem } from "./queries.ts";
+
+const itemId = (i: RoutineItem) => i.row.id;
+
+const stepClass =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-bg text-xl text-muted active:bg-border disabled:opacity-40";
+
+/** [−] value [+] for a whole number in [min, max]. */
+function Counter({
+  label,
+  value,
+  min,
+  max,
+  decLabel,
+  incLabel,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  decLabel: string;
+  incLabel: string;
+  onChange: (value: number) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-1">
+      <span className="text-sm text-muted" aria-hidden="true">
+        {label}
+      </span>
+      <button
+        type="button"
+        aria-label={decLabel}
+        disabled={value <= min}
+        className={stepClass}
+        onClick={() => {
+          onChange(value - 1);
+        }}
+      >
+        <span aria-hidden="true">−</span>
+      </button>
+      <span className="min-w-7 text-center font-semibold tabular-nums">
+        {value}
+      </span>
+      <button
+        type="button"
+        aria-label={incLabel}
+        disabled={value >= max}
+        className={stepClass}
+        onClick={() => {
+          onChange(value + 1);
+        }}
+      >
+        <span aria-hidden="true">+</span>
+      </button>
+    </div>
+  );
+}
+
+/** Edit one routine: its exercises (sets × reps, order), name; start or delete it. */
 export function RoutineEditorPage() {
-  return null;
+  const { routineId } = useParams({ from: "/workout/routines/$routineId" });
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const detail = useDbQuery(
+    (ctx) => getRoutineDetail(ctx, routineId),
+    [routineId],
+  );
+  const active = useActiveWorkout();
+  const queue = useQueuedWrite();
+  const action = useDbAction();
+  const offerUndo = usePageUndo();
+  const nav = useWorkoutNav();
+  const navigate = useNavigate();
+  const [dialog, setDialog] = useState<
+    "menu" | "rename" | "delete" | "picker" | null
+  >(null);
+  const close = () => {
+    setDialog(null);
+  };
+
+  if (detail.loading || active.loading) return null;
+  const data = detail.data ?? null;
+  if (data === null) {
+    return (
+      <EmptyState
+        title={t("routines.notFound")}
+        body={t("routines.notFoundBody")}
+        action={
+          <Link
+            to="/workout"
+            className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
+          >
+            {t("nav.workout")}
+          </Link>
+        }
+      />
+    );
+  }
+  const { routine, items } = data;
+  const canStart = (active.data ?? null) === null;
+  const nameOf = (i: RoutineItem) => exerciseDisplayName(i.exercise, lang);
+
+  const renderItem = (item: RoutineItem, handle: ReactNode) => {
+    const name = nameOf(item);
+    const reps = item.row.target_reps_min;
+    return (
+      <article
+        aria-label={name}
+        className="flex flex-col gap-1 rounded-2xl bg-surface p-2"
+      >
+        <div className="flex items-center gap-1">
+          {handle}
+          <h2 className="min-w-0 flex-1 truncate font-medium">{name}</h2>
+          <button
+            type="button"
+            aria-label={t("routines.editor.remove", { name })}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
+            onClick={() => {
+              queue((ctx) => removeRoutineExercise(ctx, item.row.id));
+              offerUndo(t("routines.editor.removed", { name }), () => {
+                queue((ctx) => restoreRoutineExercise(ctx, item.row.id));
+              });
+            }}
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pl-9">
+          <Counter
+            label={t("routines.editor.sets")}
+            value={item.row.target_sets}
+            min={SETS_MIN}
+            max={SETS_MAX}
+            decLabel={t("routines.editor.setsDown")}
+            incLabel={t("routines.editor.setsUp")}
+            onChange={(sets) => {
+              queue((ctx) => updateRoutineExercise(ctx, item.row.id, { sets }));
+            }}
+          />
+          <Counter
+            label={t("routines.editor.reps")}
+            value={reps}
+            min={REPS_MIN}
+            max={REPS_MAX}
+            decLabel={t("log.repsDown")}
+            incLabel={t("log.repsUp")}
+            onChange={(next) => {
+              queue((ctx) =>
+                updateRoutineExercise(ctx, item.row.id, { reps: next }),
+              );
+            }}
+          />
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-3 p-4">
+      <header className="flex items-center gap-2">
+        <Link
+          to="/workout"
+          aria-label={t("nav.workout")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
+        >
+          <span aria-hidden="true">←</span>
+        </Link>
+        <h1 className="min-w-0 flex-1 truncate text-2xl font-bold">
+          {routine.name}
+        </h1>
+        <button
+          type="button"
+          aria-label={t("log.options", { name: routine.name })}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
+          onClick={() => {
+            setDialog("menu");
+          }}
+        >
+          <span aria-hidden="true">⋮</span>
+        </button>
+      </header>
+
+      {items.length === 0 && (
+        <p className="text-muted">{t("routines.editor.empty")}</p>
+      )}
+      <SortableExercises
+        items={items}
+        idOf={itemId}
+        onMove={(id, to) => {
+          queue((ctx) => moveRoutineExercise(ctx, id, to));
+        }}
+        renderItem={renderItem}
+      />
+      <button
+        type="button"
+        className="min-h-11 rounded-2xl border border-dashed border-border font-medium text-accent"
+        onClick={() => {
+          setDialog("picker");
+        }}
+      >
+        {t("log.addExercise")}
+      </button>
+      {canStart && (
+        <button
+          type="button"
+          aria-label={t("routines.startNamed", { name: routine.name })}
+          disabled={action.pending}
+          className="min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg disabled:opacity-50"
+          onClick={() => {
+            action.run(
+              (ctx) =>
+                startFromRoutine(ctx, routine.id, new Date(), deviceTimeZone()),
+              nav.open,
+            );
+          }}
+        >
+          {t("routines.start")}
+        </button>
+      )}
+
+      {dialog === "menu" && (
+        <Menu
+          label={t("log.options", { name: routine.name })}
+          onClose={close}
+          entries={[
+            {
+              kind: "item",
+              label: t("routines.rename"),
+              onSelect: () => {
+                setDialog("rename");
+              },
+            },
+            {
+              kind: "item",
+              label: t("routines.delete"),
+              danger: true,
+              onSelect: () => {
+                setDialog("delete");
+              },
+            },
+          ]}
+        />
+      )}
+      {dialog === "rename" && (
+        <Popup label={t("routines.rename")} onClose={close}>
+          <div className="p-2">
+            <NameForm
+              initial={routine.name}
+              onCancel={close}
+              onSave={(name) => {
+                close();
+                queue((ctx) => renameRoutine(ctx, routine.id, name));
+              }}
+            />
+          </div>
+        </Popup>
+      )}
+      {dialog === "delete" && (
+        <ConfirmDialog
+          title={t("routines.deleteTitle", { name: routine.name })}
+          body={t("routines.deleteBody")}
+          confirmLabel={t("routines.delete")}
+          cancelLabel={t("common.cancel")}
+          danger
+          onCancel={close}
+          onConfirm={() => {
+            close();
+            action.run(
+              (ctx) => deleteRoutine(ctx, routine.id),
+              () => {
+                void navigate({ to: "/workout" });
+                offerUndo(t("routines.deleted", { name: routine.name }), () => {
+                  action.run((ctx) => restoreRoutine(ctx, routine.id));
+                });
+              },
+            );
+          }}
+        />
+      )}
+      {dialog === "picker" && (
+        <ExercisePicker
+          onClose={close}
+          onAdd={(ids) => {
+            close();
+            queue((ctx) => addRoutineExercises(ctx, routine.id, ids));
+          }}
+        />
+      )}
+    </div>
+  );
 }

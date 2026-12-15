@@ -14,7 +14,9 @@ import { ExerciseCard, type SetDoneEvent } from "./ExerciseCard.tsx";
 import type { Queue } from "./SetRow.tsx";
 import { SortableExercises } from "./SortableExercises.tsx";
 import type { useUndo } from "./useUndo.tsx";
-import { useWorkoutDetail } from "./useWorkoutDetail.ts";
+import { useWorkoutDetail, type LoggedExercise } from "./useWorkoutDetail.ts";
+
+const workoutExerciseId = (e: LoggedExercise) => e.workoutExercise.id;
 
 export type UndoApi = ReturnType<typeof useUndo>;
 
@@ -56,6 +58,7 @@ export function WorkoutEditor({
         ))}
       <SortableExercises
         items={exercises}
+        idOf={workoutExerciseId}
         onMove={(id, to) => {
           queue((ctx) => moveExercise(ctx, workoutId, id, to));
         }}

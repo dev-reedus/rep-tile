@@ -321,7 +321,9 @@
       "reps": "Reps",
       "setsReps": "{{sets}} × {{reps}}",
       "remove": "Remove {{name}}",
-      "removed": "{{name}} removed"
+      "removed": "{{name}} removed",
+      "setsDown": "Decrease sets",
+      "setsUp": "Increase sets"
     },
     "rename": "Rename",
     "renameLabel": "Routine name",
@@ -330,7 +332,8 @@
     "deleteBody": "Workouts you've already done stay as they are.",
     "deleted": "{{name}} deleted",
     "notFound": "Routine not found",
-    "inProgress": "Finish the current workout to start another."
+    "inProgress": "Finish the current workout to start another.",
+    "notFoundBody": "It may have been deleted."
   },
   "calendar": {
     "prev": "Previous month",
