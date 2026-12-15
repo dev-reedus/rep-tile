@@ -80,6 +80,14 @@
         "afterActive": "Deve iniziare prima dell'allenamento in corso.",
         "invalid": "Inserisci data e ora."
       }
+    },
+    "actions": "Azioni allenamento",
+    "delete": {
+      "action": "Elimina allenamento",
+      "title": "Eliminare questo allenamento?",
+      "body_one": "{{date}} · {{count}} serie. Non si può annullare.",
+      "body_other": "{{date}} · {{count}} serie. Non si può annullare.",
+      "confirm": "Elimina"
     }
   },
   "exercises": {

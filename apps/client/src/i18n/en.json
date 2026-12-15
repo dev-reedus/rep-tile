@@ -80,6 +80,14 @@
         "afterActive": "It must start before your current workout.",
         "invalid": "Enter a date and time."
       }
+    },
+    "actions": "Workout actions",
+    "delete": {
+      "action": "Delete workout",
+      "title": "Delete this workout?",
+      "body_one": "{{date}} · {{count}} set. This can't be undone.",
+      "body_other": "{{date}} · {{count}} sets. This can't be undone.",
+      "confirm": "Delete"
     }
   },
   "exercises": {
