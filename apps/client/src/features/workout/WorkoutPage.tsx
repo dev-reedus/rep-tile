@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "../../components/EmptyState.tsx";
-import { useDbWrite } from "../../db/react/hooks.ts";
+import { useDbAction } from "../../db/react/hooks.ts";
 import { deviceTimeZone, startEmptyWorkout } from "./startWorkout.ts";
 import { useActiveWorkout } from "./useActiveWorkout.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
@@ -11,7 +11,7 @@ const primary = "min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg";
 export function WorkoutPage() {
   const { t } = useTranslation();
   const active = useActiveWorkout();
-  const write = useDbWrite();
+  const action = useDbAction();
   const nav = useWorkoutNav();
 
   if (active.loading) return null;
@@ -43,10 +43,12 @@ export function WorkoutPage() {
             <button
               type="button"
               className={primary}
+              disabled={action.pending}
               onClick={() => {
-                void write((ctx) =>
-                  startEmptyWorkout(ctx, new Date(), deviceTimeZone()),
-                ).then(nav.open);
+                action.run(
+                  (ctx) => startEmptyWorkout(ctx, new Date(), deviceTimeZone()),
+                  nav.open,
+                );
               }}
             >
               {t("workout.start")}

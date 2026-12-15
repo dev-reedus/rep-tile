@@ -1,6 +1,8 @@
 import type { Workout } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
+import { getActiveWorkout } from "../../db/queries.ts";
 import { insertRow, softDeleteRow, updateRow } from "../../db/repository.ts";
+import { withTransaction } from "../../db/transaction.ts";
 
 /** YYYY-MM-DD of `now` in `timeZone`. */
 function localDate(now: Date, timeZone: string): string {
@@ -12,18 +14,23 @@ function localDate(now: Date, timeZone: string): string {
   }).format(now);
 }
 
+/** Starts a workout, or returns the active one: only one runs at a time. */
 export function startEmptyWorkout(
   ctx: DbContext,
   now: Date,
   timeZone: string,
 ): Promise<Workout> {
-  return insertRow(ctx, "workouts", {
-    started_at: ctx.now(),
-    ended_at: null,
-    local_date: localDate(now, timeZone),
-    timezone: timeZone,
-    routine_id: null,
-    notes: null,
+  return withTransaction(ctx, async (tx) => {
+    const active = await getActiveWorkout(tx);
+    if (active !== null) return active;
+    return insertRow(tx, "workouts", {
+      started_at: tx.now(),
+      ended_at: null,
+      local_date: localDate(now, timeZone),
+      timezone: timeZone,
+      routine_id: null,
+      notes: null,
+    });
   });
 }
 

@@ -25,14 +25,20 @@ export function capacitorConnection(
   let inTransaction = false;
   return {
     async run(sql, params) {
-      await db.run(sql, [...params], false);
       const word = firstWord(sql);
-      if (word === "BEGIN") {
-        inTransaction = true;
+      if (word === "ROLLBACK") {
+        // Even when ROLLBACK fails (SQLite may already have rolled back on
+        // its own), the transaction is over: later writes must save.
+        try {
+          await db.run(sql, [...params], false);
+        } finally {
+          inTransaction = false;
+        }
         return;
       }
-      if (word === "ROLLBACK") {
-        inTransaction = false;
+      await db.run(sql, [...params], false);
+      if (word === "BEGIN") {
+        inTransaction = true;
         return;
       }
       if (word === "COMMIT" || word === "END") inTransaction = false;

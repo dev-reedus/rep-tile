@@ -39,4 +39,17 @@ describe("startEmptyWorkout", () => {
     expect(await getRow(ctx, "workouts", b.id)).toBeNull();
     expect(await getActiveWorkout(ctx)).toBeNull();
   });
+
+  it("returns the active workout instead of starting a second one", async () => {
+    const ctx = await testContext();
+    const [a, b] = await Promise.all([
+      startEmptyWorkout(ctx, lateEvening, "Europe/Rome"),
+      startEmptyWorkout(ctx, lateEvening, "Europe/Rome"),
+    ]);
+    expect(b.id).toBe(a.id);
+    const open = await ctx.db.all(
+      "SELECT id FROM workouts WHERE ended_at IS NULL AND deleted_at IS NULL",
+    );
+    expect(open).toHaveLength(1);
+  });
 });

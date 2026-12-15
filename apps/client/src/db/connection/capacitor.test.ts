@@ -117,4 +117,24 @@ describe("capacitorConnection", () => {
     });
     await expect(conn.run("INSERT INTO t VALUES (1)", [])).rejects.toBe(boom);
   });
+
+  it("a failing ROLLBACK still ends the transaction, so later writes save", async () => {
+    let saves = 0;
+    const db = fakeDb();
+    const origRun = db.run.bind(db);
+    db.run = (sql, values, tx) =>
+      sql === "ROLLBACK"
+        ? Promise.reject(new Error("no transaction is active"))
+        : origRun(sql, values, tx);
+    const conn = capacitorConnection(db, {
+      save: () => {
+        saves++;
+        return Promise.resolve();
+      },
+    });
+    await conn.run("BEGIN", []);
+    await expect(conn.run("ROLLBACK", [])).rejects.toThrow();
+    await conn.run("INSERT INTO t VALUES (1)", []);
+    expect(saves).toBe(1);
+  });
 });

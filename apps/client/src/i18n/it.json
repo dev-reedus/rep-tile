@@ -20,7 +20,9 @@
     "locked": "RepTile è aperto in un'altra scheda. Chiudilo lì per usarlo qui.",
     "error": "Qualcosa è andato storto aprendo i tuoi dati.",
     "newerSchema": "I tuoi dati sono stati salvati da una versione più recente di RepTile.",
-    "reload": "Ricarica per aggiornare"
+    "reload": "Ricarica per aggiornare",
+    "writeFailed": "L'ultima modifica non è stata salvata. Ricarica RepTile per continuare con i dati salvati.",
+    "reloadApp": "Ricarica"
   },
   "gecko": {
     "label": "Geco di RepTile"

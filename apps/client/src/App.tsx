@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { boot, type BootDeps, type BootState } from "./boot/boot.ts";
-import { BootScreen } from "./boot/BootScreen.tsx";
+import { BootScreen, WriteFailedScreen } from "./boot/BootScreen.tsx";
 import { applyPreferences } from "./boot/applyPreferences.ts";
 import { DbProvider } from "./db/react/DbProvider.tsx";
 import { initI18n } from "./i18n/i18n.ts";
@@ -24,6 +24,7 @@ export function App({ bootDeps, children, onReload }: Props) {
   const [i18nReady, setI18nReady] = useState(false);
   const [state, setState] = useState<BootState>({ status: "opening" });
   const [attempt, setAttempt] = useState(0);
+  const [writeFailed, setWriteFailed] = useState(false);
 
   // The lock is requested once per page: a retry (or StrictMode's double
   // effect run) must not ask again and find its own lock taken.
@@ -61,8 +62,25 @@ export function App({ bootDeps, children, onReload }: Props) {
 
   return (
     <div data-testid="app-root" className="min-h-dvh bg-bg text-text">
-      {!i18nReady ? null : state.status === "ready" ? (
-        <DbProvider ctx={state.ctx}>{children}</DbProvider>
+      {!i18nReady ? null : writeFailed ? (
+        // Memory and storage may differ now; only a reload is trustworthy.
+        <WriteFailedScreen
+          onReload={() => {
+            window.location.reload();
+          }}
+        />
+      ) : state.status === "ready" ? (
+        <DbProvider
+          ctx={state.ctx}
+          onWriteError={(error: unknown) => {
+            (
+              globalThis as { console?: { error(...a: unknown[]): void } }
+            ).console?.error("Write failed", error);
+            setWriteFailed(true);
+          }}
+        >
+          {children}
+        </DbProvider>
       ) : (
         <BootScreen
           state={state}

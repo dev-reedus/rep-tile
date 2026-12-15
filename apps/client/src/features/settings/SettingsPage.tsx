@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useDbQuery, useDbWrite } from "../../db/react/hooks.ts";
+import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { getSetting, setSetting } from "../../db/settings.ts";
 import { resolveLanguage, type Language } from "../../i18n/language.ts";
 import { isThemeSetting, type ThemeSetting } from "../../theme/theme.ts";
@@ -39,7 +39,7 @@ function Choice({
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const write = useDbWrite();
+  const action = useDbAction();
   const language = useDbQuery((ctx) => getSetting(ctx, "language"), []);
   const theme = useDbQuery((ctx) => getSetting(ctx, "theme"), []);
   if (language.loading || theme.loading) return null;
@@ -62,9 +62,9 @@ export function SettingsPage() {
             name="language"
             checked={currentLanguage === lang}
             label={<span lang={lang}>{LANGUAGE_NAMES[lang]}</span>}
-            onChange={() =>
-              void write((ctx) => setSetting(ctx, "language", lang))
-            }
+            onChange={() => {
+              action.run((ctx) => setSetting(ctx, "language", lang));
+            }}
           />
         ))}
       </fieldset>
@@ -78,7 +78,9 @@ export function SettingsPage() {
             name="theme"
             checked={currentTheme === th}
             label={t(`settings.themes.${th}`)}
-            onChange={() => void write((ctx) => setSetting(ctx, "theme", th))}
+            onChange={() => {
+              action.run((ctx) => setSetting(ctx, "theme", th));
+            }}
           />
         ))}
       </fieldset>

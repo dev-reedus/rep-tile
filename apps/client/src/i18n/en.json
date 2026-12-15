@@ -20,7 +20,9 @@
     "locked": "RepTile is open in another tab. Close it there to use it here.",
     "error": "Something went wrong while opening your data.",
     "newerSchema": "Your data was saved by a newer version of RepTile.",
-    "reload": "Reload to update"
+    "reload": "Reload to update",
+    "writeFailed": "Your last change couldn't be saved. Reload RepTile to continue with your saved data.",
+    "reloadApp": "Reload"
   },
   "gecko": {
     "label": "RepTile gecko"

@@ -2,12 +2,13 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import type { DbContext } from "../context.ts";
 import { dbVersion, notifyDbChanged, subscribeDbChanges } from "./changes.ts";
-import { DbReactContext } from "./context.ts";
+import { DbReactContext, DbWriteErrorContext } from "./context.ts";
 
 export function useDb(): DbContext {
   const ctx = useContext(DbReactContext);
@@ -73,4 +74,46 @@ export function useDbWrite(): <T>(
     },
     [ctx],
   );
+}
+
+export type DbAction = {
+  /** True while a write started by `run` is in flight. */
+  pending: boolean;
+  /**
+   * Fire-and-forget write for event handlers. Ignored while another is in
+   * flight (no double taps). On failure the app-wide write-error handler
+   * takes over; `onDone` runs only on success.
+   */
+  run: <T>(
+    fn: (ctx: DbContext) => Promise<T>,
+    onDone?: (value: T) => void,
+  ) => void;
+};
+
+export function useDbAction(): DbAction {
+  const write = useDbWrite();
+  const onWriteError = useContext(DbWriteErrorContext);
+  const busy = useRef(false);
+  const [pending, setPending] = useState(false);
+  const run = useCallback(
+    <T>(fn: (ctx: DbContext) => Promise<T>, onDone?: (value: T) => void) => {
+      if (busy.current) return;
+      busy.current = true;
+      setPending(true);
+      write(fn).then(
+        (value) => {
+          busy.current = false;
+          setPending(false);
+          onDone?.(value);
+        },
+        (error: unknown) => {
+          busy.current = false;
+          setPending(false);
+          onWriteError(error);
+        },
+      );
+    },
+    [write, onWriteError],
+  );
+  return { pending, run };
 }

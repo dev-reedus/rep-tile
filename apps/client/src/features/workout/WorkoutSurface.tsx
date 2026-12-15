@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
-import { useDbWrite } from "../../db/react/hooks.ts";
+import { useDbAction } from "../../db/react/hooks.ts";
 import type { LayoutMode } from "../../shell/layout.ts";
 import { discardWorkout, finishWorkout } from "./startWorkout.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
@@ -26,7 +26,7 @@ export function WorkoutSurface({
   mode: LayoutMode;
 }) {
   const { t } = useTranslation();
-  const write = useDbWrite();
+  const action = useDbAction();
   const nav = useWorkoutNav();
   const [confirming, setConfirming] = useState(false);
 
@@ -76,7 +76,7 @@ export function WorkoutSurface({
           type="button"
           className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg"
           onClick={() => {
-            void write((ctx) => finishWorkout(ctx, workout.id)).then(nav.close);
+            action.run((ctx) => finishWorkout(ctx, workout.id), nav.close);
           }}
         >
           {t("workout.finish")}
@@ -94,9 +94,7 @@ export function WorkoutSurface({
           }}
           onConfirm={() => {
             setConfirming(false);
-            void write((ctx) => discardWorkout(ctx, workout.id)).then(
-              nav.close,
-            );
+            action.run((ctx) => discardWorkout(ctx, workout.id), nav.close);
           }}
         />
       )}

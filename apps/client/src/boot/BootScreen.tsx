@@ -42,3 +42,17 @@ export function BootScreen({ state, onRetry, onReload }: Props) {
     </main>
   );
 }
+
+/** A write failed: what's on screen may not be saved. Reloading re-reads storage. */
+export function WriteFailedScreen({ onReload }: { onReload: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6 text-center">
+      <Gecko />
+      <p role="alert">{t("boot.writeFailed")}</p>
+      <button type="button" className={button} onClick={onReload}>
+        {t("boot.reloadApp")}
+      </button>
+    </main>
+  );
+}

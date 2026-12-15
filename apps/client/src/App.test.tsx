@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { nodeConnection } from "./db/test/node-connection.ts";
 import en from "./i18n/en.json";
 import { App } from "./App.tsx";
-import { useDb } from "./db/react/hooks.ts";
+import { useDb, useDbAction } from "./db/react/hooks.ts";
 
 const ok = () => Promise.resolve(true);
 
@@ -107,5 +107,38 @@ describe("App", () => {
       </App>,
     );
     expect(await screen.findByText("has db")).toBeInTheDocument();
+  });
+
+  it("a failed write replaces the app with a reload screen", async () => {
+    function Saver() {
+      const action = useDbAction();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            action.run(() => Promise.reject(new Error("QuotaExceededError")));
+          }}
+        >
+          save
+        </button>
+      );
+    }
+    render(
+      <App
+        bootDeps={{
+          lock: ok,
+          connect: () => Promise.resolve(nodeConnection()),
+          persist: ok,
+        }}
+      >
+        <Saver />
+      </App>,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "save" }));
+    expect(await screen.findByText(en.boot.writeFailed)).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: en.boot.reloadApp }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "save" })).toBeNull();
   });
 });
