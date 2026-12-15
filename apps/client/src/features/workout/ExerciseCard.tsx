@@ -76,6 +76,7 @@ export function ExerciseCard({
             label={labels[i] ?? ""}
             kind={kind}
             queue={queue}
+            pr={item.prSetIds.has(set.id)}
             onDelete={(deleted) => {
               onDeleteSet(deleted);
               // The row (and its menu button) goes away: keep focus in the card.

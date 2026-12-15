@@ -1,12 +1,19 @@
-import type {
-  Exercise,
-  WeightUnit,
-  Workout,
-  WorkoutExercise,
-  WorkoutSet,
+import {
+  exerciseKindOf,
+  prSetIds,
+  type Exercise,
+  type PrSession,
+  type WeightUnit,
+  type Workout,
+  type WorkoutExercise,
+  type WorkoutSet,
 } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
-import { getPreviousPerformance, getWorkoutDetail } from "../../db/queries.ts";
+import {
+  getExerciseHistory,
+  getPreviousPerformance,
+  getWorkoutDetail,
+} from "../../db/queries.ts";
 import { useDbQuery, type DbQueryResult } from "../../db/react/hooks.ts";
 import { getRow } from "../../db/repository.ts";
 import { getSetting } from "../../db/settings.ts";
@@ -20,6 +27,8 @@ export type LoggedExercise = {
   previous: WorkoutSet[];
   /** Unit for new empty sets and the "Last:" line. */
   unit: WeightUnit;
+  /** Sets that beat the record standing when they were done (★). */
+  prSetIds: ReadonlySet<string>;
 };
 
 export type LoggedWorkout = { workout: Workout; exercises: LoggedExercise[] };
@@ -28,10 +37,36 @@ export type LoggedWorkout = { workout: Workout; exercises: LoggedExercise[] };
  * Last time's sets per exercise for one workout. They come from earlier,
  * finished workouts, so they can't change while this one is open: load once.
  */
-export type LoadCache = { previous: Map<string, WorkoutSet[]> };
+export type LoadCache = {
+  /** The start `previous` was loaded for (edit mode can move it). */
+  previousFor: string | null;
+  previous: Map<string, WorkoutSet[]>;
+  /**
+   * Sessions before this workout, per exercise, for the ★ (keyed by this
+   * workout's start, which edit mode can change). This workout's own sets
+   * are added on every load.
+   */
+  before: Map<string, { startedAt: string; sessions: PrSession[] }>;
+};
 
 export function createLoadCache(): LoadCache {
-  return { previous: new Map() };
+  return { previousFor: null, previous: new Map(), before: new Map() };
+}
+
+async function sessionsBefore(
+  ctx: DbContext,
+  exerciseId: string,
+  workout: Workout,
+  cache: LoadCache,
+): Promise<PrSession[]> {
+  const hit = cache.before.get(exerciseId);
+  if (hit?.startedAt === workout.started_at) return hit.sessions;
+  const start = Date.parse(workout.started_at);
+  const sessions = (await getExerciseHistory(ctx, exerciseId)).filter(
+    (s) => s.workoutId !== workout.id && Date.parse(s.startedAt) < start,
+  );
+  cache.before.set(exerciseId, { startedAt: workout.started_at, sessions });
+  return sessions;
 }
 
 export async function loadLoggedWorkout(
@@ -41,9 +76,15 @@ export async function loadLoggedWorkout(
 ): Promise<LoggedWorkout | null> {
   const detail = await getWorkoutDetail(ctx, workoutId);
   if (detail === null) return null;
+  if (cache.previousFor !== detail.workout.started_at) {
+    cache.previous.clear();
+    cache.previousFor = detail.workout.started_at;
+  }
   const setting = await getSetting(ctx, "weight_unit");
   const fallback: WeightUnit = setting === "lb" ? "lb" : "kg";
   const exercises: LoggedExercise[] = [];
+  // Per load: stars depend on this workout's own sets.
+  const stars = new Map<string, Set<string>>();
   for (const { workoutExercise, sets } of detail.exercises) {
     // Deleted exercises keep their workout rows: getRow with includeDeleted.
     const exercise = await getRow(
@@ -60,12 +101,32 @@ export async function loadLoggedWorkout(
       previous = await getPreviousPerformance(ctx, exercise.id, workoutId);
       cache.previous.set(exercise.id, previous);
     }
+    let starred = stars.get(exercise.id);
+    if (starred === undefined) {
+      // This workout's sets of the exercise, in card then set order.
+      const own = detail.exercises
+        .filter((e) => e.workoutExercise.exercise_id === exercise.id)
+        .flatMap((e) => e.sets);
+      starred = prSetIds(
+        [
+          ...(await sessionsBefore(ctx, exercise.id, detail.workout, cache)),
+          {
+            workoutId: detail.workout.id,
+            startedAt: detail.workout.started_at,
+            sets: own,
+          },
+        ],
+        exerciseKindOf(exercise.equipment),
+      );
+      stars.set(exercise.id, starred);
+    }
     exercises.push({
       workoutExercise,
       exercise,
       sets,
       previous,
       unit: exercise.unit_override ?? fallback,
+      prSetIds: starred,
     });
   }
   return { workout: detail.workout, exercises };

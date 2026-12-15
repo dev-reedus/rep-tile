@@ -61,12 +61,15 @@ export function SetRow({
   kind,
   queue,
   onDelete,
+  pr = false,
 }: {
   set: WorkoutSet;
   label: string;
   kind: ExerciseKind;
   queue: Queue;
   onDelete: (set: WorkoutSet) => void;
+  /** A record set: ★ instead of ✓, plus text for screen readers. */
+  pr?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -223,8 +226,9 @@ export function SetRow({
           shown.done ? "bg-accent text-bg" : "border border-border text-muted"
         }`}
       >
-        <span aria-hidden="true">✓</span>
+        <span aria-hidden="true">{pr && shown.done ? "★" : "✓"}</span>
       </button>
+      {pr && shown.done && <span className="sr-only">{t("history.pr")}</span>}
       {menu && (
         <Menu
           label={t("log.setOptions", { label })}

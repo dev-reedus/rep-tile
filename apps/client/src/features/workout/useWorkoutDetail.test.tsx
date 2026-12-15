@@ -10,6 +10,7 @@ import {
   addWorkoutExercise,
   testContext,
 } from "../../db/test/helpers.ts";
+import { updateRow } from "../../db/repository.ts";
 import { addExercises } from "./actions.ts";
 import type { DbContext } from "../../db/context.ts";
 import {
@@ -75,5 +76,75 @@ describe("useWorkoutDetail", () => {
     expect(third?.exercises[0]?.previous).toEqual(
       first?.exercises[0]?.previous,
     );
+  });
+
+  it("marks record sets of this workout", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const old = await addWorkout(ctx);
+    const oldWe = await addWorkoutExercise(ctx, old.id, ex.id);
+    await addSet(ctx, oldWe.id, { weight_value: 100, reps: 5 });
+    const w = await addWorkout(ctx, {
+      started_at: "2026-02-01T10:00:00.000Z",
+      ended_at: null,
+    });
+    const we = await addWorkoutExercise(ctx, w.id, ex.id);
+    const record = await addSet(ctx, we.id, { weight_value: 102.5, reps: 5 });
+    await addSet(ctx, we.id, { position: 1, weight_value: 90, reps: 5 });
+    const loaded = await loadLoggedWorkout(ctx, w.id);
+    expect(loaded?.exercises[0]?.prSetIds).toEqual(new Set([record.id]));
+  });
+
+  it("loads earlier history for stars once per exercise, not on every refresh", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const old = await addWorkout(ctx);
+    const oldWe = await addWorkoutExercise(ctx, old.id, ex.id);
+    await addSet(ctx, oldWe.id, { weight_value: 100, reps: 5 });
+    const w = await addWorkout(ctx, {
+      started_at: "2026-02-01T10:00:00.000Z",
+      ended_at: null,
+    });
+    const we = await addWorkoutExercise(ctx, w.id, ex.id);
+    let historyQueries = 0;
+    const counting: DbContext = {
+      ...ctx,
+      db: {
+        ...ctx.db,
+        all: (sql, params) => {
+          if (sql.includes("session_started_at")) historyQueries++;
+          return ctx.db.all(sql, params);
+        },
+      },
+    };
+    const cache = createLoadCache();
+    await loadLoggedWorkout(counting, w.id, cache);
+    // A record set logged after the first load still gets its star.
+    const record = await addSet(ctx, we.id, { weight_value: 105, reps: 5 });
+    const later = await loadLoggedWorkout(counting, w.id, cache);
+    expect(historyQueries).toBe(1);
+    expect(later?.exercises[0]?.prSetIds).toEqual(new Set([record.id]));
+  });
+
+  it("moving the workout's start reloads last time's sets", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const old = await addWorkout(ctx); // 2026-01-10
+    const oldWe = await addWorkoutExercise(ctx, old.id, ex.id);
+    await addSet(ctx, oldWe.id, { weight_value: 90, reps: 3 });
+    const w = await addWorkout(ctx, {
+      started_at: "2026-02-01T10:00:00.000Z",
+      ended_at: "2026-02-01T11:00:00.000Z",
+    });
+    await addWorkoutExercise(ctx, w.id, ex.id);
+    const cache = createLoadCache();
+    const first = await loadLoggedWorkout(ctx, w.id, cache);
+    expect(first?.exercises[0]?.previous).toHaveLength(1);
+    await updateRow(ctx, "workouts", w.id, {
+      started_at: "2026-01-05T10:00:00.000Z",
+      ended_at: "2026-01-05T11:00:00.000Z",
+    });
+    const moved = await loadLoggedWorkout(ctx, w.id, cache);
+    expect(moved?.exercises[0]?.previous).toEqual([]);
   });
 });
