@@ -1,0 +1,232 @@
+import type { Exercise, WeightUnit, WorkoutSet } from "@reptile/shared";
+import type { DbContext } from "../../db/context.ts";
+import { NotFoundError } from "../../db/errors.ts";
+import { getPreviousPerformance } from "../../db/queries.ts";
+import {
+  getRow,
+  insertRow,
+  listRows,
+  restoreRow,
+  softDeleteRow,
+  updateRow,
+  type TableName,
+} from "../../db/repository.ts";
+import { getSetting } from "../../db/settings.ts";
+import { withTransaction } from "../../db/transaction.ts";
+import { initialSetsFor, nextSetFor, type NewSet } from "./prefill.ts";
+
+/** The exercise's own unit, else the user's setting, else kg. */
+export async function currentWeightUnit(
+  ctx: DbContext,
+  exercise: Pick<Exercise, "unit_override">,
+): Promise<WeightUnit> {
+  if (exercise.unit_override !== null) return exercise.unit_override;
+  const setting = await getSetting(ctx, "weight_unit");
+  return setting === "lb" ? "lb" : "kg";
+}
+
+async function mustGet<N extends TableName>(
+  ctx: DbContext,
+  table: N,
+  id: string,
+) {
+  const row = await getRow(ctx, table, id);
+  if (row === null) throw new NotFoundError(`${table} ${id} not found`);
+  return row;
+}
+
+function insertSet(
+  ctx: DbContext,
+  workoutExerciseId: string,
+  position: number,
+  s: NewSet,
+) {
+  return insertRow(ctx, "sets", {
+    workout_exercise_id: workoutExerciseId,
+    position,
+    ...s,
+    completed_at: null,
+  });
+}
+
+/** Appends exercises in the given order, each with sets prefilled from last time. */
+export function addExercises(
+  ctx: DbContext,
+  workoutId: string,
+  exerciseIds: readonly string[],
+): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    const existing = await listRows(tx, "workout_exercises", {
+      where: { workout_id: workoutId },
+    });
+    let position = Math.max(-1, ...existing.map((we) => we.position)) + 1;
+    for (const exerciseId of exerciseIds) {
+      const exercise = await mustGet(tx, "exercises", exerciseId);
+      const we = await insertRow(tx, "workout_exercises", {
+        workout_id: workoutId,
+        exercise_id: exerciseId,
+        position: position++,
+        notes: null,
+        group_id: null,
+      });
+      const previous = await getPreviousPerformance(tx, exerciseId, workoutId);
+      const sets = initialSetsFor(
+        previous,
+        await currentWeightUnit(tx, exercise),
+      );
+      for (const [i, s] of sets.entries()) await insertSet(tx, we.id, i, s);
+    }
+  });
+}
+
+/** "+ Set": a copy of the last set (or last time's set at this position). */
+export function addSet(
+  ctx: DbContext,
+  workoutExerciseId: string,
+): Promise<WorkoutSet> {
+  return withTransaction(ctx, async (tx) => {
+    const we = await mustGet(tx, "workout_exercises", workoutExerciseId);
+    const exercise = await mustGet(tx, "exercises", we.exercise_id);
+    const existing = await listRows(tx, "sets", {
+      where: { workout_exercise_id: workoutExerciseId },
+    });
+    const previous = await getPreviousPerformance(
+      tx,
+      we.exercise_id,
+      we.workout_id,
+    );
+    const next = nextSetFor(
+      previous,
+      existing,
+      await currentWeightUnit(tx, exercise),
+    );
+    const position = Math.max(-1, ...existing.map((s) => s.position)) + 1;
+    return insertSet(tx, workoutExerciseId, position, next);
+  });
+}
+
+export type SetPatch = Partial<
+  Pick<WorkoutSet, "weight_value" | "weight_unit" | "reps" | "rir" | "set_type">
+>;
+
+/** Edits a set. Warm-ups carry no RIR. */
+export async function updateSet(
+  ctx: DbContext,
+  setId: string,
+  patch: SetPatch,
+): Promise<void> {
+  await updateRow(
+    ctx,
+    "sets",
+    setId,
+    patch.set_type === "warmup" ? { ...patch, rir: null } : patch,
+  );
+}
+
+/** Ticks or un-ticks a set. A set needs reps to be marked done. */
+export function setDone(
+  ctx: DbContext,
+  setId: string,
+  done: boolean,
+): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    const set = await mustGet(tx, "sets", setId);
+    if (done && (set.reps === null || set.reps <= 0)) {
+      throw new RangeError("A set needs reps to be marked done");
+    }
+    await updateRow(tx, "sets", setId, {
+      completed_at: done ? tx.now() : null,
+    });
+  });
+}
+
+export function deleteSet(ctx: DbContext, setId: string): Promise<void> {
+  return softDeleteRow(ctx, "sets", setId);
+}
+
+export function removeExercise(
+  ctx: DbContext,
+  workoutExerciseId: string,
+): Promise<void> {
+  return softDeleteRow(ctx, "workout_exercises", workoutExerciseId);
+}
+
+export function undoDelete(
+  ctx: DbContext,
+  table: "sets" | "workout_exercises",
+  id: string,
+): Promise<void> {
+  return restoreRow(ctx, table, id);
+}
+
+/** Moves one exercise to `toIndex` and renumbers all live exercises 0..n. */
+export function moveExercise(
+  ctx: DbContext,
+  workoutId: string,
+  workoutExerciseId: string,
+  toIndex: number,
+): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    const list = await listRows(tx, "workout_exercises", {
+      where: { workout_id: workoutId },
+    });
+    const from = list.findIndex((we) => we.id === workoutExerciseId);
+    if (from === -1)
+      throw new NotFoundError(
+        `workout_exercises ${workoutExerciseId} not found`,
+      );
+    const [moved] = list.splice(from, 1);
+    if (moved === undefined) return;
+    list.splice(Math.max(0, Math.min(toIndex, list.length)), 0, moved);
+    for (const [i, we] of list.entries()) {
+      if (we.position !== i)
+        await updateRow(tx, "workout_exercises", we.id, { position: i });
+    }
+  });
+}
+
+async function liveSetsOf(ctx: DbContext, workoutId: string) {
+  const wes = await listRows(ctx, "workout_exercises", {
+    where: { workout_id: workoutId },
+  });
+  const out = [];
+  for (const we of wes) {
+    out.push({
+      we,
+      sets: await listRows(ctx, "sets", {
+        where: { workout_exercise_id: we.id },
+      }),
+    });
+  }
+  return out;
+}
+
+/** Live sets in the workout that aren't marked done. */
+export async function countNotDone(
+  ctx: DbContext,
+  workoutId: string,
+): Promise<number> {
+  const all = await liveSetsOf(ctx, workoutId);
+  return all.reduce(
+    (n, { sets }) => n + sets.filter((s) => s.completed_at === null).length,
+    0,
+  );
+}
+
+/** Deletes not-done sets and exercises left without done sets, then ends the workout. */
+export function finishRemovingNotDone(
+  ctx: DbContext,
+  workoutId: string,
+): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    for (const { we, sets } of await liveSetsOf(tx, workoutId)) {
+      const notDone = sets.filter((s) => s.completed_at === null);
+      if (notDone.length === sets.length) {
+        await softDeleteRow(tx, "workout_exercises", we.id);
+      } else {
+        for (const s of notDone) await softDeleteRow(tx, "sets", s.id);
+      }
+    }
+    await updateRow(tx, "workouts", workoutId, { ended_at: tx.now() });
+  });
+}

@@ -1,0 +1,271 @@
+import { describe, expect, it } from "vitest";
+import type { DbContext } from "../../db/context.ts";
+import { getRow, listRows } from "../../db/repository.ts";
+import { setSetting } from "../../db/settings.ts";
+import {
+  addExercise,
+  addSet as addSetRow,
+  addWorkout,
+  addWorkoutExercise,
+  testContext,
+} from "../../db/test/helpers.ts";
+import {
+  addExercises,
+  addSet,
+  countNotDone,
+  deleteSet,
+  finishRemovingNotDone,
+  moveExercise,
+  removeExercise,
+  setDone,
+  undoDelete,
+  updateSet,
+} from "./actions.ts";
+
+const ACTIVE = {
+  started_at: "2026-02-01T10:00:00.000Z",
+  ended_at: null,
+  local_date: "2026-02-01",
+};
+
+async function active(ctx: DbContext) {
+  return addWorkout(ctx, ACTIVE);
+}
+
+/** A finished earlier workout with `sets` done sets of `exerciseId`. */
+async function history(
+  ctx: DbContext,
+  exerciseId: string,
+  sets: { weight_value: number; weight_unit?: "kg" | "lb"; reps: number }[],
+) {
+  const w = await addWorkout(ctx);
+  const we = await addWorkoutExercise(ctx, w.id, exerciseId);
+  for (const [i, s] of sets.entries()) {
+    await addSetRow(ctx, we.id, { position: i, rir: 2, ...s });
+  }
+}
+
+const liveExercises = (ctx: DbContext, workoutId: string) =>
+  listRows(ctx, "workout_exercises", { where: { workout_id: workoutId } });
+const liveSets = (ctx: DbContext, weId: string) =>
+  listRows(ctx, "sets", { where: { workout_exercise_id: weId } });
+
+describe("addExercises", () => {
+  it("prefills from the last finished workout", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    await history(ctx, ex.id, [
+      { weight_value: 100, reps: 5 },
+      { weight_value: 100, reps: 5 },
+      { weight_value: 97.5, reps: 6 },
+    ]);
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [ex.id]);
+    const [we] = await liveExercises(ctx, w.id);
+    const sets = await liveSets(ctx, we?.id ?? "");
+    expect(
+      sets.map((s) => [
+        s.position,
+        s.weight_value,
+        s.weight_unit,
+        s.reps,
+        s.rir,
+        s.completed_at,
+      ]),
+    ).toEqual([
+      [0, 100, "kg", 5, null, null],
+      [1, 100, "kg", 5, null, null],
+      [2, 97.5, "kg", 6, null, null],
+    ]);
+  });
+
+  it("no history gives one empty set in the current unit", async () => {
+    const ctx = await testContext();
+    await setSetting(ctx, "weight_unit", "lb");
+    const ex = await addExercise(ctx);
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [ex.id]);
+    const [we] = await liveExercises(ctx, w.id);
+    const sets = await liveSets(ctx, we?.id ?? "");
+    expect(sets).toHaveLength(1);
+    expect(sets[0]).toMatchObject({
+      weight_value: null,
+      weight_unit: "lb",
+      reps: null,
+      set_type: "working",
+    });
+  });
+
+  it("the exercise's unit override wins over the setting", async () => {
+    const ctx = await testContext();
+    await setSetting(ctx, "weight_unit", "lb");
+    const ex = await addExercise(ctx, { unit_override: "kg" });
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [ex.id]);
+    const [we] = await liveExercises(ctx, w.id);
+    expect((await liveSets(ctx, we?.id ?? ""))[0]?.weight_unit).toBe("kg");
+  });
+
+  it("defaults to kg with no setting", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [ex.id]);
+    const [we] = await liveExercises(ctx, w.id);
+    expect((await liveSets(ctx, we?.id ?? ""))[0]?.weight_unit).toBe("kg");
+  });
+
+  it("appends in tap order after existing exercises, same exercise twice allowed", async () => {
+    const ctx = await testContext();
+    const a = await addExercise(ctx, { name: "A" });
+    const b = await addExercise(ctx, { name: "B" });
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [b.id]);
+    await addExercises(ctx, w.id, [a.id, b.id]);
+    const wes = await liveExercises(ctx, w.id);
+    expect(wes.map((we) => [we.exercise_id, we.position])).toEqual([
+      [b.id, 0],
+      [a.id, 1],
+      [b.id, 2],
+    ]);
+  });
+
+  it("caps prefill at 10 sets", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    await history(
+      ctx,
+      ex.id,
+      Array.from({ length: 12 }, () => ({ weight_value: 50, reps: 10 })),
+    );
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [ex.id]);
+    const [we] = await liveExercises(ctx, w.id);
+    expect(await liveSets(ctx, we?.id ?? "")).toHaveLength(10);
+  });
+});
+
+async function oneExercise() {
+  const ctx = await testContext();
+  const ex = await addExercise(ctx);
+  const w = await active(ctx);
+  await addExercises(ctx, w.id, [ex.id]);
+  const [we] = await liveExercises(ctx, w.id);
+  if (we === undefined) throw new Error("no exercise");
+  const [set] = await liveSets(ctx, we.id);
+  if (set === undefined) throw new Error("no set");
+  return { ctx, w, we, set };
+}
+
+describe("set edits", () => {
+  it("addSet copies the last set", async () => {
+    const { ctx, we, set } = await oneExercise();
+    await updateSet(ctx, set.id, { weight_value: 60, reps: 8, rir: 2 });
+    const added = await addSet(ctx, we.id);
+    expect(added).toMatchObject({
+      position: 1,
+      weight_value: 60,
+      reps: 8,
+      rir: 2,
+      completed_at: null,
+    });
+  });
+
+  it("changing a set to warm-up clears its RIR", async () => {
+    const { ctx, set } = await oneExercise();
+    await updateSet(ctx, set.id, { rir: 2 });
+    await updateSet(ctx, set.id, { set_type: "warmup" });
+    expect(await getRow(ctx, "sets", set.id)).toMatchObject({
+      set_type: "warmup",
+      rir: null,
+    });
+  });
+
+  it("marking done needs reps", async () => {
+    const { ctx, set } = await oneExercise();
+    await expect(setDone(ctx, set.id, true)).rejects.toBeInstanceOf(RangeError);
+    await updateSet(ctx, set.id, { reps: 0 });
+    await expect(setDone(ctx, set.id, true)).rejects.toBeInstanceOf(RangeError);
+  });
+
+  it("setDone toggles completed_at", async () => {
+    const { ctx, set } = await oneExercise();
+    await updateSet(ctx, set.id, { reps: 5 });
+    await setDone(ctx, set.id, true);
+    expect((await getRow(ctx, "sets", set.id))?.completed_at).not.toBeNull();
+    await setDone(ctx, set.id, false);
+    expect((await getRow(ctx, "sets", set.id))?.completed_at).toBeNull();
+  });
+
+  it("deleteSet then undoDelete restores it", async () => {
+    const { ctx, set } = await oneExercise();
+    await deleteSet(ctx, set.id);
+    expect(await getRow(ctx, "sets", set.id)).toBeNull();
+    await undoDelete(ctx, "sets", set.id);
+    expect(await getRow(ctx, "sets", set.id)).not.toBeNull();
+  });
+
+  it("removeExercise then undoDelete restores it with its sets", async () => {
+    const { ctx, we, set } = await oneExercise();
+    await removeExercise(ctx, we.id);
+    expect(await getRow(ctx, "sets", set.id)).toBeNull();
+    await undoDelete(ctx, "workout_exercises", we.id);
+    expect(await getRow(ctx, "workout_exercises", we.id)).not.toBeNull();
+    expect(await getRow(ctx, "sets", set.id)).not.toBeNull();
+  });
+});
+
+describe("moveExercise", () => {
+  it("rewrites positions", async () => {
+    const ctx = await testContext();
+    const ids = [];
+    for (const n of ["a", "b", "c"])
+      ids.push((await addExercise(ctx, { name: n })).id);
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, ids);
+    const before = await liveExercises(ctx, w.id);
+    await moveExercise(ctx, w.id, before[2]?.id ?? "", 0);
+    const after = await liveExercises(ctx, w.id);
+    expect(after.map((we) => [we.exercise_id, we.position])).toEqual([
+      [ids[2], 0],
+      [ids[0], 1],
+      [ids[1], 2],
+    ]);
+  });
+});
+
+describe("finishing", () => {
+  async function mixed() {
+    const ctx = await testContext();
+    const a = await addExercise(ctx, { name: "A" });
+    const b = await addExercise(ctx, { name: "B" });
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [a.id, b.id]);
+    const [weA, weB] = await liveExercises(ctx, w.id);
+    if (weA === undefined || weB === undefined) throw new Error("setup");
+    const [a1] = await liveSets(ctx, weA.id);
+    await updateSet(ctx, a1?.id ?? "", { reps: 5 });
+    await setDone(ctx, a1?.id ?? "", true);
+    const a2 = await addSet(ctx, weA.id);
+    await setDone(ctx, a2.id, false);
+    const deletedNotDone = await addSet(ctx, weA.id);
+    await deleteSet(ctx, deletedNotDone.id);
+    return { ctx, w, weA, weB, a1, a2 };
+  }
+
+  it("countNotDone counts only live not-done sets", async () => {
+    const { ctx, w } = await mixed();
+    // a2 in A, the empty set in B
+    expect(await countNotDone(ctx, w.id)).toBe(2);
+  });
+
+  it("finishRemovingNotDone keeps done sets, removes the rest and empty exercises, ends the workout", async () => {
+    const { ctx, w, weA, weB, a1, a2 } = await mixed();
+    await finishRemovingNotDone(ctx, w.id);
+    expect((await getRow(ctx, "workouts", w.id))?.ended_at).not.toBeNull();
+    expect(await getRow(ctx, "sets", a1?.id ?? "")).not.toBeNull();
+    expect(await getRow(ctx, "sets", a2.id)).toBeNull();
+    expect(await getRow(ctx, "workout_exercises", weA.id)).not.toBeNull();
+    expect(await getRow(ctx, "workout_exercises", weB.id)).toBeNull();
+  });
+});
