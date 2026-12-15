@@ -1,5 +1,5 @@
 import { exerciseKindOf, type WorkoutSet } from "@reptile/shared";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, type MenuEntry } from "../../components/Popup.tsx";
 import { isLanguage } from "../../i18n/language.ts";
@@ -15,6 +15,7 @@ export function ExerciseCard({
   onDeleteSet,
   onRemove,
   extraMenu = [],
+  handle,
 }: {
   item: LoggedExercise;
   queue: Queue;
@@ -23,6 +24,8 @@ export function ExerciseCard({
   onRemove: () => void;
   /** More "⋮" entries (move up/down). */
   extraMenu?: readonly MenuEntry[];
+  /** Drag handle from SortableExercises. */
+  handle?: ReactNode;
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
@@ -36,7 +39,8 @@ export function ExerciseCard({
       aria-label={name}
       className="rounded-2xl border border-border bg-bg/40 p-1.5"
     >
-      <header className="flex items-start gap-2 px-1">
+      <header className="flex items-start gap-1">
+        {handle}
         <div className="min-w-0 flex-1 py-2">
           <h3 className="font-semibold">{name}</h3>
           {item.previous.length > 0 && (

@@ -161,6 +161,16 @@
     "setDeleted": "Set deleted",
     "exerciseRemoved": "Exercise removed",
     "undo": "Undo",
-    "invalid": "Not a valid number"
+    "invalid": "Not a valid number",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "reorder": "Reorder {{name}}",
+    "dnd": {
+      "instructions": "To reorder, press space or enter to pick up the exercise, use the arrow keys to move it, then press space or enter again to drop it, or escape to cancel.",
+      "start": "Picked up {{name}}.",
+      "over": "{{name}} is at position {{pos}} of {{total}}.",
+      "end": "{{name}} dropped at position {{pos}} of {{total}}.",
+      "cancel": "Reordering cancelled."
+    }
   }
 }

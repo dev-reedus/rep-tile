@@ -10,10 +10,12 @@ import {
   addExercises,
   addSet,
   deleteSet,
+  moveExercise,
   removeExercise,
   undoDelete,
 } from "./actions.ts";
 import { ExerciseCard } from "./ExerciseCard.tsx";
+import { SortableExercises } from "./SortableExercises.tsx";
 import { useUndo } from "./useUndo.tsx";
 import { useWorkoutDetail } from "./useWorkoutDetail.ts";
 import type { LayoutMode } from "../../shell/layout.ts";
@@ -81,31 +83,61 @@ export function WorkoutSurface({
             body={t("workout.surface.empty.body")}
           />
         )}
-        <div className="flex flex-col gap-3">
-          {exercises.map((item) => (
-            <ExerciseCard
-              key={item.workoutExercise.id}
-              item={item}
-              queue={queue}
-              onAddSet={() => {
-                queue((ctx) => addSet(ctx, item.workoutExercise.id));
-              }}
-              onDeleteSet={(set) => {
-                queue((ctx) => deleteSet(ctx, set.id));
-                undo.offer(t("log.setDeleted"), () => {
-                  queue((ctx) => undoDelete(ctx, "sets", set.id));
-                });
-              }}
-              onRemove={() => {
-                const id = item.workoutExercise.id;
-                queue((ctx) => removeExercise(ctx, id));
-                undo.offer(t("log.exerciseRemoved"), () => {
-                  queue((ctx) => undoDelete(ctx, "workout_exercises", id));
-                });
-              }}
-            />
-          ))}
-        </div>
+        <SortableExercises
+          items={exercises}
+          onMove={(id, to) => {
+            queue((ctx) => moveExercise(ctx, workout.id, id, to));
+          }}
+          renderItem={(item, handle) => {
+            const index = exercises.indexOf(item);
+            const move = (to: number) => {
+              queue((ctx) =>
+                moveExercise(ctx, workout.id, item.workoutExercise.id, to),
+              );
+            };
+            return (
+              <ExerciseCard
+                item={item}
+                handle={handle}
+                queue={queue}
+                extraMenu={[
+                  {
+                    kind: "item",
+                    label: t("log.moveUp"),
+                    disabled: index <= 0,
+                    onSelect: () => {
+                      move(index - 1);
+                    },
+                  },
+                  {
+                    kind: "item",
+                    label: t("log.moveDown"),
+                    disabled: index >= exercises.length - 1,
+                    onSelect: () => {
+                      move(index + 1);
+                    },
+                  },
+                ]}
+                onAddSet={() => {
+                  queue((ctx) => addSet(ctx, item.workoutExercise.id));
+                }}
+                onDeleteSet={(set) => {
+                  queue((ctx) => deleteSet(ctx, set.id));
+                  undo.offer(t("log.setDeleted"), () => {
+                    queue((ctx) => undoDelete(ctx, "sets", set.id));
+                  });
+                }}
+                onRemove={() => {
+                  const id = item.workoutExercise.id;
+                  queue((ctx) => removeExercise(ctx, id));
+                  undo.offer(t("log.exerciseRemoved"), () => {
+                    queue((ctx) => undoDelete(ctx, "workout_exercises", id));
+                  });
+                }}
+              />
+            );
+          }}
+        />
         <button
           type="button"
           onClick={() => {

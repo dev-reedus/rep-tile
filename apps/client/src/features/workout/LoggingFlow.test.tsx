@@ -91,6 +91,16 @@ async function startAndAdd(ctx: DbContext, names: string[]) {
   );
 }
 
+/** The undo toast (dnd-kit adds its own status region for announcements). */
+const undoToast = () => {
+  const toast = screen
+    .getAllByRole("status")
+    .find(
+      (el) => within(el).queryByRole("button", { name: en.log.undo }) !== null,
+    );
+  if (toast === undefined) throw new Error("no undo toast");
+  return toast;
+};
 const rows = (card: HTMLElement) =>
   within(card).getAllByRole("group", { name: /^Set / });
 const weightValue = (row: HTMLElement) =>
@@ -320,7 +330,7 @@ describe("logging sets", () => {
         within(card as HTMLElement).queryAllByRole("group", { name: /^Set / }),
       ).toHaveLength(0);
     });
-    const toast = screen.getByRole("status");
+    const toast = undoToast();
     expect(toast).toHaveTextContent(en.log.setDeleted);
     await userEvent.click(
       within(toast).getByRole("button", { name: en.log.undo }),
@@ -414,9 +424,7 @@ describe("logging sets", () => {
         within(surface()).queryByRole("article", { name: BENCH }),
       ).toBeNull();
     });
-    expect(screen.getByRole("status")).toHaveTextContent(
-      en.log.exerciseRemoved,
-    );
+    expect(undoToast()).toHaveTextContent(en.log.exerciseRemoved);
     await userEvent.click(screen.getByRole("button", { name: en.log.undo }));
     const card = await within(surface()).findByRole("article", { name: BENCH });
     expect(rows(card)).toHaveLength(2);

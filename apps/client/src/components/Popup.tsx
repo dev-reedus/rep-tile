@@ -3,7 +3,7 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 /**
  * A small bottom sheet over a dimmed backdrop for menus and pickers.
  * Tapping the backdrop or pressing Escape closes it; focus starts on the
- * first control inside.
+ * first enabled control inside.
  */
 export function Popup({
   onClose,
@@ -14,7 +14,7 @@ export function Popup({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("button")?.focus();
+    ref.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
   }, []);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape") {

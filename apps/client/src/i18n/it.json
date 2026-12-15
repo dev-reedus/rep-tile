@@ -161,6 +161,16 @@
     "setDeleted": "Serie eliminata",
     "exerciseRemoved": "Esercizio rimosso",
     "undo": "Annulla",
-    "invalid": "Numero non valido"
+    "invalid": "Numero non valido",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "reorder": "Riordina {{name}}",
+    "dnd": {
+      "instructions": "Per riordinare, premi spazio o invio per prendere l'esercizio, usa le frecce per spostarlo, poi premi di nuovo spazio o invio per lasciarlo, oppure esc per annullare.",
+      "start": "Hai preso {{name}}.",
+      "over": "{{name}} è in posizione {{pos}} di {{total}}.",
+      "end": "{{name}} lasciato in posizione {{pos}} di {{total}}.",
+      "cancel": "Riordino annullato."
+    }
   }
 }
