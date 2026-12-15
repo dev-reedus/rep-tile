@@ -23,7 +23,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/client/**/*.tsx"],
+    files: ["apps/client/src/**/*.{ts,tsx}"],
     ...reactHooks.configs.flat.recommended,
   },
   {

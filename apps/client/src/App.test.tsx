@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { nodeConnection } from "./db/test/node-connection.ts";
 import en from "./i18n/en.json";
 import { App } from "./App.tsx";
+import { useDb } from "./db/react/hooks.ts";
 
 const ok = () => Promise.resolve(true);
 
@@ -87,5 +88,24 @@ describe("App", () => {
       await screen.findByRole("button", { name: en.common.retry }),
     );
     expect(await screen.findByText("ready")).toBeInTheDocument();
+  });
+
+  it("provides the database to the app", async () => {
+    function Probe() {
+      useDb();
+      return <p>has db</p>;
+    }
+    render(
+      <App
+        bootDeps={{
+          lock: ok,
+          connect: () => Promise.resolve(nodeConnection()),
+          persist: ok,
+        }}
+      >
+        <Probe />
+      </App>,
+    );
+    expect(await screen.findByText("has db")).toBeInTheDocument();
   });
 });

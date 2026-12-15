@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { boot, type BootDeps, type BootState } from "./boot/boot.ts";
 import { BootScreen } from "./boot/BootScreen.tsx";
 import { applyPreferences } from "./boot/applyPreferences.ts";
+import { DbProvider } from "./db/react/DbProvider.tsx";
 import { initI18n } from "./i18n/i18n.ts";
 import { resolveLanguage } from "./i18n/language.ts";
 
@@ -56,7 +57,7 @@ export function App({ bootDeps, children }: Props) {
   return (
     <div data-testid="app-root" className="min-h-dvh bg-bg text-text">
       {!i18nReady ? null : state.status === "ready" ? (
-        children
+        <DbProvider ctx={state.ctx}>{children}</DbProvider>
       ) : (
         <BootScreen
           state={state}

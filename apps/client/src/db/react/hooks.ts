@@ -1,0 +1,76 @@
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { DbContext } from "../context.ts";
+import { dbVersion, notifyDbChanged, subscribeDbChanges } from "./changes.ts";
+import { DbReactContext } from "./context.ts";
+
+export function useDb(): DbContext {
+  const ctx = useContext(DbReactContext);
+  if (ctx === null) throw new Error("useDb must be used inside <DbProvider>");
+  return ctx;
+}
+
+export type DbQueryResult<T> = {
+  data: T | undefined;
+  error: unknown;
+  loading: boolean;
+};
+
+/**
+ * Runs `fn` and re-runs it when `deps` change or the DB changes. Results of
+ * a superseded run are dropped. Keeps the last data while refreshing.
+ */
+export function useDbQuery<T>(
+  fn: (ctx: DbContext) => Promise<T>,
+  deps: readonly unknown[],
+): DbQueryResult<T> {
+  const ctx = useDb();
+  const version = useSyncExternalStore(subscribeDbChanges, dbVersion);
+  const [result, setResult] = useState<DbQueryResult<T>>({
+    data: undefined,
+    error: undefined,
+    loading: true,
+  });
+
+  useEffect(() => {
+    let live = true;
+    fn(ctx).then(
+      (data) => {
+        if (live) setResult({ data, error: undefined, loading: false });
+      },
+      (error: unknown) => {
+        if (live) setResult((r) => ({ data: r.data, error, loading: false }));
+      },
+    );
+    return () => {
+      live = false;
+    };
+    // `fn` is intentionally excluded: callers pass inline closures and
+    // declare what they depend on in `deps`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx, version, ...deps]);
+
+  return result;
+}
+
+/** Runs a write, then tells live queries to refresh (also when it fails). */
+export function useDbWrite(): <T>(
+  fn: (ctx: DbContext) => Promise<T>,
+) => Promise<T> {
+  const ctx = useDb();
+  return useCallback(
+    async <T>(fn: (ctx: DbContext) => Promise<T>): Promise<T> => {
+      try {
+        return await fn(ctx);
+      } finally {
+        notifyDbChanged();
+      }
+    },
+    [ctx],
+  );
+}
