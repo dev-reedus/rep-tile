@@ -123,3 +123,8 @@ export async function getExerciseHistory(
   }
   return sessions.filter((session) => session.sets.length > 0);
 }
+
+/** Every live exercise (library and custom), unsorted: the UI sorts by display name. */
+export function listExercises(ctx: DbContext): Promise<RowOf<"exercises">[]> {
+  return listRows(ctx, "exercises");
+}

@@ -7,6 +7,7 @@ import {
   getExerciseHistory,
   getPreviousPerformance,
   getWorkoutDetail,
+  listExercises,
 } from "./queries.ts";
 import { softDeleteRow } from "./repository.ts";
 import {
@@ -296,5 +297,15 @@ describe("getExerciseHistory", () => {
         previous: 100,
       },
     ]);
+  });
+});
+
+describe("listExercises", () => {
+  test("lists live exercises only", async () => {
+    const ctx = await testContext();
+    const a = await addExercise(ctx, { name: "A" });
+    const b = await addExercise(ctx, { name: "B" });
+    await softDeleteRow(ctx, "exercises", b.id);
+    expect((await listExercises(ctx)).map((e) => e.id)).toEqual([a.id]);
   });
 });

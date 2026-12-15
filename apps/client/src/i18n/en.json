@@ -107,5 +107,25 @@
     "bodyweight": "Bodyweight",
     "band": "Band",
     "other": "Other"
+  },
+  "picker": {
+    "title": "Add exercises",
+    "search": "Search exercises",
+    "close": "Close",
+    "muscle": "Muscle",
+    "equipment": "Equipment",
+    "add": "Add ({{count}})",
+    "noResults": "No exercises found",
+    "create": "Create “{{name}}”",
+    "selected": "Selected"
+  },
+  "custom": {
+    "title": "New exercise",
+    "name": "Name",
+    "equipment": "Equipment",
+    "choose": "Choose…",
+    "primary": "Primary muscles",
+    "secondary": "Secondary muscles (optional)",
+    "save": "Save"
   }
 }

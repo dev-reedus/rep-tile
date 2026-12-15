@@ -107,5 +107,25 @@
     "bodyweight": "Corpo libero",
     "band": "Elastico",
     "other": "Altro"
+  },
+  "picker": {
+    "title": "Aggiungi esercizi",
+    "search": "Cerca esercizi",
+    "close": "Chiudi",
+    "muscle": "Muscolo",
+    "equipment": "Attrezzo",
+    "add": "Aggiungi ({{count}})",
+    "noResults": "Nessun esercizio trovato",
+    "create": "Crea “{{name}}”",
+    "selected": "Selezionato"
+  },
+  "custom": {
+    "title": "Nuovo esercizio",
+    "name": "Nome",
+    "equipment": "Attrezzo",
+    "choose": "Scegli…",
+    "primary": "Muscoli principali",
+    "secondary": "Muscoli secondari (facoltativi)",
+    "save": "Salva"
   }
 }

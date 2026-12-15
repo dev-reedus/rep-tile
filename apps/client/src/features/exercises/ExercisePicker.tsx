@@ -1,0 +1,158 @@
+import {
+  EquipmentSchema,
+  MuscleSchema,
+  type Equipment,
+  type Exercise,
+  type Muscle,
+} from "@reptile/shared";
+import { useMemo, useState, type KeyboardEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { isLanguage } from "../../i18n/language.ts";
+import { CustomExerciseForm } from "./CustomExerciseForm.tsx";
+import { ExerciseList } from "./ExerciseList.tsx";
+import { FilterChips } from "./FilterChips.tsx";
+import { filterExercises } from "./search.ts";
+import { useExercises } from "./useExercises.ts";
+
+/** Full-height sheet to pick one or more exercises (in tap order) or create a custom one. */
+export function ExercisePicker({
+  onAdd,
+  onClose,
+}: {
+  onAdd: (exerciseIds: string[]) => void;
+  onClose: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const { data } = useExercises();
+  const [query, setQuery] = useState("");
+  const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [equipment, setEquipment] = useState<Equipment | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [creating, setCreating] = useState(false);
+
+  const results = useMemo(
+    () => filterExercises(data ?? [], { query, muscle, equipment }, lang),
+    [data, query, muscle, equipment, lang],
+  );
+
+  const toggle = (e: Exercise) => {
+    setSelected((s) =>
+      s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id],
+    );
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape" && !creating) {
+      e.preventDefault();
+      onClose();
+    }
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="picker-title"
+      onKeyDown={onKeyDown}
+      className="fixed inset-0 z-50 flex flex-col bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+    >
+      <header className="flex items-center gap-2 border-b border-border px-2 py-1">
+        <button
+          type="button"
+          aria-label={t("picker.close")}
+          onClick={onClose}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-2xl"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+        <h2 id="picker-title" className="flex-1 text-lg font-semibold">
+          {t("picker.title")}
+        </h2>
+      </header>
+
+      {creating ? (
+        <CustomExerciseForm
+          initialName={query.trim()}
+          onCancel={() => {
+            setCreating(false);
+          }}
+          onSaved={(e) => {
+            setCreating(false);
+            setQuery("");
+            setSelected((s) => [...s, e.id]);
+          }}
+        />
+      ) : (
+        <>
+          <div className="flex flex-col gap-2 p-3">
+            <input
+              type="search"
+              // The sheet opens to type a name straight away.
+              autoFocus
+              aria-label={t("picker.search")}
+              placeholder={t("picker.search")}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+              className="min-h-11 rounded-xl border border-border bg-surface px-3"
+            />
+            <FilterChips
+              label={t("picker.muscle")}
+              options={MuscleSchema.options}
+              labelOf={(m) => t(`muscles.${m}`)}
+              selected={muscle === null ? [] : [muscle]}
+              onToggle={(m) => {
+                setMuscle((cur) => (cur === m ? null : m));
+              }}
+            />
+            <FilterChips
+              label={t("picker.equipment")}
+              options={EquipmentSchema.options}
+              labelOf={(q) => t(`equipment.${q}`)}
+              selected={equipment === null ? [] : [equipment]}
+              onToggle={(q) => {
+                setEquipment((cur) => (cur === q ? null : q));
+              }}
+            />
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {results.length === 0 && data !== undefined && (
+              <p className="px-4 py-3 text-muted">{t("picker.noResults")}</p>
+            )}
+            <ExerciseList
+              exercises={results}
+              lang={lang}
+              onSelect={toggle}
+              selectedIds={selected}
+            />
+            {query.trim() !== "" && results.length === 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCreating(true);
+                }}
+                className="min-h-11 w-full px-4 text-left font-medium text-accent"
+              >
+                {t("picker.create", { name: query.trim() })}
+              </button>
+            )}
+          </div>
+          <div className="border-t border-border p-3">
+            <button
+              type="button"
+              disabled={selected.length === 0}
+              onClick={() => {
+                onAdd(selected);
+              }}
+              className="min-h-11 w-full rounded-xl bg-accent font-semibold text-bg disabled:opacity-40"
+            >
+              {t("picker.add", { count: selected.length })}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
