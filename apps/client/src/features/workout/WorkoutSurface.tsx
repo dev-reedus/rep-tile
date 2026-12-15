@@ -4,6 +4,18 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
+import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
+import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
+import {
+  addExercises,
+  addSet,
+  deleteSet,
+  removeExercise,
+  undoDelete,
+} from "./actions.ts";
+import { ExerciseCard } from "./ExerciseCard.tsx";
+import { useUndo } from "./useUndo.tsx";
+import { useWorkoutDetail } from "./useWorkoutDetail.ts";
 import type { LayoutMode } from "../../shell/layout.ts";
 import { discardWorkout, finishWorkout } from "./startWorkout.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
@@ -29,6 +41,12 @@ export function WorkoutSurface({
   const action = useDbAction();
   const nav = useWorkoutNav();
   const [confirming, setConfirming] = useState(false);
+  const [picking, setPicking] = useState(false);
+  // One queue for every edit on this screen, so they land in order.
+  const queue = useQueuedWrite();
+  const undo = useUndo();
+  const { data } = useWorkoutDetail(workout.id);
+  const exercises = data?.exercises ?? [];
 
   return (
     <section
@@ -56,12 +74,49 @@ export function WorkoutSurface({
         <h2 className="flex-1 text-lg font-semibold">{t("workout.title")}</h2>
         <WorkoutTimer startedAt={workout.started_at} className="px-3 text-lg" />
       </header>
-      <div className="flex-1 overflow-y-auto">
-        <EmptyState
-          title={t("workout.surface.empty.title")}
-          body={t("workout.surface.empty.body")}
-        />
+      <div className="flex-1 overflow-y-auto p-1.5">
+        {data !== undefined && exercises.length === 0 && (
+          <EmptyState
+            title={t("workout.surface.empty.title")}
+            body={t("workout.surface.empty.body")}
+          />
+        )}
+        <div className="flex flex-col gap-3">
+          {exercises.map((item) => (
+            <ExerciseCard
+              key={item.workoutExercise.id}
+              item={item}
+              queue={queue}
+              onAddSet={() => {
+                queue((ctx) => addSet(ctx, item.workoutExercise.id));
+              }}
+              onDeleteSet={(set) => {
+                queue((ctx) => deleteSet(ctx, set.id));
+                undo.offer(t("log.setDeleted"), () => {
+                  queue((ctx) => undoDelete(ctx, "sets", set.id));
+                });
+              }}
+              onRemove={() => {
+                const id = item.workoutExercise.id;
+                queue((ctx) => removeExercise(ctx, id));
+                undo.offer(t("log.exerciseRemoved"), () => {
+                  queue((ctx) => undoDelete(ctx, "workout_exercises", id));
+                });
+              }}
+            />
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setPicking(true);
+          }}
+          className="mt-3 min-h-11 w-full rounded-xl border border-dashed border-border font-medium text-accent"
+        >
+          {t("log.addExercise")}
+        </button>
       </div>
+      <div className="pointer-events-none">{undo.toast}</div>
       <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
@@ -82,6 +137,17 @@ export function WorkoutSurface({
           {t("workout.finish")}
         </button>
       </footer>
+      {picking && (
+        <ExercisePicker
+          onClose={() => {
+            setPicking(false);
+          }}
+          onAdd={(ids) => {
+            setPicking(false);
+            queue((ctx) => addExercises(ctx, workout.id, ids));
+          }}
+        />
+      )}
       {confirming && (
         <ConfirmDialog
           title={t("workout.discardConfirm.title")}

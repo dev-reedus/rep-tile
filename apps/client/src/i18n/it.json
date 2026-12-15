@@ -59,7 +59,7 @@
     "surface": {
       "empty": {
         "title": "Allenamento in corso",
-        "body": "Esercizi e serie arrivano nel prossimo aggiornamento."
+        "body": "Aggiungi un esercizio per iniziare a registrare le serie."
       }
     }
   },
@@ -127,5 +127,40 @@
     "primary": "Muscoli principali",
     "secondary": "Muscoli secondari (facoltativi)",
     "save": "Salva"
+  },
+  "log": {
+    "addExercise": "Aggiungi esercizio",
+    "last": "Ultima volta: {{sets}}",
+    "options": "Opzioni per {{name}}",
+    "removeExercise": "Rimuovi esercizio",
+    "addSet": "Aggiungi serie",
+    "addSetShort": "+ Serie",
+    "set": "Serie {{label}}",
+    "setOptions": "Opzioni serie {{label}}",
+    "setType": {
+      "warmup": "Riscaldamento",
+      "working": "Allenante",
+      "drop": "Drop set",
+      "failure": "Cedimento"
+    },
+    "deleteSet": "Elimina serie",
+    "weight": "Peso",
+    "weightValue": "Peso, {{value}}",
+    "weightDown": "Diminuisci peso",
+    "weightUp": "Aumenta peso",
+    "reps": "Ripetizioni",
+    "repsValue": "Ripetizioni, {{value}}",
+    "repsDown": "Diminuisci ripetizioni",
+    "repsUp": "Aumenta ripetizioni",
+    "empty": "vuoto",
+    "rir": "RIR",
+    "rirValue": "RIR {{value}}",
+    "rirNone": "RIR, non impostato",
+    "rirClear": "Nessuno",
+    "done": "Fatta",
+    "setDeleted": "Serie eliminata",
+    "exerciseRemoved": "Esercizio rimosso",
+    "undo": "Annulla",
+    "invalid": "Numero non valido"
   }
 }

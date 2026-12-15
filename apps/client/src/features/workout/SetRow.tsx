@@ -1,0 +1,267 @@
+import {
+  SetTypeSchema,
+  type ExerciseKind,
+  type WorkoutSet,
+} from "@reptile/shared";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Menu } from "../../components/Popup.tsx";
+import type { DbContext } from "../../db/context.ts";
+import { setDone, updateSet, type SetPatch } from "./actions.ts";
+import { RirPicker } from "./RirPicker.tsx";
+import { Stepper } from "./Stepper.tsx";
+import {
+  formatWeight,
+  parseRepsInput,
+  parseWeightInput,
+  stepWeight,
+} from "./weight.ts";
+
+export type Queue = (fn: (ctx: DbContext) => Promise<unknown>) => void;
+
+type Draft = SetPatch & { done?: boolean };
+
+type Shown = Pick<
+  WorkoutSet,
+  "set_type" | "weight_value" | "weight_unit" | "reps" | "rir"
+> & {
+  done: boolean;
+};
+
+const shownOf = (set: WorkoutSet, draft: Draft): Shown => ({
+  set_type: draft.set_type ?? set.set_type,
+  weight_value:
+    "weight_value" in draft ? (draft.weight_value ?? null) : set.weight_value,
+  weight_unit: draft.weight_unit ?? set.weight_unit,
+  reps: "reps" in draft ? (draft.reps ?? null) : set.reps,
+  rir: "rir" in draft ? (draft.rir ?? null) : set.rir,
+  done: draft.done ?? set.completed_at !== null,
+});
+
+/** True once the stored row shows everything the user changed. */
+function caughtUp(set: WorkoutSet, draft: Draft): boolean {
+  const stored = shownOf(set, {});
+  const wanted = shownOf(set, draft);
+  return (Object.keys(wanted) as (keyof Shown)[]).every(
+    (k) => stored[k] === wanted[k],
+  );
+}
+
+const editNumber = (n: number | null, locale: string) =>
+  n === null
+    ? ""
+    : new Intl.NumberFormat(locale, {
+        maximumFractionDigits: 2,
+        useGrouping: false,
+      }).format(n);
+
+export function SetRow({
+  set,
+  label,
+  kind,
+  queue,
+  onDelete,
+}: {
+  set: WorkoutSet;
+  label: string;
+  kind: ExerciseKind;
+  queue: Queue;
+  onDelete: (set: WorkoutSet) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
+  // The row shows the user's values at once; writes catch up in order.
+  const [draft, setDraft] = useState<Draft>({});
+  const pending = useRef(0);
+  const shown = shownOf(set, draft);
+  // What the next tap builds on: updated by write() at once, synced after renders.
+  const latest = useRef(shown);
+  useLayoutEffect(() => {
+    latest.current = shown;
+  });
+  const [menu, setMenu] = useState(false);
+  const [rirOpen, setRirOpen] = useState(false);
+
+  useEffect(() => {
+    if (
+      pending.current === 0 &&
+      Object.keys(draft).length > 0 &&
+      caughtUp(set, draft)
+    ) {
+      setDraft({});
+    }
+  }, [set, draft]);
+
+  const write = (patch: Draft, fn: (ctx: DbContext) => Promise<unknown>) => {
+    latest.current = { ...latest.current, ...patch };
+    setDraft((d) => ({ ...d, ...patch }));
+    pending.current += 1;
+    queue(async (ctx) => {
+      try {
+        await fn(ctx);
+      } finally {
+        pending.current -= 1;
+      }
+    });
+  };
+  const edit = (patch: SetPatch) => {
+    write(patch, (ctx) => updateSet(ctx, set.id, patch));
+  };
+
+  const weightText = formatWeight(shown.weight_value, kind, locale);
+  const isBw = kind === "bodyweight" && weightText === "BW";
+  const weightLabel =
+    weightText === ""
+      ? t("log.empty")
+      : isBw
+        ? "BW"
+        : `${weightText} ${shown.weight_unit}`;
+  const canFinish = shown.reps !== null && shown.reps > 0;
+  const warmup = shown.set_type === "warmup";
+
+  return (
+    <div
+      role="group"
+      aria-label={t("log.set", { label })}
+      className={`flex items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
+    >
+      <button
+        type="button"
+        aria-label={t("log.setOptions", { label })}
+        onClick={() => {
+          setMenu(true);
+        }}
+        className="h-11 w-7 shrink-0 rounded-lg text-sm font-semibold text-muted"
+      >
+        {label}
+      </button>
+      <Stepper
+        label={t("log.weight")}
+        valueLabel={t("log.weightValue", { value: weightLabel })}
+        display={weightText}
+        {...(isBw ? {} : { unit: shown.weight_unit })}
+        decLabel={t("log.weightDown")}
+        incLabel={t("log.weightUp")}
+        invalidLabel={t("log.invalid")}
+        editText={editNumber(shown.weight_value, locale)}
+        inputMode="decimal"
+        parse={(text) => parseWeightInput(text, kind)}
+        valueWidth="w-11"
+        onStep={(dir) => {
+          const cur = latest.current;
+          edit({
+            weight_value: stepWeight(
+              cur.weight_value,
+              cur.weight_unit,
+              dir,
+              kind,
+            ),
+          });
+        }}
+        onCommit={(value) => {
+          edit({ weight_value: value });
+        }}
+      />
+      <Stepper
+        label={t("log.reps")}
+        valueLabel={t("log.repsValue", {
+          value: shown.reps === null ? t("log.empty") : String(shown.reps),
+        })}
+        display={shown.reps === null ? "" : String(shown.reps)}
+        decLabel={t("log.repsDown")}
+        incLabel={t("log.repsUp")}
+        invalidLabel={t("log.invalid")}
+        editText={shown.reps === null ? "" : String(shown.reps)}
+        inputMode="numeric"
+        parse={parseRepsInput}
+        valueWidth="w-7"
+        onStep={(dir) => {
+          const reps = Math.max(0, (latest.current.reps ?? 0) + dir);
+          edit({ reps });
+        }}
+        onCommit={(value) => {
+          edit({ reps: value });
+        }}
+      />
+      {warmup ? (
+        <span className="w-8 shrink-0" />
+      ) : (
+        <button
+          type="button"
+          aria-label={
+            shown.rir === null
+              ? t("log.rirNone")
+              : t("log.rirValue", { value: shown.rir })
+          }
+          onClick={() => {
+            setRirOpen(true);
+          }}
+          className="flex h-11 w-8 shrink-0 flex-col items-center justify-center rounded-lg leading-tight"
+        >
+          <span className="text-[0.6rem] text-muted" aria-hidden="true">
+            {t("log.rir")}
+          </span>
+          <span className="text-sm" aria-hidden="true">
+            {shown.rir === null ? "–" : shown.rir}
+          </span>
+        </button>
+      )}
+      <button
+        type="button"
+        aria-label={t("log.done")}
+        aria-pressed={shown.done}
+        disabled={!shown.done && !canFinish}
+        onClick={() => {
+          const next = !latest.current.done;
+          write({ done: next }, (ctx) => setDone(ctx, set.id, next));
+        }}
+        className={`ml-auto flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-lg disabled:opacity-30 ${
+          shown.done ? "bg-accent text-bg" : "border border-border text-muted"
+        }`}
+      >
+        <span aria-hidden="true">✓</span>
+      </button>
+      {menu && (
+        <Menu
+          label={t("log.setOptions", { label })}
+          onClose={() => {
+            setMenu(false);
+          }}
+          entries={[
+            ...SetTypeSchema.options.map((type) => ({
+              kind: "radio" as const,
+              label: t(`log.setType.${type}`),
+              checked: shown.set_type === type,
+              onSelect: () => {
+                edit(
+                  type === "warmup"
+                    ? { set_type: type, rir: null }
+                    : { set_type: type },
+                );
+              },
+            })),
+            {
+              kind: "item" as const,
+              label: t("log.deleteSet"),
+              danger: true,
+              onSelect: () => {
+                onDelete(set);
+              },
+            },
+          ]}
+        />
+      )}
+      {rirOpen && (
+        <RirPicker
+          value={shown.rir}
+          onClose={() => {
+            setRirOpen(false);
+          }}
+          onPick={(rir) => {
+            edit({ rir });
+          }}
+        />
+      )}
+    </div>
+  );
+}

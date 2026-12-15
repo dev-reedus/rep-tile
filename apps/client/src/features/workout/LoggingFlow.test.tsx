@@ -1,0 +1,447 @@
+// @vitest-environment jsdom
+import { SEED_EXERCISES } from "@reptile/exercise-data";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import type { DbContext } from "../../db/context.ts";
+import { getActiveWorkout } from "../../db/queries.ts";
+import { listRows } from "../../db/repository.ts";
+import { seedExercises } from "../../db/seed.ts";
+import { setSetting } from "../../db/settings.ts";
+import {
+  addSet,
+  addWorkout,
+  addWorkoutExercise,
+  testContext,
+} from "../../db/test/helpers.ts";
+import en from "../../i18n/en.json";
+import { initI18n } from "../../i18n/i18n.ts";
+import { renderApp } from "../../test/renderApp.tsx";
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const seedId = (slug: string) => {
+  const e = SEED_EXERCISES.find((x) => x.slug === slug);
+  if (e === undefined) throw new Error(slug);
+  return e.id;
+};
+const BENCH = "Barbell bench press";
+
+async function seeded(): Promise<DbContext> {
+  const ctx = await testContext();
+  await seedExercises(ctx, SEED_EXERCISES);
+  return ctx;
+}
+
+/** A finished workout before the test's active one (ctx.now() starts 2026-01-01). */
+async function lastTime(
+  ctx: DbContext,
+  slug: string,
+  sets: {
+    weight_value: number | null;
+    weight_unit?: "kg" | "lb";
+    reps: number;
+  }[],
+) {
+  const w = await addWorkout(ctx, {
+    started_at: "2025-12-20T10:00:00.000Z",
+    ended_at: "2025-12-20T11:00:00.000Z",
+    local_date: "2025-12-20",
+  });
+  const we = await addWorkoutExercise(ctx, w.id, seedId(slug));
+  for (const [i, s] of sets.entries())
+    await addSet(ctx, we.id, { position: i, ...s });
+}
+
+const surface = () => screen.getByRole("region", { name: en.workout.title });
+
+async function startAndAdd(ctx: DbContext, names: string[]) {
+  await renderApp("/workout", { ctx });
+  await userEvent.click(
+    await screen.findByRole("button", { name: en.workout.start }),
+  );
+  await userEvent.click(
+    await within(surface()).findByRole("button", { name: en.log.addExercise }),
+  );
+  const picker = await screen.findByRole("dialog", { name: en.picker.title });
+  for (const n of names) {
+    await userEvent.click(
+      await within(picker).findByRole("button", { name: n }),
+    );
+  }
+  await userEvent.click(
+    within(picker).getByRole("button", { name: /^Add \(/ }),
+  );
+  await waitFor(() => {
+    expect(screen.queryByRole("dialog", { name: en.picker.title })).toBeNull();
+  });
+  return Promise.all(
+    names.map((n) => within(surface()).findByRole("article", { name: n })),
+  );
+}
+
+const rows = (card: HTMLElement) =>
+  within(card).getAllByRole("group", { name: /^Set / });
+const weightValue = (row: HTMLElement) =>
+  within(row).getByRole("button", { name: /^Weight,/ });
+const repsValue = (row: HTMLElement) =>
+  within(row).getByRole("button", { name: /^Reps,/ });
+const done = (row: HTMLElement) =>
+  within(row).getByRole("button", { name: en.log.done });
+
+async function storedSets(ctx: DbContext) {
+  const w = await getActiveWorkout(ctx);
+  const wes = await listRows(ctx, "workout_exercises", {
+    where: { workout_id: w?.id ?? "" },
+  });
+  const out = [];
+  for (const we of wes) {
+    out.push(
+      ...(await listRows(ctx, "sets", {
+        where: { workout_exercise_id: we.id },
+      })),
+    );
+  }
+  return out;
+}
+
+describe("logging sets", () => {
+  it("adding an exercise from the picker shows a card with one empty set", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const [row] = rows(card as HTMLElement);
+    expect(weightValue(row as HTMLElement)).toHaveAccessibleName(
+      "Weight, empty",
+    );
+    expect(repsValue(row as HTMLElement)).toHaveAccessibleName("Reps, empty");
+    expect(done(row as HTMLElement)).toBeDisabled();
+  });
+
+  it("prefills from last time and shows the Last line", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const r = rows(card as HTMLElement);
+    expect(r).toHaveLength(2);
+    expect(weightValue(r[0] as HTMLElement)).toHaveAccessibleName(
+      "Weight, 100 kg",
+    );
+    expect(repsValue(r[0] as HTMLElement)).toHaveAccessibleName("Reps, 5");
+    expect(done(r[0] as HTMLElement)).toHaveAttribute("aria-pressed", "false");
+    expect(
+      within(card as HTMLElement).getByText("Last: 100×5 · 100×5"),
+    ).toBeInTheDocument();
+  });
+
+  it("prefill keeps lb when the setting is kg", async () => {
+    const ctx = await seeded();
+    await setSetting(ctx, "weight_unit", "kg");
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, weight_unit: "lb", reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    expect(
+      weightValue(rows(card as HTMLElement)[0] as HTMLElement),
+    ).toHaveAccessibleName("Weight, 100 lb");
+    expect((await storedSets(ctx))[0]).toMatchObject({
+      weight_value: 100,
+      weight_unit: "lb",
+    });
+  });
+
+  it("one tap marks a prefilled set done, a second tap un-ticks it", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(done(row));
+    expect(done(row)).toHaveAttribute("aria-pressed", "true");
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]?.completed_at).not.toBeNull();
+    });
+    await userEvent.click(done(row));
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]?.completed_at).toBeNull();
+    });
+  });
+
+  it("five fast + taps all count", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    const plus = within(row).getByRole("button", { name: en.log.weightUp });
+    for (let i = 0; i < 5; i++) fireEvent.click(plus);
+    expect(weightValue(row)).toHaveAccessibleName("Weight, 112.5 kg");
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]?.weight_value).toBe(112.5);
+    });
+    expect(weightValue(row)).toHaveAccessibleName("Weight, 112.5 kg");
+  });
+
+  it("a typed value is saved after the debounce, without leaving the field", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(weightValue(row));
+    const input = within(row).getByRole("textbox", { name: en.log.weight });
+    expect(input).toHaveAttribute("inputmode", "decimal");
+    await userEvent.type(input, "32,5");
+    expect(input).toHaveFocus();
+    await waitFor(
+      async () => {
+        expect((await storedSets(ctx))[0]?.weight_value).toBe(32.5);
+      },
+      { timeout: 2000 },
+    );
+  });
+
+  it("Enter commits a typed value and shows it", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(repsValue(row));
+    const input = within(row).getByRole("textbox", { name: en.log.reps });
+    expect(input).toHaveAttribute("inputmode", "numeric");
+    await userEvent.type(input, "8{Enter}");
+    expect(repsValue(row)).toHaveAccessibleName("Reps, 8");
+    expect(done(row)).toBeEnabled();
+  });
+
+  it("an invalid typed weight is flagged and keeps the old value", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(weightValue(row));
+    const input = within(row).getByRole("textbox", { name: en.log.weight });
+    await userEvent.clear(input);
+    await userEvent.type(input, "abc");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    await userEvent.tab();
+    expect(weightValue(row)).toHaveAccessibleName("Weight, 100 kg");
+    await new Promise((r) => setTimeout(r, 500));
+    expect((await storedSets(ctx))[0]?.weight_value).toBe(100);
+  });
+
+  it("Escape cancels typing", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(weightValue(row));
+    const input = within(row).getByRole("textbox", { name: en.log.weight });
+    await userEvent.clear(input);
+    await userEvent.type(input, "5{Escape}");
+    expect(weightValue(row)).toHaveAccessibleName("Weight, 100 kg");
+  });
+
+  it("+ Set copies the last set", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [{ weight_value: 80, reps: 8 }]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(card as HTMLElement).getByRole("button", { name: en.log.addSet }),
+    );
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)).toHaveLength(2);
+    });
+    const second = rows(card as HTMLElement)[1] as HTMLElement;
+    expect(second).toHaveAccessibleName("Set 2");
+    expect(weightValue(second)).toHaveAccessibleName("Weight, 80 kg");
+    expect(repsValue(second)).toHaveAccessibleName("Reps, 8");
+  });
+
+  it("a warm-up is labelled W and hides RIR; RIR can be set on working sets", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [{ weight_value: 80, reps: 8 }]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    let row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(within(row).getByRole("button", { name: /^RIR/ }));
+    await userEvent.click(screen.getByRole("radio", { name: "2" }));
+    expect(
+      within(row).getByRole("button", { name: /^RIR/ }),
+    ).toHaveAccessibleName("RIR 2");
+    await userEvent.click(
+      within(row).getByRole("button", { name: "Set 1 options" }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitemradio", { name: en.log.setType.warmup }),
+    );
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)[0]).toHaveAccessibleName("Set W");
+    });
+    row = rows(card as HTMLElement)[0] as HTMLElement;
+    expect(within(row).queryByRole("button", { name: /^RIR/ })).toBeNull();
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]).toMatchObject({
+        set_type: "warmup",
+        rir: null,
+      });
+    });
+  });
+
+  it("delete a set then Undo restores it", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [{ weight_value: 80, reps: 8 }]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(card as HTMLElement).getByRole("button", {
+        name: "Set 1 options",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: en.log.deleteSet }),
+    );
+    await waitFor(() => {
+      expect(
+        within(card as HTMLElement).queryAllByRole("group", { name: /^Set / }),
+      ).toHaveLength(0);
+    });
+    const toast = screen.getByRole("status");
+    expect(toast).toHaveTextContent(en.log.setDeleted);
+    await userEvent.click(
+      within(toast).getByRole("button", { name: en.log.undo }),
+    );
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)).toHaveLength(1);
+    });
+    expect(screen.queryByRole("button", { name: en.log.undo })).toBeNull();
+  });
+
+  it("a second delete replaces the toast and the first stays deleted", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 80, reps: 8 },
+      { weight_value: 90, reps: 6 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const del = async (label: string) => {
+      await userEvent.click(
+        within(card as HTMLElement).getByRole("button", {
+          name: `Set ${label} options`,
+        }),
+      );
+      await userEvent.click(
+        screen.getByRole("menuitem", { name: en.log.deleteSet }),
+      );
+    };
+    await del("1");
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)).toHaveLength(1);
+    });
+    await del("1");
+    await waitFor(() => {
+      expect(
+        within(card as HTMLElement).queryAllByRole("group", { name: /^Set / }),
+      ).toHaveLength(0);
+    });
+    expect(screen.getAllByRole("button", { name: en.log.undo })).toHaveLength(
+      1,
+    );
+    await userEvent.click(screen.getByRole("button", { name: en.log.undo }));
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)).toHaveLength(1);
+    });
+    expect(
+      weightValue(rows(card as HTMLElement)[0] as HTMLElement),
+    ).toHaveAccessibleName("Weight, 90 kg");
+  });
+
+  it("the undo toast goes away after 6 seconds", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [{ weight_value: 80, reps: 8 }]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await userEvent.click(
+        within(card as HTMLElement).getByRole("button", {
+          name: "Set 1 options",
+        }),
+      );
+      await userEvent.click(
+        screen.getByRole("menuitem", { name: en.log.deleteSet }),
+      );
+      await screen.findByRole("button", { name: en.log.undo });
+      await act(() => vi.advanceTimersByTimeAsync(5500));
+      expect(
+        screen.getByRole("button", { name: en.log.undo }),
+      ).toBeInTheDocument();
+      await act(() => vi.advanceTimersByTimeAsync(600));
+      expect(screen.queryByRole("button", { name: en.log.undo })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("remove exercise then Undo restores it with its sets", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 80, reps: 8 },
+      { weight_value: 90, reps: 6 },
+    ]);
+    await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(surface()).getByRole("button", { name: `Options for ${BENCH}` }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: en.log.removeExercise }),
+    );
+    await waitFor(() => {
+      expect(
+        within(surface()).queryByRole("article", { name: BENCH }),
+      ).toBeNull();
+    });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      en.log.exerciseRemoved,
+    );
+    await userEvent.click(screen.getByRole("button", { name: en.log.undo }));
+    const card = await within(surface()).findByRole("article", { name: BENCH });
+    expect(rows(card)).toHaveLength(2);
+  });
+
+  it("a bodyweight exercise shows BW and steps below zero", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, ["Pull-up"]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    expect(weightValue(row)).toHaveAccessibleName("Weight, BW");
+    await userEvent.click(
+      within(row).getByRole("button", { name: en.log.weightDown }),
+    );
+    expect(weightValue(row)).toHaveAccessibleName("Weight, −2.5 kg");
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]?.weight_value).toBe(-2.5);
+    });
+  });
+
+  it("adds several exercises in tap order", async () => {
+    const ctx = await seeded();
+    await startAndAdd(ctx, ["Pull-up", BENCH]);
+    const names = within(surface())
+      .getAllByRole("article")
+      .map((a) => a.getAttribute("aria-label"));
+    expect(names).toEqual(["Pull-up", BENCH]);
+  });
+});

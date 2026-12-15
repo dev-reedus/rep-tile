@@ -59,7 +59,7 @@
     "surface": {
       "empty": {
         "title": "Workout in progress",
-        "body": "Exercises and sets arrive in the next update."
+        "body": "Add an exercise to start logging sets."
       }
     }
   },
@@ -127,5 +127,40 @@
     "primary": "Primary muscles",
     "secondary": "Secondary muscles (optional)",
     "save": "Save"
+  },
+  "log": {
+    "addExercise": "Add exercise",
+    "last": "Last: {{sets}}",
+    "options": "Options for {{name}}",
+    "removeExercise": "Remove exercise",
+    "addSet": "Add set",
+    "addSetShort": "+ Set",
+    "set": "Set {{label}}",
+    "setOptions": "Set {{label}} options",
+    "setType": {
+      "warmup": "Warm-up",
+      "working": "Working",
+      "drop": "Drop set",
+      "failure": "Failure"
+    },
+    "deleteSet": "Delete set",
+    "weight": "Weight",
+    "weightValue": "Weight, {{value}}",
+    "weightDown": "Decrease weight",
+    "weightUp": "Increase weight",
+    "reps": "Reps",
+    "repsValue": "Reps, {{value}}",
+    "repsDown": "Decrease reps",
+    "repsUp": "Increase reps",
+    "empty": "empty",
+    "rir": "RIR",
+    "rirValue": "RIR {{value}}",
+    "rirNone": "RIR, not set",
+    "rirClear": "Not set",
+    "done": "Done",
+    "setDeleted": "Set deleted",
+    "exerciseRemoved": "Exercise removed",
+    "undo": "Undo",
+    "invalid": "Not a valid number"
   }
 }
