@@ -15,6 +15,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,wasm,json,png,svg,webmanifest}"],
         maximumFileSizeToCacheInBytes: 5_000_000,
+        // First install controls the page at once; updates still wait for the user.
+        clientsClaim: true,
       },
       manifest: {
         name: "RepTile",

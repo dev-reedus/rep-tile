@@ -12,3 +12,5 @@ dist/
 AGENT.md
 docs/
 apps/client/public/assets/sql-wasm.wasm
+test-results/
+playwright-report/

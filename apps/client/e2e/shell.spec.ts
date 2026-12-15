@@ -1,0 +1,117 @@
+import { expect, test, type Page } from "@playwright/test";
+import en from "../src/i18n/en.json" with { type: "json" };
+
+const surface = (page: Page) =>
+  page.getByRole("region", { name: en.workout.title });
+const bar = (page: Page) => page.getByRole("button", { name: en.workout.open });
+
+async function startWorkout(page: Page) {
+  await page.goto("/workout");
+  await page.getByRole("button", { name: en.workout.start }).click();
+  await expect(surface(page)).toBeVisible();
+}
+
+test("a started workout survives a reload", async ({ page }) => {
+  await startWorkout(page);
+  await page.reload();
+  await expect(surface(page)).toBeVisible();
+  await expect(surface(page).getByRole("timer")).toHaveText(/^\d+:\d\d$/);
+});
+
+test("a started workout survives a closed page", async ({ context, page }) => {
+  await startWorkout(page);
+  await page.close();
+  const again = await context.newPage();
+  await again.goto("/workout");
+  await expect(
+    again.getByRole("button", { name: en.workout.resume }),
+  ).toBeVisible();
+});
+
+test("back closes the surface to the minimized bar", async ({ page }) => {
+  await startWorkout(page);
+  await page.goBack();
+  await expect(surface(page)).toBeHidden();
+  await expect(bar(page)).toBeVisible();
+  await bar(page).click();
+  await expect(surface(page)).toBeVisible();
+});
+
+test("finish clears the active workout", async ({ page }) => {
+  await startWorkout(page);
+  await page.getByRole("button", { name: en.workout.finish }).click();
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+});
+
+test("discard asks first, then removes the workout (transaction on web)", async ({
+  page,
+}) => {
+  await startWorkout(page);
+  await page.getByRole("button", { name: en.workout.discard }).click();
+  const dialog = page.getByRole("dialog", {
+    name: en.workout.discardConfirm.title,
+  });
+  await dialog
+    .getByRole("button", { name: en.workout.discardConfirm.confirm })
+    .click();
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+});
+
+test("a second tab is locked out", async ({ context, page }) => {
+  await page.goto("/workout");
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+  const second = await context.newPage();
+  await second.goto("/workout");
+  await expect(second.getByText(en.boot.locked)).toBeVisible();
+  await page.getByRole("button", { name: en.workout.start }).click();
+  await expect(surface(page)).toBeVisible();
+});
+
+test("works offline after the first load", async ({
+  context,
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "service worker offline check runs on Chromium",
+  );
+  await startWorkout(page);
+  await page
+    .waitForFunction(() => navigator.serviceWorker.controller !== null, null, {
+      timeout: 15_000,
+    })
+    .catch(async () => {
+      await page.reload();
+      await page.waitForFunction(
+        () => navigator.serviceWorker.controller !== null,
+      );
+    });
+  await context.setOffline(true);
+  await page.reload();
+  await expect(surface(page)).toBeVisible();
+});
+
+test("desktop shows the workout next to the content", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "chromium-desktop", "desktop layout only");
+  await startWorkout(page);
+  await page.getByRole("link", { name: en.nav.history }).click();
+  await expect(page.getByText(en.history.empty.title)).toBeVisible();
+  await expect(surface(page)).toBeVisible();
+});
