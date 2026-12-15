@@ -7,6 +7,7 @@ export {
 } from "./driver.ts";
 export { createContext, type DbContext } from "./context.ts";
 export { openDatabase } from "./open.ts";
+export { withTransaction } from "./transaction.ts";
 export { MIGRATIONS, migrate, type Migration } from "./migrations.ts";
 export { IntegrityError, NotFoundError } from "./errors.ts";
 export {

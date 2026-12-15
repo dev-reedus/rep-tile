@@ -30,14 +30,23 @@ export async function migrate(
   });
 
   let version = await currentVersion(db);
+  if (version > migrations.length) {
+    // e.g. a stale cached web bundle opening a database a newer app upgraded.
+    throw new Error(
+      `Database schema v${String(version)} is newer than this app (v${String(migrations.length)})`,
+    );
+  }
   for (const m of migrations) {
     if (m.version <= version) continue;
-    await db.transaction(async (tx) => {
+    version = await db.transaction(async (tx) => {
+      // Re-check inside the transaction: a concurrent migrate may have run it.
+      const current = await currentVersion(tx);
+      if (current >= m.version) return current;
       for (const sql of m.statements) await tx.run(sql);
       // Integer from our own list, not user input.
       await tx.run(`PRAGMA user_version = ${String(m.version)}`);
+      return m.version;
     });
-    version = m.version;
   }
   return version;
 }

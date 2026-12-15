@@ -81,4 +81,16 @@ describe("migrate", () => {
     await expect(migrate(db, [V1, v3])).rejects.toThrow(/version/i);
     expect(await version(db)).toBe(0);
   });
+
+  test("concurrent migrate calls on one connection both succeed", async () => {
+    const db = fresh();
+    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([1, 1]);
+    expect(await version(db)).toBe(1);
+  });
+
+  test("a database newer than the known migrations is refused", async () => {
+    const db = fresh();
+    await db.run("PRAGMA user_version = 5");
+    await expect(migrate(db)).rejects.toThrow(/newer/i);
+  });
 });
