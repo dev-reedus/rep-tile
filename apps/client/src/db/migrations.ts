@@ -1,0 +1,43 @@
+import type { SqlDriver } from "./driver.ts";
+import { SCHEMA_V1 } from "./schema-v1.ts";
+
+export type Migration = { version: number; statements: readonly string[] };
+
+/** Append-only. Never edit a migration that has shipped. */
+export const MIGRATIONS: readonly Migration[] = [
+  { version: 1, statements: SCHEMA_V1 },
+];
+
+async function currentVersion(db: SqlDriver): Promise<number> {
+  const rows = await db.all<{ user_version: number }>("PRAGMA user_version");
+  return rows[0]?.user_version ?? 0;
+}
+
+/**
+ * Applies pending migrations, each in its own transaction, so a failure
+ * leaves the database at the last good version. Returns the version.
+ */
+export async function migrate(
+  db: SqlDriver,
+  migrations: readonly Migration[] = MIGRATIONS,
+): Promise<number> {
+  migrations.forEach((m, i) => {
+    if (m.version !== i + 1) {
+      throw new Error(
+        `Migration versions must be 1..n without gaps; got ${String(m.version)} at index ${String(i)}`,
+      );
+    }
+  });
+
+  let version = await currentVersion(db);
+  for (const m of migrations) {
+    if (m.version <= version) continue;
+    await db.transaction(async (tx) => {
+      for (const sql of m.statements) await tx.run(sql);
+      // Integer from our own list, not user input.
+      await tx.run(`PRAGMA user_version = ${String(m.version)}`);
+    });
+    version = m.version;
+  }
+  return version;
+}

@@ -1,0 +1,84 @@
+import { describe, expect, test } from "vitest";
+import { createDriver, type SqlDriver } from "./driver.ts";
+import { MIGRATIONS, migrate, type Migration } from "./migrations.ts";
+import { nodeConnection } from "./test/node-connection.ts";
+
+const fresh = (): SqlDriver => createDriver(nodeConnection());
+
+const tables = async (db: SqlDriver) =>
+  (
+    await db.all<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+    )
+  ).map((r) => r.name);
+
+const version = async (db: SqlDriver) =>
+  (await db.all<{ user_version: number }>("PRAGMA user_version"))[0]
+    ?.user_version;
+
+const V1 = MIGRATIONS[0] as Migration;
+
+describe("migrate", () => {
+  test("a fresh database reaches version 1 with all tables", async () => {
+    const db = fresh();
+    expect(await migrate(db)).toBe(1);
+    expect(await tables(db)).toEqual([
+      "device",
+      "exercises",
+      "routine_exercises",
+      "routines",
+      "sets",
+      "settings",
+      "sync_outbox",
+      "sync_state",
+      "workout_exercises",
+      "workouts",
+    ]);
+  });
+
+  test("running again is a no-op", async () => {
+    const db = fresh();
+    await migrate(db);
+    expect(await migrate(db)).toBe(1);
+    expect(await version(db)).toBe(1);
+  });
+
+  test("upgrading keeps existing data", async () => {
+    const db = fresh();
+    await migrate(db, [V1]);
+    await db.run(
+      `INSERT INTO exercises (id, created_at, updated_at, deleted_at, user_id, name, aliases,
+         equipment, primary_muscles, secondary_muscles, is_custom, default_rest_sec,
+         unit_override, image_key, source)
+       VALUES ('e1', 't', 't', NULL, NULL, 'Bench', '[]', 'barbell', '[]', '[]', 0, 180,
+         NULL, NULL, 'seed')`,
+    );
+    const v2: Migration = {
+      version: 2,
+      statements: ["ALTER TABLE exercises ADD COLUMN x TEXT"],
+    };
+    expect(await migrate(db, [V1, v2])).toBe(2);
+    expect(await db.all("SELECT id, name, x FROM exercises")).toEqual([
+      { id: "e1", name: "Bench", x: null },
+    ]);
+  });
+
+  test("a failing migration rolls back completely", async () => {
+    const db = fresh();
+    await migrate(db, [V1]);
+    const bad: Migration = {
+      version: 2,
+      statements: ["CREATE TABLE good (id TEXT)", "THIS IS NOT SQL"],
+    };
+    await expect(migrate(db, [V1, bad])).rejects.toThrow();
+    expect(await version(db)).toBe(1);
+    expect(await tables(db)).not.toContain("good");
+  });
+
+  test("versions with a gap are rejected", async () => {
+    const db = fresh();
+    const v3: Migration = { version: 3, statements: [] };
+    await expect(migrate(db, [V1, v3])).rejects.toThrow(/version/i);
+    expect(await version(db)).toBe(0);
+  });
+});
