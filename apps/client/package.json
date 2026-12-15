@@ -20,6 +20,7 @@
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
     "@capacitor/ios": "^9.2.0",
+    "@reptile/exercise-data": "workspace:*",
     "@reptile/shared": "workspace:*",
     "@tanstack/react-router": "^1.171.0",
     "i18next": "^27.2.13",
