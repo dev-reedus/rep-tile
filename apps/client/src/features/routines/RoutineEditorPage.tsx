@@ -54,6 +54,21 @@ function Counter({
   incLabel: string;
   onChange: (value: number) => void;
 }) {
+  // Taps count from what's on screen, so fast taps aren't lost while the
+  // saved value is on its way back.
+  const [draft, setDraft] = useState<number | null>(null);
+  const [saved, setSaved] = useState(value);
+  if (saved !== value) {
+    setSaved(value);
+    if (draft === value) setDraft(null);
+  }
+  const shown = draft ?? value;
+  const step = (dir: 1 | -1) => {
+    const next = Math.min(max, Math.max(min, shown + dir));
+    if (next === shown) return;
+    setDraft(next);
+    onChange(next);
+  };
   return (
     <div
       role="group"
@@ -66,24 +81,24 @@ function Counter({
       <button
         type="button"
         aria-label={decLabel}
-        disabled={value <= min}
+        disabled={shown <= min}
         className={stepClass}
         onClick={() => {
-          onChange(value - 1);
+          step(-1);
         }}
       >
         <span aria-hidden="true">−</span>
       </button>
       <span className="min-w-7 text-center font-semibold tabular-nums">
-        {value}
+        {shown}
       </span>
       <button
         type="button"
         aria-label={incLabel}
-        disabled={value >= max}
+        disabled={shown >= max}
         className={stepClass}
         onClick={() => {
-          onChange(value + 1);
+          step(1);
         }}
       >
         <span aria-hidden="true">+</span>

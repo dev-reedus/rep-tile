@@ -321,7 +321,7 @@
       "reps": "Ripetizioni",
       "setsReps": "{{sets}} × {{reps}}",
       "remove": "Rimuovi {{name}}",
-      "removed": "{{name}} rimosso",
+      "removed": "Rimosso: {{name}}",
       "setsDown": "Diminuisci serie",
       "setsUp": "Aumenta serie"
     },

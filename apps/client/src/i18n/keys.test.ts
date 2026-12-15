@@ -24,4 +24,8 @@ describe("translations", () => {
       expect(typeof v === "string" && v.trim() !== "").toBe(true);
     }
   });
+  it("Italian removal copy doesn't gender the exercise name", () => {
+    // "Panca piana rimosso" is wrong; exercise names are of either gender.
+    expect(itFlat["routines.editor.removed"]).toBe("Rimosso: {{name}}");
+  });
 });

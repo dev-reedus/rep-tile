@@ -117,3 +117,38 @@ test("routine editor and copy calendar fit 360 px at 200% text", async ({
   await expect(page.getByRole("grid")).toBeVisible();
   await fitsAt200(page);
 });
+
+test("a horizontal swipe on the calendar changes the month", async ({
+  page,
+  browserName,
+}, info) => {
+  test.skip(
+    browserName !== "chromium" || info.project.name !== "chromium-phone",
+    "touch emulation via CDP",
+  );
+  for (const day of ["2026-11-10", "2026-12-08"]) {
+    await page.clock.setFixedTime(new Date(`${day}T10:00:00`));
+    await startWith(page, [BENCH]);
+    await logFirstSet(page, BENCH, "60", "8");
+    await surface(page)
+      .getByRole("button", { name: en.workout.finish })
+      .click();
+    await expect(summary(page)).toBeVisible();
+  }
+  await page.goto("/workout/copy");
+  const grid = page.getByRole("grid");
+  await expect(grid).toHaveAccessibleName("December 2026");
+  const box = await grid.boundingBox();
+  if (box === null) throw new Error("no grid");
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+    });
+  await touch("touchStart", box.x + 40);
+  for (let x = 60; x <= 260; x += 20) await touch("touchMove", box.x + x);
+  await touch("touchEnd", box.x + 260);
+  await expect(grid).toHaveAccessibleName("November 2026");
+});

@@ -150,9 +150,12 @@ export function MonthCalendar({
 
   return (
     <div
-      className="@container flex flex-col gap-2"
+      className="@container flex touch-pan-y flex-col gap-2"
       onPointerDown={(e) => {
         swipeX.current = e.clientX;
+      }}
+      onPointerCancel={() => {
+        swipeX.current = null;
       }}
       onPointerUp={(e) => {
         const start = swipeX.current;

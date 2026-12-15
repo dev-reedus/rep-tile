@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { SEED_EXERCISES } from "@reptile/exercise-data";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
@@ -78,6 +78,22 @@ describe("routine editor", () => {
     expect(
       within(bench).getByRole("group", { name: en.routines.editor.reps }),
     ).toHaveTextContent("8");
+  });
+
+  it("fast taps on + all count", async () => {
+    const { ctx, r } = await setup([BENCH]);
+    const bench = row("Barbell bench press");
+    const up = within(bench).getByRole("button", { name: "Increase sets" });
+    // Three taps before the saved value comes back.
+    fireEvent.click(up);
+    fireEvent.click(up);
+    fireEvent.click(up);
+    expect(
+      within(bench).getByRole("group", { name: en.routines.editor.sets }),
+    ).toHaveTextContent("6");
+    await waitFor(async () => {
+      expect(await stored(ctx, r.id)).toEqual(["Barbell bench press 6x8"]);
+    });
   });
 
   it("steppers save at once and stay in bounds", async () => {
