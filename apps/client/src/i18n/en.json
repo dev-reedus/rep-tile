@@ -31,6 +31,12 @@
     "empty": {
       "title": "No workouts yet",
       "body": "Your finished workouts will show up here."
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "duration": {
+      "min": "{{m}} min",
+      "hMin": "{{h}} h {{mm}} min"
     }
   },
   "exercises": {

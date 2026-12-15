@@ -31,6 +31,12 @@
     "empty": {
       "title": "Ancora nessun allenamento",
       "body": "I tuoi allenamenti finiti compariranno qui."
+    },
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "duration": {
+      "min": "{{m}} min",
+      "hMin": "{{h}} h {{mm}} min"
     }
   },
   "exercises": {
