@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { seedExercises } from "../../db/seed.ts";
+import { testContext } from "../../db/test/helpers.ts";
+import en from "../../i18n/en.json";
+import { initI18n } from "../../i18n/i18n.ts";
+import { renderApp } from "../../test/renderApp.tsx";
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+async function open() {
+  const ctx = await testContext();
+  await seedExercises(ctx, SEED_EXERCISES);
+  await renderApp("/exercises", { ctx });
+  const list = await screen.findByRole("list", { name: en.exercises.title });
+  await within(list).findByText("Deadlift");
+  return list;
+}
+
+const names = (list: HTMLElement) =>
+  within(list)
+    .getAllByRole("listitem")
+    .map((li) => li.firstElementChild?.textContent);
+
+describe("Exercises tab", () => {
+  it("lists the whole library sorted by display name", async () => {
+    const list = await open();
+    const all = names(list);
+    expect(all).toHaveLength(SEED_EXERCISES.length);
+    expect(
+      [...all].sort((a, b) => (a ?? "").localeCompare(b ?? "", "en")),
+    ).toEqual(all);
+  });
+
+  it("search filters it, in either language", async () => {
+    const list = await open();
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: en.picker.search }),
+      "stacco",
+    );
+    expect(names(list)).toEqual([
+      "Deadlift",
+      "Dumbbell Romanian deadlift",
+      "Romanian deadlift",
+    ]);
+  });
+
+  it("shows no results text", async () => {
+    await open();
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: en.picker.search }),
+      "zzz",
+    );
+    expect(screen.getByText(en.picker.noResults)).toBeInTheDocument();
+  });
+
+  it("a muscle chip filters", async () => {
+    const list = await open();
+    const chips = screen.getByRole("group", { name: en.picker.muscle });
+    await userEvent.click(
+      within(chips).getByRole("button", { name: en.muscles.calves }),
+    );
+    expect(names(list)).toEqual([
+      "Lying leg curl",
+      "Seated calf raise",
+      "Standing calf raise",
+    ]);
+  });
+});

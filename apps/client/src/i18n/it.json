@@ -34,10 +34,7 @@
     }
   },
   "exercises": {
-    "empty": {
-      "title": "Libreria esercizi",
-      "body": "La libreria degli esercizi arriverà presto."
-    }
+    "title": "Esercizi"
   },
   "workout": {
     "title": "Allenamento",
@@ -61,6 +58,13 @@
         "title": "Allenamento in corso",
         "body": "Aggiungi un esercizio per iniziare a registrare le serie."
       }
+    },
+    "finishConfirm": {
+      "title": "Terminare l'allenamento?",
+      "body_one": "{{count}} serie non è segnata come fatta. Verrà rimossa.",
+      "body_other": "{{count}} serie non sono segnate come fatte. Verranno rimosse.",
+      "confirm": "Rimuovile e termina",
+      "cancel": "Torna indietro"
     }
   },
   "settings": {
@@ -71,6 +75,11 @@
       "dark": "Scuro",
       "light": "Chiaro",
       "system": "Come il dispositivo"
+    },
+    "unitsTitle": "Unità di misura",
+    "units": {
+      "kg": "Chilogrammi (kg)",
+      "lb": "Libbre (lb)"
     }
   },
   "pwa": {

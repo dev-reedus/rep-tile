@@ -3,7 +3,9 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSetting, setSetting } from "../../db/settings.ts";
-import { testContext } from "../../db/test/helpers.ts";
+import { listRows } from "../../db/repository.ts";
+import { addExercise, addWorkout, testContext } from "../../db/test/helpers.ts";
+import { addExercises } from "../workout/actions.ts";
 import en from "../../i18n/en.json";
 import it_ from "../../i18n/it.json";
 import { initI18n } from "../../i18n/i18n.ts";
@@ -78,5 +80,31 @@ describe("SettingsPage", () => {
     expect(
       await screen.findByRole("radio", { name: en.settings.themes.dark }),
     ).toBeChecked();
+  });
+
+  it("units default to kg; choosing lb saves it and new empty sets use lb", async () => {
+    const ctx = await testContext();
+    await renderApp("/settings", { ctx });
+    const kg = await screen.findByRole("radio", { name: en.settings.units.kg });
+    expect(kg).toBeChecked();
+    await userEvent.click(
+      screen.getByRole("radio", { name: en.settings.units.lb }),
+    );
+    await waitFor(async () => {
+      expect(await getSetting(ctx, "weight_unit")).toBe("lb");
+    });
+    expect(
+      screen.getByRole("radio", { name: en.settings.units.lb }),
+    ).toBeChecked();
+    const ex = await addExercise(ctx);
+    const w = await addWorkout(ctx, { ended_at: null });
+    await addExercises(ctx, w.id, [ex.id]);
+    const [we] = await listRows(ctx, "workout_exercises", {
+      where: { workout_id: w.id },
+    });
+    const [set] = await listRows(ctx, "sets", {
+      where: { workout_exercise_id: we?.id ?? "" },
+    });
+    expect(set?.weight_unit).toBe("lb");
   });
 });

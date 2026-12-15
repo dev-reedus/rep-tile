@@ -1,5 +1,5 @@
 import type { Workout } from "@reptile/shared";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
@@ -9,6 +9,8 @@ import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
 import {
   addExercises,
   addSet,
+  countNotDone,
+  finishRemovingNotDone,
   deleteSet,
   moveExercise,
   removeExercise,
@@ -44,6 +46,8 @@ export function WorkoutSurface({
   const nav = useWorkoutNav();
   const [confirming, setConfirming] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [notDone, setNotDone] = useState(0);
+  const finishing = useRef(false);
   // One queue for every edit on this screen, so they land in order.
   const queue = useQueuedWrite();
   const undo = useUndo();
@@ -163,7 +167,22 @@ export function WorkoutSurface({
           type="button"
           className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg"
           onClick={() => {
-            action.run((ctx) => finishWorkout(ctx, workout.id), nav.close);
+            // Through the edit queue so pending set edits land before counting.
+            if (finishing.current) return;
+            finishing.current = true;
+            queue(async (ctx) => {
+              try {
+                const n = await countNotDone(ctx, workout.id);
+                if (n === 0) {
+                  await finishWorkout(ctx, workout.id);
+                  nav.close();
+                } else {
+                  setNotDone(n);
+                }
+              } finally {
+                finishing.current = false;
+              }
+            });
           }}
         >
           {t("workout.finish")}
@@ -177,6 +196,30 @@ export function WorkoutSurface({
           onAdd={(ids) => {
             setPicking(false);
             queue((ctx) => addExercises(ctx, workout.id, ids));
+          }}
+        />
+      )}
+      {notDone > 0 && (
+        <ConfirmDialog
+          title={t("workout.finishConfirm.title")}
+          body={t("workout.finishConfirm.body", { count: notDone })}
+          confirmLabel={t("workout.finishConfirm.confirm")}
+          cancelLabel={t("workout.finishConfirm.cancel")}
+          onCancel={() => {
+            setNotDone(0);
+          }}
+          onConfirm={() => {
+            setNotDone(0);
+            if (finishing.current) return;
+            finishing.current = true;
+            queue(async (ctx) => {
+              try {
+                await finishRemovingNotDone(ctx, workout.id);
+                nav.close();
+              } finally {
+                finishing.current = false;
+              }
+            });
           }}
         />
       )}

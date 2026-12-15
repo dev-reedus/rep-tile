@@ -1,3 +1,4 @@
+import type { WeightUnit } from "@reptile/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
@@ -11,6 +12,7 @@ const LANGUAGE_NAMES: Record<Language, string> = {
   it: "Italiano",
 };
 const THEMES: ThemeSetting[] = ["dark", "light", "system"];
+const UNITS: WeightUnit[] = ["kg", "lb"];
 
 function Choice({
   name,
@@ -42,7 +44,9 @@ export function SettingsPage() {
   const action = useDbAction();
   const language = useDbQuery((ctx) => getSetting(ctx, "language"), []);
   const theme = useDbQuery((ctx) => getSetting(ctx, "theme"), []);
-  if (language.loading || theme.loading) return null;
+  const unit = useDbQuery((ctx) => getSetting(ctx, "weight_unit"), []);
+  if (language.loading || theme.loading || unit.loading) return null;
+  const currentUnit: WeightUnit = unit.data === "lb" ? "lb" : "kg";
 
   const currentLanguage = resolveLanguage(language.data, navigator.languages);
   const currentTheme: ThemeSetting = isThemeSetting(theme.data)
@@ -64,6 +68,22 @@ export function SettingsPage() {
             label={<span lang={lang}>{LANGUAGE_NAMES[lang]}</span>}
             onChange={() => {
               action.run((ctx) => setSetting(ctx, "language", lang));
+            }}
+          />
+        ))}
+      </fieldset>
+      <fieldset className="rounded-2xl bg-surface p-2">
+        <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+          {t("settings.unitsTitle")}
+        </legend>
+        {UNITS.map((u) => (
+          <Choice
+            key={u}
+            name="units"
+            checked={currentUnit === u}
+            label={t(`settings.units.${u}`)}
+            onChange={() => {
+              action.run((ctx) => setSetting(ctx, "weight_unit", u));
             }}
           />
         ))}

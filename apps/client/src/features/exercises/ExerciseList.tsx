@@ -9,6 +9,8 @@ type Props = {
   /** Rows become toggle buttons when given. */
   onSelect?: (exercise: Exercise) => void;
   selectedIds?: readonly string[];
+  /** Accessible name of the list. */
+  label?: string;
 };
 
 /** Exercise rows: display name and muscles. Selectable in the picker, read-only in the tab. */
@@ -17,10 +19,11 @@ export function ExerciseList({
   lang,
   onSelect,
   selectedIds = [],
+  label,
 }: Props) {
   const { t } = useTranslation();
   return (
-    <ul className="divide-y divide-border">
+    <ul aria-label={label} className="divide-y divide-border">
       {exercises.map((e) => {
         const name = exerciseDisplayName(e, lang);
         const muscles = e.primary_muscles

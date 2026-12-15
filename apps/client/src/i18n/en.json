@@ -34,10 +34,7 @@
     }
   },
   "exercises": {
-    "empty": {
-      "title": "Exercise library",
-      "body": "The exercise library is coming soon."
-    }
+    "title": "Exercises"
   },
   "workout": {
     "title": "Workout",
@@ -61,6 +58,13 @@
         "title": "Workout in progress",
         "body": "Add an exercise to start logging sets."
       }
+    },
+    "finishConfirm": {
+      "title": "Finish workout?",
+      "body_one": "{{count}} set isn't marked done. It will be removed.",
+      "body_other": "{{count}} sets aren't marked done. They will be removed.",
+      "confirm": "Remove them and finish",
+      "cancel": "Go back"
     }
   },
   "settings": {
@@ -71,6 +75,11 @@
       "dark": "Dark",
       "light": "Light",
       "system": "Same as device"
+    },
+    "unitsTitle": "Units",
+    "units": {
+      "kg": "Kilograms (kg)",
+      "lb": "Pounds (lb)"
     }
   },
   "pwa": {
