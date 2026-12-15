@@ -1,5 +1,9 @@
 import type { Workout } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
+import { secondsLeft } from "../rest/RestBar.tsx";
+import { useRest } from "../rest/RestProvider.tsx";
+import { formatRest } from "../rest/restTimer.ts";
+import { useNow } from "./useNow.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
 import { WorkoutTimer } from "./WorkoutTimer.tsx";
 
@@ -16,7 +20,23 @@ export function MinimizedBar({ workout }: { workout: Workout }) {
     >
       <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
       <span className="flex-1 font-medium">{t("workout.title")}</span>
-      <WorkoutTimer startedAt={workout.started_at} className="text-muted" />
+      <RestOrElapsed workout={workout} />
     </button>
+  );
+}
+
+/** The rest left while one runs, else the workout's elapsed time. */
+function RestOrElapsed({ workout }: { workout: Workout }) {
+  const { t } = useTranslation();
+  const rest = useRest();
+  const now = useNow(250);
+  if (rest.state === null)
+    return (
+      <WorkoutTimer startedAt={workout.started_at} className="text-muted" />
+    );
+  return (
+    <span className="font-medium text-accent tabular-nums">
+      {t("rest.title")} {formatRest(secondsLeft(rest.state, now))}
+    </span>
   );
 }

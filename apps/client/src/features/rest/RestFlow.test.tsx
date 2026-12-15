@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { SEED_EXERCISES } from "@reptile/exercise-data";
 import type { SetType } from "@reptile/shared";
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   afterEach,
@@ -176,5 +176,128 @@ describe("ticking a set starts the rest", () => {
     });
     expect(timer()).toBeNull();
     expect(h.tap).not.toHaveBeenCalled();
+  });
+});
+
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const shows = async (re: RegExp) => {
+  await waitFor(() => {
+    expect(
+      within(screen.getByRole("timer", { name: REST })).getByText(re),
+    ).toBeTruthy();
+  });
+};
+
+describe("the rest bar", () => {
+  it("+15 and −15 change this rest", async () => {
+    const { ctx } = await activeWith(["working"]);
+    await open(ctx);
+    await tick(0);
+    await findTimer();
+    await userEvent.click(button(en.rest.plus));
+    await shows(/^3:1[45]$/);
+    await userEvent.click(button(en.rest.minus));
+    await userEvent.click(button(en.rest.minus));
+    await shows(/^2:4[45]$/);
+  });
+
+  it("chips: recent lengths, most recent first; a chip restarts at that length", async () => {
+    const { ctx } = await activeWith(["working", "warmup"]);
+    await open(ctx);
+    await tick(0);
+    await findTimer();
+    await tick(1);
+    await shows(/^(1:00|0:59)$/);
+    await userEvent.click(button(en.rest.plus));
+    const chips = screen
+      .getAllByRole("button", { name: /^Rest \d+:\d\d$/ })
+      .map((b) => b.getAttribute("aria-label"));
+    expect(chips).toEqual(["Rest 1:00", "Rest 3:00"]);
+    await userEvent.click(button("Rest 3:00"));
+    await shows(/^(3:00|2:59)$/);
+  });
+
+  it("Skip removes the bar", async () => {
+    const { ctx } = await activeWith(["working"]);
+    await open(ctx);
+    await tick(0);
+    await findTimer();
+    await userEvent.click(button(en.rest.skip));
+    expect(timer()).toBeNull();
+  });
+
+  it("names the exercise resting", async () => {
+    const { ctx } = await activeWith(["working"]);
+    await open(ctx);
+    await tick(0);
+    const bar = screen.getByRole("region", { name: en.rest.title });
+    expect(within(bar).getByText("Barbell bench press")).toBeTruthy();
+  });
+
+  describe("with a controlled clock", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("'Rest over' is announced, then goes", async () => {
+      const { ctx } = await activeWith(["warmup"]);
+      await open(ctx);
+      await tick(0);
+      await findTimer();
+      await act(() => vi.advanceTimersByTimeAsync(61_000));
+      expect(timer()).toBeNull();
+      // Shown, and announced politely (the app has other status regions).
+      const overs = screen.getAllByText(en.rest.over);
+      expect(overs.some((el) => el.closest('[role="status"]') !== null)).toBe(
+        true,
+      );
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+      expect(screen.queryAllByText(en.rest.over)).toHaveLength(0);
+    });
+
+    it("screen readers get the time left in 15-second steps", async () => {
+      const { ctx } = await activeWith(["working"]);
+      await open(ctx);
+      await tick(0);
+      const name = async () =>
+        (await findTimer()).getAttribute("aria-label") ?? "";
+      const first = await name();
+      expect(first).toMatch(/^Rest, .*3.* left$/);
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+      expect(await name()).toBe(first);
+      await act(() => vi.advanceTimersByTimeAsync(10_000));
+      expect(await name()).not.toBe(first);
+    });
+
+    it("the minimized bar shows the rest left instead of the workout time", async () => {
+      const { ctx } = await activeWith(["working"]);
+      await open(ctx);
+      await tick(0);
+      await findTimer();
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      await userEvent.click(button(en.workout.minimize));
+      const bar = await screen.findByRole("button", { name: en.workout.open });
+      expect(bar.textContent).toMatch(/Rest\s*2:5\d/);
+      await act(() => vi.advanceTimersByTimeAsync(180_000));
+      await waitFor(() => {
+        expect(bar.textContent).not.toMatch(/Rest/);
+      });
+    });
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+  ])("reduced motion %s: progress animates %s", async (reduced, animates) => {
+    const { ctx } = await activeWith(["working"]);
+    await renderApp("/workout?workout=open", { ctx, reducedMotion: reduced });
+    await tick(0);
+    await findTimer();
+    const fill = document.querySelector("[data-rest-progress]");
+    expect(fill).not.toBeNull();
+    expect(fill?.className.includes("transition")).toBe(animates);
   });
 });
