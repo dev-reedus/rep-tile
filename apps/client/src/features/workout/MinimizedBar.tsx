@@ -19,7 +19,9 @@ export function MinimizedBar({ workout }: { workout: Workout }) {
       className="flex min-h-12 w-full items-center gap-3 border-t border-border bg-surface px-4 text-left"
     >
       <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
-      <span className="flex-1 font-medium">{t("workout.title")}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">
+        {workout.title ?? t("workout.title")}
+      </span>
       <RestOrElapsed workout={workout} />
     </button>
   );

@@ -13,7 +13,8 @@
     "loading": "Caricamento…",
     "retry": "Riprova",
     "cancel": "Annulla",
-    "confirm": "Conferma"
+    "confirm": "Conferma",
+    "save": "Salva"
   },
   "boot": {
     "opening": "Preparo il tuo diario…",
@@ -80,7 +81,8 @@
         "tooLong": "Un allenamento può durare al massimo 24 ore.",
         "afterActive": "Deve iniziare prima dell'allenamento in corso.",
         "invalid": "Inserisci data e ora."
-      }
+      },
+      "titleField": "Titolo"
     },
     "actions": "Azioni allenamento",
     "delete": {
@@ -89,7 +91,8 @@
       "body_one": "{{date}} · {{count}} serie. Non si può annullare.",
       "body_other": "{{date}} · {{count}} serie. Non si può annullare.",
       "confirm": "Elimina"
-    }
+    },
+    "repeat": "Ripeti questo allenamento"
   },
   "exercises": {
     "title": "Esercizi"
@@ -123,6 +126,16 @@
       "body_other": "{{count}} serie non sono segnate come fatte. Verranno rimosse.",
       "confirm": "Rimuovile e termina",
       "cancel": "Torna indietro"
+    },
+    "copy": {
+      "button": "Copia un allenamento passato",
+      "title": "Copia un allenamento passato",
+      "start": "Inizia una copia",
+      "pick": "Scegli un allenamento",
+      "none": "Ancora nessun allenamento.",
+      "sets": "{{count}} × {{reps}} @ {{weight}}",
+      "setCount_one": "{{count}} serie",
+      "setCount_other": "{{count}} serie"
     }
   },
   "settings": {
@@ -272,5 +285,59 @@
       "open": "Apri impostazioni",
       "later": "Non ora"
     }
+  },
+  "routines": {
+    "title": "Schede",
+    "new": "Nuova scheda",
+    "emptyPrompt": "Parti da un piano già pronto",
+    "start": "Inizia",
+    "startNamed": "Inizia {{name}}",
+    "exerciseCount_one": "{{count}} esercizio",
+    "exerciseCount_other": "{{count}} esercizi",
+    "defaultName": "Nuova scheda",
+    "sheet": {
+      "title": "Nuova scheda",
+      "blank": "Vuota",
+      "blankHint": "Aggiungi i tuoi esercizi"
+    },
+    "starters": {
+      "fullBody": "Total body",
+      "upperLower": "Upper / Lower",
+      "upper": "Upper",
+      "lower": "Lower",
+      "pushPullLegs": "Push / Pull / Legs",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Gambe",
+      "hint_one": "{{count}} scheda",
+      "hint_other": "{{count}} schede"
+    },
+    "added_one": "Scheda aggiunta",
+    "added_other": "{{count}} schede aggiunte",
+    "editor": {
+      "title": "Modifica {{name}}",
+      "empty": "Ancora nessun esercizio.",
+      "sets": "Serie",
+      "reps": "Ripetizioni",
+      "setsReps": "{{sets}} × {{reps}}",
+      "remove": "Rimuovi {{name}}",
+      "removed": "{{name}} rimosso"
+    },
+    "rename": "Rinomina",
+    "renameLabel": "Nome della scheda",
+    "delete": "Elimina scheda",
+    "deleteTitle": "Eliminare {{name}}?",
+    "deleteBody": "Gli allenamenti già fatti restano come sono.",
+    "deleted": "{{name}} eliminata",
+    "notFound": "Scheda non trovata",
+    "inProgress": "Termina l'allenamento in corso per iniziarne un altro."
+  },
+  "calendar": {
+    "prev": "Mese precedente",
+    "next": "Mese successivo",
+    "pickMonth": "Scegli mese e anno",
+    "dayWorkouts_one": "{{date}}, 1 allenamento",
+    "dayWorkouts_other": "{{date}}, {{count}} allenamenti",
+    "today": "oggi"
   }
 }

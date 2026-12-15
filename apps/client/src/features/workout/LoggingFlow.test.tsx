@@ -415,7 +415,10 @@ describe("logging sets", () => {
   it("the undo message lives in a region that stays mounted", async () => {
     const ctx = await seeded();
     await startAndAdd(ctx, [BENCH]);
-    const region = screen.getByRole("status", { name: en.log.undoRegion });
+    const surface = screen.getByRole("region", { name: en.workout.title });
+    const region = within(surface).getByRole("status", {
+      name: en.log.undoRegion,
+    });
     expect(region).toBeEmptyDOMElement();
   });
 

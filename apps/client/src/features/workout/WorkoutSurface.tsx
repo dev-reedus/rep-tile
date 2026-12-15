@@ -87,7 +87,7 @@ export function WorkoutSurface({
           </svg>
         </button>
         <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">
-          {t("workout.title")}
+          {workout.title ?? t("workout.title")}
         </h2>
         <WorkoutTimer
           startedAt={workout.started_at}

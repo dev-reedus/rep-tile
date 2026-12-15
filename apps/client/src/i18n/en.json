@@ -13,7 +13,8 @@
     "loading": "Loading…",
     "retry": "Try again",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "save": "Save"
   },
   "boot": {
     "opening": "Getting your diary ready…",
@@ -80,7 +81,8 @@
         "tooLong": "A workout can last 24 hours at most.",
         "afterActive": "It must start before your current workout.",
         "invalid": "Enter a date and time."
-      }
+      },
+      "titleField": "Title"
     },
     "actions": "Workout actions",
     "delete": {
@@ -89,7 +91,8 @@
       "body_one": "{{date}} · {{count}} set. This can't be undone.",
       "body_other": "{{date}} · {{count}} sets. This can't be undone.",
       "confirm": "Delete"
-    }
+    },
+    "repeat": "Repeat this workout"
   },
   "exercises": {
     "title": "Exercises"
@@ -123,6 +126,16 @@
       "body_other": "{{count}} sets aren't marked done. They will be removed.",
       "confirm": "Remove them and finish",
       "cancel": "Go back"
+    },
+    "copy": {
+      "button": "Copy a past workout",
+      "title": "Copy a past workout",
+      "start": "Start a copy",
+      "pick": "Pick a workout",
+      "none": "No workouts yet.",
+      "sets": "{{count}} × {{reps}} @ {{weight}}",
+      "setCount_one": "{{count}} set",
+      "setCount_other": "{{count}} sets"
     }
   },
   "settings": {
@@ -272,5 +285,59 @@
       "open": "Open settings",
       "later": "Not now"
     }
+  },
+  "routines": {
+    "title": "Routines",
+    "new": "New routine",
+    "emptyPrompt": "Start from a ready-made plan",
+    "start": "Start",
+    "startNamed": "Start {{name}}",
+    "exerciseCount_one": "{{count}} exercise",
+    "exerciseCount_other": "{{count}} exercises",
+    "defaultName": "New routine",
+    "sheet": {
+      "title": "New routine",
+      "blank": "Blank",
+      "blankHint": "Add your own exercises"
+    },
+    "starters": {
+      "fullBody": "Full Body",
+      "upperLower": "Upper / Lower",
+      "upper": "Upper",
+      "lower": "Lower",
+      "pushPullLegs": "Push / Pull / Legs",
+      "push": "Push",
+      "pull": "Pull",
+      "legs": "Legs",
+      "hint_one": "{{count}} routine",
+      "hint_other": "{{count}} routines"
+    },
+    "added_one": "Routine added",
+    "added_other": "{{count}} routines added",
+    "editor": {
+      "title": "Edit {{name}}",
+      "empty": "No exercises yet.",
+      "sets": "Sets",
+      "reps": "Reps",
+      "setsReps": "{{sets}} × {{reps}}",
+      "remove": "Remove {{name}}",
+      "removed": "{{name}} removed"
+    },
+    "rename": "Rename",
+    "renameLabel": "Routine name",
+    "delete": "Delete routine",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteBody": "Workouts you've already done stay as they are.",
+    "deleted": "{{name}} deleted",
+    "notFound": "Routine not found",
+    "inProgress": "Finish the current workout to start another."
+  },
+  "calendar": {
+    "prev": "Previous month",
+    "next": "Next month",
+    "pickMonth": "Choose month and year",
+    "dayWorkouts_one": "{{date}}, 1 workout",
+    "dayWorkouts_other": "{{date}}, {{count}} workouts",
+    "today": "today"
   }
 }

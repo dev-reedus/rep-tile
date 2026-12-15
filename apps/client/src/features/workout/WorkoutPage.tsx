@@ -1,6 +1,8 @@
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
+import { RoutineList } from "../routines/RoutineList.tsx";
 import { deviceTimeZone, startEmptyWorkout } from "./startWorkout.ts";
 import { useActiveWorkout } from "./useActiveWorkout.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
@@ -29,8 +31,8 @@ export function WorkoutPage() {
         >
           <span className="flex-1">
             <span className="block font-semibold">{t("workout.resume")}</span>
-            <span className="block text-sm text-muted">
-              {t("workout.title")}
+            <span className="block truncate text-sm text-muted">
+              {workout.title ?? t("workout.title")}
             </span>
           </span>
           <WorkoutTimer startedAt={workout.started_at} className="text-muted" />
@@ -40,22 +42,32 @@ export function WorkoutPage() {
           title={t("workout.empty.title")}
           body={t("workout.empty.body")}
           action={
-            <button
-              type="button"
-              className={primary}
-              disabled={action.pending}
-              onClick={() => {
-                action.run(
-                  (ctx) => startEmptyWorkout(ctx, new Date(), deviceTimeZone()),
-                  nav.open,
-                );
-              }}
-            >
-              {t("workout.start")}
-            </button>
+            <div className="flex flex-col items-center gap-2">
+              <button
+                type="button"
+                className={primary}
+                disabled={action.pending}
+                onClick={() => {
+                  action.run(
+                    (ctx) =>
+                      startEmptyWorkout(ctx, new Date(), deviceTimeZone()),
+                    nav.open,
+                  );
+                }}
+              >
+                {t("workout.start")}
+              </button>
+              <Link
+                to="/workout/copy"
+                className="flex min-h-11 items-center rounded-xl px-5 font-medium text-accent"
+              >
+                {t("workout.copy.button")}
+              </Link>
+            </div>
           }
         />
       )}
+      <RoutineList canStart={workout === null} />
     </div>
   );
 }

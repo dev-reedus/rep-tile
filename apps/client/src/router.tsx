@@ -12,6 +12,8 @@ import { HistoryPage } from "./features/history/HistoryPage.tsx";
 import { WorkoutSummaryPage } from "./features/history/WorkoutSummaryPage.tsx";
 import { SettingsPage } from "./features/settings/SettingsPage.tsx";
 import { WorkoutPage } from "./features/workout/WorkoutPage.tsx";
+import { CopyWorkoutPage } from "./features/workout/CopyWorkoutPage.tsx";
+import { RoutineEditorPage } from "./features/routines/RoutineEditorPage.tsx";
 import { RootLayout } from "./shell/RootLayout.tsx";
 
 /** `workout=open` shows the active workout surface; anything else is dropped. */
@@ -36,6 +38,16 @@ const workoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/workout",
   component: WorkoutPage,
+});
+const routineEditorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/workout/routines/$routineId",
+  component: RoutineEditorPage,
+});
+const copyWorkoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/workout/copy",
+  component: CopyWorkoutPage,
 });
 /** `pages` = how many pages of History are shown (Show more), kept for Back. */
 export const HistorySearchSchema = z.object({
@@ -66,6 +78,8 @@ const settingsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   workoutRoute,
+  routineEditorRoute,
+  copyWorkoutRoute,
   historyRoute,
   workoutSummaryRoute,
   exercisesRoute,
