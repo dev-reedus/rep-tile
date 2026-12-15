@@ -37,6 +37,29 @@
     "duration": {
       "min": "{{m}} min",
       "hMin": "{{h}} h {{mm}} min"
+    },
+    "back": "Storico",
+    "summary": {
+      "title": "Riepilogo allenamento",
+      "stats_one": "{{duration}} · {{count}} serie · {{volume}}",
+      "stats_other": "{{duration}} · {{count}} serie · {{volume}}",
+      "muscles": "Muscoli allenati"
+    },
+    "records_one": "{{count}} record personale",
+    "records_other": "{{count}} record personali",
+    "prType": {
+      "max_weight": "peso massimo",
+      "max_e1rm": "1RM stimato",
+      "max_added_load": "carico aggiunto massimo",
+      "max_reps": "più ripetizioni"
+    },
+    "recordLine": "{{exercise}} · {{types}}: {{value}} (prima {{previous}})",
+    "noSets": "Nessuna serie registrata",
+    "pr": "Record personale",
+    "notFound": {
+      "title": "Allenamento non trovato",
+      "body": "Potrebbe essere stato eliminato.",
+      "link": "Vai allo storico"
     }
   },
   "exercises": {

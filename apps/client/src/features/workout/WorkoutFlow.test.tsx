@@ -75,19 +75,24 @@ describe("active workout", () => {
     expect(bar()).toBeInTheDocument();
   });
 
-  it("finish returns to the empty state", async () => {
+  it("finish opens the summary; Back returns to the empty state", async () => {
     const { router, ctx } = await renderApp("/workout");
     await start();
     const id = (await getActiveWorkout(ctx))?.id ?? "";
     await userEvent.click(
       screen.getByRole("button", { name: en.workout.finish }),
     );
-    expect(
-      await screen.findByRole("button", { name: en.workout.start }),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/history/${id}`);
+    });
     expect(bar()).toBeNull();
     expect(router.state.location.search).toEqual({});
     expect((await getRow(ctx, "workouts", id))?.ended_at).not.toBeNull();
+    router.history.back();
+    expect(
+      await screen.findByRole("button", { name: en.workout.start }),
+    ).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({});
   });
 
   it("discard asks for confirmation", async () => {

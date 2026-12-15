@@ -9,6 +9,7 @@ import {
 import { z } from "zod";
 import { ExercisesPage } from "./features/exercises/ExercisesPage.tsx";
 import { HistoryPage } from "./features/history/HistoryPage.tsx";
+import { WorkoutSummaryPage } from "./features/history/WorkoutSummaryPage.tsx";
 import { SettingsPage } from "./features/settings/SettingsPage.tsx";
 import { WorkoutPage } from "./features/workout/WorkoutPage.tsx";
 import { RootLayout } from "./shell/RootLayout.tsx";
@@ -41,6 +42,11 @@ const historyRoute = createRoute({
   path: "/history",
   component: HistoryPage,
 });
+const workoutSummaryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/history/$workoutId",
+  component: WorkoutSummaryPage,
+});
 const exercisesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/exercises",
@@ -56,6 +62,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   workoutRoute,
   historyRoute,
+  workoutSummaryRoute,
   exercisesRoute,
   settingsRoute,
 ]);

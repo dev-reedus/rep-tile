@@ -37,6 +37,29 @@
     "duration": {
       "min": "{{m}} min",
       "hMin": "{{h}} h {{mm}} min"
+    },
+    "back": "History",
+    "summary": {
+      "title": "Workout summary",
+      "stats_one": "{{duration}} · {{count}} set · {{volume}}",
+      "stats_other": "{{duration}} · {{count}} sets · {{volume}}",
+      "muscles": "Muscles trained"
+    },
+    "records_one": "{{count}} personal record",
+    "records_other": "{{count}} personal records",
+    "prType": {
+      "max_weight": "best weight",
+      "max_e1rm": "estimated 1RM",
+      "max_added_load": "heaviest added load",
+      "max_reps": "most reps"
+    },
+    "recordLine": "{{exercise}} · {{types}}: {{value}} (was {{previous}})",
+    "noSets": "No sets logged",
+    "pr": "Personal record",
+    "notFound": {
+      "title": "Workout not found",
+      "body": "It may have been deleted.",
+      "link": "Go to History"
     }
   },
   "exercises": {

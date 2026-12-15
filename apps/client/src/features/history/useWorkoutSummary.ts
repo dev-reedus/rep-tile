@@ -1,0 +1,58 @@
+import type { PrSession, WeightUnit, Workout } from "@reptile/shared";
+import type { DbContext } from "../../db/context.ts";
+import { getExerciseHistory, getWorkoutDetail } from "../../db/queries.ts";
+import { useDbQuery, type DbQueryResult } from "../../db/react/hooks.ts";
+import { getRow } from "../../db/repository.ts";
+import { getSetting } from "../../db/settings.ts";
+import {
+  summarizeWorkout,
+  type SummaryExercise,
+  type WorkoutSummary,
+} from "./stats.ts";
+
+export type WorkoutSummaryData = {
+  workout: Workout;
+  exercises: SummaryExercise[];
+  summary: WorkoutSummary;
+  unit: WeightUnit;
+};
+
+export async function weightUnit(ctx: DbContext): Promise<WeightUnit> {
+  return (await getSetting(ctx, "weight_unit")) === "lb" ? "lb" : "kg";
+}
+
+/** A finished workout with its stats; null when missing, deleted or still in progress. */
+export async function loadWorkoutSummary(
+  ctx: DbContext,
+  workoutId: string,
+): Promise<WorkoutSummaryData | null> {
+  const detail = await getWorkoutDetail(ctx, workoutId);
+  if (detail === null || detail.workout.ended_at === null) return null;
+  const exercises: SummaryExercise[] = [];
+  const histories = new Map<string, PrSession[]>();
+  for (const { workoutExercise, sets } of detail.exercises) {
+    // Deleted exercises keep their logged sets.
+    const exercise = await getRow(
+      ctx,
+      "exercises",
+      workoutExercise.exercise_id,
+      { includeDeleted: true },
+    );
+    if (exercise === null) continue;
+    exercises.push({ exercise, sets });
+    if (!histories.has(exercise.id))
+      histories.set(exercise.id, await getExerciseHistory(ctx, exercise.id));
+  }
+  return {
+    workout: detail.workout,
+    exercises,
+    summary: summarizeWorkout(detail.workout, exercises, histories),
+    unit: await weightUnit(ctx),
+  };
+}
+
+export function useWorkoutSummary(
+  workoutId: string,
+): DbQueryResult<WorkoutSummaryData | null> {
+  return useDbQuery((ctx) => loadWorkoutSummary(ctx, workoutId), [workoutId]);
+}

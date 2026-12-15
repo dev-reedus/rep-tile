@@ -184,7 +184,7 @@ export function WorkoutSurface({
                 const n = await countNotDone(ctx, workout.id);
                 if (n === 0) {
                   await finishWorkout(ctx, workout.id);
-                  nav.close();
+                  nav.finishTo(workout.id);
                 } else {
                   setNotDone(n);
                 }
@@ -224,7 +224,7 @@ export function WorkoutSurface({
             queue(async (ctx) => {
               try {
                 await finishRemovingNotDone(ctx, workout.id);
-                nav.close();
+                nav.finishTo(workout.id);
               } finally {
                 finishing.current = false;
               }

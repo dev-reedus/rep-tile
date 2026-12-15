@@ -12,8 +12,10 @@ type WorkoutNav = {
   open: () => void;
   /** Back if we pushed the open entry ourselves, else drop the param in place. */
   minimize: () => void;
-  /** Drop the param without a history entry (finish, discard, stale link). */
+  /** Drop the param without a history entry (discard, stale link). */
   close: () => void;
+  /** Replace the open workout with its summary page (after Finish). */
+  finishTo: (workoutId: string) => void;
 };
 
 const Ctx = createContext<{ current: string | null } | null>(null);
@@ -67,5 +69,18 @@ export function useWorkoutNav(): WorkoutNav {
     }
   }, [router, pushedKeyRef, close]);
 
-  return { isOpen, open, minimize, close };
+  const finishTo = useCallback(
+    (workoutId: string) => {
+      pushedKeyRef.current = null;
+      void router.navigate({
+        to: "/history/$workoutId",
+        params: { workoutId },
+        search: (s) => ({ ...s, workout: undefined }),
+        replace: true,
+      });
+    },
+    [router, pushedKeyRef],
+  );
+
+  return { isOpen, open, minimize, close, finishTo };
 }
