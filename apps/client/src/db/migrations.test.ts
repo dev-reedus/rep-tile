@@ -93,4 +93,22 @@ describe("migrate", () => {
     await db.run("PRAGMA user_version = 5");
     await expect(migrate(db)).rejects.toThrow(/newer/i);
   });
+
+  test("every foreign-key column is indexed", async () => {
+    const db = fresh();
+    await migrate(db);
+    const indexes = await db.all<{ tbl_name: string; sql: string }>(
+      "SELECT tbl_name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL",
+    );
+    const has = (table: string, column: string) =>
+      indexes.some(
+        (i) => i.tbl_name === table && i.sql.includes(`(${column})`),
+      );
+    expect(has("workouts", "routine_id")).toBe(true);
+    expect(has("routine_exercises", "routine_id")).toBe(true);
+    expect(has("routine_exercises", "exercise_id")).toBe(true);
+    expect(has("workout_exercises", "workout_id")).toBe(true);
+    expect(has("workout_exercises", "exercise_id")).toBe(true);
+    expect(has("sets", "workout_exercise_id")).toBe(true);
+  });
 });

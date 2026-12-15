@@ -86,6 +86,7 @@ export const SCHEMA_V1: readonly string[] = [
   "CREATE INDEX idx_routine_exercises_routine ON routine_exercises (routine_id)",
   "CREATE INDEX idx_routine_exercises_exercise ON routine_exercises (exercise_id)",
   "CREATE INDEX idx_workouts_started_at ON workouts (started_at)",
+  "CREATE INDEX idx_workouts_routine ON workouts (routine_id)",
   "CREATE INDEX idx_workout_exercises_workout ON workout_exercises (workout_id)",
   "CREATE INDEX idx_workout_exercises_exercise ON workout_exercises (exercise_id)",
   "CREATE INDEX idx_sets_workout_exercise ON sets (workout_exercise_id)",

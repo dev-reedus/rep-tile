@@ -188,6 +188,20 @@ describe("getPreviousPerformance", () => {
     expect(await getPreviousPerformance(ctx, ex.id, current.w.id)).toEqual([]);
   });
 
+  test("falls through a tombstoned workout to an older live one", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const older = await session(ctx, ex.id, 1, [90]);
+    const newer = await session(ctx, ex.id, 2, [100]);
+    await ctx.db.run("UPDATE workouts SET deleted_at = ? WHERE id = ?", [
+      day(3),
+      newer.w.id,
+    ]);
+    const current = await session(ctx, ex.id, 4, [], { ended: false });
+    const sets = await getPreviousPerformance(ctx, ex.id, current.w.id);
+    expect(sets.map((s) => s.id)).toEqual(older.sets.map((s) => s.id));
+  });
+
   test("no history gives []", async () => {
     const ctx = await testContext();
     const ex = await addExercise(ctx);

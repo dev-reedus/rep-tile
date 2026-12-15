@@ -8,13 +8,25 @@ import { nodeConnection } from "./node-connection.ts";
 const BASE_MS = Date.UTC(2026, 0, 1);
 
 /** Fresh in-memory, migrated DB. now() advances 1 s per call. */
-export async function testContext(): Promise<DbContext> {
-  const db = createDriver(nodeConnection());
+export async function testContext(
+  opts: { onInvalidRow?: DbContext["onInvalidRow"]; failCommit?: boolean } = {},
+): Promise<DbContext> {
+  const conn = nodeConnection();
+  let failCommit = false;
+  const db = createDriver({
+    run: (sql, params) =>
+      failCommit && sql === "COMMIT"
+        ? Promise.reject(new Error("simulated commit failure"))
+        : conn.run(sql, params),
+    all: (sql, params) => conn.all(sql, params),
+  });
   await migrate(db);
+  failCommit = opts.failCommit ?? false;
   let tick = 0;
   return createContext(db, {
     now: () => new Date(BASE_MS + 1000 * tick++).toISOString(),
     newId: createUuidV7({ now: () => BASE_MS }),
+    ...(opts.onInvalidRow ? { onInvalidRow: opts.onInvalidRow } : {}),
   });
 }
 

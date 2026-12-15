@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createDriver, type SqlDriver } from "./driver.ts";
+import { createDriver, type RawConnection, type SqlDriver } from "./driver.ts";
 import { nodeConnection } from "./test/node-connection.ts";
 
 async function freshDriver(): Promise<SqlDriver> {
@@ -87,5 +87,34 @@ describe("createDriver", () => {
     await outside;
     expect(seenInside).toEqual(["a"]);
     expect(await values(db)).toEqual(["b"]);
+  });
+
+  test("a failing ROLLBACK does not hide the original error", async () => {
+    const inner = nodeConnection();
+    const conn: RawConnection = {
+      run: (sql, params) =>
+        sql === "ROLLBACK"
+          ? Promise.reject(new Error("no transaction is active"))
+          : inner.run(sql, params),
+      all: (sql, params) => inner.all(sql, params),
+    };
+    const db = createDriver(conn);
+    await expect(
+      db.transaction(() => Promise.reject(new Error("the real error"))),
+    ).rejects.toThrow("the real error");
+  });
+
+  test("a transaction handle cannot be used after the transaction ends", async () => {
+    const db = await freshDriver();
+    let leaked: SqlDriver | undefined;
+    await db.transaction(async (tx) => {
+      leaked = tx;
+      await tx.run("INSERT INTO t (v) VALUES ('a')");
+    });
+    await expect(
+      leaked?.run("INSERT INTO t (v) VALUES ('late')"),
+    ).rejects.toThrow(/finished/);
+    await expect(leaked?.all("SELECT v FROM t")).rejects.toThrow(/finished/);
+    expect(await values(db)).toEqual(["a"]);
   });
 });

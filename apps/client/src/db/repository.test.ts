@@ -256,4 +256,74 @@ describe("listRows", () => {
       }),
     ).rejects.toThrow(/column/i);
   });
+
+  test("an undefined filter value is ignored", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    expect(
+      await listRows(ctx, "workouts", { where: { routine_id: undefined } }),
+    ).toHaveLength(1);
+  });
+
+  test("an undecodable row is skipped and reported, not fatal", async () => {
+    const reported: string[] = [];
+    const ctx = await testContext({
+      onInvalidRow: (table) => reported.push(table),
+    });
+    const good = await addExercise(ctx);
+    const bad = await addExercise(ctx, { name: "Future" });
+    await ctx.db.run(
+      "UPDATE exercises SET equipment = 'hoverboard' WHERE id = ?",
+      [bad.id],
+    );
+    expect((await listRows(ctx, "exercises")).map((e) => e.id)).toEqual([
+      good.id,
+    ]);
+    expect(reported).toEqual(["exercises"]);
+  });
+});
+
+describe("timestamps", () => {
+  test("are normalized to millisecond ISO on write", async () => {
+    const ctx = await testContext();
+    const w = await addWorkout(ctx, {
+      started_at: "2026-01-10T10:00:00Z",
+      ended_at: "2026-01-10T11:00:00.5Z",
+    });
+    expect(w.started_at).toBe("2026-01-10T10:00:00.000Z");
+    expect(w.ended_at).toBe("2026-01-10T11:00:00.500Z");
+    expect(
+      await ctx.db.all("SELECT started_at, ended_at FROM workouts"),
+    ).toEqual([
+      {
+        started_at: "2026-01-10T10:00:00.000Z",
+        ended_at: "2026-01-10T11:00:00.500Z",
+      },
+    ]);
+    const updated = await updateRow(ctx, "workouts", w.id, {
+      ended_at: "2026-01-10T12:00:00Z",
+    });
+    expect(updated.ended_at).toBe("2026-01-10T12:00:00.000Z");
+  });
+
+  test("mixed precision input still orders by real time", async () => {
+    const ctx = await testContext();
+    const later = await addWorkout(ctx, {
+      started_at: "2026-01-10T10:00:00.500Z",
+    });
+    const earlier = await addWorkout(ctx, {
+      started_at: "2026-01-10T10:00:00Z",
+    });
+    const ordered = await listRows(ctx, "workouts", { orderBy: "started_at" });
+    expect(ordered.map((w) => w.id)).toEqual([earlier.id, later.id]);
+  });
+});
+
+describe("atomicity at commit", () => {
+  test("a failing COMMIT leaves neither row nor outbox entry", async () => {
+    const ctx = await testContext({ failCommit: true });
+    await expect(addExercise(ctx)).rejects.toThrow(/commit/i);
+    expect(await ctx.db.all("SELECT id FROM exercises")).toEqual([]);
+    expect(await listOutbox(ctx.db)).toEqual([]);
+  });
 });

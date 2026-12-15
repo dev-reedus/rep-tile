@@ -1,4 +1,10 @@
-import { decodeRow, encodeRow, encodeValue } from "./codec.ts";
+import {
+  decodeRow,
+  decodeRows,
+  encodeRow,
+  encodeValue,
+  normalizeTimestamps,
+} from "./codec.ts";
 import type { DbContext } from "./context.ts";
 import type { SqlDriver, SqlValue } from "./driver.ts";
 import { IntegrityError, NotFoundError } from "./errors.ts";
@@ -69,14 +75,16 @@ export async function insertRow<N extends TableName>(
 ): Promise<RowOf<N>> {
   const spec = TABLES[table];
   const now = ctx.now();
-  const row = spec.schema.parse({
-    ...input,
-    id: ctx.newId(),
-    created_at: now,
-    updated_at: now,
-    deleted_at: null,
-    user_id: null,
-  }) as Record<string, unknown>;
+  const row = spec.schema.parse(
+    normalizeTimestamps(spec, {
+      ...input,
+      id: ctx.newId(),
+      created_at: now,
+      updated_at: now,
+      deleted_at: null,
+      user_id: null,
+    }),
+  ) as Record<string, unknown>;
 
   await ctx.db.transaction(async (tx) => {
     await checkParents(tx, spec, row);
@@ -106,15 +114,17 @@ export async function updateRow<N extends TableName>(
       throw new NotFoundError(`${spec.name} ${id} not found`);
 
     // Sync columns always come from the stored row, never the patch.
-    const row = spec.schema.parse({
-      ...existing,
-      ...patch,
-      id: existing.id,
-      created_at: existing.created_at,
-      deleted_at: null,
-      user_id: existing.user_id,
-      updated_at: now,
-    }) as Record<string, unknown>;
+    const row = spec.schema.parse(
+      normalizeTimestamps(spec, {
+        ...existing,
+        ...patch,
+        id: existing.id,
+        created_at: existing.created_at,
+        deleted_at: null,
+        user_id: existing.user_id,
+        updated_at: now,
+      }),
+    ) as Record<string, unknown>;
 
     await checkParents(tx, spec, row, Object.keys(patch));
     const cols = spec.columns.filter((c) => c !== "id");
@@ -196,6 +206,7 @@ export async function listRows<N extends TableName>(
   const clauses: string[] = [];
   const params: SqlValue[] = [];
   for (const [column, value] of Object.entries(opts.where ?? {})) {
+    if (value === undefined) continue;
     assertColumn(spec, column);
     if (value === null) {
       clauses.push(`${column} IS NULL`);
@@ -219,5 +230,5 @@ export async function listRows<N extends TableName>(
     `SELECT * FROM ${spec.name}${where} ORDER BY ${orderBy}`,
     params,
   );
-  return rows.map((r) => decodeRow(spec, r) as RowOf<N>);
+  return decodeRows(spec, rows, ctx.onInvalidRow) as RowOf<N>[];
 }

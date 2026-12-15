@@ -33,3 +33,35 @@ export function decodeRow(spec: TableSpec, raw: Row): unknown {
   }
   return spec.schema.parse(obj);
 }
+
+/** ISO timestamp → millisecond-precision UTC ISO, so text order = time order. */
+export function normalizeTimestamps(
+  spec: TableSpec,
+  row: Record<string, unknown>,
+): Record<string, unknown> {
+  const out = { ...row };
+  for (const c of spec.timestamps) {
+    const v = out[c];
+    if (typeof v !== "string") continue;
+    const ms = Date.parse(v);
+    if (!Number.isNaN(ms)) out[c] = new Date(ms).toISOString();
+  }
+  return out;
+}
+
+/** Decodes many rows; a row that fails is reported and skipped. */
+export function decodeRows(
+  spec: TableSpec,
+  rows: readonly Row[],
+  onInvalid: (table: string, raw: unknown, error: unknown) => void,
+): unknown[] {
+  const out: unknown[] = [];
+  for (const raw of rows) {
+    try {
+      out.push(decodeRow(spec, raw));
+    } catch (error) {
+      onInvalid(spec.name, raw, error);
+    }
+  }
+  return out;
+}

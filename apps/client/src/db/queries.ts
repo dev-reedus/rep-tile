@@ -1,5 +1,5 @@
 import type { PrSession } from "@reptile/shared";
-import { decodeRow } from "./codec.ts";
+import { decodeRow, decodeRows } from "./codec.ts";
 import type { DbContext } from "./context.ts";
 import { NotFoundError } from "./errors.ts";
 import { getRow, listRows, type RowOf } from "./repository.ts";
@@ -13,9 +13,6 @@ export type WorkoutDetail = {
   workout: Workout;
   exercises: { workoutExercise: WorkoutExercise; sets: WorkoutSet[] }[];
 };
-
-const decodeSet = (raw: Parameters<typeof decodeRow>[1]): WorkoutSet =>
-  decodeRow(TABLES.sets, raw) as WorkoutSet;
 
 /** The workout in progress (ended_at null), or null. Latest if several. */
 export async function getActiveWorkout(
@@ -87,7 +84,7 @@ export async function getPreviousPerformance(
      ORDER BY we.position, we.id, s.position, s.id`,
     [exerciseId, workoutId],
   );
-  return rows.map(decodeSet);
+  return decodeRows(TABLES.sets, rows, ctx.onInvalidRow) as WorkoutSet[];
 }
 
 /**
@@ -117,7 +114,12 @@ export async function getExerciseHistory(
       last = { workoutId, startedAt: String(raw.session_started_at), sets: [] };
       sessions.push(last);
     }
-    last.sets.push(decodeSet(raw));
+    const [set] = decodeRows(
+      TABLES.sets,
+      [raw],
+      ctx.onInvalidRow,
+    ) as WorkoutSet[];
+    if (set !== undefined) last.sets.push(set);
   }
-  return sessions;
+  return sessions.filter((session) => session.sets.length > 0);
 }

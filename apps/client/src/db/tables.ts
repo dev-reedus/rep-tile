@@ -33,6 +33,8 @@ export type TableSpec = {
   schema: z.ZodType;
   json: readonly string[];
   bool: readonly string[];
+  /** ISO timestamps, normalized to millisecond precision on write. */
+  timestamps: readonly string[];
   /** Checked on local insert/update when the value is non-null. */
   parents: readonly { column: string; table: TableName }[];
   /** Soft-deleted along with this row. */
@@ -49,6 +51,7 @@ export const TABLES: Record<TableName, TableSpec> = {
     schema: ExerciseSchema,
     json: ["aliases", "primary_muscles", "secondary_muscles"],
     bool: ["is_custom"],
+    timestamps: ["created_at", "updated_at", "deleted_at"],
     parents: [],
     children: [],
   },
@@ -58,6 +61,7 @@ export const TABLES: Record<TableName, TableSpec> = {
     schema: RoutineSchema,
     json: [],
     bool: [],
+    timestamps: ["created_at", "updated_at", "deleted_at"],
     parents: [],
     children: [{ table: "routine_exercises", column: "routine_id" }],
   },
@@ -67,6 +71,7 @@ export const TABLES: Record<TableName, TableSpec> = {
     schema: RoutineExerciseSchema,
     json: [],
     bool: [],
+    timestamps: ["created_at", "updated_at", "deleted_at"],
     parents: [
       { column: "routine_id", table: "routines" },
       { column: "exercise_id", table: "exercises" },
@@ -79,6 +84,13 @@ export const TABLES: Record<TableName, TableSpec> = {
     schema: WorkoutSchema,
     json: [],
     bool: [],
+    timestamps: [
+      "created_at",
+      "updated_at",
+      "deleted_at",
+      "started_at",
+      "ended_at",
+    ],
     parents: [{ column: "routine_id", table: "routines" }],
     children: [{ table: "workout_exercises", column: "workout_id" }],
   },
@@ -88,6 +100,7 @@ export const TABLES: Record<TableName, TableSpec> = {
     schema: WorkoutExerciseSchema,
     json: [],
     bool: [],
+    timestamps: ["created_at", "updated_at", "deleted_at"],
     parents: [
       { column: "workout_id", table: "workouts" },
       { column: "exercise_id", table: "exercises" },
@@ -100,6 +113,7 @@ export const TABLES: Record<TableName, TableSpec> = {
     schema: SetSchema,
     json: [],
     bool: [],
+    timestamps: ["created_at", "updated_at", "deleted_at", "completed_at"],
     parents: [{ column: "workout_exercise_id", table: "workout_exercises" }],
     children: [],
   },

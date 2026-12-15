@@ -17,18 +17,41 @@ export interface SqlDriver {
   transaction<T>(fn: (tx: SqlDriver) => Promise<T>): Promise<T>;
 }
 
-/** Driver that runs directly on the connection, inside an open transaction. */
-function transactionScoped(conn: RawConnection): SqlDriver {
+/**
+ * Driver for one open transaction: runs directly on the connection, and
+ * refuses calls once the transaction has finished (a leaked handle would
+ * otherwise slip past the queue into someone else's transaction).
+ */
+function transactionScoped(conn: RawConnection): {
+  tx: SqlDriver;
+  finish: () => void;
+} {
+  let finished = false;
+  const guard = (): void => {
+    if (finished)
+      throw new Error(
+        "Transaction already finished; use the driver, not a kept tx",
+      );
+  };
   const tx: SqlDriver = {
-    run: (sql, params = []) => conn.run(sql, params),
+    run: async (sql, params = []) => {
+      guard();
+      await conn.run(sql, params);
+    },
     all: async <T extends Row = Row>(
       sql: string,
       params: readonly SqlValue[] = [],
-    ) => (await conn.all(sql, params)) as T[],
+    ) => {
+      guard();
+      return (await conn.all(sql, params)) as T[];
+    },
     // Already inside a transaction: join it (no savepoints).
-    transaction: (fn) => fn(tx),
+    transaction: (fn) => {
+      guard();
+      return fn(tx);
+    },
   };
-  return tx;
+  return { tx, finish: () => (finished = true) };
 }
 
 /**
@@ -44,22 +67,28 @@ export function createDriver(conn: RawConnection): SqlDriver {
     return result;
   };
 
-  const inner = transactionScoped(conn);
-
   return {
     run: (sql, params = []) => enqueue(() => conn.run(sql, params)),
     all: <T extends Row = Row>(sql: string, params: readonly SqlValue[] = []) =>
-      enqueue(() => inner.all<T>(sql, params)),
+      enqueue(async () => (await conn.all(sql, params)) as T[]),
     transaction: <T>(fn: (tx: SqlDriver) => Promise<T>) =>
       enqueue(async () => {
+        const { tx, finish } = transactionScoped(conn);
         await conn.run("BEGIN", []);
         try {
-          const result = await fn(inner);
+          const result = await fn(tx);
           await conn.run("COMMIT", []);
           return result;
         } catch (error) {
-          await conn.run("ROLLBACK", []);
+          try {
+            await conn.run("ROLLBACK", []);
+          } catch {
+            // SQLite may already have rolled back (e.g. disk full); the
+            // original error is the one worth reporting.
+          }
           throw error;
+        } finally {
+          finish();
         }
       }),
   };

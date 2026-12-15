@@ -5,7 +5,7 @@ import { migrate } from "./migrations.ts";
 /** Opens the local database: migrates it and registers this device once. */
 export async function openDatabase(
   conn: RawConnection,
-  opts: { now?: () => string; newId?: () => string } = {},
+  opts: Parameters<typeof createContext>[1] = {},
 ): Promise<DbContext> {
   const ctx = createContext(createDriver(conn), opts);
   await migrate(ctx.db);
