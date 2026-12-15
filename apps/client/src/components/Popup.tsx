@@ -1,27 +1,64 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 
+const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea";
+
 /**
- * A small bottom sheet over a dimmed backdrop for menus and pickers.
- * Tapping the backdrop or pressing Escape closes it; focus starts on the
- * first enabled control inside.
+ * A small modal bottom sheet for menus and pickers. Tapping the backdrop or
+ * pressing Escape closes it. Focus starts on the first enabled control,
+ * stays inside while open (Tab wraps), and goes back to whatever had it
+ * before, if that is still on the page.
  */
 export function Popup({
+  label,
   onClose,
+  onKeyDown: onKeyDownExtra,
   children,
 }: {
+  label: string;
   onClose: () => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+    const opener = document.activeElement;
+    ref.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    const sheet = ref.current;
+    return () => {
+      // Give focus back unless the chosen action already moved it elsewhere.
+      const active = document.activeElement;
+      const lost =
+        active === null ||
+        active === document.body ||
+        sheet?.contains(active) === true;
+      if (lost && opener instanceof HTMLElement && opener.isConnected)
+        opener.focus();
+    };
   }, []);
-  const onKeyDown = (e: KeyboardEvent) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
       onClose();
+      return;
     }
+    if (e.key === "Tab") {
+      const items = [
+        ...(ref.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []),
+      ];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (first === undefined || last === undefined) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    onKeyDownExtra?.(e);
   };
   return (
     <div
@@ -35,12 +72,32 @@ export function Popup({
       />
       <div
         ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
         className="relative w-full max-w-sm rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
       >
         {children}
       </div>
     </div>
   );
+}
+
+/** Up/Down (wrapping), Home and End between the enabled items of a list. */
+function moveFocus(e: KeyboardEvent<HTMLDivElement>, selector: string): void {
+  const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+  if (!keys.includes(e.key)) return;
+  const items = [...e.currentTarget.querySelectorAll<HTMLElement>(selector)];
+  if (items.length === 0) return;
+  e.preventDefault();
+  const i = items.indexOf(document.activeElement as HTMLElement);
+  const next =
+    e.key === "Home"
+      ? 0
+      : e.key === "End"
+        ? items.length - 1
+        : (i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+  items[next]?.focus();
 }
 
 export type MenuEntry =
@@ -64,7 +121,13 @@ export function Menu({
   onClose: () => void;
 }) {
   return (
-    <Popup onClose={onClose}>
+    <Popup
+      label={label}
+      onClose={onClose}
+      onKeyDown={(e) => {
+        moveFocus(e, '[role^="menuitem"]:not(:disabled)');
+      }}
+    >
       <div role="menu" aria-label={label} className="flex flex-col">
         {entries.map((e) => (
           <button

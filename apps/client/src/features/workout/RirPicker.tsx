@@ -15,7 +15,7 @@ export function RirPicker({
 }) {
   const { t } = useTranslation();
   return (
-    <Popup onClose={onClose}>
+    <Popup label={t("log.rir")} onClose={onClose}>
       <div
         role="radiogroup"
         aria-label={t("log.rir")}

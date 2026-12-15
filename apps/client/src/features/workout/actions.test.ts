@@ -188,6 +188,29 @@ describe("set edits", () => {
     await expect(setDone(ctx, set.id, true)).rejects.toBeInstanceOf(RangeError);
   });
 
+  it("clearing or zeroing the reps of a done set un-ticks it", async () => {
+    const { ctx, set } = await oneExercise();
+    await updateSet(ctx, set.id, { reps: 5 });
+    await setDone(ctx, set.id, true);
+    await updateSet(ctx, set.id, { reps: 0 });
+    expect(await getRow(ctx, "sets", set.id)).toMatchObject({
+      reps: 0,
+      completed_at: null,
+    });
+    await updateSet(ctx, set.id, { reps: 5 });
+    await setDone(ctx, set.id, true);
+    await updateSet(ctx, set.id, { reps: null });
+    expect((await getRow(ctx, "sets", set.id))?.completed_at).toBeNull();
+  });
+
+  it("other edits keep a done set done", async () => {
+    const { ctx, set } = await oneExercise();
+    await updateSet(ctx, set.id, { reps: 5 });
+    await setDone(ctx, set.id, true);
+    await updateSet(ctx, set.id, { weight_value: 50, reps: 4 });
+    expect((await getRow(ctx, "sets", set.id))?.completed_at).not.toBeNull();
+  });
+
   it("setDone toggles completed_at", async () => {
     const { ctx, set } = await oneExercise();
     await updateSet(ctx, set.id, { reps: 5 });
@@ -212,6 +235,34 @@ describe("set edits", () => {
     await undoDelete(ctx, "workout_exercises", we.id);
     expect(await getRow(ctx, "workout_exercises", we.id)).not.toBeNull();
     expect(await getRow(ctx, "sets", set.id)).not.toBeNull();
+  });
+});
+
+describe("positions after undo", () => {
+  it("delete the last set, add a set, undo: positions stay unique", async () => {
+    const { ctx, we, set } = await oneExercise();
+    const second = await addSet(ctx, we.id);
+    await deleteSet(ctx, second.id);
+    const third = await addSet(ctx, we.id);
+    await undoDelete(ctx, "sets", second.id);
+    const sets = await liveSets(ctx, we.id);
+    expect(sets.map((s) => s.id)).toEqual([set.id, second.id, third.id]);
+    expect(new Set(sets.map((s) => s.position)).size).toBe(3);
+  });
+
+  it("remove the last exercise, add one, undo: positions stay unique", async () => {
+    const ctx = await testContext();
+    const a = await addExercise(ctx, { name: "A" });
+    const b = await addExercise(ctx, { name: "B" });
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [a.id, b.id]);
+    const [, weB] = await liveExercises(ctx, w.id);
+    await removeExercise(ctx, weB?.id ?? "");
+    await addExercises(ctx, w.id, [a.id]);
+    await undoDelete(ctx, "workout_exercises", weB?.id ?? "");
+    const wes = await liveExercises(ctx, w.id);
+    expect(wes.map((we) => we.exercise_id)).toEqual([a.id, b.id, a.id]);
+    expect(new Set(wes.map((we) => we.position)).size).toBe(3);
   });
 });
 

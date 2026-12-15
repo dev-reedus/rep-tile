@@ -18,16 +18,19 @@ import { CSS } from "@dnd-kit/utilities";
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
+import { usePrefersReducedMotion } from "../../platform/usePrefersReducedMotion.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import type { LoggedExercise } from "./useWorkoutDetail.ts";
 
 function SortableItem({
   id,
   handleLabel,
+  reducedMotion,
   children,
 }: {
   id: string;
   handleLabel: string;
+  reducedMotion: boolean;
   children: (handle: ReactNode) => ReactNode;
 }) {
   const {
@@ -38,7 +41,7 @@ function SortableItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id });
+  } = useSortable({ id, ...(reducedMotion ? { transition: null } : {}) });
   return (
     <div
       ref={setNodeRef}
@@ -93,6 +96,7 @@ export function SortableExercises({
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const reducedMotion = usePrefersReducedMotion();
   const stored = useMemo(() => items.map((i) => i.workoutExercise.id), [items]);
   const [moved, setMoved] = useState<string[] | null>(null);
   // Drop the local order once the saved order matches it (or the list changed).
@@ -168,6 +172,7 @@ export function SortableExercises({
                 key={id}
                 id={id}
                 handleLabel={t("log.reorder", { name: nameOf(id) })}
+                reducedMotion={reducedMotion}
               >
                 {(handle) => renderItem(item, handle)}
               </SortableItem>

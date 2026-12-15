@@ -53,6 +53,13 @@ describe("Exercises tab", () => {
     ]);
   });
 
+  it("muscles and equipment are not hidden from screen readers", async () => {
+    const list = await open();
+    const li = within(list).getByText("Deadlift").closest("li") as HTMLElement;
+    expect(li.querySelector("[aria-hidden]")).toBeNull();
+    expect(li).toHaveTextContent(en.equipment.barbell);
+  });
+
   it("shows no results text", async () => {
     await open();
     await userEvent.type(

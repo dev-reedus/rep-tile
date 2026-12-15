@@ -180,6 +180,7 @@
       "over": "{{name}} is at position {{pos}} of {{total}}.",
       "end": "{{name}} dropped at position {{pos}} of {{total}}.",
       "cancel": "Reordering cancelled."
-    }
+    },
+    "undoRegion": "Undo messages"
   }
 }

@@ -60,6 +60,11 @@ describe("formatLastLine", () => {
       ),
     ).toBe("W BW×8 · +5×6");
   });
+  it("shows a dash for a weighted set with no weight", () => {
+    expect(
+      formatLastLine([s({ weight_value: null })], "kg", "weighted", "en"),
+    ).toBe("–×5");
+  });
   it("uses locale decimals", () => {
     expect(
       formatLastLine([s({ weight_value: 32.5 })], "kg", "weighted", "it"),

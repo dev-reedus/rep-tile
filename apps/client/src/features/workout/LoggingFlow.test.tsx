@@ -66,8 +66,14 @@ async function lastTime(
 
 const surface = () => screen.getByRole("region", { name: en.workout.title });
 
+const routerRef: {
+  current: Awaited<ReturnType<typeof renderApp>>["router"] | null;
+} = {
+  current: null,
+};
+
 async function startAndAdd(ctx: DbContext, names: string[]) {
-  await renderApp("/workout", { ctx });
+  routerRef.current = (await renderApp("/workout", { ctx })).router;
   await userEvent.click(
     await screen.findByRole("button", { name: en.workout.start }),
   );
@@ -102,7 +108,7 @@ const undoToast = () => {
   return toast;
 };
 const rows = (card: HTMLElement) =>
-  within(card).getAllByRole("group", { name: /^Set / });
+  within(card).queryAllByRole("group", { name: /^Set / });
 const weightValue = (row: HTMLElement) =>
   within(row).getByRole("button", { name: /^Weight,/ });
 const repsValue = (row: HTMLElement) =>
@@ -191,6 +197,51 @@ describe("logging sets", () => {
     });
   });
 
+  it("lowering the reps of a done set to 0 un-ticks it", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 1 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(done(row));
+    expect(done(row)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(
+      within(row).getByRole("button", { name: en.log.repsDown }),
+    );
+    expect(done(row)).toHaveAttribute("aria-pressed", "false");
+    expect(done(row)).toBeDisabled();
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]).toMatchObject({
+        reps: 0,
+        completed_at: null,
+      });
+    });
+  });
+
+  it("a value typed just before the screen closes is still saved", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(weightValue(row));
+    await userEvent.type(
+      within(row).getByRole("textbox", { name: en.log.weight }),
+      "105",
+    );
+    // Close the surface at once (Android Back): no blur, debounce not yet fired.
+    act(() => {
+      routerRef.current?.history.back();
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", { name: en.workout.title }),
+      ).toBeNull();
+    });
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]?.weight_value).toBe(105);
+    });
+  });
+
   it("five fast + taps all count", async () => {
     const ctx = await seeded();
     await lastTime(ctx, "barbell-bench-press", [
@@ -266,6 +317,106 @@ describe("logging sets", () => {
     await userEvent.clear(input);
     await userEvent.type(input, "5{Escape}");
     expect(weightValue(row)).toHaveAccessibleName("Weight, 100 kg");
+  });
+
+  it("Escape after the debounce saved puts the old value back", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(weightValue(row));
+    const input = within(row).getByRole("textbox", { name: en.log.weight });
+    await userEvent.clear(input);
+    await userEvent.type(input, "5");
+    await waitFor(
+      async () => {
+        expect((await storedSets(ctx))[0]?.weight_value).toBe(5);
+      },
+      { timeout: 2000 },
+    );
+    await userEvent.keyboard("{Escape}");
+    expect(weightValue(row)).toHaveAccessibleName("Weight, 100 kg");
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]?.weight_value).toBe(100);
+    });
+  });
+
+  it("after deleting a set from its menu, focus goes to the card's + Set", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [{ weight_value: 80, reps: 8 }]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(card as HTMLElement).getByRole("button", {
+        name: "Set 1 options",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: en.log.deleteSet }),
+    );
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)).toHaveLength(0);
+    });
+    expect(
+      within(card as HTMLElement).getByRole("button", { name: en.log.addSet }),
+    ).toHaveFocus();
+  });
+
+  it("after removing an exercise, focus goes to Add exercise", async () => {
+    const ctx = await seeded();
+    await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(surface()).getByRole("button", { name: `Options for ${BENCH}` }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: en.log.removeExercise }),
+    );
+    await waitFor(() => {
+      expect(within(surface()).queryByRole("article")).toBeNull();
+    });
+    expect(
+      within(surface()).getByRole("button", { name: en.log.addExercise }),
+    ).toHaveFocus();
+  });
+
+  it("the undo message waits while Undo has focus", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [{ weight_value: 80, reps: 8 }]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await userEvent.click(
+        within(card as HTMLElement).getByRole("button", {
+          name: "Set 1 options",
+        }),
+      );
+      await userEvent.click(
+        screen.getByRole("menuitem", { name: en.log.deleteSet }),
+      );
+      const undo = await screen.findByRole("button", { name: en.log.undo });
+      act(() => {
+        undo.focus();
+      });
+      await act(() => vi.advanceTimersByTimeAsync(10000));
+      expect(
+        screen.getByRole("button", { name: en.log.undo }),
+      ).toBeInTheDocument();
+      act(() => {
+        undo.blur();
+      });
+      await act(() => vi.advanceTimersByTimeAsync(6100));
+      expect(screen.queryByRole("button", { name: en.log.undo })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("the undo message lives in a region that stays mounted", async () => {
+    const ctx = await seeded();
+    await startAndAdd(ctx, [BENCH]);
+    const region = screen.getByRole("status", { name: en.log.undoRegion });
+    expect(region).toBeEmptyDOMElement();
   });
 
   it("+ Set copies the last set", async () => {
@@ -442,6 +593,54 @@ describe("logging sets", () => {
     await waitFor(async () => {
       expect((await storedSets(ctx))[0]?.weight_value).toBe(-2.5);
     });
+  });
+
+  it("drag motion is off when the device asks for reduced motion", async () => {
+    const ctx = await seeded();
+    routerRef.current = (
+      await renderApp("/workout", { ctx, reducedMotion: true })
+    ).router;
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.workout.start }),
+    );
+    await userEvent.click(
+      await within(surface()).findByRole("button", {
+        name: en.log.addExercise,
+      }),
+    );
+    const picker = await screen.findByRole("dialog", { name: en.picker.title });
+    await userEvent.click(
+      await within(picker).findByRole("button", { name: BENCH }),
+    );
+    await userEvent.click(
+      await within(picker).findByRole("button", { name: "Pull-up" }),
+    );
+    await userEvent.click(
+      within(picker).getByRole("button", { name: /^Add \(/ }),
+    );
+    const handle = await within(surface()).findByRole("button", {
+      name: `Reorder ${BENCH}`,
+    });
+    handle.focus();
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{ArrowDown}");
+    const moving = handle.closest("article")?.parentElement;
+    expect(moving?.style.transition ?? "").toBe("");
+    await userEvent.keyboard("{Escape}");
+  });
+
+  it("drag motion is on by default", async () => {
+    const ctx = await seeded();
+    await startAndAdd(ctx, [BENCH, "Pull-up"]);
+    const handle = within(surface()).getByRole("button", {
+      name: `Reorder ${BENCH}`,
+    });
+    handle.focus();
+    await userEvent.keyboard(" ");
+    await userEvent.keyboard("{ArrowDown}");
+    const moving = handle.closest("article")?.parentElement;
+    expect(moving?.style.transition ?? "").not.toBe("");
+    await userEvent.keyboard("{Escape}");
   });
 
   it("adds several exercises in tap order", async () => {

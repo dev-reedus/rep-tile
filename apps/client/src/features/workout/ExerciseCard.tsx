@@ -1,5 +1,5 @@
 import { exerciseKindOf, type WorkoutSet } from "@reptile/shared";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, type MenuEntry } from "../../components/Popup.tsx";
 import { isLanguage } from "../../i18n/language.ts";
@@ -33,6 +33,7 @@ export function ExerciseCard({
   const kind = exerciseKindOf(item.exercise.equipment);
   const labels = setLabels(item.sets);
   const [menu, setMenu] = useState(false);
+  const addSetRef = useRef<HTMLButtonElement>(null);
 
   return (
     <article
@@ -75,11 +76,16 @@ export function ExerciseCard({
             label={labels[i] ?? ""}
             kind={kind}
             queue={queue}
-            onDelete={onDeleteSet}
+            onDelete={(deleted) => {
+              onDeleteSet(deleted);
+              // The row (and its menu button) goes away: keep focus in the card.
+              addSetRef.current?.focus();
+            }}
           />
         ))}
       </div>
       <button
+        ref={addSetRef}
         type="button"
         aria-label={t("log.addSet")}
         onClick={onAddSet}

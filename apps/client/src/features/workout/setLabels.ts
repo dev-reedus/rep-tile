@@ -27,7 +27,7 @@ export function formatLastLine(
 ): string {
   return sets
     .map((s) => {
-      const weight = formatWeight(s.weight_value, kind, locale);
+      const weight = formatWeight(s.weight_value, kind, locale) || "–";
       const unit =
         s.weight_unit !== currentUnit && kind === "weighted"
           ? ` ${s.weight_unit}`

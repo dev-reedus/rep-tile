@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Parsed } from "./weight.ts";
 
 const DEBOUNCE_MS = 400;
@@ -19,14 +19,31 @@ type Props = {
 export function NumberField(p: Props) {
   const [text, setText] = useState(p.initialText);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const lastCommitted = useRef<Parsed>(p.parse(p.initialText));
+  // The value from before this edit: the prop follows the saves we make.
+  const [initial] = useState(() => p.parse(p.initialText));
+  const lastCommitted = useRef<Parsed>(initial);
   const ref = useRef<HTMLInputElement>(null);
   const parsed = p.parse(text);
+
+  // Latest text and props for the unmount flush below.
+  const latest = useRef({ text, parse: p.parse, onCommit: p.onCommit });
+  useLayoutEffect(() => {
+    latest.current = { text, parse: p.parse, onCommit: p.onCommit };
+  });
+  const cancelled = useRef(false);
 
   useEffect(() => {
     ref.current?.select();
     return () => {
       clearTimeout(timer.current);
+      // Closing the screen mid-typing (no blur) still saves a valid value.
+      if (cancelled.current) return;
+      const value = latest.current.parse(latest.current.text);
+      const last = lastCommitted.current;
+      if (value.ok && !(last.ok && last.value === value.value)) {
+        lastCommitted.current = value;
+        latest.current.onCommit(value.value);
+      }
     };
   }, []);
 
@@ -68,8 +85,8 @@ export function NumberField(p: Props) {
           e.preventDefault();
           e.stopPropagation();
           clearTimeout(timer.current);
+          cancelled.current = true;
           // Undo anything the debounce already saved during this edit.
-          const initial = p.parse(p.initialText);
           commit(initial);
           p.onDone(true);
         }

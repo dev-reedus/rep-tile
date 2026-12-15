@@ -31,7 +31,7 @@ const placement: Record<LayoutMode, string> = {
   // Covers the content area; the sidebar stays.
   tablet: "absolute inset-0 z-30",
   // A column next to the content.
-  desktop: "h-dvh w-96 shrink-0 border-l border-border",
+  desktop: "relative h-dvh w-96 shrink-0 border-l border-border",
 };
 
 export function WorkoutSurface({
@@ -48,6 +48,7 @@ export function WorkoutSurface({
   const [picking, setPicking] = useState(false);
   const [notDone, setNotDone] = useState(0);
   const finishing = useRef(false);
+  const addExerciseRef = useRef<HTMLButtonElement>(null);
   // One queue for every edit on this screen, so they land in order.
   const queue = useQueuedWrite();
   const undo = useUndo();
@@ -77,8 +78,13 @@ export function WorkoutSurface({
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
-        <h2 className="flex-1 text-lg font-semibold">{t("workout.title")}</h2>
-        <WorkoutTimer startedAt={workout.started_at} className="px-3 text-lg" />
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">
+          {t("workout.title")}
+        </h2>
+        <WorkoutTimer
+          startedAt={workout.started_at}
+          className="shrink-0 px-3 text-lg"
+        />
       </header>
       <div className="flex-1 overflow-y-auto p-1.5">
         {data !== undefined && exercises.length === 0 && (
@@ -134,6 +140,8 @@ export function WorkoutSurface({
                 onRemove={() => {
                   const id = item.workoutExercise.id;
                   queue((ctx) => removeExercise(ctx, id));
+                  // The card goes away: keep focus on the list's action.
+                  addExerciseRef.current?.focus();
                   undo.offer(t("log.exerciseRemoved"), () => {
                     queue((ctx) => undoDelete(ctx, "workout_exercises", id));
                   });
@@ -143,6 +151,7 @@ export function WorkoutSurface({
           }}
         />
         <button
+          ref={addExerciseRef}
           type="button"
           onClick={() => {
             setPicking(true);
@@ -152,7 +161,7 @@ export function WorkoutSurface({
           {t("log.addExercise")}
         </button>
       </div>
-      <div className="pointer-events-none">{undo.toast}</div>
+      {undo.toast}
       <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"

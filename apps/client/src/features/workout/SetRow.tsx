@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu } from "../../components/Popup.tsx";
 import type { DbContext } from "../../db/context.ts";
-import { setDone, updateSet, type SetPatch } from "./actions.ts";
+import { clearsReps, setDone, updateSet, type SetPatch } from "./actions.ts";
 import { RirPicker } from "./RirPicker.tsx";
 import { Stepper } from "./Stepper.tsx";
 import {
@@ -105,7 +105,11 @@ export function SetRow({
     });
   };
   const edit = (patch: SetPatch) => {
-    write(patch, (ctx) => updateSet(ctx, set.id, patch));
+    // No reps, no tick: mirror what updateSet stores.
+    const shownPatch: Draft = clearsReps(patch)
+      ? { ...patch, done: false }
+      : patch;
+    write(shownPatch, (ctx) => updateSet(ctx, set.id, patch));
   };
 
   const weightText = formatWeight(shown.weight_value, kind, locale);
@@ -123,7 +127,7 @@ export function SetRow({
     <div
       role="group"
       aria-label={t("log.set", { label })}
-      className={`flex items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
+      className={`flex flex-wrap items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
     >
       <button
         type="button"

@@ -46,6 +46,13 @@ describe("ExercisePicker", () => {
     expect(row("Deadlift")).not.toBeInTheDocument();
   });
 
+  it("rows describe muscles and equipment to screen readers", async () => {
+    await open();
+    expect(row("Barbell bench press")).toHaveAccessibleDescription(
+      `${en.muscles.chest} · ${en.equipment.barbell}`,
+    );
+  });
+
   it("a muscle chip filters, tapping it again clears", async () => {
     await open();
     const chips = screen.getByRole("group", { name: en.picker.muscle });
@@ -105,6 +112,17 @@ describe("ExercisePicker", () => {
     expect(
       screen.getByRole("button", { name: "Create “Landmine press”" }),
     ).toBeInTheDocument();
+  });
+
+  it("does not offer Create when only a filter hides the match", async () => {
+    await open();
+    const chips = screen.getByRole("group", { name: en.picker.equipment });
+    await userEvent.click(
+      within(chips).getByRole("button", { name: en.equipment.cable }),
+    );
+    await userEvent.type(search(), "Deadlift");
+    expect(screen.getByText(en.picker.noResults)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Create/ })).toBeNull();
   });
 
   it("the custom form needs a name, equipment and a primary muscle", async () => {

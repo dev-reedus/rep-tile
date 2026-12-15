@@ -92,3 +92,47 @@ test("finish removes unticked sets after confirmation", async ({ page }) => {
     page.getByRole("button", { name: en.workout.start }),
   ).toBeVisible();
 });
+
+test("set rows still fit at 200% text size", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await startWith(page, [BENCH]);
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  const row = firstSet(page, BENCH);
+  const doneBox = await row
+    .getByRole("button", { name: en.log.done })
+    .boundingBox();
+  expect(doneBox).not.toBeNull();
+  expect((doneBox?.x ?? 0) + (doneBox?.width ?? 0)).toBeLessThanOrEqual(360);
+  const timer = await surface(page).getByRole("timer").boundingBox();
+  expect((timer?.x ?? 0) + (timer?.width ?? 0)).toBeLessThanOrEqual(360);
+  const overflow = await surface(page).evaluate((el) =>
+    [...el.querySelectorAll<HTMLElement>("*")].some(
+      (n) =>
+        n.scrollWidth > n.clientWidth + 1 &&
+        getComputedStyle(n).overflowX !== "visible" &&
+        // Text cut short with "…" on purpose is not overflow.
+        getComputedStyle(n).textOverflow !== "ellipsis",
+    ),
+  );
+  expect(overflow).toBe(false);
+});
+
+test("the exercise picker fills the workout panel", async ({ page }, info) => {
+  await page.goto("/workout");
+  await page.getByRole("button", { name: en.workout.start }).click();
+  await surface(page).getByRole("button", { name: en.log.addExercise }).click();
+  const picker = await page
+    .getByRole("dialog", { name: en.picker.title })
+    .boundingBox();
+  const panel = await surface(page).boundingBox();
+  // Inside the panel's border box (a 1 px border on desktop).
+  for (const k of ["x", "y", "width", "height"] as const) {
+    expect(
+      Math.abs((picker?.[k] ?? 0) - (panel?.[k] ?? 0)),
+    ).toBeLessThanOrEqual(1);
+  }
+  if (info.project.name === "chromium-desktop") {
+    // The panel is a column beside the content, not the whole window.
+    expect(panel?.width ?? 0).toBeLessThan(page.viewportSize()?.width ?? 0);
+  }
+});

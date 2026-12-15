@@ -180,6 +180,7 @@
       "over": "{{name}} è in posizione {{pos}} di {{total}}.",
       "end": "{{name}} lasciato in posizione {{pos}} di {{total}}.",
       "cancel": "Riordino annullato."
-    }
+    },
+    "undoRegion": "Messaggi di annullamento"
   }
 }

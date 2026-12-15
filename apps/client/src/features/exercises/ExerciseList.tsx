@@ -1,4 +1,5 @@
 import type { Exercise } from "@reptile/shared";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
@@ -22,6 +23,7 @@ export function ExerciseList({
   label,
 }: Props) {
   const { t } = useTranslation();
+  const idPrefix = useId();
   return (
     <ul aria-label={label} className="divide-y divide-border">
       {exercises.map((e) => {
@@ -32,7 +34,10 @@ export function ExerciseList({
         const body = (
           <>
             <span className="block font-medium">{name}</span>
-            <span className="block text-sm text-muted" aria-hidden="true">
+            <span
+              id={`${idPrefix}-${e.id}`}
+              className="block text-sm text-muted"
+            >
               {muscles} · {t(`equipment.${e.equipment}`)}
             </span>
           </>
@@ -51,6 +56,7 @@ export function ExerciseList({
               type="button"
               aria-pressed={on}
               aria-label={name}
+              aria-describedby={`${idPrefix}-${e.id}`}
               onClick={() => {
                 onSelect(e);
               }}

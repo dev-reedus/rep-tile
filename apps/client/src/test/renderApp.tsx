@@ -12,9 +12,18 @@ import { stubViewport } from "./viewport.ts";
 /** Renders the whole routed app at `url` with a fresh (or given) DB. */
 export async function renderApp(
   url: string,
-  opts: { width?: number; ctx?: DbContext; keepAwake?: KeepAwake } = {},
+  opts: {
+    width?: number;
+    ctx?: DbContext;
+    keepAwake?: KeepAwake;
+    reducedMotion?: boolean;
+  } = {},
 ) {
-  stubViewport(opts.width ?? 390);
+  stubViewport(opts.width ?? 390, {
+    ...(opts.reducedMotion === undefined
+      ? {}
+      : { reducedMotion: opts.reducedMotion }),
+  });
   const ctx = opts.ctx ?? (await testContext());
   const router = createAppRouter({
     history: createMemoryHistory({ initialEntries: [url] }),

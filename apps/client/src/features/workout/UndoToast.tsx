@@ -1,26 +1,46 @@
 import { useTranslation } from "react-i18next";
 
+/**
+ * The live region stays mounted so screen readers announce each new
+ * message; only its content changes.
+ */
 export function UndoToast({
-  message,
+  offer,
   onUndo,
+  onPause,
+  onResume,
 }: {
-  message: string;
+  offer: { key: number; message: string } | null;
   onUndo: () => void;
+  onPause: () => void;
+  onResume: () => void;
 }) {
   const { t } = useTranslation();
   return (
     <div
       role="status"
-      className="pointer-events-auto mx-3 mb-2 flex items-center gap-3 rounded-xl bg-text px-4 py-1 text-bg shadow-lg"
+      aria-label={t("log.undoRegion")}
+      className="pointer-events-none"
     >
-      <span className="flex-1">{message}</span>
-      <button
-        type="button"
-        onClick={onUndo}
-        className="min-h-11 px-2 font-semibold"
-      >
-        {t("log.undo")}
-      </button>
+      {offer !== null && (
+        <div
+          key={offer.key}
+          onMouseEnter={onPause}
+          onMouseLeave={onResume}
+          className="pointer-events-auto mx-3 mb-2 flex items-center gap-3 rounded-xl bg-text px-4 py-1 text-bg shadow-lg"
+        >
+          <span className="flex-1">{offer.message}</span>
+          <button
+            type="button"
+            onClick={onUndo}
+            onFocus={onPause}
+            onBlur={onResume}
+            className="min-h-11 px-2 font-semibold"
+          >
+            {t("log.undo")}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

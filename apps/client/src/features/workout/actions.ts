@@ -56,8 +56,10 @@ export function addExercises(
   exerciseIds: readonly string[],
 ): Promise<void> {
   return withTransaction(ctx, async (tx) => {
+    // Deleted rows count too, so an undo can't restore a duplicate position.
     const existing = await listRows(tx, "workout_exercises", {
       where: { workout_id: workoutId },
+      includeDeleted: true,
     });
     let position = Math.max(-1, ...existing.map((we) => we.position)) + 1;
     for (const exerciseId of exerciseIds) {
@@ -100,7 +102,12 @@ export function addSet(
       existing,
       await currentWeightUnit(tx, exercise),
     );
-    const position = Math.max(-1, ...existing.map((s) => s.position)) + 1;
+    // Deleted sets count too, so an undo can't restore a duplicate position.
+    const all = await listRows(tx, "sets", {
+      where: { workout_exercise_id: workoutExerciseId },
+      includeDeleted: true,
+    });
+    const position = Math.max(-1, ...all.map((s) => s.position)) + 1;
     return insertSet(tx, workoutExerciseId, position, next);
   });
 }
@@ -109,18 +116,36 @@ export type SetPatch = Partial<
   Pick<WorkoutSet, "weight_value" | "weight_unit" | "reps" | "rir" | "set_type">
 >;
 
-/** Edits a set. Warm-ups carry no RIR. */
-export async function updateSet(
+/** Rules a set's patch must keep: warm-ups carry no RIR; a done set needs reps. */
+export function normalizeSetPatch(patch: SetPatch): SetPatch {
+  return patch.set_type === "warmup" ? { ...patch, rir: null } : patch;
+}
+
+/** True when the patch leaves the set without reps, so it can't stay done. */
+export function clearsReps(patch: SetPatch): boolean {
+  return (
+    "reps" in patch &&
+    (patch.reps === null || patch.reps === undefined || patch.reps <= 0)
+  );
+}
+
+/** Edits a set. Warm-ups carry no RIR; removing the reps un-ticks a done set. */
+export function updateSet(
   ctx: DbContext,
   setId: string,
   patch: SetPatch,
 ): Promise<void> {
-  await updateRow(
-    ctx,
-    "sets",
-    setId,
-    patch.set_type === "warmup" ? { ...patch, rir: null } : patch,
-  );
+  return withTransaction(ctx, async (tx) => {
+    const next = normalizeSetPatch(patch);
+    if (clearsReps(next)) {
+      const set = await mustGet(tx, "sets", setId);
+      if (set.completed_at !== null) {
+        await updateRow(tx, "sets", setId, { ...next, completed_at: null });
+        return;
+      }
+    }
+    await updateRow(tx, "sets", setId, next);
+  });
 }
 
 /** Ticks or un-ticks a set. A set needs reps to be marked done. */

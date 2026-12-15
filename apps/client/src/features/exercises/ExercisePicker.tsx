@@ -14,7 +14,7 @@ import { FilterChips } from "./FilterChips.tsx";
 import { filterExercises } from "./search.ts";
 import { useExercises } from "./useExercises.ts";
 
-/** Full-height sheet to pick one or more exercises (in tap order) or create a custom one. */
+/** Sheet over the workout surface (whole screen on phones, the panel on desktop) to pick one or more exercises (in tap order) or create a custom one. */
 export function ExercisePicker({
   onAdd,
   onClose,
@@ -36,6 +36,18 @@ export function ExercisePicker({
     [data, query, muscle, equipment, lang],
   );
 
+  // Offer to create only when the name itself matches nothing (not when a
+  // chip hides the match), so it doesn't invite duplicates.
+  const nameMatches = useMemo(
+    () =>
+      filterExercises(
+        data ?? [],
+        { query, muscle: null, equipment: null },
+        lang,
+      ).length,
+    [data, query, lang],
+  );
+
   const toggle = (e: Exercise) => {
     setSelected((s) =>
       s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id],
@@ -55,7 +67,7 @@ export function ExercisePicker({
       aria-modal="true"
       aria-labelledby="picker-title"
       onKeyDown={onKeyDown}
-      className="fixed inset-0 z-50 flex flex-col bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+      className="absolute inset-0 z-50 flex flex-col bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
     >
       <header className="flex items-center gap-2 border-b border-border px-2 py-1">
         <button
@@ -127,7 +139,7 @@ export function ExercisePicker({
               onSelect={toggle}
               selectedIds={selected}
             />
-            {query.trim() !== "" && results.length === 0 && (
+            {query.trim() !== "" && nameMatches === 0 && (
               <button
                 type="button"
                 onClick={() => {
