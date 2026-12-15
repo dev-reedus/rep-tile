@@ -23,6 +23,30 @@ export function RestPicker({
   const step = (delta: number) => {
     setDraft((d) => Math.min(MAX_REST_SEC, Math.max(0, d + delta)));
   };
+  // One tab stop for the presets: the chosen one, or the first.
+  const stop = PRESETS.some((sec) => sec === draft) ? draft : PRESETS[0];
+  const onArrow = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
+    const last = PRESETS.length - 1;
+    const next =
+      e.key === "ArrowRight" || e.key === "ArrowDown"
+        ? (i + 1) % PRESETS.length
+        : e.key === "ArrowLeft" || e.key === "ArrowUp"
+          ? (i + last) % PRESETS.length
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? last
+              : null;
+    const sec = next === null ? undefined : PRESETS[next];
+    if (next === null || sec === undefined) return;
+    e.preventDefault();
+    setDraft(sec);
+    const radios =
+      e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+        '[role="radio"]',
+      );
+    radios?.[next]?.focus();
+  };
   const stepClass =
     "min-h-11 min-w-11 rounded-xl border border-border px-3 font-medium tabular-nums";
 
@@ -68,12 +92,16 @@ export function RestPicker({
           aria-label={t("rest.picker.title", { exercise: exerciseName })}
           className="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2"
         >
-          {PRESETS.map((sec) => (
+          {PRESETS.map((sec, i) => (
             <button
               key={sec}
               type="button"
               role="radio"
               aria-checked={draft === sec}
+              tabIndex={sec === stop ? 0 : -1}
+              onKeyDown={(e) => {
+                onArrow(e, i);
+              }}
               onClick={() => {
                 setDraft(sec);
               }}

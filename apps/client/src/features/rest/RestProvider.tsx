@@ -164,12 +164,15 @@ export function RestProvider({
       setOver(false);
       if (keep) remember(next.durationSec);
       enqueue(async () => {
+        // Still this set's rest, even if a chip or ±15 changed it meanwhile
+        // (e.g. while the first permission prompt was open).
+        const mine = () => current.current?.setId === next.setId;
         const granted = (await notifications.ensurePermission()) === "granted";
-        if (!granted || !sameRest(current.current, next)) return;
+        if (!granted || !mine()) return;
         const s = current.current;
         if (s === null) return;
         await notifications.schedule(new Date(s.endsAt), ...titleBody(s));
-        if (sameRest(current.current, next)) {
+        if (mine()) {
           commit({ ...current.current, notified: true } as RestState);
         }
         if (storage.getItem(EXACT_ASKED_KEY) === null) {
@@ -232,6 +235,8 @@ export function RestProvider({
   const invalid =
     rest !== null && validity.data?.setId === rest.setId && !validity.data.live;
   const active = invalid ? null : rest;
+  /** The set was confirmed live, so the end may announce itself. */
+  const checked = active !== null && validity.data?.setId === active.setId;
   useEffect(() => {
     if (!invalid || current.current?.setId !== rest.setId) return;
     // `active` hides it at once; then drop it for good, so undoing a delete
@@ -253,9 +258,10 @@ export function RestProvider({
     if (feedback.data !== undefined) feedbackRef.current = feedback.data;
   }, [feedback.data]);
 
-  // The end of the countdown.
+  // The end of the countdown (once the set is known to be live, so a rest
+  // restored for a workout finished elsewhere never says "Rest over").
   useEffect(() => {
-    if (active === null) return;
+    if (active === null || !checked) return;
     const id = setTimeout(
       () => {
         const s = current.current;
@@ -282,7 +288,7 @@ export function RestProvider({
     return () => {
       clearTimeout(id);
     };
-  }, [active, commit, haptics, sound, cancelNotification]);
+  }, [active, checked, commit, haptics, sound, cancelNotification]);
 
   // While visible, withdraw the system notification just before the end
   // (the app alerts by itself); put it back if the app is left before then.

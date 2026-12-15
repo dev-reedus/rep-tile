@@ -188,4 +188,33 @@ describe("rest time per exercise", () => {
     });
     expect(screen.queryByRole("timer", { name: REST })).toBeNull();
   });
+
+  it("presets work like radio buttons: one tab stop, arrows move the choice", async () => {
+    await setup();
+    const dialog = await openPicker();
+    const radio = (name: string) => within(dialog).getByRole("radio", { name });
+    const stops = () =>
+      within(dialog)
+        .getAllByRole("radio")
+        .filter((r) => r.tabIndex === 0)
+        .map((r) => r.textContent);
+    expect(stops()).toEqual(["3:00"]);
+    radio("3:00").focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(radio("4:00")).toHaveAttribute("aria-checked", "true");
+    expect(radio("4:00")).toHaveFocus();
+    expect(stops()).toEqual(["4:00"]);
+    await userEvent.keyboard("{ArrowLeft}{ArrowUp}");
+    expect(radio("2:30")).toHaveFocus();
+    await userEvent.keyboard("{Home}");
+    expect(radio("Off")).toHaveAttribute("aria-checked", "true");
+    await userEvent.keyboard("{End}");
+    expect(radio("5:00")).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(radio("Off")).toHaveFocus();
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: en.rest.plus }),
+    );
+    expect(stops()).toEqual(["Off"]);
+  });
 });

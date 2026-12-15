@@ -153,7 +153,11 @@ const text = (id: string) => screen.getByTestId(id).textContent;
 const click = (name: string) => {
   fireEvent.click(screen.getByRole("button", { name }));
 };
-const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+/** Moves the clock, then lets effects armed by the resulting renders run. */
+const advance = async (ms: number) => {
+  await act(() => vi.advanceTimersByTimeAsync(ms));
+  await act(() => vi.advanceTimersByTimeAsync(0));
+};
 
 beforeEach(async () => {
   await initI18n("en");
@@ -466,6 +470,45 @@ describe("RestProvider", () => {
     expect(screen.getByRole("status").textContent).toBe("");
   });
 
+  it("a chip tapped during the first permission prompt still gets the notification", async () => {
+    const { ctx, w, set } = await seed();
+    let grant: (v: "granted") => void = () => undefined;
+    const f = fakes({
+      ensurePermission: vi.fn(
+        () =>
+          new Promise<"granted" | "denied">((resolve) => {
+            grant = resolve;
+          }),
+      ),
+    });
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await waitFor(() => {
+      expect(f.notifications.ensurePermission).toHaveBeenCalled();
+    });
+    click("chip");
+    const endsAt = new Date(text("state").split(" ")[1] ?? "");
+    act(() => {
+      grant("granted");
+    });
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenLastCalledWith(
+        endsAt,
+        expect.any(String),
+        expect.any(String),
+      );
+    });
+    await advance(10);
+    click("plus");
+    await waitFor(() => {
+      expect(f.notifications.schedule).toHaveBeenLastCalledWith(
+        new Date(endsAt.getTime() + 15_000),
+        expect.any(String),
+        expect.any(String),
+      );
+    });
+  });
+
   it("restores a running rest after a reload", async () => {
     const { ctx, w, set } = await seed();
     const f = fakes();
@@ -544,6 +587,29 @@ describe("RestProvider", () => {
       expect(f.notifications.schedule).toHaveBeenCalled();
     });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("an ended rest of a workout finished elsewhere shows no 'Rest over' on load", async () => {
+    const { ctx, w, set } = await seed();
+    await updateRow(ctx, "workouts", w.id, { ended_at: T0.toISOString() });
+    saveRest(localStorage, {
+      ...startRest(
+        { workoutId: w.id, setId: set.id, exerciseName: "B", durationSec: 60 },
+        new Date(T0.getTime() - 120_000),
+      ),
+      notified: false,
+    });
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    for (let i = 0; i < 5; i++) {
+      await advance(5);
+      expect(text("over")).toBe("false");
+    }
+    await waitFor(() => {
+      expect(text("state")).toBe("none");
+    });
+    expect(text("over")).toBe("false");
+    expect(localStorage.getItem("reptile.rest")).toBeNull();
   });
 
   it("a rest of a workout that has already ended is dropped on load", async () => {

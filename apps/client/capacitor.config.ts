@@ -10,6 +10,11 @@ const config: CapacitorConfig = {
       iosIsEncryption: false,
       androidIsEncryption: false,
     },
+    LocalNotifications: {
+      // White-on-transparent status-bar icon (res/drawable/ic_stat_rest.xml).
+      smallIcon: "ic_stat_rest",
+      iconColor: "#1f8a3b",
+    },
   },
 };
 
