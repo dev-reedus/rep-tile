@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { createDriver, type SqlDriver } from "./driver.ts";
+import { NewerSchemaError } from "./errors.ts";
 import { MIGRATIONS, migrate, type Migration } from "./migrations.ts";
 import { nodeConnection } from "./test/node-connection.ts";
 
@@ -92,6 +93,7 @@ describe("migrate", () => {
     const db = fresh();
     await db.run("PRAGMA user_version = 5");
     await expect(migrate(db)).rejects.toThrow(/newer/i);
+    await expect(migrate(db)).rejects.toBeInstanceOf(NewerSchemaError);
   });
 
   test("every foreign-key column is indexed", async () => {

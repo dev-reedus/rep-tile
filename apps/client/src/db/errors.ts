@@ -7,3 +7,8 @@ export class NotFoundError extends Error {
 export class IntegrityError extends Error {
   override name = "IntegrityError";
 }
+
+/** The stored schema was written by a newer app version than this one. */
+export class NewerSchemaError extends Error {
+  override name = "NewerSchemaError";
+}

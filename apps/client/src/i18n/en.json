@@ -1,5 +1,7 @@
 {
-  "app": { "name": "RepTile" },
+  "app": {
+    "name": "RepTile"
+  },
   "nav": {
     "label": "Main",
     "workout": "Workout",
@@ -12,5 +14,15 @@
     "retry": "Try again",
     "cancel": "Cancel",
     "confirm": "Confirm"
+  },
+  "boot": {
+    "opening": "Getting your diary ready…",
+    "locked": "RepTile is open in another tab. Close it there to use it here.",
+    "error": "Something went wrong while opening your data.",
+    "newerSchema": "Your data was saved by a newer version of RepTile.",
+    "reload": "Reload to update"
+  },
+  "gecko": {
+    "label": "RepTile gecko"
   }
 }

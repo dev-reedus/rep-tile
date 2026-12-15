@@ -1,3 +1,4 @@
+import { NewerSchemaError } from "./errors.ts";
 import type { SqlDriver } from "./driver.ts";
 import { SCHEMA_V1 } from "./schema-v1.ts";
 
@@ -32,7 +33,7 @@ export async function migrate(
   let version = await currentVersion(db);
   if (version > migrations.length) {
     // e.g. a stale cached web bundle opening a database a newer app upgraded.
-    throw new Error(
+    throw new NewerSchemaError(
       `Database schema v${String(version)} is newer than this app (v${String(migrations.length)})`,
     );
   }

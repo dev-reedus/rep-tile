@@ -1,5 +1,7 @@
 {
-  "app": { "name": "RepTile" },
+  "app": {
+    "name": "RepTile"
+  },
   "nav": {
     "label": "Principale",
     "workout": "Allenamento",
@@ -12,5 +14,15 @@
     "retry": "Riprova",
     "cancel": "Annulla",
     "confirm": "Conferma"
+  },
+  "boot": {
+    "opening": "Preparo il tuo diario…",
+    "locked": "RepTile è aperto in un'altra scheda. Chiudilo lì per usarlo qui.",
+    "error": "Qualcosa è andato storto aprendo i tuoi dati.",
+    "newerSchema": "I tuoi dati sono stati salvati da una versione più recente di RepTile.",
+    "reload": "Ricarica per aggiornare"
+  },
+  "gecko": {
+    "label": "Geco di RepTile"
   }
 }
