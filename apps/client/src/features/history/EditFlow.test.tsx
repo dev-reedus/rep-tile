@@ -88,6 +88,25 @@ describe("editing a past workout", () => {
     ).toBeNull();
   });
 
+  it("the unit switch works when editing a past workout", async () => {
+    const { ctx, w } = await setup();
+    const layer = await openEditor(ctx, w.id);
+    const card = await within(layer).findByRole("article", { name: BENCH });
+    await userEvent.click(
+      within(card).getByRole("button", { name: `Options for ${BENCH}` }),
+    );
+    await userEvent.click(
+      within(screen.getByRole("menu")).getByRole("menuitemradio", {
+        name: en.log.unitLb,
+      }),
+    );
+    await waitFor(() => {
+      expect(
+        within(card).getByRole("button", { name: /^Weight,/ }),
+      ).toHaveAccessibleName("Weight, 220 lb");
+    });
+  });
+
   it("closing the editor returns focus to Edit", async () => {
     const { ctx, w } = await setup();
     const layer = await openEditor(ctx, w.id);

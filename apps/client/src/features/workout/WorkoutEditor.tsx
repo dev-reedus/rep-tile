@@ -8,6 +8,8 @@ import {
   deleteSet,
   moveExercise,
   removeExercise,
+  restoreSetWeights,
+  switchCardUnit,
   undoDelete,
 } from "./actions.ts";
 import { ExerciseCard, type SetDoneEvent } from "./ExerciseCard.tsx";
@@ -100,6 +102,18 @@ export function WorkoutEditor({
                 queue((ctx) => deleteSet(ctx, set.id));
                 undo.offer(t("log.setDeleted"), () => {
                   queue((ctx) => undoDelete(ctx, "sets", set.id));
+                });
+              }}
+              onUnit={(unit) => {
+                const id = item.workoutExercise.id;
+                // Through the queue, so a weight still being typed is saved
+                // (in the old unit) before it converts.
+                queue(async (ctx) => {
+                  const previous = await switchCardUnit(ctx, id, unit);
+                  if (previous.length === 0) return;
+                  undo.offer(t("log.unitSwitched", { unit }), () => {
+                    queue((c) => restoreSetWeights(c, previous));
+                  });
                 });
               }}
               onRemove={() => {

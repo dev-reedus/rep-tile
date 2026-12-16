@@ -268,7 +268,10 @@
     "addNote": "Aggiungi nota",
     "noteFor": "Nota: {{name}}",
     "undoRegion": "Messaggi di annullamento",
-    "undoRegionPage": "Messaggi di annullamento della pagina"
+    "undoRegionPage": "Messaggi di annullamento della pagina",
+    "unitKg": "Peso in kg",
+    "unitLb": "Peso in lb",
+    "unitSwitched": "Pesi ora in {{unit}}"
   },
   "rest": {
     "title": "Recupero",

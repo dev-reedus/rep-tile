@@ -268,7 +268,10 @@
     "addNote": "Add note",
     "noteFor": "Note for {{name}}",
     "undoRegion": "Undo messages",
-    "undoRegionPage": "Page undo messages"
+    "undoRegionPage": "Page undo messages",
+    "unitKg": "Weight in kg",
+    "unitLb": "Weight in lb",
+    "unitSwitched": "Weights now in {{unit}}"
   },
   "rest": {
     "title": "Rest",

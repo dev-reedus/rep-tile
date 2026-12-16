@@ -2,6 +2,7 @@ import {
   exerciseKindOf,
   type Exercise,
   type SetType,
+  type WeightUnit,
   type WorkoutSet,
 } from "@reptile/shared";
 import { useNavigate } from "@tanstack/react-router";
@@ -19,7 +20,7 @@ import { NoteField } from "./NoteField.tsx";
 import { updateExerciseNote } from "./notes.ts";
 import { formatLastLine, setLabels } from "./setLabels.ts";
 import { SetRow, type Queue } from "./SetRow.tsx";
-import type { LoggedExercise } from "./useWorkoutDetail.ts";
+import { cardUnit, type LoggedExercise } from "./useWorkoutDetail.ts";
 
 export type SetDoneEvent = {
   exercise: Exercise;
@@ -36,6 +37,7 @@ export function ExerciseCard({
   onAddSet,
   onDeleteSet,
   onRemove,
+  onUnit,
   extraMenu = [],
   handle,
   onSetDone,
@@ -45,6 +47,8 @@ export function ExerciseCard({
   onAddSet: () => void;
   onDeleteSet: (set: WorkoutSet) => void;
   onRemove: () => void;
+  /** "Weight in kg / lb": converts this card's sets. */
+  onUnit: (unit: WeightUnit) => void;
   /** More "⋮" entries (move up/down). */
   extraMenu?: readonly MenuEntry[];
   /** Drag handle from SortableExercises. */
@@ -219,6 +223,17 @@ export function ExerciseCard({
                 setRestOpen(true);
               },
             },
+            // A card's unit lives in its sets: none, nothing to switch.
+            ...(item.sets.length > 0
+              ? (["kg", "lb"] as const).map((unit) => ({
+                  kind: "radio" as const,
+                  label: t(unit === "kg" ? "log.unitKg" : "log.unitLb"),
+                  checked: cardUnit(item) === unit,
+                  onSelect: () => {
+                    onUnit(unit);
+                  },
+                }))
+              : []),
             {
               kind: "item" as const,
               label: t("progress.progress"),

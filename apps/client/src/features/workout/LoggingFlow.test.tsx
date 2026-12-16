@@ -655,3 +655,91 @@ describe("logging sets", () => {
     expect(names).toEqual(["Pull-up", BENCH]);
   });
 });
+
+describe("the card's weight unit", () => {
+  const menu = async (card: HTMLElement) => {
+    await userEvent.click(
+      within(card).getByRole("button", { name: `Options for ${BENCH}` }),
+    );
+    return screen.getByRole("menu");
+  };
+  const unitRadio = (m: HTMLElement, unit: "kg" | "lb") =>
+    within(m).getByRole("menuitemradio", {
+      name: unit === "kg" ? en.log.unitKg : en.log.unitLb,
+    });
+
+  it("Weight in lb converts the card and offers Undo", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 22.5, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const m = await menu(card as HTMLElement);
+    expect(unitRadio(m, "kg")).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(unitRadio(m, "lb"));
+    const row = () => rows(card as HTMLElement)[0] as HTMLElement;
+    await waitFor(() => {
+      expect(weightValue(row())).toHaveAccessibleName("Weight, 50 lb");
+    });
+    const toast = undoToast();
+    expect(toast.textContent).toContain("Weights now in lb");
+    expect(unitRadio(await menu(card as HTMLElement), "lb")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(
+      within(toast).getByRole("button", { name: en.log.undo }),
+    );
+    await waitFor(() => {
+      expect(weightValue(row())).toHaveAccessibleName("Weight, 22.5 kg");
+    });
+  });
+
+  it("a weight being typed is saved before the switch", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    const row = rows(card as HTMLElement)[0] as HTMLElement;
+    await userEvent.click(weightValue(row));
+    await userEvent.type(
+      within(row).getByRole("textbox", { name: en.log.weight }),
+      "30",
+    );
+    await userEvent.click(unitRadio(await menu(card as HTMLElement), "lb"));
+    await waitFor(async () => {
+      expect((await storedSets(ctx))[0]).toMatchObject({
+        weight_value: 66,
+        weight_unit: "lb",
+      });
+    });
+  });
+
+  it("picking the current unit does nothing", async () => {
+    const ctx = await seeded();
+    await lastTime(ctx, "barbell-bench-press", [
+      { weight_value: 100, reps: 5 },
+    ]);
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(unitRadio(await menu(card as HTMLElement), "kg"));
+    expect(screen.queryByText(/Weights now in/)).toBeNull();
+    expect((await storedSets(ctx))[0]?.weight_value).toBe(100);
+  });
+
+  it("a card with no sets has no unit choice", async () => {
+    const ctx = await seeded();
+    const [card] = await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(card as HTMLElement).getByRole("button", {
+        name: "Set 1 options",
+      }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: en.log.deleteSet }),
+    );
+    await waitFor(() => {
+      expect(rows(card as HTMLElement)).toHaveLength(0);
+    });
+    const m = await menu(card as HTMLElement);
+    expect(within(m).queryByRole("menuitemradio")).toBeNull();
+  });
+});
