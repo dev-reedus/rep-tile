@@ -10,6 +10,7 @@ import { seedExercises } from "../../db/seed.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
+import { tapMap } from "../../test/tapMap.ts";
 import { ExercisePicker } from "./ExercisePicker.tsx";
 
 beforeEach(async () => {
@@ -224,5 +225,20 @@ describe("ExercisePicker", () => {
       screen.getByRole("button", { name: en.common.cancel }),
     );
     expect(search()).toHaveValue("Landmine press");
+  });
+
+  it("Escape closes only the Body sheet", async () => {
+    const { onClose } = await open();
+    await userEvent.type(search(), "press");
+    await userEvent.click(screen.getByRole("button", { name: en.body.button }));
+    tapMap("front", 60, 50);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: en.body.title })).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(search()).toHaveValue("press");
+    const chips = screen.getByRole("group", { name: en.picker.muscle });
+    expect(
+      within(chips).getByRole("button", { name: en.muscles.chest }),
+    ).toHaveAttribute("aria-pressed", "false");
   });
 });

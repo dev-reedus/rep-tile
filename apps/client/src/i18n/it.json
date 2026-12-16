@@ -483,5 +483,14 @@
     "none": "Nessun muscolo",
     "front": "Fronte",
     "back": "Retro"
+  },
+  "body": {
+    "button": "Corpo",
+    "title": "Scegli un muscolo",
+    "hint": "Tocca un muscolo",
+    "count_one": "{{muscle}} · {{count}} esercizio",
+    "count_other": "{{muscle}} · {{count}} esercizi",
+    "show": "Mostra esercizi",
+    "showAll": "Mostra tutti gli esercizi"
   }
 }

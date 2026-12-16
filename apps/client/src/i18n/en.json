@@ -483,5 +483,14 @@
     "none": "No muscles",
     "front": "Front",
     "back": "Back"
+  },
+  "body": {
+    "button": "Body",
+    "title": "Pick a muscle",
+    "hint": "Tap a muscle",
+    "count_one": "{{muscle}} · {{count}} exercise",
+    "count_other": "{{muscle}} · {{count}} exercises",
+    "show": "Show exercises",
+    "showAll": "Show all exercises"
   }
 }

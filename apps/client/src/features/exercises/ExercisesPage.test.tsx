@@ -9,6 +9,7 @@ import { waitFor } from "@testing-library/react";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
+import { tapMap } from "../../test/tapMap.ts";
 
 beforeAll(async () => {
   await initI18n("en");
@@ -95,5 +96,21 @@ describe("Exercises tab", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/exercises/${id ?? ""}`);
     });
+  });
+
+  it("the Body button filters the list", async () => {
+    const list = await open();
+    await userEvent.click(screen.getByRole("button", { name: en.body.button }));
+    tapMap("front", 21.8, 46.1); // side delt
+    await userEvent.click(
+      screen.getByRole("button", { name: /^Show exercises/ }),
+    );
+    expect(screen.queryByRole("dialog", { name: en.body.title })).toBeNull();
+    const chips = screen.getByRole("group", { name: en.picker.muscle });
+    expect(
+      within(chips).getByRole("button", { name: en.muscles.side_delts }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(names(list)).toContain("Lateral raise");
+    expect(names(list)).not.toContain("Deadlift");
   });
 });

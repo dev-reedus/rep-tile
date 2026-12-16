@@ -1,6 +1,5 @@
 import {
   EquipmentSchema,
-  MuscleSchema,
   type Equipment,
   type Exercise,
   type Muscle,
@@ -10,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
 import { CustomExerciseForm } from "./CustomExerciseForm.tsx";
 import { ExerciseList } from "./ExerciseList.tsx";
+import { MuscleFilter } from "./BodyPicker.tsx";
 import { FilterChips } from "./FilterChips.tsx";
 import { filterExercises } from "./search.ts";
 import { useExercises } from "./useExercises.ts";
@@ -110,14 +110,16 @@ export function ExercisePicker({
               }}
               className="min-h-11 rounded-xl border border-border bg-surface px-3"
             />
-            <FilterChips
-              label={t("picker.muscle")}
-              options={MuscleSchema.options}
-              labelOf={(m) => t(`muscles.${m}`)}
-              selected={muscle === null ? [] : [muscle]}
-              onToggle={(m) => {
-                setMuscle((cur) => (cur === m ? null : m));
-              }}
+            <MuscleFilter
+              muscle={muscle}
+              onChange={setMuscle}
+              countFor={(m) =>
+                filterExercises(
+                  data ?? [],
+                  { query, muscle: m, equipment },
+                  lang,
+                ).length
+              }
             />
             <FilterChips
               label={t("picker.equipment")}

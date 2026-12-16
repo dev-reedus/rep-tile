@@ -1,6 +1,6 @@
 import type { Muscle } from "@reptile/shared";
 import type { TFunction } from "i18next";
-import type { PointerEvent } from "react";
+import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CUT_LINES, SHAPES, type View } from "./muscleMap/shapes.ts";
 
@@ -63,12 +63,16 @@ export function MuscleMap(p: Props) {
           ? "secondary"
           : "idle";
 
-  const onPointerUp = (e: PointerEvent<SVGSVGElement>) => {
+  const onClick = (e: MouseEvent<SVGSVGElement>) => {
     if (p.onPointer === undefined) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-    const x = ((e.clientX - rect.left) * WIDTH) / rect.width;
-    const y = ((e.clientY - rect.top) * HEIGHT) / rect.height - TOP;
+    // The drawing is fitted and centred in the box (preserveAspectRatio meet).
+    const scale = Math.min(rect.width / WIDTH, rect.height / HEIGHT);
+    if (!(scale > 0)) return;
+    const left = rect.left + (rect.width - WIDTH * scale) / 2;
+    const top = rect.top + (rect.height - HEIGHT * scale) / 2;
+    const x = (e.clientX - left) / scale;
+    const y = (e.clientY - top) / scale - TOP;
     const view: View =
       x < (OFFSET.back + 100 + OFFSET.front) / 2 ? "front" : "back";
     p.onPointer(view, x - OFFSET[view], y);
@@ -87,7 +91,7 @@ export function MuscleMap(p: Props) {
       )}
       viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
       className={p.className}
-      onPointerUp={p.onPointer === undefined ? undefined : onPointerUp}
+      onClick={p.onPointer === undefined ? undefined : onClick}
     >
       {(["front", "back"] as const).map((view) => (
         <g
