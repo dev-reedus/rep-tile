@@ -516,6 +516,8 @@
     "noText": "License text not included in the package.",
     "homepage": "Homepage",
     "back": "Back to the list",
-    "imagesPending": "Exercise illustrations: coming soon. Their credits will appear here."
+    "imagesPending": "Exercise illustrations: coming soon. Their credits will appear here.",
+    "privacy": "Privacy policy",
+    "updated": "Last updated: {{date}}"
   }
 }

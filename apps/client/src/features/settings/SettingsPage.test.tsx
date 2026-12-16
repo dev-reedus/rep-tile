@@ -68,6 +68,16 @@ describe("SettingsPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("About opens the privacy policy", async () => {
+    await renderApp("/settings");
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.about.privacy }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: en.about.privacy }),
+    ).toBeInTheDocument();
+  });
+
   it("choosing Light saves the theme and applies it", async () => {
     const { ctx } = await renderApp("/settings");
     await userEvent.click(

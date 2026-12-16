@@ -516,6 +516,8 @@
     "noText": "Testo della licenza non incluso nel pacchetto.",
     "homepage": "Sito",
     "back": "Torna all'elenco",
-    "imagesPending": "Illustrazioni degli esercizi: in arrivo. I loro crediti appariranno qui."
+    "imagesPending": "Illustrazioni degli esercizi: in arrivo. I loro crediti appariranno qui.",
+    "privacy": "Informativa sulla privacy",
+    "updated": "Ultimo aggiornamento: {{date}}"
   }
 }

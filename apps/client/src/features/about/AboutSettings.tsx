@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CreditsSheet } from "./CreditsSheet.tsx";
 import { LicensesSheet } from "./LicensesSheet.tsx";
+import { PrivacySheet } from "./PrivacySheet.tsx";
 
-type Sheet = "credits" | "licenses";
+type Sheet = "credits" | "licenses" | "privacy";
 
 const row = "min-h-11 w-full rounded-xl px-3 text-left font-medium";
 
-/** Settings → About: image credits and open-source licenses. */
+/** Settings → About: image credits, open-source licenses, privacy policy. */
 export function AboutSettings() {
   const { t } = useTranslation();
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -37,8 +38,18 @@ export function AboutSettings() {
       >
         {t("about.licenses")}
       </button>
+      <button
+        type="button"
+        onClick={() => {
+          setSheet("privacy");
+        }}
+        className={row}
+      >
+        {t("about.privacy")}
+      </button>
       {sheet === "credits" && <CreditsSheet onClose={close} />}
       {sheet === "licenses" && <LicensesSheet onClose={close} />}
+      {sheet === "privacy" && <PrivacySheet onClose={close} />}
     </fieldset>
   );
 }
