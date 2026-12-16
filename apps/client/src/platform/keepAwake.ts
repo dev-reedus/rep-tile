@@ -24,11 +24,19 @@ export function createKeepAwake(deps: Deps): KeepAwake {
 
   const acquire = async (): Promise<void> => {
     if (wakeLock === undefined) return;
+    let got: WakeLockSentinel;
     try {
-      sentinel = await wakeLock.request("screen");
+      got = await wakeLock.request("screen");
     } catch {
       sentinel = null;
+      return;
     }
+    // allowSleep ran while the request was pending: give it straight back.
+    if (!wanted) {
+      await got.release().catch(() => undefined);
+      return;
+    }
+    sentinel = got;
   };
 
   doc?.addEventListener("visibilitychange", () => {

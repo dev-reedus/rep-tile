@@ -6,8 +6,8 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { Component, type ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../context.ts";
 import { getActiveWorkout } from "../queries.ts";
 import { addWorkout, testContext } from "../test/helpers.ts";
@@ -95,17 +95,65 @@ describe("DB hooks", () => {
     expect(result.current.data).toBe("second");
   });
 
-  it("exposes errors", async () => {
+  it("a failure with nothing to show is thrown, for the route's error screen", async () => {
     const ctx = await testContext();
     const boom = new Error("boom");
+    let caught: unknown;
+    class Boundary extends Component<
+      { children: ReactNode },
+      { failed: boolean }
+    > {
+      override state = { failed: false };
+      static getDerivedStateFromError() {
+        return { failed: true };
+      }
+      override componentDidCatch(error: unknown) {
+        caught = error;
+      }
+      override render() {
+        return this.state.failed ? <p>failed</p> : this.props.children;
+      }
+    }
+    function Reader() {
+      useDbQuery(() => Promise.reject(boom), []);
+      return <p>reading</p>;
+    }
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    render(
+      <DbProvider ctx={ctx}>
+        <Boundary>
+          <Reader />
+        </Boundary>
+      </DbProvider>,
+    );
+    expect(await screen.findByText("failed")).toBeInTheDocument();
+    expect(caught).toBe(boom);
+    spy.mockRestore();
+  });
+
+  it("a failed refresh keeps the earlier data and reports the error", async () => {
+    const ctx = await testContext();
+    const boom = new Error("boom");
+    let fail = false;
     const { result } = renderHook(
-      () => useDbQuery(() => Promise.reject(boom), []),
+      () =>
+        useDbQuery(
+          () => (fail ? Promise.reject(boom) : Promise.resolve(7)),
+          [],
+        ),
       { wrapper: wrapper(ctx) },
     );
     await waitFor(() => {
-      expect(result.current.loading).toBe(false);
+      expect(result.current.data).toBe(7);
     });
-    expect(result.current.error).toBe(boom);
+    fail = true;
+    act(() => {
+      notifyDbChanged();
+    });
+    await waitFor(() => {
+      expect(result.current.error).toBe(boom);
+    });
+    expect(result.current.data).toBe(7);
   });
 
   it("useDbWrite notifies even when the write fails", async () => {

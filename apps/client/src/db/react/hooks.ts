@@ -24,7 +24,9 @@ export type DbQueryResult<T> = {
 
 /**
  * Runs `fn` and re-runs it when `deps` change or the DB changes. Results of
- * a superseded run are dropped. Keeps the last data while refreshing.
+ * a superseded run are dropped. Keeps the last data while refreshing (and
+ * when a refresh fails). A failure with no data yet is thrown, for the
+ * route's error screen.
  */
 export function useDbQuery<T>(
   fn: (ctx: DbContext) => Promise<T>,
@@ -56,6 +58,12 @@ export function useDbQuery<T>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx, version, ...deps]);
 
+  // Nothing to show: the route's error screen offers Try again. With
+  // earlier data on screen, a failed refresh keeps it.
+  if (result.error !== undefined && result.data === undefined)
+    throw result.error instanceof Error
+      ? result.error
+      : new Error("Query failed", { cause: result.error });
   return result;
 }
 

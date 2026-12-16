@@ -42,6 +42,11 @@ export function WorkoutSurface({
   const [confirming, setConfirming] = useState(false);
   const [notDone, setNotDone] = useState(0);
   const finishing = useRef(false);
+  const [finishBusy, setFinishBusy] = useState(false);
+  const setFinishing = (on: boolean) => {
+    finishing.current = on;
+    setFinishBusy(on);
+  };
   // One queue for every edit on this screen, so they land in order.
   const queue = useQueuedWrite();
   const undo = useUndo();
@@ -128,14 +133,15 @@ export function WorkoutSurface({
         </button>
         <button
           type="button"
-          className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg"
+          className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg disabled:opacity-60"
+          disabled={finishBusy}
           onClick={() => {
             // Through the edit queue so pending set edits land before counting.
             if (finishing.current) return;
             // A note still being typed saves first (iOS may not blur on tap).
             if (document.activeElement instanceof HTMLElement)
               document.activeElement.blur();
-            finishing.current = true;
+            setFinishing(true);
             queue(async (ctx) => {
               try {
                 const n = await countNotDone(ctx, workout.id);
@@ -146,7 +152,7 @@ export function WorkoutSurface({
                   setNotDone(n);
                 }
               } finally {
-                finishing.current = false;
+                setFinishing(false);
               }
             });
           }}
@@ -166,13 +172,13 @@ export function WorkoutSurface({
           onConfirm={() => {
             setNotDone(0);
             if (finishing.current) return;
-            finishing.current = true;
+            setFinishing(true);
             queue(async (ctx) => {
               try {
                 await finishRemovingNotDone(ctx, workout.id);
                 nav.finishTo(workout.id);
               } finally {
-                finishing.current = false;
+                setFinishing(false);
               }
             });
           }}
@@ -190,7 +196,7 @@ export function WorkoutSurface({
           }}
           onConfirm={() => {
             setConfirming(false);
-            action.run((ctx) => discardWorkout(ctx, workout.id), nav.close);
+            action.run((ctx) => discardWorkout(ctx, workout.id), nav.leave);
           }}
         />
       )}

@@ -12,8 +12,10 @@ type WorkoutNav = {
   open: () => void;
   /** Back if we pushed the open entry ourselves, else drop the param in place. */
   minimize: () => void;
-  /** Drop the param without a history entry (discard, stale link). */
+  /** Drop the param in place (stale link). */
   close: () => void;
+  /** Leave the surface for good (discard): like minimize, no entry left behind. */
+  leave: () => void;
   /** Replace the open workout with its summary page (after Finish). */
   finishTo: (workoutId: string) => void;
 };
@@ -82,5 +84,5 @@ export function useWorkoutNav(): WorkoutNav {
     [router, pushedKeyRef],
   );
 
-  return { isOpen, open, minimize, close, finishTo };
+  return { isOpen, open, minimize, close, leave: minimize, finishTo };
 }

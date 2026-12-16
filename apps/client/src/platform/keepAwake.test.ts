@@ -85,4 +85,29 @@ describe("createKeepAwake", () => {
     const k = createKeepAwake({ native: false, wakeLock, doc: document });
     await expect(k.keepAwake()).resolves.toBeUndefined();
   });
+
+  it("allowSleep while the request is still pending releases it once granted", async () => {
+    let grant: (s: WakeLockSentinel) => void = () => undefined;
+    const sentinel = {
+      released: false,
+      release: vi.fn(() => {
+        sentinel.released = true;
+        return Promise.resolve();
+      }),
+    };
+    const wakeLock = {
+      request: vi.fn(
+        () =>
+          new Promise<WakeLockSentinel>((r) => {
+            grant = r;
+          }),
+      ),
+    } as unknown as WakeLock;
+    const k = createKeepAwake({ native: false, wakeLock, doc: document });
+    const pending = k.keepAwake();
+    await k.allowSleep();
+    grant(sentinel as unknown as WakeLockSentinel);
+    await pending;
+    expect(sentinel.release).toHaveBeenCalledOnce();
+  });
 });

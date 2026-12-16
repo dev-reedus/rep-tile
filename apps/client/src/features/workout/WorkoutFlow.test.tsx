@@ -8,6 +8,7 @@ import { setSetting } from "../../db/settings.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
+import { controlledDb } from "../../test/controlledDb.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 
 beforeAll(async () => {
@@ -123,6 +124,111 @@ describe("active workout", () => {
       await screen.findByRole("button", { name: en.workout.start }),
     ).toBeInTheDocument();
     expect(await getActiveWorkout(ctx)).toBeNull();
+  });
+
+  it("discard leaves no extra history entry: Back goes to the page before", async () => {
+    const { router } = await renderApp("/history");
+    await act(() => router.navigate({ to: "/workout" }));
+    await start();
+    await userEvent.click(
+      screen.getByRole("button", { name: en.workout.discard }),
+    );
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: en.workout.discardConfirm.confirm,
+      }),
+    );
+    await screen.findByRole("button", { name: en.workout.start });
+    expect(router.state.location.pathname).toBe("/workout");
+    act(() => {
+      router.history.back();
+    });
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/history");
+    });
+  });
+
+  it("finish leaves no extra history entry either", async () => {
+    const { router } = await renderApp("/history");
+    await act(() => router.navigate({ to: "/workout" }));
+    await start();
+    await userEvent.click(
+      screen.getByRole("button", { name: en.workout.finish }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/history\/./);
+    });
+    act(() => {
+      router.history.back();
+    });
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/workout");
+    });
+    act(() => {
+      router.history.back();
+    });
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/history");
+    });
+  });
+
+  it("Finish is disabled while it's finishing", async () => {
+    const c = controlledDb(await testContext());
+    await renderApp("/workout", { ctx: c.ctx });
+    await start();
+    c.hold();
+    const finish = screen.getByRole("button", { name: en.workout.finish });
+    await userEvent.click(finish);
+    expect(finish).toBeDisabled();
+    c.release();
+    await waitFor(() => {
+      expect(surface()).toBeNull();
+    });
+  });
+
+  it("a failed read shows a load error with Try again, not Start", async () => {
+    const c = controlledDb(await testContext());
+    c.failWhen((sql) => sql.includes("ended_at IS NULL"));
+    await renderApp("/workout", { ctx: c.ctx });
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      en.loadError.body,
+    );
+    expect(screen.queryByRole("button", { name: en.workout.start })).toBeNull();
+    c.failWhen(null);
+    await userEvent.click(
+      screen.getByRole("button", { name: en.common.retry }),
+    );
+    expect(
+      await screen.findByRole("button", { name: en.workout.start }),
+    ).toBeInTheDocument();
+  });
+
+  it("a stale workout=open whose re-check fails keeps quiet", async () => {
+    const c = controlledDb(await testContext());
+    let reads = 0;
+    c.failWhen((sql) => sql.includes("ended_at IS NULL") && ++reads > 1);
+    const { router } = await renderApp("/history?workout=open", { ctx: c.ctx });
+    await waitFor(() => {
+      expect(reads).toBeGreaterThan(1);
+    });
+    expect(router.state.location.pathname).toBe("/history");
+    expect(surface()).toBeNull();
+  });
+
+  it("workout=open without an active workout is dropped in place", async () => {
+    const { router } = await renderApp("/workout");
+    await act(() =>
+      router.navigate({ to: "/history", search: { workout: "open" } }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({});
+    });
+    act(() => {
+      router.history.back();
+    });
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/workout");
+    });
   });
 
   it("workout=open without an active workout is dropped", async () => {

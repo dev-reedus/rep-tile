@@ -15,6 +15,7 @@ import { SettingsPage } from "./features/settings/SettingsPage.tsx";
 import { WorkoutPage } from "./features/workout/WorkoutPage.tsx";
 import { CopyWorkoutPage } from "./features/workout/CopyWorkoutPage.tsx";
 import { RoutineEditorPage } from "./features/routines/RoutineEditorPage.tsx";
+import { LoadError } from "./components/LoadError.tsx";
 import { RootLayout } from "./shell/RootLayout.tsx";
 
 /** `workout=open` shows the active workout surface; anything else is dropped. */
@@ -96,6 +97,7 @@ const routeTree = rootRoute.addChildren([
 export function createAppRouter(opts: { history?: RouterHistory } = {}) {
   return createRouter({
     routeTree,
+    defaultErrorComponent: LoadError,
     ...(opts.history ? { history: opts.history } : {}),
   });
 }

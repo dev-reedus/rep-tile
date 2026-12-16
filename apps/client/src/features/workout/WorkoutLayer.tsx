@@ -30,9 +30,13 @@ export function useWorkoutLayer() {
   useEffect(() => {
     if (!loaded || workout !== null || !isOpen) return;
     let live = true;
-    void getActiveWorkout(ctx).then((w) => {
-      if (live && w === null) close();
-    });
+    getActiveWorkout(ctx).then(
+      (w) => {
+        if (live && w === null) close();
+      },
+      // Can't tell: leave the link; with no workout loaded nothing shows.
+      () => undefined,
+    );
     return () => {
       live = false;
     };

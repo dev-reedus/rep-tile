@@ -522,5 +522,9 @@
     "imagesPending": "Illustrazioni degli esercizi: in arrivo. I loro crediti appariranno qui.",
     "privacy": "Informativa sulla privacy",
     "updated": "Ultimo aggiornamento: {{date}}"
+  },
+  "loadError": {
+    "title": "Impossibile caricare",
+    "body": "Qualcosa è andato storto durante la lettura dei tuoi dati."
   }
 }

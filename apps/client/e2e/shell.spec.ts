@@ -11,11 +11,18 @@ async function startWorkout(page: Page) {
   await expect(surface(page)).toBeVisible();
 }
 
-test("a started workout survives a reload", async ({ page }) => {
+test("a started workout survives a reload, its start time too", async ({
+  page,
+}) => {
   await startWorkout(page);
+  const timer = surface(page).getByRole("timer");
+  await expect(timer).toHaveText(/^0:0[2-9]$/);
   await page.reload();
   await expect(surface(page)).toBeVisible();
-  await expect(surface(page).getByRole("timer")).toHaveText(/^\d+:\d\d$/);
+  // The clock keeps counting from the original start, not from 0:00.
+  await expect(timer).toHaveText(/^\d+:\d\d$/);
+  const [m = "0", sec = "0"] = (await timer.textContent())?.split(":") ?? [];
+  expect(Number(m) * 60 + Number(sec)).toBeGreaterThanOrEqual(2);
 });
 
 test("a started workout survives a closed page", async ({ context, page }) => {
