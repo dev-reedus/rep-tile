@@ -474,5 +474,13 @@
       "body": "A copy of your current data was downloaded as {{name}}. Make sure it's in your downloads before replacing.",
       "continue": "Continue and replace"
     }
+  },
+  "muscleMap": {
+    "works": "Works {{primary}}",
+    "worksAlso": "Works {{primary}}; also {{secondary}}",
+    "lightly": "Lightly works {{secondary}}",
+    "none": "No muscles",
+    "front": "Front",
+    "back": "Back"
   }
 }

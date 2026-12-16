@@ -474,5 +474,13 @@
       "body": "È stata scaricata una copia dei dati attuali come {{name}}. Verifica che sia tra i download prima di sostituire.",
       "continue": "Continua e sostituisci"
     }
+  },
+  "muscleMap": {
+    "works": "Allena {{primary}}",
+    "worksAlso": "Allena {{primary}}; anche {{secondary}}",
+    "lightly": "Allena poco {{secondary}}",
+    "none": "Nessun muscolo",
+    "front": "Fronte",
+    "back": "Retro"
   }
 }

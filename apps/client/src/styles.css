@@ -11,6 +11,7 @@
   --rt-accent: #7bd88f;
   --rt-danger: #ff6b6b;
   --rt-border: #2a312e;
+  --rt-muscle: #3d4743;
 }
 
 .light {
@@ -21,10 +22,12 @@
   --rt-accent: #1f8a3b;
   --rt-danger: #c62828;
   --rt-border: #d9dfdc;
+  --rt-muscle: #c9d0cc;
 }
 
 @theme inline {
   --color-bg: var(--rt-bg);
+  --color-muscle: var(--rt-muscle);
   --color-surface: var(--rt-surface);
   --color-text: var(--rt-text);
   --color-muted: var(--rt-muted);

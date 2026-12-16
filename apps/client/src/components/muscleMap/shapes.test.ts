@@ -1,0 +1,43 @@
+import { MuscleSchema } from "@reptile/shared";
+import { describe, expect, it } from "vitest";
+import { muscleAt, SHAPES, type View } from "./shapes.ts";
+
+const ys = (view: View) =>
+  SHAPES[view].flatMap((s) => s.points.map((p) => p[1]));
+
+describe("muscle shapes", () => {
+  it("every muscle is drawn", () => {
+    const drawn = new Set(
+      [...SHAPES.front, ...SHAPES.back].map((s) => s.muscle),
+    );
+    for (const m of MuscleSchema.options) expect(drawn).toContain(m);
+  });
+
+  it("front and back are the same height", () => {
+    for (const view of ["front", "back"] as const) {
+      expect(Math.min(...ys(view))).toBeCloseTo(0, 1);
+      expect(Math.max(...ys(view))).toBeCloseTo(195.5, 0);
+    }
+  });
+});
+
+describe("muscleAt", () => {
+  it("finds the muscle under the point", () => {
+    expect(muscleAt("front", 60, 50)).toBe("chest");
+    expect(muscleAt("back", 37, 59)).toBe("lats");
+    expect(muscleAt("back", 63, 59)).toBe("lats");
+  });
+
+  it("a tap in a gap picks the nearest muscle", () => {
+    // Just left of the front side delt's outer edge.
+    expect(muscleAt("front", 19, 42)).toBe("side_delts");
+  });
+
+  it("the head, knees and outside the body pick nothing", () => {
+    expect(muscleAt("front", 50, 13)).toBe(null);
+    expect(muscleAt("front", 32, 148)).toBe(null);
+    expect(muscleAt("back", 50, 10)).toBe(null);
+    expect(muscleAt("front", 5, 10)).toBe(null);
+    expect(muscleAt("front", 19, 42, 0.5)).toBe(null);
+  });
+});
