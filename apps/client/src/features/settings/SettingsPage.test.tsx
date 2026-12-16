@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getSetting, setSetting } from "../../db/settings.ts";
@@ -32,6 +32,18 @@ describe("SettingsPage", () => {
       ).toBeInTheDocument();
     });
     expect(await getSetting(ctx, "language")).toBe("it");
+  });
+
+  it("Image credits opens a sheet listing the muscle map", async () => {
+    await renderApp("/settings");
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.credits.open }),
+    );
+    const sheet = screen.getByRole("dialog", { name: en.credits.open });
+    expect(within(sheet).getByText("GV79 · License: MIT")).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("link", { name: /github\.com\/GV79/ }),
+    ).toHaveAttribute("href", "https://github.com/GV79/react-body-highlighter");
   });
 
   it("choosing Light saves the theme and applies it", async () => {

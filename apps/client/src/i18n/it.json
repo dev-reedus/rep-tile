@@ -501,5 +501,12 @@
     "menu": "Come si esegue",
     "cues": "Indicazioni",
     "close": "Chiudi"
+  },
+  "credits": {
+    "about": "Informazioni",
+    "open": "Crediti immagini",
+    "mapWork": "Forme della mappa muscolare",
+    "license": "Licenza: {{license}}",
+    "close": "Chiudi"
   }
 }

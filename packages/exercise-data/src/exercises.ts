@@ -10,6 +10,8 @@ export type SeedExercise = {
   primary: Muscle[];
   secondary: Muscle[];
   defaultRestSec: number;
+  /** Credit for the exercise's images (AGENT.md §7 image_author / image_license / image_source_url). */
+  image?: { author: string; license: string; sourceUrl: string };
 };
 
 /**

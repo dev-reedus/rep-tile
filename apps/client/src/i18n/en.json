@@ -501,5 +501,12 @@
     "menu": "How to",
     "cues": "Cues",
     "close": "Close"
+  },
+  "credits": {
+    "about": "About",
+    "open": "Image credits",
+    "mapWork": "Muscle map shapes",
+    "license": "License: {{license}}",
+    "close": "Close"
   }
 }
