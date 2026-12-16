@@ -24,7 +24,10 @@
     "newerSchema": "I tuoi dati sono stati salvati da una versione più recente di RepTile.",
     "reload": "Ricarica per aggiornare",
     "writeFailed": "L'ultima modifica non è stata salvata. Ricarica RepTile per continuare con i dati salvati.",
-    "reloadApp": "Ricarica"
+    "reloadApp": "Ricarica",
+    "newerSchemaNative": "I tuoi dati sono stati salvati da una versione più recente di RepTile. Aggiorna RepTile dall'App Store o da Google Play.",
+    "newerSchemaStuck": "Lo vedi ancora? Chiudi tutte le schede e le finestre di RepTile, poi aprilo di nuovo.",
+    "details": "Dettagli"
   },
   "gecko": {
     "label": "Geco di RepTile"

@@ -35,6 +35,7 @@ createRoot(root).render(
     <PlatformProvider value={defaultPlatform()}>
       <App
         bootDeps={bootDeps}
+        native={Capacitor.isNativePlatform()}
         onReload={() => {
           // A waiting service worker only takes over through update().
           if (pwa?.needRefresh.get() === true) void pwa.update();

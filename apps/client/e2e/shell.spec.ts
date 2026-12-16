@@ -85,6 +85,23 @@ test("a second tab is locked out", async ({ context, page }) => {
   await expect(surface(page)).toBeVisible();
 });
 
+test("a locked tab opens by itself when the other tab closes", async ({
+  context,
+  page,
+}) => {
+  await page.goto("/workout");
+  await expect(
+    page.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+  const second = await context.newPage();
+  await second.goto("/workout");
+  await expect(second.getByText(en.boot.locked)).toBeVisible();
+  await page.close();
+  await expect(
+    second.getByRole("button", { name: en.workout.start }),
+  ).toBeVisible();
+});
+
 test("works offline after the first load", async ({
   context,
   page,

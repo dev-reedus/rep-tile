@@ -11,7 +11,20 @@ type Props = {
   children: ReactNode;
   /** "Reload to update" on the newer-schema screen. */
   onReload?: () => void;
+  /** In the native app (an update comes from the store). */
+  native?: boolean;
 };
+
+/** Set before a reload for an update; still set if the same screen comes back. */
+const RELOAD_TRIED = "reptile-update-reload";
+
+function sessionFlag(): Storage | null {
+  try {
+    return globalThis.sessionStorage;
+  } catch {
+    return null;
+  }
+}
 
 async function bootAndApply(deps: BootDeps): Promise<BootState> {
   const state = await boot(deps);
@@ -20,21 +33,34 @@ async function bootAndApply(deps: BootDeps): Promise<BootState> {
 }
 
 /** Opens the database, then renders the app; boot screens until then. */
-export function App({ bootDeps, children, onReload }: Props) {
+export function App({ bootDeps, children, onReload, native = false }: Props) {
   const [i18nReady, setI18nReady] = useState(false);
   const [state, setState] = useState<BootState>({ status: "opening" });
   const [attempt, setAttempt] = useState(0);
   const [writeFailed, setWriteFailed] = useState(false);
 
   // The lock is requested once per page: a retry (or StrictMode's double
-  // effect run) must not ask again and find its own lock taken.
-  const deps = useMemo<BootDeps>(() => {
-    let lock: Promise<boolean> | null = null;
-    return {
+  // effect run) must not ask again and find its own lock taken. Try again on
+  // the locked screen asks once more (forget), and a lock granted after
+  // waiting for another tab counts as ours (grant).
+  const lock = useRef<Promise<boolean> | null>(null);
+  const deps = useMemo<BootDeps & { forget: () => void; grant: () => void }>(
+    () => ({
       ...bootDeps,
-      lock: () => (lock ??= bootDeps.lock()),
-    };
-  }, [bootDeps]);
+      lock: () => (lock.current ??= bootDeps.lock()),
+      forget: () => {
+        lock.current = null;
+      },
+      grant: () => {
+        lock.current = Promise.resolve(true);
+      },
+    }),
+    [bootDeps],
+  );
+  const [reloadTried] = useState(
+    () => sessionFlag()?.getItem(RELOAD_TRIED) === "1",
+  );
+  const waiting = useRef(false);
 
   // One boot run per attempt, shared by repeated effect runs.
   const runs = useRef(new Map<number, Promise<BootState>>());
@@ -60,6 +86,20 @@ export function App({ bootDeps, children, onReload }: Props) {
     };
   }, [attempt, deps]);
 
+  useEffect(() => {
+    if (state.status === "ready") sessionFlag()?.removeItem(RELOAD_TRIED);
+    if (state.status !== "locked" || waiting.current) return;
+    const wait = deps.waitForLock;
+    if (wait === undefined) return;
+    // Once per page: the request stays queued until the other tab closes.
+    waiting.current = true;
+    void wait().then(() => {
+      deps.grant();
+      setState({ status: "opening" });
+      setAttempt((a) => a + 1);
+    });
+  }, [state.status, deps]);
+
   return (
     <div data-testid="app-root" className="min-h-dvh bg-bg text-text">
       {!i18nReady ? null : writeFailed ? (
@@ -84,16 +124,18 @@ export function App({ bootDeps, children, onReload }: Props) {
       ) : (
         <BootScreen
           state={state}
+          native={native}
+          reloadTried={reloadTried}
           onRetry={() => {
+            if (state.status === "locked") deps.forget();
             setState({ status: "opening" });
             setAttempt((a) => a + 1);
           }}
-          onReload={
-            onReload ??
-            (() => {
-              window.location.reload();
-            })
-          }
+          onReload={() => {
+            sessionFlag()?.setItem(RELOAD_TRIED, "1");
+            if (onReload) onReload();
+            else window.location.reload();
+          }}
         />
       )}
     </div>

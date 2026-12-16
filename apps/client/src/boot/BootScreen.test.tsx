@@ -65,4 +65,63 @@ describe("BootScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: en.boot.reload }));
     expect(onReload).toHaveBeenCalledOnce();
   });
+
+  it("locked offers Try again and is announced", async () => {
+    const onRetry = vi.fn();
+    render(
+      <BootScreen
+        state={{ status: "locked" }}
+        onRetry={onRetry}
+        onReload={noop}
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(en.boot.locked);
+    await userEvent.click(
+      screen.getByRole("button", { name: en.common.retry }),
+    );
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it("error is an alert and shows the error detail", () => {
+    render(
+      <BootScreen
+        state={{
+          status: "error",
+          error: new Error("disk full"),
+          newerSchema: false,
+        }}
+        onRetry={noop}
+        onReload={noop}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(en.boot.error);
+    expect(screen.getByText("Error: disk full")).toBeInTheDocument();
+  });
+
+  it("newer schema on a phone says to update from the store, no reload", () => {
+    render(
+      <BootScreen
+        state={{ status: "error", error: new Error("x"), newerSchema: true }}
+        native
+        onRetry={noop}
+        onReload={noop}
+      />,
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      en.boot.newerSchemaNative,
+    );
+    expect(screen.queryByRole("button", { name: en.boot.reload })).toBeNull();
+  });
+
+  it("newer schema after a reload that didn't help explains closing every tab", () => {
+    render(
+      <BootScreen
+        state={{ status: "error", error: new Error("x"), newerSchema: true }}
+        reloadTried
+        onRetry={noop}
+        onReload={noop}
+      />,
+    );
+    expect(screen.getByText(en.boot.newerSchemaStuck)).toBeInTheDocument();
+  });
 });

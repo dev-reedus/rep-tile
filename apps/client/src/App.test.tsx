@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { nodeConnection } from "./db/test/node-connection.ts";
 import en from "./i18n/en.json";
 import { App } from "./App.tsx";
+import { NewerSchemaError } from "./db/errors.ts";
 import { useDb, useDbAction } from "./db/react/hooks.ts";
 
 const ok = () => Promise.resolve(true);
@@ -51,6 +52,81 @@ describe("App", () => {
     );
     expect(await screen.findByText(en.boot.locked)).toBeInTheDocument();
     expect(screen.queryByText("ready")).toBeNull();
+  });
+
+  it("opens by itself when the other tab lets go of the lock", async () => {
+    let release: () => void = () => undefined;
+    const freed = new Promise<void>((r) => {
+      release = r;
+    });
+    let connects = 0;
+    render(
+      <App
+        bootDeps={{
+          lock: () => Promise.resolve(false),
+          waitForLock: () => freed,
+          connect: () => {
+            connects += 1;
+            return Promise.resolve(nodeConnection());
+          },
+          persist: ok,
+        }}
+      >
+        <p>ready</p>
+      </App>,
+    );
+    expect(await screen.findByText(en.boot.locked)).toBeInTheDocument();
+    release();
+    expect(await screen.findByText("ready")).toBeInTheDocument();
+    expect(connects).toBe(1);
+  });
+
+  it("Try again on the locked screen asks for the lock again", async () => {
+    let asks = 0;
+    render(
+      <App
+        bootDeps={{
+          lock: () => {
+            asks += 1;
+            return Promise.resolve(asks > 1);
+          },
+          connect: () => Promise.resolve(nodeConnection()),
+          persist: ok,
+        }}
+      >
+        <p>ready</p>
+      </App>,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.common.retry }),
+    );
+    expect(await screen.findByText("ready")).toBeInTheDocument();
+  });
+
+  it("a reload for an update that brings the same screen back says so", async () => {
+    sessionStorage.clear();
+    const deps = {
+      lock: ok,
+      connect: () => Promise.reject(new NewerSchemaError("saved by schema v9")),
+      persist: ok,
+    };
+    const { unmount } = render(
+      <App bootDeps={deps} onReload={() => undefined}>
+        <p>ready</p>
+      </App>,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.boot.reload }),
+    );
+    unmount();
+    render(
+      <App bootDeps={deps} onReload={() => undefined}>
+        <p>ready</p>
+      </App>,
+    );
+    expect(
+      await screen.findByText(en.boot.newerSchemaStuck),
+    ).toBeInTheDocument();
   });
 
   it("StrictMode's double effect run does not lock itself out", async () => {

@@ -13,6 +13,8 @@ export type BootState =
 
 export type BootDeps = {
   lock: () => Promise<boolean>;
+  /** Resolves once a lock held elsewhere is free (web only), then holds it. */
+  waitForLock?: () => Promise<void>;
   connect: () => Promise<RawConnection>;
   persist: () => Promise<boolean>;
   /** The bundled exercise library; defaults to @reptile/exercise-data. */

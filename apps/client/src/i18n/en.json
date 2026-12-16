@@ -24,7 +24,10 @@
     "newerSchema": "Your data was saved by a newer version of RepTile.",
     "reload": "Reload to update",
     "writeFailed": "Your last change couldn't be saved. Reload RepTile to continue with your saved data.",
-    "reloadApp": "Reload"
+    "reloadApp": "Reload",
+    "newerSchemaNative": "Your data was saved by a newer version of RepTile. Update RepTile from the App Store or Google Play.",
+    "newerSchemaStuck": "Still showing this? Close every RepTile tab and window, then open it again.",
+    "details": "Details"
   },
   "gecko": {
     "label": "RepTile gecko"
