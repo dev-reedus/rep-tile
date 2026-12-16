@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
+import type { Files } from "./files.ts";
 import { createHaptics, type Haptics } from "./haptics.ts";
 import type { KeepAwake } from "./keepAwake.ts";
 import { createNotifications, type Notifications } from "./notifications.ts";
@@ -9,6 +10,7 @@ export type Platform = {
   notifications: Notifications;
   haptics: Haptics;
   sound: Sound;
+  files: Files;
 };
 
 const noop = () => Promise.resolve();
@@ -18,6 +20,11 @@ export const silentPlatform: Platform = {
   notifications: createNotifications({ native: false, android: false }),
   haptics: createHaptics({ native: false }),
   sound: createSound(undefined),
+  // Nothing is saved: a share counts as cancelled, keeping a copy fails.
+  files: {
+    share: () => Promise.resolve("cancelled"),
+    keep: () => Promise.reject(new Error("no file storage")),
+  },
 };
 const PlatformContext = createContext<Platform>(silentPlatform);
 

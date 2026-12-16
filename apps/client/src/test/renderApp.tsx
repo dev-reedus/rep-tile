@@ -4,6 +4,7 @@ import type { DbContext } from "../db/context.ts";
 import { DbProvider } from "../db/react/DbProvider.tsx";
 import { testContext } from "../db/test/helpers.ts";
 import en from "../i18n/en.json";
+import type { Files } from "../platform/files.ts";
 import type { Haptics } from "../platform/haptics.ts";
 import type { KeepAwake } from "../platform/keepAwake.ts";
 import type { Notifications } from "../platform/notifications.ts";
@@ -25,6 +26,7 @@ export async function renderApp(
     notifications?: Notifications;
     haptics?: Haptics;
     sound?: Sound;
+    files?: Files;
     reducedMotion?: boolean;
   } = {},
 ) {
@@ -48,6 +50,7 @@ export async function renderApp(
         notifications: opts.notifications ?? silentPlatform.notifications,
         haptics: opts.haptics ?? silentPlatform.haptics,
         sound: opts.sound ?? silentPlatform.sound,
+        files: opts.files ?? silentPlatform.files,
       }}
     >
       <DbProvider ctx={ctx}>

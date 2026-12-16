@@ -1,7 +1,10 @@
 import { Capacitor } from "@capacitor/core";
 import i18next from "i18next";
 import { KeepAwake as KeepAwakePlugin } from "@capacitor-community/keep-awake";
+import { Filesystem } from "@capacitor/filesystem";
 import { Haptics as HapticsPlugin } from "@capacitor/haptics";
+import { Share } from "@capacitor/share";
+import { createFiles } from "./files.ts";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { createHaptics } from "./haptics.ts";
 import { createKeepAwake } from "./keepAwake.ts";
@@ -34,5 +37,8 @@ export function defaultPlatform(): Platform {
     sound: createSound(
       "AudioContext" in window ? window.AudioContext : undefined,
     ),
+    files: native
+      ? createFiles({ native: true, filesystem: Filesystem, share: Share })
+      : createFiles({ native: false, doc: document, url: URL }),
   };
 }
