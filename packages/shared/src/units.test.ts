@@ -36,3 +36,15 @@ describe("convertWeight", () => {
     expect(convertWeight(null, "kg", "lb")).toBe(null);
   });
 });
+
+describe("convertWeight edge cases", () => {
+  test("a load never rounds away to nothing", () => {
+    expect(convertWeight(0.5, "lb", "kg")).toBe(0.5);
+    expect(convertWeight(-0.2, "kg", "lb")).toBe(-1);
+  });
+
+  test("zero stays a plain zero", () => {
+    expect(Object.is(convertWeight(0, "kg", "lb"), 0)).toBe(true);
+    expect(Object.is(convertWeight(-0, "lb", "kg"), 0)).toBe(true);
+  });
+});

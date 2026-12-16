@@ -112,7 +112,7 @@ export function WorkoutEditor({
                   const previous = await switchCardUnit(ctx, id, unit);
                   if (previous.length === 0) return;
                   undo.offer(t("log.unitSwitched", { unit }), () => {
-                    queue((c) => restoreSetWeights(c, previous));
+                    queue((c) => restoreSetWeights(c, id, previous));
                   });
                 });
               }}

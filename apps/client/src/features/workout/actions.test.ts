@@ -395,8 +395,18 @@ describe("switching a card's unit", () => {
     ).toEqual([[60, "kg"]]);
     expect(await getRow(ctx, "exercises", e.id)).toEqual(before);
     expect(previous).toEqual([
-      { id: rows[0]?.id, weight_value: 22.5, weight_unit: "kg" },
-      { id: rows[1]?.id, weight_value: 25, weight_unit: "kg" },
+      {
+        id: rows[0]?.id,
+        weight_value: 22.5,
+        weight_unit: "kg",
+        switched: { weight_value: 50, weight_unit: "lb" },
+      },
+      {
+        id: rows[1]?.id,
+        weight_value: 25,
+        weight_unit: "kg",
+        switched: { weight_value: 55, weight_unit: "lb" },
+      },
     ]);
   });
 
@@ -448,11 +458,37 @@ describe("switching a card's unit", () => {
     ]);
     const previous = await switchCardUnit(ctx, we.id, "kg");
     expect((await liveSets(ctx, we.id))[0]?.weight_value).toBe(2.5);
-    await restoreSetWeights(ctx, previous);
+    await restoreSetWeights(ctx, we.id, previous);
     // Converting back would give 6 lb.
     expect(await getRow(ctx, "sets", rows[0]?.id ?? "")).toMatchObject({
       weight_value: 5,
       weight_unit: "lb",
+    });
+  });
+
+  it("Undo after + Set brings the new set back too", async () => {
+    const ctx = await testContext();
+    const { we } = await card(ctx, [{ weight_value: 22.5 }]);
+    const previous = await switchCardUnit(ctx, we.id, "lb");
+    await addSet(ctx, we.id); // copies 50 lb
+    await restoreSetWeights(ctx, we.id, previous);
+    expect(
+      (await liveSets(ctx, we.id)).map((s) => [s.weight_value, s.weight_unit]),
+    ).toEqual([
+      [22.5, "kg"],
+      [22.5, "kg"],
+    ]);
+  });
+
+  it("a weight edited after the switch converts back, not overwritten", async () => {
+    const ctx = await testContext();
+    const { we, rows } = await card(ctx, [{ weight_value: 22.5 }]);
+    const previous = await switchCardUnit(ctx, we.id, "lb");
+    await updateSet(ctx, rows[0]?.id ?? "", { weight_value: 60 });
+    await restoreSetWeights(ctx, we.id, previous);
+    expect(await getRow(ctx, "sets", rows[0]?.id ?? "")).toMatchObject({
+      weight_value: 27,
+      weight_unit: "kg",
     });
   });
 

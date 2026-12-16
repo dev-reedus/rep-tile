@@ -683,6 +683,10 @@ describe("the card's weight unit", () => {
     });
     const toast = undoToast();
     expect(toast.textContent).toContain("Weights now in lb");
+    // Last time is told apart from today's lb by its own unit.
+    expect(
+      within(card as HTMLElement).getByText("Last: 22.5 kg×5"),
+    ).toBeTruthy();
     expect(unitRadio(await menu(card as HTMLElement), "lb")).toHaveAttribute(
       "aria-checked",
       "true",
@@ -711,6 +715,11 @@ describe("the card's weight unit", () => {
         weight_value: 66,
         weight_unit: "lb",
       });
+    });
+    await waitFor(() => {
+      expect(
+        weightValue(rows(card as HTMLElement)[0] as HTMLElement),
+      ).toHaveAccessibleName("Weight, 66 lb");
     });
   });
 

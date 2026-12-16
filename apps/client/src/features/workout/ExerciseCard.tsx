@@ -87,7 +87,7 @@ export function ExerciseCard({
               {t("log.last", {
                 sets: formatLastLine(
                   item.previous,
-                  item.unit,
+                  cardUnit(item),
                   kind,
                   i18n.language,
                 ),

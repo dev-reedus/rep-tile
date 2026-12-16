@@ -90,11 +90,14 @@ export function SetRow({
   const [rirOpen, setRirOpen] = useState(false);
   const prId = useId();
 
+  // The unit the draft was typed in: when the stored row moves to another
+  // (the card's unit switch), the draft no longer means anything.
+  const draftUnit = useRef(set.weight_unit);
   useEffect(() => {
     if (
       pending.current === 0 &&
       Object.keys(draft).length > 0 &&
-      caughtUp(set, draft)
+      (caughtUp(set, draft) || set.weight_unit !== draftUnit.current)
     ) {
       setDraft({});
     }
@@ -102,6 +105,7 @@ export function SetRow({
 
   const write = (patch: Draft, fn: (ctx: DbContext) => Promise<unknown>) => {
     latest.current = { ...latest.current, ...patch };
+    draftUnit.current = latest.current.weight_unit;
     setDraft((d) => ({ ...d, ...patch }));
     pending.current += 1;
     queue(async (ctx) => {

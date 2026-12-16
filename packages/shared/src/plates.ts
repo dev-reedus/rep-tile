@@ -203,8 +203,6 @@ export function plateSetIndex(
   return open >= 0 ? open : sets.length - 1;
 }
 
-/** Rounding for a weight written back into the set's unit. */
-
 export type PlateLoad = {
   /** The set's weight in the plates unit. */
   target: number;

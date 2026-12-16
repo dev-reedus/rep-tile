@@ -275,8 +275,13 @@ export function finishRemovingNotDone(
   });
 }
 
-/** A set's weight before a unit switch, for Undo. */
-export type SetWeight = Pick<WorkoutSet, "id" | "weight_value" | "weight_unit">;
+/** A set's weight before a unit switch, and what the switch wrote, for Undo. */
+export type SetWeight = Pick<
+  WorkoutSet,
+  "id" | "weight_value" | "weight_unit"
+> & {
+  switched: Pick<WorkoutSet, "weight_value" | "weight_unit">;
+};
 
 /**
  * The card's unit menu: every live set of this exercise in this workout
@@ -296,33 +301,57 @@ export function switchCardUnit(
     const previous: SetWeight[] = [];
     for (const s of sets) {
       if (s.weight_unit === unit) continue;
+      const switched = {
+        weight_value: convertWeight(s.weight_value, s.weight_unit, unit),
+        weight_unit: unit,
+      };
       previous.push({
         id: s.id,
         weight_value: s.weight_value,
         weight_unit: s.weight_unit,
+        switched,
       });
-      await updateRow(tx, "sets", s.id, {
-        weight_value: convertWeight(s.weight_value, s.weight_unit, unit),
-        weight_unit: unit,
-      });
+      await updateRow(tx, "sets", s.id, switched);
     }
     return previous;
   });
 }
 
-/** Undo of a unit switch: the exact earlier values (no conversion back). */
+/**
+ * Undo of a unit switch. A set untouched since gets its exact earlier value
+ * (no conversion back, which can drift); a set edited or added since is
+ * converted back, so the card ends in one unit and no edit is lost.
+ */
 export function restoreSetWeights(
   ctx: DbContext,
+  workoutExerciseId: string,
   previous: readonly SetWeight[],
 ): Promise<void> {
+  const last = previous[previous.length - 1];
+  if (last === undefined) return Promise.resolve();
+  const back = last.weight_unit;
+  const byId = new Map(previous.map((p) => [p.id, p]));
   return withTransaction(ctx, async (tx) => {
-    for (const p of previous) {
-      // A set deleted since then stays deleted.
-      if ((await getRow(tx, "sets", p.id)) === null) continue;
-      await updateRow(tx, "sets", p.id, {
-        weight_value: p.weight_value,
-        weight_unit: p.weight_unit,
-      });
+    const sets = await listRows(tx, "sets", {
+      where: { workout_exercise_id: workoutExerciseId },
+    });
+    for (const s of sets) {
+      const p = byId.get(s.id);
+      const untouched =
+        p !== undefined &&
+        s.weight_unit === p.switched.weight_unit &&
+        s.weight_value === p.switched.weight_value;
+      if (untouched) {
+        await updateRow(tx, "sets", s.id, {
+          weight_value: p.weight_value,
+          weight_unit: p.weight_unit,
+        });
+      } else if (s.weight_unit !== back) {
+        await updateRow(tx, "sets", s.id, {
+          weight_value: convertWeight(s.weight_value, s.weight_unit, back),
+          weight_unit: back,
+        });
+      }
     }
   });
 }

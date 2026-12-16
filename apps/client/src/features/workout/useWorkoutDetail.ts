@@ -25,7 +25,7 @@ export type LoggedExercise = {
   sets: WorkoutSet[];
   /** Done sets from the last finished workout with this exercise. */
   previous: WorkoutSet[];
-  /** Unit for new empty sets and the "Last:" line. */
+  /** Unit for new empty sets (the card itself is in `cardUnit`). */
   unit: WeightUnit;
   /** Sets that beat the record standing when they were done (★). */
   prSetIds: ReadonlySet<string>;
