@@ -33,6 +33,16 @@ describe("muscleAt", () => {
     expect(muscleAt("front", 19, 42)).toBe("side_delts");
   });
 
+  it("between two muscles, the nearer one wins", () => {
+    expect(muscleAt("front", 28, 46.5)).toBe("front_delts");
+    expect(muscleAt("front", 29.5, 46.5)).toBe("chest");
+  });
+
+  it("just off a knee picks nothing", () => {
+    expect(muscleAt("front", 72.5, 150)).toBe(null);
+    expect(muscleAt("back", 30.5, 143)).toBe(null);
+  });
+
   it("the head, knees and outside the body pick nothing", () => {
     expect(muscleAt("front", 50, 13)).toBe(null);
     expect(muscleAt("front", 32, 148)).toBe(null);

@@ -4,7 +4,8 @@ const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea";
 
 /**
  * A small modal bottom sheet for menus and pickers. Tapping the backdrop or
- * pressing Escape closes it. Focus starts on the first enabled control,
+ * pressing Escape closes it. Focus starts on the control marked
+ * data-autofocus, else the first enabled one,
  * stays inside while open (Tab wraps), and goes back to whatever had it
  * before, if that is still on the page.
  */
@@ -22,7 +23,11 @@ export function Popup({
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opener = document.activeElement;
-    ref.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    // A sheet can name its main action with data-autofocus.
+    (
+      ref.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      ref.current?.querySelector<HTMLElement>(FOCUSABLE)
+    )?.focus();
     const sheet = ref.current;
     return () => {
       // Give focus back unless the chosen action already moved it elsewhere.

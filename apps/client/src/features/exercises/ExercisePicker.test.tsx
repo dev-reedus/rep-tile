@@ -171,6 +171,8 @@ describe("ExercisePicker", () => {
     expect(
       within(form).getByRole("img", { name: "Works chest; also triceps" }),
     ).toBeTruthy();
+    // The form sits on the page background, so the split lines match it.
+    expect(form.querySelector("line")?.getAttribute("class")).toBe("stroke-bg");
   });
 
   it("saving a custom exercise stores it and selects it", async () => {

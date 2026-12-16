@@ -108,7 +108,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
               primary={summary.muscles.primary}
               secondary={summary.muscles.secondary}
               on="bg"
-              className="mx-auto mb-2 h-[224px] w-auto max-w-full"
+              className="mx-auto mb-2 w-[235px] max-w-full"
             />
             <p className="flex flex-wrap gap-x-1">
               {summary.muscles.primary.map((m, i) => (

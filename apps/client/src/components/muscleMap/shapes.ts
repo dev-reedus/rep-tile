@@ -982,7 +982,8 @@ function distanceToEdges(
 /**
  * The muscle at a point (in shape units): the shape under it, else the
  * nearest muscle within `maxDistance` (taps in the gaps between shapes).
- * The head and knees, and anywhere farther out, give null.
+ * The head and knees (or nearest to them), and anywhere farther out, give
+ * null.
  */
 export function muscleAt(
   view: View,
@@ -993,9 +994,9 @@ export function muscleAt(
   const shapes = SHAPES[view];
   const hit = shapes.find((s) => inside(s.points, x, y));
   if (hit !== undefined) return hit.muscle;
-  let best: { muscle: Muscle; d: number } | null = null;
+  // Head and knees count too: a tap just beside a knee is on the knee.
+  let best: { muscle: Muscle | null; d: number } | null = null;
   for (const s of shapes) {
-    if (s.muscle === null) continue;
     const d = distanceToEdges(s.points, x, y);
     if (d <= maxDistance && (best === null || d < best.d))
       best = { muscle: s.muscle, d };

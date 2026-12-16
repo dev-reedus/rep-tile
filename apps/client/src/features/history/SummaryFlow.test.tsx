@@ -51,7 +51,7 @@ async function setup(opts: { notDone?: boolean } = {}) {
   });
   if (opts.notDone === true)
     await addSet(ctx, we.id, { position: 1, completed_at: null });
-  return { ctx, w, before };
+  return { ctx, w, before, beforeWe };
 }
 
 const surface = () => screen.getByRole("region", { name: en.workout.title });
@@ -98,12 +98,25 @@ describe("workout summary", () => {
     expect(set?.textContent).toContain(en.history.pr);
   });
 
-  it("a workout whose exercise was deleted still shows its summary", async () => {
+  it("a workout whose exercise was deleted still shows its muscles", async () => {
     const { ctx, before } = await setup();
     await softDeleteRow(ctx, "exercises", BENCH_ID);
     await renderApp(`/history/${before.id}`, { ctx });
     const page = await summary();
-    expect(within(page).getByRole("img")).toBeTruthy();
+    // History keeps a deleted exercise, so its muscles still show.
+    expect(
+      within(page).getByRole("img", {
+        name: "Works chest; also front delts, triceps",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("a workout with no exercises left shows no map", async () => {
+    const { ctx, before, beforeWe } = await setup();
+    await softDeleteRow(ctx, "workout_exercises", beforeWe.id);
+    await renderApp(`/history/${before.id}`, { ctx });
+    const page = await summary();
+    expect(within(page).queryByRole("img")).toBeNull();
   });
 
   it("Back from the summary after Finish goes to the page under the workout", async () => {

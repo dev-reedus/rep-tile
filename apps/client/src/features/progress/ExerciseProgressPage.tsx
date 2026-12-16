@@ -409,7 +409,7 @@ export function ExerciseProgressPage() {
         primary={data.exercise.primary_muscles}
         secondary={data.exercise.secondary_muscles}
         on="bg"
-        className="mx-auto h-[224px] w-auto max-w-full"
+        className="mx-auto w-[235px] max-w-full"
       />
       {data.sessions.length === 0 ? (
         <p className="text-muted">{t("progress.empty")}</p>

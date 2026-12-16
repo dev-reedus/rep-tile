@@ -1,5 +1,5 @@
 import { MuscleSchema, type Muscle } from "@reptile/shared";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { muscleAt } from "../../components/muscleMap/shapes.ts";
@@ -28,8 +28,8 @@ export function BodyPicker(p: {
           primary={[]}
           secondary={[]}
           selected={pending}
-          emptyLabel={t("body.hint")}
-          className="mx-auto h-[min(60dvh,420px)] w-full touch-manipulation"
+          decorative
+          className="mx-auto w-[min(100%,calc(52dvh*1.05))] touch-manipulation"
           onPointer={(view, x, y) => {
             const m = muscleAt(view, x, y);
             if (m !== null) setPending((cur) => (cur === m ? null : m));
@@ -53,6 +53,7 @@ export function BodyPicker(p: {
           </button>
           <button
             type="button"
+            data-autofocus
             className="min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg"
             onClick={() => {
               p.onApply(pending);
@@ -74,8 +75,21 @@ export function MuscleFilter(p: {
 }) {
   const { t } = useTranslation();
   const [body, setBody] = useState(false);
+  // After a pick on the body, bring its chip into view: the chip row
+  // scrolls sideways and the pressed chip may be off-screen.
+  const [reveal, setReveal] = useState<{ m: Muscle | null } | null>(null);
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reveal?.m == null) return;
+    const chip = row.current?.querySelector<HTMLElement>(
+      '[aria-pressed="true"]',
+    );
+    // Not every engine has it (jsdom).
+    if (typeof chip?.scrollIntoView === "function")
+      chip.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [reveal]);
   return (
-    <div className="flex items-start gap-2">
+    <div ref={row} className="flex items-start gap-2">
       <button
         type="button"
         aria-haspopup="dialog"
@@ -104,6 +118,7 @@ export function MuscleFilter(p: {
           onApply={(m) => {
             setBody(false);
             p.onChange(m);
+            setReveal({ m });
           }}
           onClose={() => {
             setBody(false);

@@ -98,6 +98,21 @@ describe("Exercises tab", () => {
     });
   });
 
+  it("a muscle picked on the body scrolls its chip into view", async () => {
+    const scrolled = vi.fn<(this: Element) => void>();
+    Element.prototype.scrollIntoView = scrolled;
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: en.body.button }));
+    tapMap("front", 76.3, 174.5); // calf
+    await userEvent.click(
+      screen.getByRole("button", { name: /^Show exercises/ }),
+    );
+    const chip = within(
+      screen.getByRole("group", { name: en.picker.muscle }),
+    ).getByRole("button", { name: en.muscles.calves });
+    expect(scrolled.mock.contexts).toContain(chip);
+  });
+
   it("the Body button filters the list", async () => {
     const list = await open();
     await userEvent.click(screen.getByRole("button", { name: en.body.button }));

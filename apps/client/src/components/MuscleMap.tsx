@@ -4,9 +4,10 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CUT_LINES, SHAPES, type View } from "./muscleMap/shapes.ts";
 
-// One viewBox for both figures: front at x 0, back at x 110, labels below.
+// One viewBox for both figures: front at x 0, back at x 110. FRONT/BACK
+// are page text under it, so they follow the text size.
 const WIDTH = 210;
-const HEIGHT = 212;
+const HEIGHT = 200;
 const OFFSET: Record<View, number> = { front: 0, back: 110 };
 const TOP = 2;
 
@@ -43,6 +44,9 @@ type Props = {
   on?: "surface" | "bg";
   /** Label when nothing is lit. */
   emptyLabel?: string;
+  /** Hidden from screen readers (the Body sheet speaks through its own line). */
+  decorative?: boolean;
+  /** Sizing of the whole map; the drawing fills its width. */
   className?: string;
   /** A tap, in shape units of the view it landed on (the Body sheet). */
   onPointer?: (view: View, x: number, y: number) => void;
@@ -54,14 +58,14 @@ type Props = {
  */
 export function MuscleMap(p: Props) {
   const { t, i18n } = useTranslation();
-  const lit = (m: Muscle | null) =>
+  const fill = (m: Muscle | null) =>
     m === null
-      ? "idle"
+      ? "fill-muscle"
       : m === p.selected || p.primary.includes(m)
-        ? "primary"
+        ? "fill-muscle-primary"
         : p.secondary.includes(m)
-          ? "secondary"
-          : "idle";
+          ? "fill-muscle-secondary"
+          : "fill-muscle";
 
   const onClick = (e: MouseEvent<SVGSVGElement>) => {
     if (p.onPointer === undefined) return;
@@ -80,58 +84,59 @@ export function MuscleMap(p: Props) {
 
   const gap = p.on === "bg" ? "stroke-bg" : "stroke-surface";
   return (
-    <svg
-      role="img"
-      aria-label={muscleMapLabel(
-        t,
-        i18n.language,
-        p.primary,
-        p.secondary,
-        p.emptyLabel,
-      )}
-      viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-      className={p.className}
-      onClick={p.onPointer === undefined ? undefined : onClick}
-    >
-      {(["front", "back"] as const).map((view) => (
-        <g
-          key={view}
-          aria-hidden="true"
-          transform={`translate(${String(OFFSET[view])},${String(TOP)})`}
-        >
-          {SHAPES[view].map((s, i) => {
-            const state = lit(s.muscle);
-            return (
+    <div className={p.className}>
+      <svg
+        {...(p.decorative === true
+          ? { "aria-hidden": true }
+          : {
+              role: "img",
+              "aria-label": muscleMapLabel(
+                t,
+                i18n.language,
+                p.primary,
+                p.secondary,
+                p.emptyLabel,
+              ),
+            })}
+        viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
+        className="block aspect-[210/200] h-auto w-full"
+        onClick={p.onPointer === undefined ? undefined : onClick}
+      >
+        {(["front", "back"] as const).map((view) => (
+          <g
+            key={view}
+            aria-hidden="true"
+            transform={`translate(${String(OFFSET[view])},${String(TOP)})`}
+          >
+            {SHAPES[view].map((s, i) => (
               <polygon
                 key={i}
                 data-muscle={s.muscle ?? undefined}
                 points={s.points.map((pt) => pt.join(",")).join(" ")}
-                className={state === "idle" ? "fill-muscle" : "fill-accent"}
-                fill-opacity={state === "secondary" ? "0.45" : "1"}
+                className={fill(s.muscle)}
               />
-            );
-          })}
-          {CUT_LINES[view].map(([a, b], i) => (
-            <line
-              key={`cut-${String(i)}`}
-              x1={a[0]}
-              y1={a[1]}
-              x2={b[0]}
-              y2={b[1]}
-              className={gap}
-              strokeWidth={1.3}
-            />
-          ))}
-          <text
-            x={50}
-            y={HEIGHT - 6}
-            textAnchor="middle"
-            className="fill-muted text-[6px] tracking-wide uppercase"
-          >
-            {t(`muscleMap.${view}`)}
-          </text>
-        </g>
-      ))}
-    </svg>
+            ))}
+            {CUT_LINES[view].map(([a, b], i) => (
+              <line
+                key={`cut-${String(i)}`}
+                x1={a[0]}
+                y1={a[1]}
+                x2={b[0]}
+                y2={b[1]}
+                className={gap}
+                strokeWidth={1.3}
+              />
+            ))}
+          </g>
+        ))}
+      </svg>
+      <div
+        aria-hidden="true"
+        className="grid grid-cols-2 text-center text-xs tracking-wide text-muted uppercase"
+      >
+        <span>{t("muscleMap.front")}</span>
+        <span>{t("muscleMap.back")}</span>
+      </div>
+    </div>
   );
 }

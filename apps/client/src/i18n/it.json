@@ -477,9 +477,9 @@
     }
   },
   "muscleMap": {
-    "works": "Allena {{primary}}",
-    "worksAlso": "Allena {{primary}}; anche {{secondary}}",
-    "lightly": "Allena poco {{secondary}}",
+    "works": "Muscoli principali: {{primary}}",
+    "worksAlso": "Muscoli principali: {{primary}}; secondari: {{secondary}}",
+    "lightly": "Muscoli secondari: {{secondary}}",
     "none": "Nessun muscolo",
     "front": "Fronte",
     "back": "Retro"

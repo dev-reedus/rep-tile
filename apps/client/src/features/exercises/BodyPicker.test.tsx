@@ -68,7 +68,17 @@ describe("BodyPicker", () => {
     expect(within(sheet).getByText("Lats · 1 exercise")).toBeTruthy();
     expect(
       sheet.querySelector('[data-muscle="lats"]')?.getAttribute("class"),
-    ).toBe("fill-accent");
+    ).toBe("fill-muscle-primary");
+  });
+
+  it("the map is hidden from screen readers; the live line speaks", () => {
+    const { sheet } = setup("lats");
+    expect(within(sheet).queryByRole("img")).toBeNull();
+  });
+
+  it("focus starts on Show exercises", () => {
+    const { sheet } = setup();
+    expect(show(sheet)).toHaveFocus();
   });
 
   it("Cancel closes without applying", async () => {

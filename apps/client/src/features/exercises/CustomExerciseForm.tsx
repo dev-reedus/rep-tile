@@ -124,7 +124,8 @@ export function CustomExerciseForm({
         primary={primary}
         secondary={secondary}
         emptyLabel={t("custom.mapEmpty")}
-        className="mx-auto h-[192px] w-auto max-w-full shrink-0"
+        on="bg"
+        className="mx-auto w-[200px] max-w-full shrink-0"
       />
       <div className="mt-auto flex justify-end gap-3">
         <button

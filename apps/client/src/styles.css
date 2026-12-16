@@ -11,7 +11,10 @@
   --rt-accent: #7bd88f;
   --rt-danger: #ff6b6b;
   --rt-border: #2a312e;
-  --rt-muscle: #3d4743;
+  /* Muscle map: idle → secondary → primary, each a clear step apart. */
+  --rt-muscle: #343d38;
+  --rt-muscle-secondary: #39864d;
+  --rt-muscle-primary: #7bd88f;
 }
 
 .light {
@@ -22,12 +25,16 @@
   --rt-accent: #1f8a3b;
   --rt-danger: #c62828;
   --rt-border: #d9dfdc;
-  --rt-muscle: #c9d0cc;
+  --rt-muscle: #c5cec9;
+  --rt-muscle-secondary: #4db266;
+  --rt-muscle-primary: #1a7a33;
 }
 
 @theme inline {
   --color-bg: var(--rt-bg);
   --color-muscle: var(--rt-muscle);
+  --color-muscle-secondary: var(--rt-muscle-secondary);
+  --color-muscle-primary: var(--rt-muscle-primary);
   --color-surface: var(--rt-surface);
   --color-text: var(--rt-text);
   --color-muted: var(--rt-muted);
