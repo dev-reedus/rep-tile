@@ -57,6 +57,35 @@ function BarDrawing({
   );
 }
 
+function MoveButton({
+  kind,
+  label,
+  text,
+  onPress,
+}: {
+  kind: "up" | "down";
+  label: string;
+  text: string;
+  onPress: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className="min-h-11 flex-1 rounded-xl bg-surface px-3 font-semibold"
+      onClick={(e) => {
+        // ↑/↓ disappear once the weight loads: keep focus in the panel so
+        // Escape and Tab still work (Safari doesn't focus a tapped button).
+        e.currentTarget.closest<HTMLElement>("[data-plates-content]")?.focus();
+        onPress();
+      }}
+    >
+      <span aria-hidden="true">{kind === "up" ? "↑" : "↓"} </span>
+      {text}
+    </button>
+  );
+}
+
 /**
  * Plates per side for the set to load next (the first unticked, else the
  * last), with ↑/↓ to the nearest loadable weights and the exercise's bar.
@@ -101,17 +130,14 @@ export function PlatesPanel({
   };
 
   const moveButton = (kind: "up" | "down", weight: number) => (
-    <button
-      type="button"
-      aria-label={t(`plates.panel.${kind}`, { weight: text(weight) })}
-      className="min-h-11 flex-1 rounded-xl bg-surface px-3 font-semibold"
-      onClick={() => {
+    <MoveButton
+      kind={kind}
+      label={t(`plates.panel.${kind}`, { weight: text(weight) })}
+      text={text(weight)}
+      onPress={() => {
         moveTo(weight);
       }}
-    >
-      <span aria-hidden="true">{kind === "up" ? "↑" : "↓"} </span>
-      {text(weight)}
-    </button>
+    />
   );
 
   let body;
@@ -175,7 +201,11 @@ export function PlatesPanel({
 
   return (
     <Popup label={t("plates.panel.title")} onClose={onClose}>
-      <div className="flex flex-col gap-3 p-3">
+      <div
+        data-plates-content=""
+        tabIndex={-1}
+        className="flex flex-col gap-3 p-3 focus:outline-none"
+      >
         <p className="font-semibold">
           {t("plates.panel.set", {
             label,

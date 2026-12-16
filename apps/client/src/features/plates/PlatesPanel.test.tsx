@@ -135,6 +135,24 @@ describe("Plates panel", () => {
     ).toBeInTheDocument();
   });
 
+  it("after ↑ focus stays in the panel, so Escape still closes it", async () => {
+    await live([{ slug: "barbell-bench-press", sets: [{ w: 81 }] }]);
+    const panel = await openPlates();
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Up to 82.5 kg" }),
+    );
+    await waitFor(() => {
+      expect(panel).toHaveTextContent("Per side: 25 · 5 · 1.25");
+    });
+    expect(panel.contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: en.plates.panel.title }),
+      ).toBeNull();
+    });
+  });
+
   it("below the bar: only up; at the bar: just the bar", async () => {
     await live([{ slug: "barbell-bench-press", sets: [{ w: 15 }] }]);
     const panel = await openPlates();
