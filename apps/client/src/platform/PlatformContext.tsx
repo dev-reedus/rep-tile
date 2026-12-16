@@ -22,6 +22,7 @@ export const silentPlatform: Platform = {
   sound: createSound(undefined),
   // Nothing is saved: a share counts as cancelled, keeping a copy fails.
   files: {
+    keepsIn: "downloads",
     share: () => Promise.resolve("cancelled"),
     keep: () => Promise.reject(new Error("no file storage")),
   },

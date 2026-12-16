@@ -421,5 +421,47 @@
       "onBar": "{{weight}} sul bilanciere",
       "converted": "(≈ {{weight}})"
     }
+  },
+  "data": {
+    "title": "I tuoi dati",
+    "lastBackup": "Ultimo backup: {{date}}",
+    "noBackup": "Nessun backup",
+    "backup": "Fai il backup",
+    "csv": "Esporta CSV",
+    "import": "Importa",
+    "chooseFile": "Scegli un file di backup",
+    "aboutBackup": "Informazioni su Fai il backup",
+    "aboutCsv": "Informazioni su Esporta CSV",
+    "backupInfo": "Tutto: allenamenti, routine, esercizi personalizzati, note, impostazioni e dischi. Serve per passare a un nuovo telefono o ripristinare in seguito.",
+    "csvInfo": "Il tuo diario di allenamento: una riga per ogni serie completata, per fogli di calcolo e altre app. Routine e impostazioni non sono incluse.",
+    "close": "Chiudi",
+    "importTitle": "Importa backup",
+    "fileHas": "Questo backup contiene {{workouts}}, {{routines}}, {{exercises}}.",
+    "phoneHas": "Su questo telefono ci sono già dei dati. Cosa vuoi farne?",
+    "merge": "Unisci",
+    "mergeHint": "Tiene entrambi. Se lo stesso elemento è stato modificato in tutti e due, vince la modifica più recente.",
+    "replace": "Sostituisci",
+    "replaceHint": "Il telefono diventa esattamente come il backup.",
+    "cancel": "Annulla",
+    "replaceTitle": "Sostituire tutto?",
+    "replaceBodyDocuments": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene salvata una copia dei dati attuali nella cartella Documenti dell'app (File su iPhone).",
+    "replaceBodyDownloads": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene scaricata una copia dei dati attuali.",
+    "replaceConfirm": "Sostituisci",
+    "imported": "Importati {{workouts}}, {{routines}}, {{exercises}}.",
+    "count": {
+      "workouts_one": "{{count}} allenamento",
+      "workouts_other": "{{count}} allenamenti",
+      "routines_one": "{{count}} routine",
+      "routines_other": "{{count}} routine",
+      "exercises_one": "{{count}} esercizio personalizzato",
+      "exercises_other": "{{count}} esercizi personalizzati"
+    },
+    "safetyFailed": "Non è stato possibile salvare una copia dei dati attuali, quindi non è stato sostituito nulla.",
+    "failed": "Qualcosa è andato storto. Non è stato modificato nulla.",
+    "errors": {
+      "notBackup": "Questo non è un backup di RepTile, oppure è danneggiato. Non è stato modificato nulla.",
+      "newer": "Questo backup viene da una versione più recente di RepTile. Aggiorna prima l'app.",
+      "workout": "Termina o scarta prima l'allenamento in corso."
+    }
   }
 }

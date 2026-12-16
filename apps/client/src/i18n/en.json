@@ -421,5 +421,47 @@
       "onBar": "{{weight}} on the bar",
       "converted": "(≈ {{weight}})"
     }
+  },
+  "data": {
+    "title": "Your data",
+    "lastBackup": "Last backup: {{date}}",
+    "noBackup": "No backup yet",
+    "backup": "Back up now",
+    "csv": "Export CSV",
+    "import": "Import",
+    "chooseFile": "Choose a backup file",
+    "aboutBackup": "About Back up now",
+    "aboutCsv": "About Export CSV",
+    "backupInfo": "Everything: workouts, routines, custom exercises, notes, settings and plates. Use it to move to a new phone or restore later.",
+    "csvInfo": "Your training log: one row per completed set, for spreadsheets and other apps. Routines and settings aren't included.",
+    "close": "Close",
+    "importTitle": "Import backup",
+    "fileHas": "This backup has {{workouts}}, {{routines}}, {{exercises}}.",
+    "phoneHas": "This phone already has data. What should happen to it?",
+    "merge": "Merge",
+    "mergeHint": "Keeps both. Where the same item was changed in both places, the newer change wins.",
+    "replace": "Replace",
+    "replaceHint": "This phone becomes exactly like the backup.",
+    "cancel": "Cancel",
+    "replaceTitle": "Replace everything?",
+    "replaceBodyDocuments": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is saved first in the app's Documents folder (Files on iPhone).",
+    "replaceBodyDownloads": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is downloaded first.",
+    "replaceConfirm": "Replace",
+    "imported": "Imported {{workouts}}, {{routines}}, {{exercises}}.",
+    "count": {
+      "workouts_one": "{{count}} workout",
+      "workouts_other": "{{count}} workouts",
+      "routines_one": "{{count}} routine",
+      "routines_other": "{{count}} routines",
+      "exercises_one": "{{count}} custom exercise",
+      "exercises_other": "{{count}} custom exercises"
+    },
+    "safetyFailed": "Couldn't save a copy of your current data, so nothing was replaced.",
+    "failed": "Something went wrong. Nothing was changed.",
+    "errors": {
+      "notBackup": "This isn't a RepTile backup, or it's damaged. Nothing was changed.",
+      "newer": "This backup comes from a newer RepTile. Update the app first.",
+      "workout": "Finish or discard your workout first."
+    }
   }
 }

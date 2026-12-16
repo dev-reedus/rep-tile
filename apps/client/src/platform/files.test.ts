@@ -55,6 +55,7 @@ describe("files on the phone", () => {
 
   it("keep writes the file to Documents", async () => {
     const { deps, writeFile, share } = nativeDeps();
+    expect(createFiles(deps).keepsIn).toBe("documents");
     expect(await createFiles(deps).keep(FILE)).toBe("documents");
     expect(writeFile).toHaveBeenCalledWith({
       path: FILE.name,
@@ -88,6 +89,7 @@ describe("files on the web", () => {
     const { deps, clicks, url } = webDeps();
     const files = createFiles(deps);
     expect(await files.share(FILE)).toBe("shared");
+    expect(files.keepsIn).toBe("downloads");
     expect(await files.keep(FILE)).toBe("downloads");
     expect(clicks).toEqual([
       { href: "blob:fake", download: FILE.name },

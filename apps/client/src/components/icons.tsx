@@ -43,3 +43,12 @@ export function SettingsIcon({ className = "h-6 w-6" }: IconProps) {
     </svg>
   );
 }
+
+export function InfoIcon({ className = "h-6 w-6" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8h.01" />
+    </svg>
+  );
+}

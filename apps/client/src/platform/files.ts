@@ -13,6 +13,8 @@ export type Files = {
    * send, AirDrop…), a download on the web. "cancelled" only on the phone.
    */
   share(file: OutFile): Promise<"shared" | "cancelled">;
+  /** Where keep() puts files, known up front so the UI can say so. */
+  keepsIn: "documents" | "downloads";
   /** Keeps a copy without asking: the phone's Documents folder, or a download. */
   keep(file: OutFile): Promise<"documents" | "downloads">;
 };
@@ -37,6 +39,7 @@ export function createFiles(deps: Deps): Files {
   if (deps.native) {
     const { filesystem, share } = deps;
     return {
+      keepsIn: "documents",
       async share(file) {
         const { uri } = await filesystem.writeFile({
           path: file.name,
@@ -83,6 +86,7 @@ export function createFiles(deps: Deps): Files {
     }, 1000);
   };
   return {
+    keepsIn: "downloads",
     share(file) {
       download(file);
       return Promise.resolve("shared");

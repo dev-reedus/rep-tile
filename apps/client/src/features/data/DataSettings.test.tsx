@@ -1,0 +1,245 @@
+// @vitest-environment jsdom
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DbContext } from "../../db/context.ts";
+import { insertRow, listRows } from "../../db/repository.ts";
+import { getSetting } from "../../db/settings.ts";
+import { addWorkout, testContext } from "../../db/test/helpers.ts";
+import en from "../../i18n/en.json";
+import { initI18n } from "../../i18n/i18n.ts";
+import type { Files, OutFile } from "../../platform/files.ts";
+import { renderApp } from "../../test/renderApp.tsx";
+import { buildExport } from "./exportJson.ts";
+import type { ExportFile } from "./format.ts";
+
+beforeEach(async () => {
+  await initI18n("en");
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function fakeFiles(share: "shared" | "cancelled" = "shared") {
+  const order: string[] = [];
+  const shared: OutFile[] = [];
+  const kept: OutFile[] = [];
+  const files: Files = {
+    keepsIn: "documents",
+    share: vi.fn((f: OutFile) => {
+      shared.push(f);
+      order.push("share");
+      return Promise.resolve(share);
+    }),
+    keep: vi.fn((f: OutFile) => {
+      kept.push(f);
+      order.push("keep");
+      return Promise.resolve("documents" as const);
+    }),
+  };
+  return { files, shared, kept, order };
+}
+
+const section = () => screen.findByRole("group", { name: en.data.title });
+
+/** A backup holding two workouts and a routine. */
+async function backupFile(): Promise<File> {
+  const other = await testContext();
+  await addWorkout(other);
+  await addWorkout(other);
+  await insertRow(other, "routines", {
+    name: "Push",
+    notes: null,
+    position: 0,
+  });
+  return new File([JSON.stringify(await buildExport(other))], "backup.json", {
+    type: "application/json",
+  });
+}
+
+async function choose(file: File) {
+  const input = await screen.findByLabelText<HTMLInputElement>(
+    en.data.chooseFile,
+  );
+  await userEvent.upload(input, file);
+}
+
+const liveWorkouts = async (ctx: DbContext) =>
+  (await listRows(ctx, "workouts")).length;
+
+describe("Your data in Settings", () => {
+  it("back up now shares the JSON and records the time", async () => {
+    const { files, shared } = fakeFiles();
+    const { ctx } = await renderApp("/settings", { files });
+    const group = await section();
+    expect(await within(group).findByText(en.data.noBackup)).toBeTruthy();
+    await userEvent.click(
+      within(group).getByRole("button", { name: en.data.backup }),
+    );
+    await waitFor(() => {
+      expect(shared).toHaveLength(1);
+    });
+    expect(shared[0]?.name).toMatch(/^reptile-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(shared[0]?.mime).toBe("application/json");
+    expect(JSON.parse(shared[0]?.text ?? "")).toMatchObject({ app: "reptile" });
+    await waitFor(async () => {
+      expect(await getSetting(ctx, "last_backup_at")).not.toBe(null);
+    });
+    expect(await within(group).findByText(/^Last backup:/)).toBeTruthy();
+  });
+
+  it("a cancelled share sheet is not a backup", async () => {
+    const { files, shared } = fakeFiles("cancelled");
+    const { ctx } = await renderApp("/settings", { files });
+    const group = await section();
+    await userEvent.click(
+      within(group).getByRole("button", { name: en.data.backup }),
+    );
+    await waitFor(() => {
+      expect(shared).toHaveLength(1);
+    });
+    expect(await getSetting(ctx, "last_backup_at")).toBe(null);
+  });
+
+  it("export CSV shares the CSV without counting as a backup", async () => {
+    const { files, shared } = fakeFiles();
+    const { ctx } = await renderApp("/settings", { files });
+    const group = await section();
+    await userEvent.click(
+      within(group).getByRole("button", { name: en.data.csv }),
+    );
+    await waitFor(() => {
+      expect(shared).toHaveLength(1);
+    });
+    expect(shared[0]?.name).toMatch(/^reptile-sets-\d{4}-\d{2}-\d{2}\.csv$/);
+    expect(shared[0]?.mime).toBe("text/csv");
+    expect(shared[0]?.text).toContain("date,workout,exercise");
+    expect(await getSetting(ctx, "last_backup_at")).toBe(null);
+  });
+
+  it("info buttons say what each file holds", async () => {
+    await renderApp("/settings", { files: fakeFiles().files });
+    const group = await section();
+    for (const [about, text] of [
+      [en.data.aboutBackup, en.data.backupInfo],
+      [en.data.aboutCsv, en.data.csvInfo],
+    ] as const) {
+      await userEvent.click(within(group).getByRole("button", { name: about }));
+      const dialog = await screen.findByRole("dialog");
+      expect(within(dialog).getByText(text)).toBeTruthy();
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBe(null);
+      });
+    }
+  });
+
+  it("import on an empty phone goes straight in", async () => {
+    await renderApp("/settings", { files: fakeFiles().files });
+    await choose(await backupFile());
+    expect(
+      await screen.findByText(
+        "Imported 2 workouts, 1 routine, 0 custom exercises.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBe(null);
+  });
+
+  it("import on a phone with data asks: merge", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    await renderApp("/settings", { ctx, files: fakeFiles().files });
+    await choose(await backupFile());
+    const dialog = await screen.findByRole("dialog", {
+      name: en.data.importTitle,
+    });
+    expect(
+      within(dialog).getByText(
+        "This backup has 2 workouts, 1 routine, 0 custom exercises.",
+      ),
+    ).toBeTruthy();
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: en.data.merge }),
+    );
+    expect(await screen.findByText(/^Imported 2 workouts/)).toBeTruthy();
+    expect(await liveWorkouts(ctx)).toBe(3);
+  });
+
+  it("import on a phone with data asks: replace keeps a safety copy first", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    const { files, kept, order } = fakeFiles();
+    await renderApp("/settings", { ctx, files });
+    await choose(await backupFile());
+    const dialog = await screen.findByRole("dialog", {
+      name: en.data.importTitle,
+    });
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: en.data.replace }),
+    );
+    const confirm = await screen.findByRole("dialog", {
+      name: en.data.replaceTitle,
+    });
+    expect(
+      within(confirm).getByText(en.data.replaceBodyDocuments),
+    ).toBeTruthy();
+    expect(kept).toHaveLength(0);
+    await userEvent.click(
+      within(confirm).getByRole("button", { name: en.data.replaceConfirm }),
+    );
+    expect(await screen.findByText(/^Imported 2 workouts/)).toBeTruthy();
+    expect(order).toEqual(["keep"]);
+    expect(kept[0]?.name).toMatch(/^reptile-before-replace-.*\.json$/);
+    const safety = JSON.parse(kept[0]?.text ?? "") as ExportFile;
+    expect(safety.data.workouts).toHaveLength(1);
+    expect(await liveWorkouts(ctx)).toBe(2);
+  });
+
+  it("no safety copy, no replace", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    const { files } = fakeFiles();
+    files.keep = () => Promise.reject(new Error("disk full"));
+    await renderApp("/settings", { ctx, files });
+    await choose(await backupFile());
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.replace }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.replaceConfirm }),
+    );
+    expect(await screen.findByText(en.data.safetyFailed)).toBeTruthy();
+    expect(await liveWorkouts(ctx)).toBe(1);
+  });
+
+  it("bad files change nothing", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    await renderApp("/settings", { ctx, files: fakeFiles().files });
+    await choose(
+      new File(["hello"], "damaged.json", { type: "application/json" }),
+    );
+    expect(await screen.findByText(en.data.errors.notBackup)).toBeTruthy();
+    const newer = JSON.stringify({
+      ...(await buildExport(ctx)),
+      format_version: 2,
+    });
+    await choose(new File([newer], "new.json", { type: "application/json" }));
+    expect(await screen.findByText(en.data.errors.newer)).toBeTruthy();
+    expect(await liveWorkouts(ctx)).toBe(1);
+  });
+
+  it("import is blocked during a workout", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx, { ended_at: null });
+    const click = vi.spyOn(HTMLInputElement.prototype, "click");
+    await renderApp("/settings", { ctx, files: fakeFiles().files });
+    const group = await section();
+    await userEvent.click(
+      within(group).getByRole("button", { name: en.data.import }),
+    );
+    expect(await screen.findByText(en.data.errors.workout)).toBeTruthy();
+    expect(click).not.toHaveBeenCalled();
+  });
+});
