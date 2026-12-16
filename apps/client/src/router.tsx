@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { z } from "zod";
 import { ExercisesPage } from "./features/exercises/ExercisesPage.tsx";
+import { ExerciseProgressPage } from "./features/progress/ExerciseProgressPage.tsx";
 import { HistoryPage } from "./features/history/HistoryPage.tsx";
 import { WorkoutSummaryPage } from "./features/history/WorkoutSummaryPage.tsx";
 import { SettingsPage } from "./features/settings/SettingsPage.tsx";
@@ -69,6 +70,11 @@ const exercisesRoute = createRoute({
   path: "/exercises",
   component: ExercisesPage,
 });
+const exerciseProgressRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/exercises/$exerciseId",
+  component: ExerciseProgressPage,
+});
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -83,6 +89,7 @@ const routeTree = rootRoute.addChildren([
   historyRoute,
   workoutSummaryRoute,
   exercisesRoute,
+  exerciseProgressRoute,
   settingsRoute,
 ]);
 

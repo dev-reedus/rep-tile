@@ -349,5 +349,45 @@
     "dayWorkouts_one": "{{date}}, 1 workout",
     "dayWorkouts_other": "{{date}}, {{count}} workouts",
     "today": "today"
+  },
+  "progress": {
+    "best": "Best",
+    "bests": {
+      "max_e1rm": "Best e1RM",
+      "max_weight": "Heaviest",
+      "max_reps": "Most reps",
+      "max_added_load": "Heaviest added load"
+    },
+    "metricLabel": "Chart",
+    "metric": {
+      "e1rm": "e1RM",
+      "topSet": "Top set",
+      "volume": "Volume",
+      "reps": "Reps",
+      "addedLoad": "Added load"
+    },
+    "rangeLabel": "Range",
+    "range": {
+      "3m": "3M",
+      "1y": "1Y",
+      "all": "All"
+    },
+    "rangeName": {
+      "3m": "last 3 months",
+      "1y": "last year",
+      "all": "all time"
+    },
+    "summary_one": "{{metric}}, {{range}}: {{to}}, 1 workout",
+    "summary_other": "{{metric}}, {{range}}: from {{from}} to {{to}} over {{count}} workouts",
+    "noData": "No data in this range",
+    "records": "Records",
+    "recordLine": "{{type}} {{value}} (was {{previous}})",
+    "history": "History",
+    "inProgress": "In progress",
+    "showMore": "Show more",
+    "empty": "No sets logged yet",
+    "notFound": "Exercise not found",
+    "notFoundBody": "It may have been deleted.",
+    "progress": "Progress"
   }
 }

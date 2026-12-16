@@ -182,15 +182,21 @@ export function recordHistory(
   const ordered = oldestFirst(sessions);
   const byId = new Map(ordered.map((s) => [s.workoutId, s]));
   const hideAdded = !usesAddedLoad(sessions);
-  return detectPrs(ordered, kind)
-    .filter((e) => !(hideAdded && e.type === "max_added_load"))
-    .map((e) => ({
-      type: e.type,
-      value: e.value,
-      previous: e.previous,
-      workoutId: e.workoutId,
-      localDate: byId.get(e.workoutId)?.localDate ?? "",
-      setId: e.setId,
-    }))
-    .reverse();
+  const order = new Map(ordered.map((s, i) => [s.workoutId, i]));
+  return (
+    detectPrs(ordered, kind)
+      .filter((e) => !(hideAdded && e.type === "max_added_load"))
+      .map((e) => ({
+        type: e.type,
+        value: e.value,
+        previous: e.previous,
+        workoutId: e.workoutId,
+        localDate: byId.get(e.workoutId)?.localDate ?? "",
+        setId: e.setId,
+      }))
+      // Newest session first; a session's records keep their type order.
+      .map((row, i) => ({ row, i, at: order.get(row.workoutId) ?? 0 }))
+      .sort((a, b) => b.at - a.at || a.i - b.i)
+      .map(({ row }) => row)
+  );
 }

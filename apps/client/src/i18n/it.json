@@ -349,5 +349,45 @@
     "dayWorkouts_one": "{{date}}, 1 allenamento",
     "dayWorkouts_other": "{{date}}, {{count}} allenamenti",
     "today": "oggi"
+  },
+  "progress": {
+    "best": "Migliori",
+    "bests": {
+      "max_e1rm": "Miglior 1RM stimato",
+      "max_weight": "Carico massimo",
+      "max_reps": "Più ripetizioni",
+      "max_added_load": "Massimo zavorra"
+    },
+    "metricLabel": "Grafico",
+    "metric": {
+      "e1rm": "1RM stimato",
+      "topSet": "Serie top",
+      "volume": "Volume",
+      "reps": "Ripetizioni",
+      "addedLoad": "Zavorra"
+    },
+    "rangeLabel": "Periodo",
+    "range": {
+      "3m": "3M",
+      "1y": "1A",
+      "all": "Tutto"
+    },
+    "rangeName": {
+      "3m": "ultimi 3 mesi",
+      "1y": "ultimo anno",
+      "all": "sempre"
+    },
+    "summary_one": "{{metric}}, {{range}}: {{to}}, 1 allenamento",
+    "summary_other": "{{metric}}, {{range}}: da {{from}} a {{to}} in {{count}} allenamenti",
+    "noData": "Nessun dato in questo periodo",
+    "records": "Record",
+    "recordLine": "{{type}} {{value}} (prima {{previous}})",
+    "history": "Storico",
+    "inProgress": "In corso",
+    "showMore": "Mostra altri",
+    "empty": "Ancora nessuna serie registrata",
+    "notFound": "Esercizio non trovato",
+    "notFoundBody": "Potrebbe essere stato eliminato.",
+    "progress": "Progressi"
   }
 }

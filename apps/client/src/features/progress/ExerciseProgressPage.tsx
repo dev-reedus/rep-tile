@@ -1,0 +1,404 @@
+import {
+  fromKg,
+  type ExerciseKind,
+  type PrType,
+  type StatsSet,
+  type WeightUnit,
+} from "@reptile/shared";
+import { Link, useParams, useRouter } from "@tanstack/react-router";
+import type { TFunction } from "i18next";
+import { lazy, Suspense, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { EmptyState } from "../../components/EmptyState.tsx";
+import { isLanguage } from "../../i18n/language.ts";
+import { exerciseDisplayName } from "../exercises/names.ts";
+import { formatRecordValue } from "../history/format.ts";
+import { setLabels, setWeightText } from "../workout/setLabels.ts";
+import {
+  currentRecords,
+  metricsFor,
+  points,
+  recordHistory,
+  type Metric,
+  type Point,
+  type ProgressSession,
+} from "./progressData.ts";
+import { useExerciseProgress } from "./queries.ts";
+import { defaultRange, inRange, type Range } from "./ranges.ts";
+
+const ProgressChart = lazy(() => import("./ProgressChart.tsx"));
+
+const PAGE = 20;
+const CHART_HEIGHT = 220;
+const RANGES: readonly Range[] = ["3m", "1y", "all"];
+const PR_OF: Record<Exclude<Metric, "volume">, PrType> = {
+  e1rm: "max_e1rm",
+  topSet: "max_weight",
+  reps: "max_reps",
+  addedLoad: "max_added_load",
+};
+
+/** "Dec 8", with the year when it isn't this year. */
+function shortDate(localDate: string, locale: string, now: Date): string {
+  const date = new Date(`${localDate}T00:00:00Z`);
+  const sameYear = date.getUTCFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+    timeZone: "UTC",
+  }).format(date);
+}
+
+/** A metric value for display: weights in `unit`, reps as a count. */
+function valueText(
+  metric: Metric,
+  value: number,
+  unit: WeightUnit,
+  kind: ExerciseKind,
+  locale: string,
+): string {
+  if (metric === "volume") {
+    const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
+    return `${n.format(fromKg(value, unit))} ${unit}`;
+  }
+  return formatRecordValue({ type: PR_OF[metric], value }, unit, kind, locale);
+}
+
+/** "1 100×5 · 2 100×5", as History shows sets. */
+function setsText(
+  sets: readonly StatsSet[],
+  unit: WeightUnit,
+  kind: ExerciseKind,
+  locale: string,
+): string {
+  const labels = setLabels(sets);
+  return sets
+    .map(
+      (s, i) =>
+        `${labels[i] ?? ""} ${setWeightText(s, unit, kind, locale)}×${String(s.reps ?? 0)}`,
+    )
+    .join(" · ");
+}
+
+function chartSummary(
+  t: TFunction,
+  metric: Metric,
+  range: Range,
+  shown: readonly Point[],
+  text: (v: number) => string,
+  number: (v: number) => string,
+): string {
+  const first = shown[0];
+  const last = shown.at(-1);
+  if (first === undefined || last === undefined) return "";
+  return t("progress.summary", {
+    metric: t(`progress.metric.${metric}`),
+    range: t(`progress.rangeName.${range}`),
+    from: number(first.value),
+    to: text(last.value),
+    count: shown.length,
+  });
+}
+
+function RadioGroup<T extends string>({
+  label,
+  name,
+  options,
+  value,
+  optionLabel,
+  optionText,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  options: readonly T[];
+  value: T;
+  optionLabel: (o: T) => string;
+  optionText: (o: T) => string;
+  onChange: (o: T) => void;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className="flex flex-wrap gap-1 rounded-xl bg-surface p-1"
+    >
+      {options.map((o) => (
+        <label
+          key={o}
+          className="flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-medium has-[:checked]:bg-accent has-[:checked]:text-bg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+        >
+          <input
+            type="radio"
+            name={name}
+            className="sr-only"
+            aria-label={optionLabel(o)}
+            checked={o === value}
+            onChange={() => {
+              onChange(o);
+            }}
+          />
+          <span aria-hidden="true">{optionText(o)}</span>
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function Body({
+  kind,
+  unit,
+  sessions,
+}: {
+  kind: ExerciseKind;
+  unit: WeightUnit;
+  sessions: ProgressSession[];
+}) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language;
+  const [now] = useState(() => new Date());
+  const metrics = metricsFor(kind, sessions);
+  const [metricChoice, setMetric] = useState<Metric | null>(null);
+  const metric =
+    metricChoice !== null && metrics.includes(metricChoice)
+      ? metricChoice
+      : (metrics[0] ?? "reps");
+  const all = points(metric, sessions);
+  const [rangeChoice, setRange] = useState<Range | null>(null);
+  const range = rangeChoice ?? defaultRange(all, now);
+  const shown = inRange(all, range, now);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [limit, setLimit] = useState(PAGE);
+
+  const text = (v: number) => valueText(metric, v, unit, kind, locale);
+  const number = (v: number) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(
+      metric === "reps" ? v : fromKg(v, unit),
+    );
+  const date = (d: string) => shortDate(d, locale, now);
+  const byId = new Map(sessions.map((s) => [s.workoutId, s]));
+  const chosen = selected === null ? undefined : byId.get(selected);
+  const bests = currentRecords(kind, sessions);
+  const beaten = recordHistory(kind, sessions);
+  const newestFirst = [...sessions].reverse();
+
+  const recordValue = (type: PrType, value: number) =>
+    formatRecordValue({ type, value }, unit, kind, locale);
+  const repsOf = (workoutId: string, setId: string) =>
+    byId.get(workoutId)?.sets.find((s) => s.id === setId)?.reps ?? null;
+
+  return (
+    <>
+      <section
+        aria-label={t("progress.best")}
+        className="rounded-2xl bg-surface p-3"
+      >
+        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
+          {bests.map((r) => {
+            const reps =
+              r.type === "max_weight" ? repsOf(r.workoutId, r.setId) : null;
+            return (
+              <div key={r.type} className="contents">
+                <dt className="text-sm text-muted">
+                  {t(`progress.bests.${r.type}`)}
+                </dt>
+                <dd className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="font-semibold tabular-nums">
+                    {recordValue(r.type, r.value)}
+                    {reps === null ? "" : ` × ${String(reps)}`}
+                  </span>
+                  <span className="text-sm text-muted">
+                    {date(r.localDate)}
+                  </span>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
+
+      <RadioGroup
+        label={t("progress.metricLabel")}
+        name="progress-metric"
+        options={metrics}
+        value={metric}
+        optionLabel={(m) => t(`progress.metric.${m}`)}
+        optionText={(m) => t(`progress.metric.${m}`)}
+        onChange={(m) => {
+          setMetric(m);
+          setRange(null);
+          setSelected(null);
+        }}
+      />
+      <RadioGroup
+        label={t("progress.rangeLabel")}
+        name="progress-range"
+        options={RANGES}
+        value={range}
+        optionLabel={(r) => t(`progress.rangeName.${r}`)}
+        optionText={(r) => t(`progress.range.${r}`)}
+        onChange={(r) => {
+          setRange(r);
+          setSelected(null);
+        }}
+      />
+
+      {shown.length === 0 ? (
+        <p
+          className="flex items-center justify-center text-muted"
+          style={{ height: CHART_HEIGHT }}
+        >
+          {t("progress.noData")}
+        </p>
+      ) : (
+        <Suspense fallback={<div style={{ height: CHART_HEIGHT }} />}>
+          <ProgressChart
+            points={shown}
+            metric={metric}
+            unit={unit}
+            locale={locale}
+            selected={selected}
+            onSelect={setSelected}
+            label={chartSummary(t, metric, range, shown, text, number)}
+          />
+        </Suspense>
+      )}
+      <p aria-live="polite" className="min-h-6 text-sm tabular-nums">
+        {chosen === undefined
+          ? ""
+          : `${date(chosen.localDate)} · ${setsText(chosen.sets, unit, kind, locale)}`}
+      </p>
+
+      {beaten.length > 0 && (
+        <section className="flex flex-col gap-1">
+          <h2 className="font-semibold">{t("progress.records")}</h2>
+          <ul
+            aria-label={t("progress.records")}
+            className="flex flex-col gap-1"
+          >
+            {beaten.map((r) => (
+              <li key={`${r.workoutId}-${r.type}`} className="flex gap-2">
+                <span aria-hidden="true" className="text-accent">
+                  ★
+                </span>
+                <span className="text-muted">{date(r.localDate)}</span>
+                <span>
+                  {t("progress.recordLine", {
+                    type: t(`history.prType.${r.type}`),
+                    value: recordValue(r.type, r.value),
+                    previous: recordValue(r.type, r.previous ?? 0),
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="flex flex-col gap-1">
+        <h2 className="font-semibold">{t("progress.history")}</h2>
+        <ul aria-label={t("progress.history")} className="flex flex-col gap-1">
+          {newestFirst.slice(0, limit).map((s) => {
+            const line = (
+              <>
+                <span className="shrink-0 text-muted">{date(s.localDate)}</span>
+                <span className="min-w-0 flex-1 break-words tabular-nums">
+                  {setsText(s.sets, unit, kind, locale)}
+                </span>
+              </>
+            );
+            return (
+              <li key={s.workoutId}>
+                {s.inProgress ? (
+                  <div className="flex min-h-11 flex-wrap items-center gap-x-3 rounded-xl bg-surface px-3 py-2">
+                    {line}
+                    <span className="text-sm font-semibold text-accent">
+                      {t("progress.inProgress")}
+                    </span>
+                  </div>
+                ) : (
+                  <Link
+                    to="/history/$workoutId"
+                    params={{ workoutId: s.workoutId }}
+                    className="flex min-h-11 items-center gap-3 rounded-xl bg-surface px-3 py-2"
+                  >
+                    {line}
+                    <span aria-hidden="true" className="text-muted">
+                      ›
+                    </span>
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {newestFirst.length > limit && (
+          <button
+            type="button"
+            className="min-h-11 rounded-xl text-accent"
+            onClick={() => {
+              setLimit((n) => n + PAGE);
+            }}
+          >
+            {t("progress.showMore")}
+          </button>
+        )}
+      </section>
+    </>
+  );
+}
+
+/** One exercise: bests, a chart over time, records beaten, every session. */
+export function ExerciseProgressPage() {
+  const { exerciseId } = useParams({ from: "/exercises/$exerciseId" });
+  const { t, i18n } = useTranslation();
+  const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const router = useRouter();
+  const { data } = useExerciseProgress(exerciseId);
+
+  if (data === undefined) return null;
+  if (data === null) {
+    return (
+      <EmptyState
+        title={t("progress.notFound")}
+        body={t("progress.notFoundBody")}
+        action={
+          <Link
+            to="/exercises"
+            className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
+          >
+            {t("nav.exercises")}
+          </Link>
+        }
+      />
+    );
+  }
+  const name = exerciseDisplayName(data.exercise, lang);
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-3 p-4">
+      <header className="flex items-center gap-2">
+        <Link
+          to="/exercises"
+          className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pr-3 text-accent"
+          onClick={(e) => {
+            if (router.history.canGoBack()) {
+              e.preventDefault();
+              router.history.back();
+            }
+          }}
+        >
+          <span aria-hidden="true">‹</span>
+          {t("nav.exercises")}
+        </Link>
+      </header>
+      <h1 className="text-2xl font-bold break-words">{name}</h1>
+      {data.sessions.length === 0 ? (
+        <p className="text-muted">{t("progress.empty")}</p>
+      ) : (
+        <Body kind={data.kind} unit={data.unit} sessions={data.sessions} />
+      )}
+    </div>
+  );
+}
