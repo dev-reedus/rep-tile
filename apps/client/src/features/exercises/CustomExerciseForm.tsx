@@ -7,6 +7,7 @@ import {
 } from "@reptile/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
 import { insertRow } from "../../db/repository.ts";
 import { FilterChips } from "./FilterChips.tsx";
@@ -119,6 +120,12 @@ export function CustomExerciseForm({
           }}
         />
       </div>
+      <MuscleMap
+        primary={primary}
+        secondary={secondary}
+        emptyLabel={t("custom.mapEmpty")}
+        className="mx-auto h-[192px] w-auto max-w-full shrink-0"
+      />
       <div className="mt-auto flex justify-end gap-3">
         <button
           type="button"

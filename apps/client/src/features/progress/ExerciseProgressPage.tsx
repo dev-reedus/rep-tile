@@ -9,6 +9,7 @@ import { Link, useParams, useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
@@ -404,6 +405,12 @@ export function ExerciseProgressPage() {
         </Link>
       </header>
       <h1 className="text-2xl font-bold break-words">{name}</h1>
+      <MuscleMap
+        primary={data.exercise.primary_muscles}
+        secondary={data.exercise.secondary_muscles}
+        on="bg"
+        className="mx-auto h-[224px] w-auto max-w-full"
+      />
       {data.sessions.length === 0 ? (
         <p className="text-muted">{t("progress.empty")}</p>
       ) : (

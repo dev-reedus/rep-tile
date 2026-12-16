@@ -149,6 +149,29 @@ describe("ExercisePicker", () => {
     expect(save).toBeEnabled();
   });
 
+  it("the custom form previews the muscles on the map", async () => {
+    await open();
+    await userEvent.type(search(), "Landmine press");
+    await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
+    const form = screen.getByRole("form", { name: en.custom.title });
+    expect(
+      within(form).getByRole("img", { name: en.custom.mapEmpty }),
+    ).toBeTruthy();
+    await userEvent.click(
+      within(
+        within(form).getByRole("group", { name: en.custom.primary }),
+      ).getByRole("button", { name: en.muscles.chest }),
+    );
+    await userEvent.click(
+      within(
+        within(form).getByRole("group", { name: en.custom.secondary }),
+      ).getByRole("button", { name: en.muscles.triceps }),
+    );
+    expect(
+      within(form).getByRole("img", { name: "Works chest; also triceps" }),
+    ).toBeTruthy();
+  });
+
   it("saving a custom exercise stores it and selects it", async () => {
     const { ctx, onAdd } = await open();
     await userEvent.type(search(), "Landmine press");

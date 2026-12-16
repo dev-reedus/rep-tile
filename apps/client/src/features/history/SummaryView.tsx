@@ -1,6 +1,7 @@
 import { exerciseKindOf, type Exercise, type PrRecord } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { setLabels, setWeightText } from "../workout/setLabels.ts";
@@ -103,6 +104,12 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
             <h2 id="summary-muscles" className="sr-only">
               {t("history.summary.muscles")}
             </h2>
+            <MuscleMap
+              primary={summary.muscles.primary}
+              secondary={summary.muscles.secondary}
+              on="bg"
+              className="mx-auto mb-2 h-[224px] w-auto max-w-full"
+            />
             <p className="flex flex-wrap gap-x-1">
               {summary.muscles.primary.map((m, i) => (
                 <span key={m}>

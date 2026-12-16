@@ -218,7 +218,8 @@
     "choose": "Scegli…",
     "primary": "Muscoli principali",
     "secondary": "Muscoli secondari (facoltativi)",
-    "save": "Salva"
+    "save": "Salva",
+    "mapEmpty": "Nessun muscolo scelto"
   },
   "log": {
     "addExercise": "Aggiungi esercizio",

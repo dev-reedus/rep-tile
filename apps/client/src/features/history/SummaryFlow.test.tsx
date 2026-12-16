@@ -80,6 +80,11 @@ describe("workout summary", () => {
       ),
     ).toBeTruthy();
     expect(within(page).getByText("Chest")).toBeTruthy();
+    expect(
+      within(page).getByRole("img", {
+        name: "Works chest; also front delts, triceps",
+      }),
+    ).toBeTruthy();
     // Secondary muscles are told apart by text, not only by colour.
     expect(
       within(page).getByText(en.history.summary.secondary).parentElement
@@ -91,6 +96,14 @@ describe("workout summary", () => {
       .closest("li");
     expect(set?.hasAttribute("aria-label")).toBe(false);
     expect(set?.textContent).toContain(en.history.pr);
+  });
+
+  it("a workout whose exercise was deleted still shows its summary", async () => {
+    const { ctx, before } = await setup();
+    await softDeleteRow(ctx, "exercises", BENCH_ID);
+    await renderApp(`/history/${before.id}`, { ctx });
+    const page = await summary();
+    expect(within(page).getByRole("img")).toBeTruthy();
   });
 
   it("Back from the summary after Finish goes to the page under the workout", async () => {

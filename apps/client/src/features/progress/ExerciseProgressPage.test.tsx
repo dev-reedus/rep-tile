@@ -110,6 +110,16 @@ describe("exercise progress page", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows the exercise's muscles, with or without history", async () => {
+    const ctx = await seeded();
+    await renderApp(`/exercises/${BENCH}`, { ctx });
+    expect(
+      await screen.findByRole("img", {
+        name: "Works chest; also front delts, triceps",
+      }),
+    ).toBeTruthy();
+  });
+
   it("opens on a metric with data; one without says so", async () => {
     const ctx = await seeded();
     await session(ctx, BENCH, "2026-12-01", [{ w: 40, reps: 15 }]);
