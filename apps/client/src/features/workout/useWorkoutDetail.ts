@@ -31,6 +31,13 @@ export type LoggedExercise = {
   prSetIds: ReadonlySet<string>;
 };
 
+/** The unit a card is in: its last set's, else the one for new sets. */
+export function cardUnit(
+  item: Pick<LoggedExercise, "sets" | "unit">,
+): WeightUnit {
+  return item.sets[item.sets.length - 1]?.weight_unit ?? item.unit;
+}
+
 export type LoggedWorkout = { workout: Workout; exercises: LoggedExercise[] };
 
 /**

@@ -1,4 +1,9 @@
-import type { Exercise, WeightUnit, WorkoutSet } from "@reptile/shared";
+import {
+  convertWeight,
+  type Exercise,
+  type WeightUnit,
+  type WorkoutSet,
+} from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { NotFoundError } from "../../db/errors.ts";
 import { getPreviousPerformance } from "../../db/queries.ts";
@@ -267,5 +272,57 @@ export function finishRemovingNotDone(
   return withTransaction(ctx, async (tx) => {
     await removeNotDone(tx, workoutId);
     await updateRow(tx, "workouts", workoutId, { ended_at: tx.now() });
+  });
+}
+
+/** A set's weight before a unit switch, for Undo. */
+export type SetWeight = Pick<WorkoutSet, "id" | "weight_value" | "weight_unit">;
+
+/**
+ * The card's unit menu: every live set of this exercise in this workout
+ * converts to `unit` (rounded 0.5 kg / 1 lb); others are untouched. Returns
+ * the earlier values of the sets it changed, empty when none did.
+ */
+export function switchCardUnit(
+  ctx: DbContext,
+  workoutExerciseId: string,
+  unit: WeightUnit,
+): Promise<SetWeight[]> {
+  return withTransaction(ctx, async (tx) => {
+    const sets = await listRows(tx, "sets", {
+      where: { workout_exercise_id: workoutExerciseId },
+      orderBy: "position",
+    });
+    const previous: SetWeight[] = [];
+    for (const s of sets) {
+      if (s.weight_unit === unit) continue;
+      previous.push({
+        id: s.id,
+        weight_value: s.weight_value,
+        weight_unit: s.weight_unit,
+      });
+      await updateRow(tx, "sets", s.id, {
+        weight_value: convertWeight(s.weight_value, s.weight_unit, unit),
+        weight_unit: unit,
+      });
+    }
+    return previous;
+  });
+}
+
+/** Undo of a unit switch: the exact earlier values (no conversion back). */
+export function restoreSetWeights(
+  ctx: DbContext,
+  previous: readonly SetWeight[],
+): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    for (const p of previous) {
+      // A set deleted since then stays deleted.
+      if ((await getRow(tx, "sets", p.id)) === null) continue;
+      await updateRow(tx, "sets", p.id, {
+        weight_value: p.weight_value,
+        weight_unit: p.weight_unit,
+      });
+    }
   });
 }

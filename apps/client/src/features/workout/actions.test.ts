@@ -18,10 +18,13 @@ import {
   moveExercise,
   removeExercise,
   removeNotDone,
+  restoreSetWeights,
   setDone,
+  switchCardUnit,
   undoDelete,
   updateSet,
 } from "./actions.ts";
+import { cardUnit } from "./useWorkoutDetail.ts";
 
 const ACTIVE = {
   started_at: "2026-02-01T10:00:00.000Z",
@@ -341,5 +344,144 @@ describe("finishing", () => {
       "skipped, back tight",
     );
     expect(await liveSets(ctx, weB.id)).toEqual([]);
+  });
+});
+
+describe("switching a card's unit", () => {
+  async function card(
+    ctx: DbContext,
+    sets: { weight_value: number | null; weight_unit?: "kg" | "lb" }[],
+  ) {
+    const e = await addExercise(ctx);
+    const w = await active(ctx);
+    const we = await addWorkoutExercise(ctx, w.id, e.id);
+    const rows = [];
+    for (const [i, s] of sets.entries())
+      rows.push(
+        await addSetRow(ctx, we.id, {
+          position: i,
+          weight_unit: "kg",
+          completed_at: null,
+          ...s,
+        }),
+      );
+    return { e, w, we, rows };
+  }
+
+  it("converts that card's sets only, done or not", async () => {
+    const ctx = await testContext();
+    const { e, w, we, rows } = await card(ctx, [
+      { weight_value: 22.5 },
+      { weight_value: 25 },
+    ]);
+    await setDone(ctx, rows[0]?.id ?? "", true);
+    const other = await addWorkoutExercise(ctx, w.id, e.id);
+    await addSetRow(ctx, other.id, { weight_value: 60, weight_unit: "kg" });
+    const before = await getRow(ctx, "exercises", e.id);
+
+    const previous = await switchCardUnit(ctx, we.id, "lb");
+
+    expect(
+      (await liveSets(ctx, we.id)).map((s) => [s.weight_value, s.weight_unit]),
+    ).toEqual([
+      [50, "lb"],
+      [55, "lb"],
+    ]);
+    expect(
+      (await liveSets(ctx, other.id)).map((s) => [
+        s.weight_value,
+        s.weight_unit,
+      ]),
+    ).toEqual([[60, "kg"]]);
+    expect(await getRow(ctx, "exercises", e.id)).toEqual(before);
+    expect(previous).toEqual([
+      { id: rows[0]?.id, weight_value: 22.5, weight_unit: "kg" },
+      { id: rows[1]?.id, weight_value: 25, weight_unit: "kg" },
+    ]);
+  });
+
+  it("pull-ups: no load stays empty, added load converts", async () => {
+    const ctx = await testContext();
+    const { we } = await card(ctx, [
+      { weight_value: null },
+      { weight_value: 10 },
+    ]);
+    await switchCardUnit(ctx, we.id, "lb");
+    expect(
+      (await liveSets(ctx, we.id)).map((s) => [s.weight_value, s.weight_unit]),
+    ).toEqual([
+      [null, "lb"],
+      [22, "lb"],
+    ]);
+  });
+
+  it("deleted sets are left alone", async () => {
+    // Its Undo toast is replaced by the switch's, so it can't come back.
+    const ctx = await testContext();
+    const { we, rows } = await card(ctx, [
+      { weight_value: 20 },
+      { weight_value: 20 },
+    ]);
+    const gone = rows[1]?.id ?? "";
+    await deleteSet(ctx, gone);
+    expect(await switchCardUnit(ctx, we.id, "lb")).toHaveLength(1);
+    const row = await listRows(ctx, "sets", {
+      where: { id: gone },
+      includeDeleted: true,
+    });
+    expect(row[0]).toMatchObject({ weight_value: 20, weight_unit: "kg" });
+  });
+
+  it("switching to the unit it already has changes nothing", async () => {
+    const ctx = await testContext();
+    const { we, rows } = await card(ctx, [{ weight_value: 20 }]);
+    expect(await switchCardUnit(ctx, we.id, "kg")).toEqual([]);
+    expect((await getRow(ctx, "sets", rows[0]?.id ?? ""))?.updated_at).toBe(
+      rows[0]?.updated_at,
+    );
+  });
+
+  it("restoreSetWeights brings back the exact values", async () => {
+    const ctx = await testContext();
+    const { we, rows } = await card(ctx, [
+      { weight_value: 5, weight_unit: "lb" },
+    ]);
+    const previous = await switchCardUnit(ctx, we.id, "kg");
+    expect((await liveSets(ctx, we.id))[0]?.weight_value).toBe(2.5);
+    await restoreSetWeights(ctx, previous);
+    // Converting back would give 6 lb.
+    expect(await getRow(ctx, "sets", rows[0]?.id ?? "")).toMatchObject({
+      weight_value: 5,
+      weight_unit: "lb",
+    });
+  });
+
+  it("the next workout starts in the switched unit", async () => {
+    const ctx = await testContext();
+    const { e, w, we, rows } = await card(ctx, [{ weight_value: 22.5 }]);
+    await setDone(ctx, rows[0]?.id ?? "", true);
+    await switchCardUnit(ctx, we.id, "lb");
+    await updateRow(ctx, "workouts", w.id, {
+      ended_at: "2026-02-01T11:00:00.000Z",
+    });
+    const next = await addWorkout(ctx, {
+      started_at: "2026-02-08T10:00:00.000Z",
+      ended_at: null,
+      local_date: "2026-02-08",
+    });
+    await addExercises(ctx, next.id, [e.id]);
+    const [nextWe] = await liveExercises(ctx, next.id);
+    expect(
+      (await liveSets(ctx, nextWe?.id ?? "")).map((s) => [
+        s.weight_value,
+        s.weight_unit,
+      ]),
+    ).toEqual([[50, "lb"]]);
+  });
+
+  it("cardUnit: the last set's unit, else the card's default", () => {
+    const set = (u: "kg" | "lb") => ({ weight_unit: u }) as never;
+    expect(cardUnit({ sets: [set("kg"), set("lb")], unit: "kg" })).toBe("lb");
+    expect(cardUnit({ sets: [], unit: "kg" })).toBe("kg");
   });
 });

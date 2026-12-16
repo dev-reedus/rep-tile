@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { LB_TO_KG, fromKg, toKg } from "./units.ts";
+import { LB_TO_KG, convertWeight, fromKg, toKg } from "./units.ts";
 
 describe("units", () => {
   test("1 lb is exactly 0.45359237 kg", () => {
@@ -20,5 +20,19 @@ describe("units", () => {
 
   test("fromKg leaves kg unchanged", () => {
     expect(fromKg(80, "kg")).toBe(80);
+  });
+});
+
+describe("convertWeight", () => {
+  test("converts and rounds to 0.5 kg / 1 lb", () => {
+    expect(convertWeight(22.5, "kg", "lb")).toBe(50);
+    expect(convertWeight(100, "lb", "kg")).toBe(45.5);
+    expect(convertWeight(1, "lb", "kg")).toBe(0.5);
+    expect(convertWeight(10, "kg", "lb")).toBe(22);
+  });
+
+  test("same unit and no weight stay as they are", () => {
+    expect(convertWeight(20.25, "kg", "kg")).toBe(20.25);
+    expect(convertWeight(null, "kg", "lb")).toBe(null);
   });
 });

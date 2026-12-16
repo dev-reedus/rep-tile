@@ -1,4 +1,4 @@
-import { fromKg, toKg } from "./units.ts";
+import { ROUND_STEP, fromKg, toKg } from "./units.ts";
 import type { WeightUnit } from "./units.ts";
 /** count = plates available per side; omitted = unlimited. */
 export type PlateStock = { weight: number; count?: number };
@@ -204,7 +204,6 @@ export function plateSetIndex(
 }
 
 /** Rounding for a weight written back into the set's unit. */
-export const ROUND_STEP: Record<WeightUnit, number> = { kg: 0.5, lb: 1 };
 
 export type PlateLoad = {
   /** The set's weight in the plates unit. */
