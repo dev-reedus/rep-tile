@@ -42,4 +42,24 @@ describe("installBackButton", () => {
     });
     expect(addListener).not.toHaveBeenCalled();
   });
+
+  it("an open sheet or dialog takes Back first; history stays put", () => {
+    let handler: ((e: { canGoBack: boolean }) => void) | undefined;
+    const deps = {
+      native: true,
+      addListener: (
+        _: "backButton",
+        fn: (e: { canGoBack: boolean }) => void,
+      ) => {
+        handler = fn;
+      },
+      back: vi.fn(),
+      exit: vi.fn(),
+      handle: () => true,
+    };
+    installBackButton(deps);
+    handler?.({ canGoBack: true });
+    expect(deps.back).not.toHaveBeenCalled();
+    expect(deps.exit).not.toHaveBeenCalled();
+  });
 });

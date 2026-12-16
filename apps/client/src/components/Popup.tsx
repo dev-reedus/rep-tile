@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useBackHandler } from "../platform/backHandlers.ts";
 
 const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea";
 
@@ -21,6 +22,7 @@ export function Popup({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  useBackHandler(onClose);
   useEffect(() => {
     const opener = document.activeElement;
     // A sheet can name its main action with data-autofocus.

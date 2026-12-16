@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useBackHandler } from "../platform/backHandlers.ts";
 
 type Props = {
   title: string;
@@ -10,13 +11,28 @@ type Props = {
   onCancel: () => void;
 };
 
-/** Modal confirmation. Focus starts on Cancel and stays on the two buttons; Escape cancels. */
+/**
+ * Modal confirmation. Focus starts on Cancel, stays on the two buttons and
+ * returns to the opener; Escape, a tap outside or Android Back cancels.
+ */
 export function ConfirmDialog(p: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
+  useBackHandler(p.onCancel);
   useEffect(() => {
+    const opener = document.activeElement;
     cancelRef.current?.focus();
+    return () => {
+      // Back to the opener, unless the action already moved focus on.
+      const active = document.activeElement;
+      if (
+        (active === null || active === document.body) &&
+        opener instanceof HTMLElement &&
+        opener.isConnected
+      )
+        opener.focus();
+    };
   }, []);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -34,14 +50,20 @@ export function ConfirmDialog(p: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <div
+        data-testid="confirm-backdrop"
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/60"
+        onClick={p.onCancel}
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
         onKeyDown={onKeyDown}
-        className="w-full max-w-sm rounded-2xl bg-surface p-5"
+        className="relative w-full max-w-sm rounded-2xl bg-surface p-5"
       >
         <h2 id="confirm-title" className="text-lg font-semibold">
           {p.title}

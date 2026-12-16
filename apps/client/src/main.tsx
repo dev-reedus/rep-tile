@@ -7,6 +7,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { registerSW } from "virtual:pwa-register";
 import { defaultBootDeps } from "./boot/defaultDeps.ts";
 import { installBackButton } from "./platform/backButton.ts";
+import { handleBack } from "./platform/backHandlers.ts";
 import { defaultPlatform } from "./platform/defaultPlatform.ts";
 import { PlatformProvider } from "./platform/PlatformContext.tsx";
 import { PwaUpdatePrompt } from "./pwa/PwaUpdatePrompt.tsx";
@@ -25,6 +26,7 @@ installBackButton({
     router.history.back();
   },
   exit: () => void CapApp.exitApp(),
+  handle: handleBack,
 });
 const pwa = registerPwa({
   native: Capacitor.isNativePlatform(),

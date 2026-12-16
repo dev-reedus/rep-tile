@@ -1,12 +1,20 @@
 import { useTranslation } from "react-i18next";
 
 /** Placeholder gecko silhouette; replaced by real art in the visual pass. */
-export function Gecko({ className = "h-24 w-24" }: { className?: string }) {
+export function Gecko({
+  className = "h-24 w-24",
+  decorative = false,
+}: {
+  className?: string;
+  /** Hidden from screen readers where the text beside it says it all. */
+  decorative?: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <svg
-      role="img"
-      aria-label={t("gecko.label")}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "img", "aria-label": t("gecko.label") })}
       viewBox="0 0 64 64"
       className={`${className} text-accent`}
       fill="currentColor"

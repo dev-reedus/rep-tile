@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { SEED_EXERCISES } from "@reptile/exercise-data";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
@@ -10,6 +10,7 @@ import { seedExercises } from "../../db/seed.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
+import { handleBack } from "../../platform/backHandlers.ts";
 import { tapMap } from "../../test/tapMap.ts";
 import { ExercisePicker } from "./ExercisePicker.tsx";
 
@@ -125,6 +126,25 @@ describe("ExercisePicker", () => {
     expect(search()).toBeInTheDocument();
     expect(row("Barbell bench press")).toHaveAttribute("aria-pressed", "true");
     expect(info).toHaveFocus();
+  });
+
+  it("Android Back closes the picker", async () => {
+    const { onClose } = await open();
+    act(() => {
+      handleBack();
+    });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("Android Back in the custom form goes back to the list", async () => {
+    const { onClose } = await open();
+    await userEvent.type(search(), "zzz unknown");
+    await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
+    act(() => {
+      handleBack();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(search()).toBeInTheDocument();
   });
 
   it("Close calls onClose", async () => {

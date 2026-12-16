@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
+import { useBackHandler } from "../../platform/backHandlers.ts";
 import { loadLicenses, type LicenseEntry } from "./licenses.ts";
 
 /** Every library the app ships, and each one's full license text. */
@@ -20,6 +21,10 @@ export function LicensesSheet({
   // The entry to focus again when Back returns to the list.
   const returnTo = useRef<number | null>(null);
   const body = useRef<HTMLDivElement>(null);
+  // In a license, Android Back returns to the list (above the sheet's own).
+  useBackHandler(() => {
+    setOpen(null);
+  }, open !== null);
 
   useEffect(() => {
     let live = true;

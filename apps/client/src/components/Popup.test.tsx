@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { handleBack } from "../platform/backHandlers.ts";
 import { Menu } from "./Popup.tsx";
 
 function Harness({ onPick = vi.fn<() => void>() }: { onPick?: () => void }) {
@@ -90,5 +91,14 @@ describe("Menu", () => {
     await userEvent.keyboard("{Enter}");
     expect(onPick).toHaveBeenCalledOnce();
     expect(screen.getByRole("button", { name: "Open" })).toHaveFocus();
+  });
+
+  it("Android Back closes the open menu", async () => {
+    render(<Harness />);
+    await userEvent.click(screen.getByRole("button", { name: "Open" }));
+    act(() => {
+      handleBack();
+    });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

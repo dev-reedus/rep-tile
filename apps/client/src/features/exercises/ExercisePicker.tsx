@@ -7,6 +7,7 @@ import {
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
+import { useBackHandler } from "../../platform/backHandlers.ts";
 import { CustomExerciseForm } from "./CustomExerciseForm.tsx";
 import { ExerciseList } from "./ExerciseList.tsx";
 import { MuscleFilter } from "./BodyPicker.tsx";
@@ -32,6 +33,11 @@ export function ExercisePicker({
   const [selected, setSelected] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
   const [howTo, setHowTo] = useState<Exercise | null>(null);
+  // Android Back: out of the custom form first, then the picker.
+  useBackHandler(() => {
+    if (creating) setCreating(false);
+    else onClose();
+  });
 
   const results = useMemo(
     () => filterExercises(data ?? [], { query, muscle, equipment }, lang),

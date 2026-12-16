@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
+import { handleBack } from "../../platform/backHandlers.ts";
 import type { LicenseEntry } from "./licenses.ts";
 import { LicensesSheet } from "./LicensesSheet.tsx";
 
@@ -114,5 +115,24 @@ describe("LicensesSheet", () => {
       within(sheet).getByRole("button", { name: en.credits.close }),
     );
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Android Back in a license goes back to the list, then closes", async () => {
+    const user = userEvent.setup();
+    const { sheet, onClose } = await setup();
+    await user.click(
+      within(sheet).getByRole("button", { name: "a 1.0.0 · MIT" }),
+    );
+    act(() => {
+      handleBack();
+    });
+    expect(
+      within(sheet).getByRole("button", { name: "a 1.0.0 · MIT" }),
+    ).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    act(() => {
+      handleBack();
+    });
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
