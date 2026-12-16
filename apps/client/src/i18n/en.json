@@ -391,5 +391,16 @@
     "notFoundBody": "It may have been deleted.",
     "progress": "Progress",
     "chartKeys": "Arrow keys step through workouts."
+  },
+  "plates": {
+    "settings": {
+      "title": "Plates",
+      "hint": "Switch off the plates your gym doesn't have.",
+      "add": "Add",
+      "addLabel": "Add a plate ({{unit}})",
+      "remove": "Remove {{plate}}",
+      "exists": "You already have that plate",
+      "invalid": "Enter a weight between 0 and 100"
+    }
   }
 }

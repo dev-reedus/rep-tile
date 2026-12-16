@@ -1,7 +1,9 @@
 import type { WeightUnit } from "@reptile/shared";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Switch } from "../../components/Switch.tsx";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
+import { PlateSettings } from "../plates/PlateSettings.tsx";
 import { getSetting, setSetting } from "../../db/settings.ts";
 import { usePlatform } from "../../platform/PlatformContext.tsx";
 import { getRestFeedback } from "../rest/restStore.ts";
@@ -38,38 +40,6 @@ function Choice({
       />
       <span>{label}</span>
     </label>
-  );
-}
-
-function Switch({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={() => {
-        onChange(!checked);
-      }}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left"
-    >
-      <span className="flex-1">{label}</span>
-      <span
-        aria-hidden="true"
-        className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 ${
-          checked ? "justify-end bg-accent" : "justify-start bg-border"
-        }`}
-      >
-        <span className="h-5 w-5 rounded-full bg-bg" />
-      </span>
-    </button>
   );
 }
 
@@ -204,6 +174,7 @@ export function SettingsPage() {
           />
         ))}
       </fieldset>
+      <PlateSettings />
       <fieldset className="rounded-2xl bg-surface p-2">
         <legend className="px-3 pt-2 text-sm font-semibold text-muted">
           {t("settings.theme")}

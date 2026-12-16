@@ -391,5 +391,16 @@
     "notFoundBody": "Potrebbe essere stato eliminato.",
     "progress": "Progressi",
     "chartKeys": "Usa le frecce per scorrere gli allenamenti."
+  },
+  "plates": {
+    "settings": {
+      "title": "Dischi",
+      "hint": "Disattiva i dischi che la tua palestra non ha.",
+      "add": "Aggiungi",
+      "addLabel": "Aggiungi un disco ({{unit}})",
+      "remove": "Rimuovi {{plate}}",
+      "exists": "Hai già questo disco",
+      "invalid": "Inserisci un peso tra 0 e 100"
+    }
   }
 }
