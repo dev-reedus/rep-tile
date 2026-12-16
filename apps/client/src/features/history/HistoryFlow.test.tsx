@@ -4,6 +4,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
+import { listRows, updateRow } from "../../db/repository.ts";
 import { seedExercises } from "../../db/seed.ts";
 import {
   addSet,
@@ -214,5 +215,38 @@ describe("workout titles", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Push" }),
     ).toBeTruthy();
+  });
+});
+
+describe("notes on the summary", () => {
+  it("shows the workout note and each exercise's note; line breaks kept", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, [
+      "barbell-bench-press",
+      "barbell-deadlift",
+    ]);
+    await updateRow(ctx, "workouts", w.id, {
+      notes: "slept badly\ngym crowded",
+    });
+    const [bench] = await listRows(ctx, "workout_exercises", {
+      where: { workout_id: w.id },
+    });
+    await updateRow(ctx, "workout_exercises", bench?.id ?? "", {
+      notes: "seat 4",
+    });
+    await renderApp(`/history/${w.id}`, { ctx });
+    const page = await screen.findByRole("region", {
+      name: en.history.summary.title,
+    });
+    const note = await within(page).findByText(/slept badly/);
+    expect(note.textContent).toContain("slept badly\ngym crowded");
+    expect(note).toHaveClass("whitespace-pre-line");
+    const benchBox = within(page).getByRole("region", {
+      name: "Barbell bench press",
+    });
+    expect(within(benchBox).getByText("seat 4")).toBeTruthy();
+    expect(
+      within(page).getByRole("region", { name: "Deadlift" }),
+    ).not.toHaveTextContent("seat 4");
   });
 });

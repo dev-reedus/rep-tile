@@ -10,9 +10,12 @@ import {
   type WorkoutSummary,
 } from "./stats.ts";
 
+/** An exercise of the workout with that session's note. */
+export type SummaryLine = SummaryExercise & { note: string | null };
+
 export type WorkoutSummaryData = {
   workout: Workout;
-  exercises: SummaryExercise[];
+  exercises: SummaryLine[];
   summary: WorkoutSummary;
   unit: WeightUnit;
 };
@@ -28,7 +31,7 @@ export async function loadWorkoutSummary(
 ): Promise<WorkoutSummaryData | null> {
   const detail = await getWorkoutDetail(ctx, workoutId);
   if (detail === null || detail.workout.ended_at === null) return null;
-  const exercises: SummaryExercise[] = [];
+  const exercises: SummaryLine[] = [];
   const histories = new Map<string, PrSession[]>();
   for (const { workoutExercise, sets } of detail.exercises) {
     // Deleted exercises keep their logged sets.
@@ -39,7 +42,7 @@ export async function loadWorkoutSummary(
       { includeDeleted: true },
     );
     if (exercise === null) continue;
-    exercises.push({ exercise, sets });
+    exercises.push({ exercise, sets, note: workoutExercise.notes });
     if (!histories.has(exercise.id))
       histories.set(exercise.id, await getExerciseHistory(ctx, exercise.id));
   }

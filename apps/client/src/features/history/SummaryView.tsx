@@ -69,6 +69,12 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                 volume: formatVolume(summary.volumeKg, unit, locale),
               })}
         </p>
+        {workout.notes !== null && (
+          <p className="mt-2 break-words whitespace-pre-line">
+            <span className="sr-only">{t("history.note")}: </span>
+            {workout.notes}
+          </p>
+        )}
       </div>
 
       {summary.setsDone === 0 ? (
@@ -112,7 +118,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
             </p>
           </section>
 
-          {exercises.map(({ exercise, sets }, i) => {
+          {exercises.map(({ exercise, sets, note }, i) => {
             const done = sets.filter((s) => s.completed_at !== null);
             if (done.length === 0) return null;
             const kind = exerciseKindOf(exercise.equipment);
@@ -144,6 +150,11 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                     );
                   })}
                 </ul>
+                {note !== null && (
+                  <p className="mt-1 break-words whitespace-pre-line text-sm text-muted">
+                    {note}
+                  </p>
+                )}
               </section>
             );
           })}

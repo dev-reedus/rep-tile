@@ -234,4 +234,26 @@ describe("editing a past workout", () => {
       within(layer).getByRole("heading", { level: 2, name: "Edit Push" }),
     ).toBeTruthy();
   });
+
+  it("Edit workout changes the workout note and shows exercise notes", async () => {
+    const { ctx, w } = await setup();
+    const [we] = await listRows(ctx, "workout_exercises", {
+      where: { workout_id: w.id },
+    });
+    await updateRow(ctx, "workout_exercises", we?.id ?? "", {
+      notes: "seat 4",
+    });
+    const layer = await openEditor(ctx, w.id);
+    expect(
+      await within(layer).findByRole("textbox", {
+        name: `Note for ${BENCH}`,
+      }),
+    ).toHaveValue("seat 4");
+    const box = within(layer).getByRole("textbox", { name: en.workout.note });
+    await userEvent.type(box, "felt strong");
+    await userEvent.tab();
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workouts", w.id))?.notes).toBe("felt strong");
+    });
+  });
 });

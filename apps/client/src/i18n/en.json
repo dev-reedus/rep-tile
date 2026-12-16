@@ -29,6 +29,7 @@
     "label": "RepTile gecko"
   },
   "history": {
+    "note": "Note",
     "empty": {
       "title": "No workouts yet",
       "body": "Your finished workouts will show up here."

@@ -29,6 +29,7 @@
     "label": "Geco di RepTile"
   },
   "history": {
+    "note": "Nota",
     "empty": {
       "title": "Ancora nessun allenamento",
       "body": "I tuoi allenamenti finiti compariranno qui."

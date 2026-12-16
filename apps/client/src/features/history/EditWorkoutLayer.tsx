@@ -12,6 +12,8 @@ import { WorkoutEditor } from "../workout/WorkoutEditor.tsx";
 import { updateWorkoutTimes, updateWorkoutTitle } from "./actions.ts";
 import { EditTimes } from "./EditTimes.tsx";
 import { TitleField } from "./TitleField.tsx";
+import { NoteField } from "../workout/NoteField.tsx";
+import { updateWorkoutNote } from "../workout/notes.ts";
 
 // Fills the content area (main is its positioning box) and scrolls on its
 // own, so the picker never depends on the page's scroll; the tab bar and
@@ -88,6 +90,16 @@ export function EditWorkoutLayer({
             queue((ctx) => updateWorkoutTitle(ctx, workout.id, title));
           }}
         />
+        <label className="flex flex-col text-sm text-muted">
+          <span aria-hidden="true">{t("workout.note")}</span>
+          <NoteField
+            label={t("workout.note")}
+            initial={workout.notes ?? ""}
+            onSave={(text) => {
+              queue((ctx) => updateWorkoutNote(ctx, workout.id, text));
+            }}
+          />
+        </label>
         <EditTimes
           workout={workout}
           activeStartedAt={active.data?.started_at ?? null}
