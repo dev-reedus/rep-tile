@@ -1,0 +1,136 @@
+import { readFile } from "node:fs/promises";
+import { expect, test, type Download, type Page } from "@playwright/test";
+import en from "../src/i18n/en.json" with { type: "json" };
+import {
+  BENCH,
+  logFirstSet,
+  overflowsIn,
+  startWith,
+  surface,
+} from "./helpers.ts";
+
+const data = (page: Page) => page.getByRole("group", { name: en.data.title });
+
+async function logWorkout(page: Page) {
+  await startWith(page, [BENCH]);
+  await logFirstSet(page, BENCH, "60", "8");
+  await surface(page).getByRole("button", { name: en.workout.finish }).click();
+  await expect(
+    page.getByRole("region", { name: en.history.summary.title }),
+  ).toBeVisible();
+}
+
+async function openSettings(page: Page) {
+  await page
+    .getByRole("navigation", { name: en.nav.label })
+    .getByRole("link", { name: en.nav.settings })
+    .click();
+  await expect(data(page)).toBeVisible();
+}
+
+/** Clicks a button that downloads a file and returns it with its text. */
+async function download(page: Page, name: string) {
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    data(page).getByRole("button", { name, exact: true }).click(),
+  ]);
+  return { file, text: await readFile(await file.path(), "utf8") };
+}
+
+async function importFile(page: Page, file: Download) {
+  await data(page)
+    .getByLabel(en.data.chooseFile)
+    .setInputFiles(await file.path());
+}
+
+test("back up, then merging the same backup changes nothing", async ({
+  page,
+}) => {
+  await logWorkout(page);
+  await openSettings(page);
+  await expect(data(page)).toContainText(en.data.noBackup);
+  const { file, text } = await download(page, en.data.backup);
+  expect(file.suggestedFilename()).toMatch(/^reptile-\d{4}-\d{2}-\d{2}\.json$/);
+  const backup = JSON.parse(text) as {
+    format_version: number;
+    data: { workouts: unknown[]; sets: unknown[] };
+  };
+  expect(backup.format_version).toBe(1);
+  expect(backup.data.workouts).toHaveLength(1);
+  await expect(data(page)).toContainText("Last backup:");
+
+  await importFile(page, file);
+  const dialog = page.getByRole("dialog", { name: en.data.importTitle });
+  await expect(dialog).toContainText(
+    "This backup has 1 workout, 0 routines, 0 custom exercises.",
+  );
+  await dialog.getByRole("button", { name: en.data.merge }).click();
+  await expect(data(page)).toContainText(
+    "Imported 1 workout, 0 routines, 0 custom exercises.",
+  );
+  await page
+    .getByRole("navigation", { name: en.nav.label })
+    .getByRole("link", { name: en.nav.history })
+    .click();
+  await expect(
+    page.getByRole("link", { name: /Barbell bench press/ }),
+  ).toHaveCount(1);
+});
+
+test("a backup moves to an empty phone", async ({ page, browser }, info) => {
+  await logWorkout(page);
+  await openSettings(page);
+  const { file } = await download(page, en.data.backup);
+
+  const fresh = await browser.newContext({ baseURL: info.project.use.baseURL });
+  const other = await fresh.newPage();
+  await other.goto("/settings");
+  await importFile(other, file);
+  await expect(data(other)).toContainText(
+    "Imported 1 workout, 0 routines, 0 custom exercises.",
+  );
+  await expect(other.getByRole("dialog")).toHaveCount(0);
+  await other.goto("/history");
+  await expect(other.getByText(BENCH).first()).toBeVisible();
+  await fresh.close();
+});
+
+test("export CSV downloads one row per set", async ({ page }) => {
+  await logWorkout(page);
+  await openSettings(page);
+  const { file, text } = await download(page, en.data.csv);
+  expect(file.suggestedFilename()).toMatch(/^reptile-sets-.*\.csv$/);
+  const lines = text
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split("\r\n");
+  expect(lines[0]).toBe(
+    "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note",
+  );
+  expect(lines).toHaveLength(2);
+  expect(lines[1]).toContain(",Barbell bench press,1,working,60,kg,8,");
+});
+
+test("Your data and the import dialog fit 360 px at 200% text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await logWorkout(page);
+  await openSettings(page);
+  const { file } = await download(page, en.data.backup);
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await data(page).scrollIntoViewIfNeeded();
+  expect(await overflowsIn(page, "fieldset:last-of-type")).toBe(false);
+  await importFile(page, file);
+  const dialog = page.getByRole("dialog", { name: en.data.importTitle });
+  await expect(dialog).toBeVisible();
+  expect(await overflowsIn(page, '[role="dialog"]')).toBe(false);
+  await dialog.getByRole("button", { name: en.data.replace }).click();
+  await expect(
+    page.getByRole("dialog", { name: en.data.replaceTitle }),
+  ).toBeVisible();
+  expect(await overflowsIn(page, '[role="dialog"]')).toBe(false);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
