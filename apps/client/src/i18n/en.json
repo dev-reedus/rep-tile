@@ -462,6 +462,12 @@
       "notBackup": "This isn't a RepTile backup, or it's damaged. Nothing was changed.",
       "newer": "This backup comes from a newer RepTile. Update the app first.",
       "workout": "Finish or discard your workout first."
+    },
+    "reminder": {
+      "label": "Backup reminder",
+      "text": "No backup for over 30 days.",
+      "later": "Not now",
+      "settings": "It's been over 30 days since your last backup."
     }
   }
 }

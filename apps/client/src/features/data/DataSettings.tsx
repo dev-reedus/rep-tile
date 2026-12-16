@@ -22,6 +22,7 @@ import {
   readExport,
   type ImportMode,
 } from "./importJson.ts";
+import { backupDue } from "./reminder.ts";
 import { useBackup } from "./useBackup.ts";
 
 type Step =
@@ -68,6 +69,10 @@ export function DataSettings() {
   const backUp = useBackup();
   const last = useDbQuery((c) => getSetting(c, "last_backup_at"), []);
   const active = useDbQuery((c) => getActiveWorkout(c), []);
+  const due = useDbQuery(
+    (c) => backupDue(c, new Date(c.now()), { ignoreDismissed: true }),
+    [],
+  );
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [message, setMessage] = useState("");
@@ -163,6 +168,9 @@ export function DataSettings() {
       </legend>
       {!last.loading && (
         <p className="px-3 py-2 text-sm text-muted">{lastText}</p>
+      )}
+      {due.data === true && (
+        <p className="px-3 pb-2 text-sm">{t("data.reminder.settings")}</p>
       )}
       <div className="flex flex-col gap-2 px-1 py-1">
         <div className="flex items-center gap-1">

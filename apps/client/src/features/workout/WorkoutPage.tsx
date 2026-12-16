@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "../../components/EmptyState.tsx";
+import { BackupReminder } from "../data/BackupReminder.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
 import { RoutineList } from "../routines/RoutineList.tsx";
 import { deviceTimeZone, startEmptyWorkout } from "./startWorkout.ts";
@@ -22,6 +23,7 @@ export function WorkoutPage() {
   return (
     <div className="p-4">
       <h1 className="text-2xl font-bold">{t("nav.workout")}</h1>
+      {workout === null && <BackupReminder />}
       {workout !== null ? (
         <button
           type="button"

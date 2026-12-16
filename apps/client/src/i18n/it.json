@@ -462,6 +462,12 @@
       "notBackup": "Questo non è un backup di RepTile, oppure è danneggiato. Non è stato modificato nulla.",
       "newer": "Questo backup viene da una versione più recente di RepTile. Aggiorna prima l'app.",
       "workout": "Termina o scarta prima l'allenamento in corso."
+    },
+    "reminder": {
+      "label": "Promemoria backup",
+      "text": "Nessun backup da oltre 30 giorni.",
+      "later": "Non ora",
+      "settings": "Sono passati più di 30 giorni dall'ultimo backup."
     }
   }
 }
