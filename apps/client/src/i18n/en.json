@@ -102,6 +102,7 @@
     "title": "Workout",
     "start": "Start empty workout",
     "resume": "Resume workout",
+    "note": "Workout note",
     "finish": "Finish",
     "discard": "Discard",
     "minimize": "Minimize workout",
@@ -261,6 +262,8 @@
       "end": "{{name}} dropped at position {{pos}} of {{total}}.",
       "cancel": "Reordering cancelled."
     },
+    "addNote": "Add note",
+    "noteFor": "Note for {{name}}",
     "undoRegion": "Undo messages",
     "undoRegionPage": "Page undo messages"
   },

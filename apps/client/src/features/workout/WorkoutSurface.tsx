@@ -11,6 +11,8 @@ import { restDurationFor } from "../rest/restTimer.ts";
 import type { SetDoneEvent } from "./ExerciseCard.tsx";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
 import { countNotDone, finishRemovingNotDone } from "./actions.ts";
+import { NoteField } from "./NoteField.tsx";
+import { updateWorkoutNote } from "./notes.ts";
 import { useUndo } from "./useUndo.tsx";
 import { WorkoutEditor } from "./WorkoutEditor.tsx";
 import type { LayoutMode } from "../../shell/layout.ts";
@@ -101,6 +103,16 @@ export function WorkoutSurface({
           undo={undo}
           onSetDone={onSetDone}
         />
+        <div className="mt-3 px-1">
+          <NoteField
+            label={t("workout.note")}
+            initial={workout.notes ?? ""}
+            onSave={(text) => {
+              const id = workout.id;
+              queue((ctx) => updateWorkoutNote(ctx, id, text));
+            }}
+          />
+        </div>
       </div>
       <RestBar />
       {undo.toast}

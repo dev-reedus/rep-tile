@@ -13,6 +13,8 @@ import { setExerciseRest } from "../rest/actions.ts";
 import { RestPicker } from "../rest/RestPicker.tsx";
 import { useRest } from "../rest/RestProvider.tsx";
 import { formatRest } from "../rest/restTimer.ts";
+import { NoteField } from "./NoteField.tsx";
+import { updateExerciseNote } from "./notes.ts";
 import { formatLastLine, setLabels } from "./setLabels.ts";
 import { SetRow, type Queue } from "./SetRow.tsx";
 import type { LoggedExercise } from "./useWorkoutDetail.ts";
@@ -58,6 +60,10 @@ export function ExerciseCard({
   const rest = useRest();
   const restSec = item.exercise.default_rest_sec;
   const addSetRef = useRef<HTMLButtonElement>(null);
+  // "Add note" shows the field before anything is saved.
+  const [adding, setAdding] = useState(false);
+  const note = item.workoutExercise.notes;
+  const weId = item.workoutExercise.id;
 
   return (
     <article
@@ -92,6 +98,21 @@ export function ExerciseCard({
           <span aria-hidden="true">⋮</span>
         </button>
       </header>
+      {(note !== null || adding) && (
+        <div className="px-1 pb-1">
+          <NoteField
+            label={t("log.noteFor", { name })}
+            initial={note ?? ""}
+            autoFocus={adding && note === null}
+            onSave={(text) => {
+              queue((ctx) => updateExerciseNote(ctx, weId, text));
+            }}
+            onEmptyBlur={() => {
+              setAdding(false);
+            }}
+          />
+        </div>
+      )}
       <div className="flex flex-col gap-1">
         {item.sets.map((set, i) => (
           <SetRow
@@ -138,6 +159,17 @@ export function ExerciseCard({
             setMenu(false);
           }}
           entries={[
+            ...(note === null && !adding
+              ? [
+                  {
+                    kind: "item" as const,
+                    label: t("log.addNote"),
+                    onSelect: () => {
+                      setAdding(true);
+                    },
+                  },
+                ]
+              : []),
             {
               kind: "item",
               label: t("rest.menu", {

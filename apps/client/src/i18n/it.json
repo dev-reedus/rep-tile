@@ -102,6 +102,7 @@
     "title": "Allenamento",
     "start": "Inizia allenamento vuoto",
     "resume": "Riprendi allenamento",
+    "note": "Nota dell'allenamento",
     "finish": "Termina",
     "discard": "Elimina",
     "minimize": "Riduci allenamento",
@@ -261,6 +262,8 @@
       "end": "Rilasciato: {{name}}, posizione {{pos}} di {{total}}.",
       "cancel": "Riordino annullato."
     },
+    "addNote": "Aggiungi nota",
+    "noteFor": "Nota: {{name}}",
     "undoRegion": "Messaggi di annullamento",
     "undoRegionPage": "Messaggi di annullamento della pagina"
   },
