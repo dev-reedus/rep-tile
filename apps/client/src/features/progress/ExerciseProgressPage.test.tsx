@@ -35,7 +35,7 @@ async function seeded() {
   return ctx;
 }
 
-type S = { w: number | null; reps: number };
+type S = { w: number | null; reps: number; warmup?: boolean };
 
 /** A workout on `day` with done sets of `exerciseId`. */
 async function session(
@@ -59,6 +59,7 @@ async function session(
         position: i,
         weight_value: s.w,
         reps: s.reps,
+        set_type: s.warmup === true ? "warmup" : "working",
         completed_at: `${day}T10:30:00.000Z`,
       }),
     );
@@ -109,16 +110,42 @@ describe("exercise progress page", () => {
     ).toBeInTheDocument();
   });
 
-  it("a metric without data says so", async () => {
+  it("opens on a metric with data; one without says so", async () => {
     const ctx = await seeded();
     await session(ctx, BENCH, "2026-12-01", [{ w: 40, reps: 15 }]);
     await renderApp(`/exercises/${BENCH}`, { ctx });
-    expect(await screen.findByText(en.progress.noData)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("radio", { name: en.progress.metric.topSet }),
+    ).toBeChecked();
+    expect(screen.queryByText(en.progress.noData)).toBeNull();
     expect(await records()).not.toHaveTextContent(en.progress.bests.max_e1rm);
     await userEvent.click(
-      screen.getByRole("radio", { name: en.progress.metric.topSet }),
+      screen.getByRole("radio", { name: en.progress.metric.e1rm }),
     );
-    expect(screen.queryByText(en.progress.noData)).toBeNull();
+    expect(screen.getByText(en.progress.noData)).toBeInTheDocument();
+  });
+
+  it("only warm-ups: no empty bests box", async () => {
+    const ctx = await seeded();
+    await session(ctx, BENCH, "2026-12-01", [{ w: 40, reps: 5, warmup: true }]);
+    await renderApp(`/exercises/${BENCH}`, { ctx });
+    expect(await historyList()).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: en.progress.best })).toBeNull();
+  });
+
+  it("volume summary rounds both ends alike", async () => {
+    const ctx = await seeded();
+    await session(ctx, BENCH, "2026-12-01", [{ w: 100.5, reps: 3 }]);
+    await session(ctx, BENCH, "2026-12-08", [{ w: 101, reps: 3 }]);
+    await renderApp(`/exercises/${BENCH}`, { ctx });
+    await userEvent.click(
+      await screen.findByRole("radio", { name: en.progress.metric.volume }),
+    );
+    expect(
+      await screen.findByRole("figure", {
+        name: /from 302 to 303 kg over 2 workouts$/,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("lists beaten records newest first, with what they beat", async () => {
@@ -242,5 +269,36 @@ describe("exercise progress page", () => {
     expect(
       within(nav).getByRole("link", { name: en.nav.exercises }),
     ).toHaveAttribute("aria-current", "page");
+  });
+
+  it("the chart can be stepped through from the keyboard", async () => {
+    const ctx = await seeded();
+    await session(ctx, BENCH, "2026-12-01", [{ w: 100, reps: 5 }]);
+    await session(ctx, BENCH, "2026-12-08", [{ w: 105, reps: 5 }]);
+    await renderApp(`/exercises/${BENCH}`, { ctx });
+    const figure = await screen.findByRole("figure");
+    figure.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(await screen.findByText("Dec 8 · 1 105×5")).toBeInTheDocument();
+  });
+
+  it("Back says Exercises when there is nowhere to go back to", async () => {
+    await renderApp(`/exercises/${BENCH}`, { ctx: await seeded() });
+    await screen.findByRole("heading", { level: 1 });
+    expect(
+      screen
+        .getAllByRole("link", { name: /Exercises/ })
+        .some((l) => l.closest("nav") === null),
+    ).toBe(true);
+    expect(screen.queryByRole("link", { name: /^‹?\s*Back$/ })).toBeNull();
+  });
+
+  it("Back is not marked as the current page", async () => {
+    await renderApp(`/exercises/${BENCH}`, { ctx: await seeded() });
+    await screen.findByRole("heading", { level: 1 });
+    const back = screen
+      .getAllByRole("link", { name: /Exercises/ })
+      .find((l) => l.closest("nav") === null);
+    expect(back).not.toHaveAttribute("aria-current");
   });
 });

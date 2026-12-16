@@ -61,11 +61,7 @@ describe("Progress from the live workout", () => {
     expect(
       screen.getByRole("button", { name: en.workout.open }),
     ).toBeInTheDocument();
-    await userEvent.click(
-      screen
-        .getAllByRole("link", { name: /Exercises/ })
-        .find((l) => l.closest("nav") === null) as HTMLElement,
-    );
+    await userEvent.click(screen.getByRole("link", { name: en.common.back }));
     expect(
       await screen.findByRole("region", { name: en.workout.title }),
     ).toBeInTheDocument();

@@ -7,6 +7,7 @@ import {
   type ExerciseKind,
   type PrType,
   type StatsSet,
+  PR_EPSILON,
 } from "@reptile/shared";
 
 export type Metric = "e1rm" | "topSet" | "volume" | "reps" | "addedLoad";
@@ -50,7 +51,7 @@ function best(
   for (const s of sets) {
     if (!countsForStats(s)) continue;
     const v = value(s);
-    if (v !== null && (top === null || v > top.value))
+    if (v !== null && (top === null || v > top.value + PR_EPSILON))
       top = { value: v, setId: s.id };
   }
   return top;

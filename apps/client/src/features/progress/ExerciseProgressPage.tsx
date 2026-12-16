@@ -160,10 +160,13 @@ function Body({
   const [now] = useState(() => new Date());
   const metrics = metricsFor(kind, sessions);
   const [metricChoice, setMetric] = useState<Metric | null>(null);
+  // Open on the first metric that has something to draw.
   const metric =
     metricChoice !== null && metrics.includes(metricChoice)
       ? metricChoice
-      : (metrics[0] ?? "reps");
+      : (metrics.find((m) => points(m, sessions).length > 0) ??
+        metrics[0] ??
+        "reps");
   const all = points(metric, sessions);
   const [rangeChoice, setRange] = useState<Range | null>(null);
   const range = rangeChoice ?? defaultRange(all, now);
@@ -173,9 +176,9 @@ function Body({
 
   const text = (v: number) => valueText(metric, v, unit, kind, locale);
   const number = (v: number) =>
-    new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(
-      metric === "reps" ? v : fromKg(v, unit),
-    );
+    new Intl.NumberFormat(locale, {
+      maximumFractionDigits: metric === "volume" ? 0 : 2,
+    }).format(metric === "reps" ? v : fromKg(v, unit));
   const date = (d: string) => shortDate(d, locale, now);
   const byId = new Map(sessions.map((s) => [s.workoutId, s]));
   const chosen = selected === null ? undefined : byId.get(selected);
@@ -190,33 +193,35 @@ function Body({
 
   return (
     <>
-      <section
-        aria-label={t("progress.best")}
-        className="rounded-2xl bg-surface p-3"
-      >
-        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
-          {bests.map((r) => {
-            const reps =
-              r.type === "max_weight" ? repsOf(r.workoutId, r.setId) : null;
-            return (
-              <div key={r.type} className="contents">
-                <dt className="text-sm text-muted">
-                  {t(`progress.bests.${r.type}`)}
-                </dt>
-                <dd className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-semibold tabular-nums">
-                    {recordValue(r.type, r.value)}
-                    {reps === null ? "" : ` × ${String(reps)}`}
-                  </span>
-                  <span className="text-sm text-muted">
-                    {date(r.localDate)}
-                  </span>
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-      </section>
+      {bests.length > 0 && (
+        <section
+          aria-label={t("progress.best")}
+          className="rounded-2xl bg-surface p-3"
+        >
+          <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
+            {bests.map((r) => {
+              const reps =
+                r.type === "max_weight" ? repsOf(r.workoutId, r.setId) : null;
+              return (
+                <div key={r.type} className="contents">
+                  <dt className="text-sm text-muted">
+                    {t(`progress.bests.${r.type}`)}
+                  </dt>
+                  <dd className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-semibold tabular-nums">
+                      {recordValue(r.type, r.value)}
+                      {reps === null ? "" : ` × ${String(reps)}`}
+                    </span>
+                    <span className="text-sm text-muted">
+                      {date(r.localDate)}
+                    </span>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </section>
+      )}
 
       <RadioGroup
         label={t("progress.metricLabel")}
@@ -261,6 +266,7 @@ function Body({
             selected={selected}
             onSelect={setSelected}
             label={chartSummary(t, metric, range, shown, text, number)}
+            keysHint={t("progress.chartKeys")}
           />
         </Suspense>
       )}
@@ -355,6 +361,9 @@ export function ExerciseProgressPage() {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
   const router = useRouter();
+  // Back returns to wherever the person came from; opened directly, it goes
+  // to the Exercises tab and says so.
+  const [canGoBack] = useState(() => router.history.canGoBack());
   const { data } = useExerciseProgress(exerciseId);
 
   if (data === undefined) return null;
@@ -381,16 +390,17 @@ export function ExerciseProgressPage() {
       <header className="flex items-center gap-2">
         <Link
           to="/exercises"
+          activeOptions={{ exact: true }}
           className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pr-3 text-accent"
           onClick={(e) => {
-            if (router.history.canGoBack()) {
+            if (canGoBack) {
               e.preventDefault();
               router.history.back();
             }
           }}
         >
           <span aria-hidden="true">‹</span>
-          {t("nav.exercises")}
+          {canGoBack ? t("common.back") : t("nav.exercises")}
         </Link>
       </header>
       <h1 className="text-2xl font-bold break-words">{name}</h1>

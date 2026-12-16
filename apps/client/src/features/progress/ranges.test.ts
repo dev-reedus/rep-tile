@@ -52,3 +52,22 @@ describe("defaultRange", () => {
     expect(defaultRange([], now)).toBe("3m");
   });
 });
+
+describe("ranges follow the training day", () => {
+  it("cuts on local_date, not on the start time", () => {
+    const today = new Date(2026, 11, 16, 12, 0);
+    const p = (id: string, localDate: string, started: Date): Point => ({
+      workoutId: id,
+      startedAt: started.toISOString(),
+      localDate,
+      value: 100,
+    });
+    const pts = [
+      // Dated on the first day of the range, logged earlier that morning.
+      p("edge", "2026-09-16", new Date(2026, 8, 16, 8, 0)),
+      // Dated the day before the range starts.
+      p("before", "2026-09-15", new Date(2026, 8, 16, 13, 0)),
+    ];
+    expect(inRange(pts, "3m", today).map((x) => x.workoutId)).toEqual(["edge"]);
+  });
+});

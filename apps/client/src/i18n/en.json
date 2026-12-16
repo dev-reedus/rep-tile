@@ -14,7 +14,8 @@
     "retry": "Try again",
     "cancel": "Cancel",
     "confirm": "Confirm",
-    "save": "Save"
+    "save": "Save",
+    "back": "Back"
   },
   "boot": {
     "opening": "Getting your diary ready…",
@@ -388,6 +389,7 @@
     "empty": "No sets logged yet",
     "notFound": "Exercise not found",
     "notFoundBody": "It may have been deleted.",
-    "progress": "Progress"
+    "progress": "Progress",
+    "chartKeys": "Arrow keys step through workouts."
   }
 }

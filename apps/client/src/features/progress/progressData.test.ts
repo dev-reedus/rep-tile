@@ -143,3 +143,14 @@ describe("records", () => {
     );
   });
 });
+
+describe("ties", () => {
+  it("a tie within rounding keeps the first set, as History does", () => {
+    const first = set(100, 3);
+    const s = session("2026-01-05", [first, set(100 + 1e-12, 8)]);
+    const weight = currentRecords("weighted", [s]).find(
+      (r) => r.type === "max_weight",
+    );
+    expect(weight?.setId).toBe(first.id);
+  });
+});

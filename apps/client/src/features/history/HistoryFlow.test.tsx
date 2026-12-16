@@ -286,9 +286,8 @@ describe("from the summary to progress", () => {
         `/exercises/${id("barbell-bench-press")}`,
       );
     });
-    const back = await screen.findAllByRole("link", { name: /Exercises/ });
     await userEvent.click(
-      back.find((l) => l.closest("nav") === null) as HTMLElement,
+      await screen.findByRole("link", { name: en.common.back }),
     );
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/history/${w.id}`);

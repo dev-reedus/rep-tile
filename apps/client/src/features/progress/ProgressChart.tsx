@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { fromKg, type WeightUnit } from "@reptile/shared";
 import {
   CartesianGrid,
@@ -20,6 +21,8 @@ type Props = {
   onSelect: (workoutId: string | null) => void;
   /** The figure's accessible summary. */
   label: string;
+  /** Read after the summary: how to step through points by keyboard. */
+  keysHint: string;
 };
 
 type Datum = { time: number; value: number; workoutId: string };
@@ -33,6 +36,11 @@ type DotProps = {
 };
 
 /** A small dot inside a 44 px tap target; bigger and filled when selected. */
+function timeOfDayMs(iso: string): number {
+  const d = new Date(iso);
+  return ((d.getHours() * 60 + d.getMinutes()) * 60 + d.getSeconds()) * 1000;
+}
+
 function Dot({ cx, cy, payload, selected, onSelect }: DotProps) {
   if (cx === undefined || cy === undefined || payload === undefined)
     return null;
@@ -60,7 +68,8 @@ function Dot({ cx, cy, payload, selected, onSelect }: DotProps) {
 
 /**
  * One line, a dot per session. Tapping a dot selects that session (again to
- * clear). Lazy-loaded: Recharts stays out of the main bundle.
+ * clear); with the figure focused, arrow keys, Home and End step through
+ * sessions and Escape clears. Lazy-loaded: Recharts stays out of the main bundle.
  */
 export default function ProgressChart({
   points,
@@ -70,10 +79,35 @@ export default function ProgressChart({
   selected,
   onSelect,
   label,
+  keysHint,
 }: Props) {
+  const hintId = useId();
+  const ids = points.map((p) => p.workoutId);
+  const step = (key: string): string | null | undefined => {
+    const at = selected === null ? -1 : ids.indexOf(selected);
+    const last = ids.length - 1;
+    switch (key) {
+      case "ArrowRight":
+      case "ArrowUp":
+        return ids[at < 0 ? 0 : Math.min(at + 1, last)];
+      case "ArrowLeft":
+      case "ArrowDown":
+        return ids[at < 0 ? last : Math.max(at - 1, 0)];
+      case "Home":
+        return ids[0];
+      case "End":
+        return ids[last];
+      case "Escape":
+        return null;
+      default:
+        return undefined;
+    }
+  };
   const weight = metric !== "reps";
   const data: Datum[] = points.map((p) => ({
-    time: Date.parse(`${p.localDate}T00:00:00Z`),
+    // The training day, plus the local time of day so that two workouts
+    // on one day sit side by side.
+    time: Date.parse(`${p.localDate}T00:00:00Z`) + timeOfDayMs(p.startedAt),
     value: weight ? fromKg(p.value, unit) : p.value,
     workoutId: p.workoutId,
   }));
@@ -85,7 +119,22 @@ export default function ProgressChart({
   });
 
   return (
-    <figure aria-label={label} className="m-0" style={{ height: HEIGHT }}>
+    <figure
+      aria-label={label}
+      aria-describedby={hintId}
+      tabIndex={0}
+      className="m-0 rounded-xl focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+      style={{ height: HEIGHT }}
+      onKeyDown={(e) => {
+        const next = step(e.key);
+        if (next === undefined) return;
+        e.preventDefault();
+        onSelect(next);
+      }}
+    >
+      <span id={hintId} className="sr-only">
+        {keysHint}
+      </span>
       <div aria-hidden="true" className="h-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart

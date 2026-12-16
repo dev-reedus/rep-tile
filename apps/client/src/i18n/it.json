@@ -14,7 +14,8 @@
     "retry": "Riprova",
     "cancel": "Annulla",
     "confirm": "Conferma",
-    "save": "Salva"
+    "save": "Salva",
+    "back": "Indietro"
   },
   "boot": {
     "opening": "Preparo il tuo diario…",
@@ -356,7 +357,7 @@
       "max_e1rm": "Miglior 1RM stimato",
       "max_weight": "Carico massimo",
       "max_reps": "Più ripetizioni",
-      "max_added_load": "Massimo zavorra"
+      "max_added_load": "Zavorra massima"
     },
     "metricLabel": "Grafico",
     "metric": {
@@ -375,7 +376,7 @@
     "rangeName": {
       "3m": "ultimi 3 mesi",
       "1y": "ultimo anno",
-      "all": "sempre"
+      "all": "tutto il periodo"
     },
     "summary_one": "{{metric}}, {{range}}: {{to}}, 1 allenamento",
     "summary_other": "{{metric}}, {{range}}: da {{from}} a {{to}} in {{count}} allenamenti",
@@ -388,6 +389,7 @@
     "empty": "Ancora nessuna serie registrata",
     "notFound": "Esercizio non trovato",
     "notFoundBody": "Potrebbe essere stato eliminato.",
-    "progress": "Progressi"
+    "progress": "Progressi",
+    "chartKeys": "Usa le frecce per scorrere gli allenamenti."
   }
 }
