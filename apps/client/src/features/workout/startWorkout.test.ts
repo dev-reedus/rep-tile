@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getRow, listRows, softDeleteRow } from "../../db/repository.ts";
 import { getActiveWorkout, getWorkoutDetail } from "../../db/queries.ts";
+import { updateRow } from "../../db/repository.ts";
 import {
   addExercise,
   addSet,
@@ -238,6 +239,25 @@ describe("startFromWorkout", () => {
       "Bench: w60x8! 100x5! 105x3",
       "Row: 70x8",
     ]);
+  });
+
+  it("notes are never copied", async () => {
+    const ctx = await testContext();
+    const bench = await addExercise(ctx, { name: "Bench" });
+    const src = await past(ctx, [
+      { exerciseId: bench.id, sets: [{ w: 100, reps: 5 }] },
+    ]);
+    await updateRow(ctx, "workouts", src.id, { notes: "slept badly" });
+    for (const we of await listRows(ctx, "workout_exercises", {
+      where: { workout_id: src.id },
+    }))
+      await updateRow(ctx, "workout_exercises", we.id, { notes: "seat 4" });
+    const w = await startFromWorkout(ctx, src.id, lateEvening, "Europe/Rome");
+    expect(w.notes).toBeNull();
+    const wes = await listRows(ctx, "workout_exercises", {
+      where: { workout_id: w.id },
+    });
+    expect(wes.map((we) => we.notes)).toEqual([null]);
   });
 
   it("a deleted routine isn't linked; deleted exercises and sets are skipped", async () => {
