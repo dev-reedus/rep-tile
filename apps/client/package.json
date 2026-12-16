@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.lib.json && tsc --noEmit -p tsconfig.json",
     "e2e": "playwright test",
-    "cap:sync": "pnpm build && cap sync"
+    "cap:sync": "pnpm build && cap sync",
+    "gen:licenses": "node scripts/licenses.mjs"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "^9.0.0",
