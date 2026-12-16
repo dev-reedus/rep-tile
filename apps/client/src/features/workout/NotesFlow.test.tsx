@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { SEED_EXERCISES } from "@reptile/exercise-data";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
@@ -26,6 +26,8 @@ afterEach(() => {
 
 const BENCH = "Barbell bench press";
 const BENCH_ID = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+  ?.id as string;
+const DEADLIFT_ID = SEED_EXERCISES.find((e) => e.slug === "barbell-deadlift")
   ?.id as string;
 const DONE = "2026-01-01T00:10:00.000Z";
 
@@ -101,6 +103,67 @@ describe("exercise notes in the workout", () => {
     });
     await waitFor(() => {
       expect(noteBox()).toBeNull();
+    });
+  });
+
+  it("clearing and pausing keeps the field while you're still in it", async () => {
+    const { ctx, we } = await active();
+    await updateRow(ctx, "workout_exercises", we.id, { notes: "seat 4" });
+    await renderApp("/workout?workout=open", { ctx });
+    await screen.findByRole("article", { name: BENCH });
+    const box = noteBox() as HTMLElement;
+    await userEvent.clear(box);
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workout_exercises", we.id))?.notes).toBeNull();
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(noteBox()).not.toBeNull();
+    expect(document.activeElement).toBe(noteBox());
+    await userEvent.type(noteBox() as HTMLElement, "seat 5");
+    await userEvent.tab();
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workout_exercises", we.id))?.notes).toBe(
+        "seat 5",
+      );
+    });
+  });
+
+  it("Finish saves a note still being typed before removing sets (no blur, as on iOS)", async () => {
+    const { ctx, w } = await active();
+    const dl = await addWorkoutExercise(ctx, w.id, DEADLIFT_ID, {
+      position: 1,
+    });
+    await addSet(ctx, dl.id, { completed_at: null });
+    await renderApp("/workout?workout=open", { ctx });
+    const dlCard = await screen.findByRole("article", { name: "Deadlift" });
+    await userEvent.click(
+      within(dlCard).getByRole("button", { name: "Options for Deadlift" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: en.log.addNote }),
+    );
+    const box = within(dlCard).getByRole("textbox", {
+      name: "Note for Deadlift",
+    });
+    fireEvent.change(box, { target: { value: "back tight" } });
+    fireEvent.click(
+      within(surface()).getByRole("button", { name: en.workout.finish }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: en.workout.finishConfirm.title,
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: en.workout.finishConfirm.confirm,
+      }),
+    );
+    await waitFor(async () => {
+      expect(await getActiveWorkout(ctx)).toBeNull();
+    });
+    await waitFor(async () => {
+      expect((await getRow(ctx, "workout_exercises", dl.id))?.notes).toBe(
+        "back tight",
+      );
     });
   });
 

@@ -132,6 +132,9 @@ export function WorkoutSurface({
           onClick={() => {
             // Through the edit queue so pending set edits land before counting.
             if (finishing.current) return;
+            // A note still being typed saves first (iOS may not blur on tap).
+            if (document.activeElement instanceof HTMLElement)
+              document.activeElement.blur();
             finishing.current = true;
             queue(async (ctx) => {
               try {

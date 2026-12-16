@@ -238,7 +238,11 @@ export async function countNotDone(
   );
 }
 
-/** Deletes not-done sets and exercises left without done sets. */
+/**
+ * Deletes not-done sets and exercises left without done sets. An exercise
+ * with a note is kept (only its not-done sets go): the note is what the
+ * user wrote about that day.
+ */
 export function removeNotDone(
   ctx: DbContext,
   workoutId: string,
@@ -246,7 +250,7 @@ export function removeNotDone(
   return withTransaction(ctx, async (tx) => {
     for (const { we, sets } of await liveSetsOf(tx, workoutId)) {
       const notDone = sets.filter((s) => s.completed_at === null);
-      if (notDone.length === sets.length) {
+      if (notDone.length === sets.length && we.notes === null) {
         await softDeleteRow(tx, "workout_exercises", we.id);
       } else {
         for (const s of notDone) await softDeleteRow(tx, "sets", s.id);

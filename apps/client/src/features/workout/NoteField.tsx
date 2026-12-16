@@ -15,6 +15,7 @@ export function NoteField({
   autoFocus = false,
   onSave,
   onEmptyBlur,
+  onFocus,
 }: {
   label: string;
   initial: string;
@@ -22,6 +23,7 @@ export function NoteField({
   onSave: (text: string) => void;
   /** Focus left with nothing but blanks in the field. */
   onEmptyBlur?: () => void;
+  onFocus?: () => void;
 }) {
   const [text, setText] = useState(initial);
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -39,6 +41,23 @@ export function NoteField({
     lastSaved.current = now;
     send(now);
   };
+
+  // The app going to the background may be the last chance (iOS can close
+  // it there): save what's typed at once.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState !== "hidden") return;
+      clearTimeout(timer.current);
+      const { text: now, onSave: send } = latest.current;
+      if (now === lastSaved.current) return;
+      lastSaved.current = now;
+      send(now);
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, []);
 
   useEffect(() => {
     if (autoFocus) ref.current?.focus();
@@ -71,6 +90,7 @@ export function NoteField({
         clearTimeout(timer.current);
         timer.current = setTimeout(save, DEBOUNCE_MS);
       }}
+      onFocus={onFocus}
       onBlur={() => {
         save();
         if (latest.current.text.trim() === "") onEmptyBlur?.();

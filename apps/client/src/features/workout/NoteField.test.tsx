@@ -69,6 +69,24 @@ describe("NoteField", () => {
     expect(onSave.mock.calls).toEqual([["left shoulder"]]);
   });
 
+  it("saves at once when the app goes to the background", () => {
+    const { onSave } = setup();
+    type("left shoulder");
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "hidden",
+    });
+    try {
+      document.dispatchEvent(new Event("visibilitychange"));
+    } finally {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => "visible",
+      });
+    }
+    expect(onSave.mock.calls).toEqual([["left shoulder"]]);
+  });
+
   it("leaving it blank reports it", () => {
     const { onEmptyBlur } = setup("x");
     type("   ");

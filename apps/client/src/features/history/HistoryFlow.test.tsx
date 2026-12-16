@@ -244,9 +244,28 @@ describe("notes on the summary", () => {
     const benchBox = within(page).getByRole("region", {
       name: "Barbell bench press",
     });
-    expect(within(benchBox).getByText("seat 4")).toBeTruthy();
+    // Introduced as a note for screen readers, like the workout note.
+    expect(within(benchBox).getByText(/seat 4/)).toHaveTextContent(
+      `${en.history.note}: seat 4`,
+    );
     expect(
       within(page).getByRole("region", { name: "Deadlift" }),
     ).not.toHaveTextContent("seat 4");
+  });
+
+  it("an exercise with a note but no done sets still shows, with its note", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, ["barbell-bench-press"]);
+    await addWorkoutExercise(ctx, w.id, id("barbell-deadlift"), {
+      position: 1,
+      notes: "skipped, back tight",
+    });
+    await renderApp(`/history/${w.id}`, { ctx });
+    const page = await screen.findByRole("region", {
+      name: en.history.summary.title,
+    });
+    expect(
+      await within(page).findByRole("region", { name: "Deadlift" }),
+    ).toHaveTextContent("skipped, back tight");
   });
 });

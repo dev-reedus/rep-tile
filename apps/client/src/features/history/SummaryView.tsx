@@ -120,7 +120,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
 
           {exercises.map(({ exercise, sets, note }, i) => {
             const done = sets.filter((s) => s.completed_at !== null);
-            if (done.length === 0) return null;
+            if (done.length === 0 && note === null) return null;
             const kind = exerciseKindOf(exercise.equipment);
             const labels = setLabels(done);
             const name = exerciseDisplayName(exercise, lang);
@@ -152,6 +152,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                 </ul>
                 {note !== null && (
                   <p className="mt-1 break-words whitespace-pre-line text-sm text-muted">
+                    <span className="sr-only">{t("history.note")}: </span>
                     {note}
                   </p>
                 )}

@@ -49,6 +49,9 @@ export function EditWorkoutLayer({
     // Through the queue so pending edits land before counting.
     if (leaving.current) return;
     leaving.current = true;
+    // A field still being edited saves first (iOS may not blur on tap).
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur();
     queue(async (ctx) => {
       try {
         const n = await countNotDone(ctx, workout.id);

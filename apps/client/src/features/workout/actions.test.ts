@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
-import { getRow, listRows } from "../../db/repository.ts";
+import { getRow, listRows, updateRow } from "../../db/repository.ts";
 import { setSetting } from "../../db/settings.ts";
 import {
   addExercise,
@@ -329,5 +329,17 @@ describe("finishing", () => {
     expect(await getRow(ctx, "sets", a2.id)).toBeNull();
     expect(await getRow(ctx, "workout_exercises", weA.id)).not.toBeNull();
     expect(await getRow(ctx, "workout_exercises", weB.id)).toBeNull();
+  });
+
+  it("an exercise with a note is kept, without its not-done sets", async () => {
+    const { ctx, w, weB } = await mixed();
+    await updateRow(ctx, "workout_exercises", weB.id, {
+      notes: "skipped, back tight",
+    });
+    await finishRemovingNotDone(ctx, w.id);
+    expect((await getRow(ctx, "workout_exercises", weB.id))?.notes).toBe(
+      "skipped, back tight",
+    );
+    expect(await liveSets(ctx, weB.id)).toEqual([]);
   });
 });

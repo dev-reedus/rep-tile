@@ -107,6 +107,11 @@ export function ExerciseCard({
             onSave={(text) => {
               queue((ctx) => updateExerciseNote(ctx, weId, text));
             }}
+            // Open while focused, so a cleared note's field stays until
+            // you leave it.
+            onFocus={() => {
+              setAdding(true);
+            }}
             onEmptyBlur={() => {
               setAdding(false);
             }}
