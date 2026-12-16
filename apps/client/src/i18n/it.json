@@ -400,7 +400,8 @@
       "addLabel": "Aggiungi un disco ({{unit}})",
       "remove": "Rimuovi {{plate}}",
       "exists": "Hai già questo disco",
-      "invalid": "Inserisci un peso tra 0 e 100"
+      "invalid": "Inserisci un peso tra 0 e 100, con al massimo 2 decimali",
+      "unit": "Unità dei dischi"
     },
     "panel": {
       "button": "Dischi per {{name}}",
@@ -415,7 +416,10 @@
       "noWeight": "Inserisci prima un peso",
       "noPlates": "Nessun disco impostato",
       "bar": "Bilanciere",
-      "otherBar": "Altro bilanciere"
+      "otherBar": "Altro bilanciere",
+      "badBar": "Inserisci un bilanciere tra 0 e 100",
+      "onBar": "{{weight}} sul bilanciere",
+      "converted": "(≈ {{weight}})"
     }
   }
 }

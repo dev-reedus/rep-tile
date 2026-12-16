@@ -10,6 +10,7 @@ import type { DbContext } from "../../db/context.ts";
 import { updateRow } from "../../db/repository.ts";
 import { withTransaction } from "../../db/transaction.ts";
 import { getSetting, setSetting } from "../../db/settings.ts";
+import { weightUnit } from "../history/useWorkoutSummary.ts";
 
 export type PlateEntry = { weight: number; on: boolean; custom: boolean };
 export type PlateLists = Record<WeightUnit, PlateEntry[]>;
@@ -128,4 +129,14 @@ export function plateText(
 ): string {
   const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   return `${n.format(weight)} ${unit}`;
+}
+
+/** The unit of the gym's plates: chosen in Settings, else the app's unit. */
+export async function getPlatesUnit(ctx: DbContext): Promise<WeightUnit> {
+  const saved = await getSetting(ctx, "plates_unit");
+  return saved === "kg" || saved === "lb" ? saved : weightUnit(ctx);
+}
+
+export function setPlatesUnit(ctx: DbContext, unit: WeightUnit): Promise<void> {
+  return setSetting(ctx, "plates_unit", unit);
 }

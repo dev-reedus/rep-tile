@@ -1,7 +1,6 @@
 import {
   barIn,
-  calculatePlates,
-  loadableAround,
+  plateLoad,
   plateSetIndex,
   QUICK_BARS,
   type WeightUnit,
@@ -18,6 +17,7 @@ import type { LoggedExercise } from "../workout/useWorkoutDetail.ts";
 import {
   exerciseBar,
   getPlateLists,
+  getPlatesUnit,
   plateText,
   setExerciseBar,
   stockFor,
@@ -102,31 +102,56 @@ export function PlatesPanel({
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
-  const lists = useDbQuery((ctx) => getPlateLists(ctx), []).data;
+  const plates = useDbQuery(
+    async (ctx) => ({
+      lists: await getPlateLists(ctx),
+      unit: await getPlatesUnit(ctx),
+    }),
+    [],
+  ).data;
   const otherId = useId();
   const [other, setOther] = useState("");
+  const [badBar, setBadBar] = useState(false);
+  const badBarId = useId();
   const index = plateSetIndex(item.sets);
   const set = item.sets[index];
-  if (set === undefined || lists === undefined) return null;
+  if (set === undefined || plates === undefined) return null;
 
+  // The set keeps its own unit; plates, bar and the drawing use the gym's.
   const unit = set.weight_unit;
+  const platesUnit = plates.unit;
+  const same = unit === platesUnit;
   const label = setLabels(item.sets)[index] ?? "";
-  const bar = barIn(exerciseBar(item.exercise), unit);
-  const stock = stockFor(lists, unit);
+  const bar = barIn(exerciseBar(item.exercise), platesUnit);
+  const stock = stockFor(plates.lists, platesUnit);
   const text = (w: number) => plateText(w, unit, locale);
+  const plateWeight = (w: number) => plateText(w, platesUnit, locale);
   const target = set.weight_value;
 
   const moveTo = (weight: number) => {
     queue((ctx) => updateSet(ctx, set.id, { weight_value: weight }));
   };
   const chooseBar = (value: number) => {
-    queue((ctx) => setExerciseBar(ctx, item.exercise.id, { value, unit }));
+    queue((ctx) =>
+      setExerciseBar(ctx, item.exercise.id, { value, unit: platesUnit }),
+    );
   };
-  const commitOther = () => {
+  /** Saves a typed bar; a bad one is flagged, or dropped when closing. */
+  const commitOther = (closing: boolean) => {
     const value = Number(other.trim().replace(",", "."));
-    if (other.trim() === "" || !(value > 0 && value < 100)) return;
-    chooseBar(value);
+    if (other.trim() === "") return;
+    if (!(value > 0 && value < 100)) {
+      if (!closing) setBadBar(true);
+      return;
+    }
+    // Blur and close can both fire: the same bar again is not a new write.
+    if (milli(value) !== milli(bar)) chooseBar(value);
     setOther("");
+    setBadBar(false);
+  };
+  const close = () => {
+    commitOther(true);
+    onClose();
   };
 
   const moveButton = (kind: "up" | "down", weight: number) => (
@@ -140,21 +165,56 @@ export function PlatesPanel({
     />
   );
 
+  const load =
+    target === null
+      ? null
+      : plateLoad({
+          weight: target,
+          weightUnit: unit,
+          platesUnit,
+          bar,
+          plates: stock,
+        });
+  const onBar = (total: number) =>
+    same ? null : (
+      <p className="text-sm text-muted">
+        {t("plates.panel.onBar", { weight: plateWeight(total) })}
+      </p>
+    );
+
   let body;
-  if (target === null) {
+  if (load === null || target === null) {
     body = <p>{t("plates.panel.noWeight")}</p>;
-  } else if (milli(target) < milli(bar)) {
+  } else if (load.loaded !== null && load.loaded.perSide.length === 0) {
+    body = (
+      <>
+        <BarDrawing perSide={[]} unit={platesUnit} />
+        <p>{t("plates.panel.justBar")}</p>
+        {onBar(load.loaded.total)}
+      </>
+    );
+  } else if (load.loaded !== null) {
+    body = (
+      <>
+        <BarDrawing perSide={load.loaded.perSide} unit={platesUnit} />
+        <p className="text-lg font-semibold tabular-nums">
+          {t("plates.panel.perSide", {
+            plates:
+              load.loaded.perSide
+                .map((w) => new Intl.NumberFormat(locale).format(w))
+                .join(" · ") + ` ${platesUnit}`,
+          })}
+        </p>
+        {onBar(load.loaded.total)}
+      </>
+    );
+  } else if (milli(load.target) < milli(bar)) {
     body = (
       <>
         <p>{t("plates.panel.belowBar")}</p>
-        <div className="flex gap-2">{moveButton("up", bar)}</div>
-      </>
-    );
-  } else if (milli(target) === milli(bar)) {
-    body = (
-      <>
-        <BarDrawing perSide={[]} unit={unit} />
-        <p>{t("plates.panel.justBar")}</p>
+        <div className="flex gap-2">
+          {load.up !== null && moveButton("up", load.up)}
+        </div>
       </>
     );
   } else if (stock.length === 0) {
@@ -171,36 +231,19 @@ export function PlatesPanel({
       </p>
     );
   } else {
-    const result = calculatePlates({ target, bar, plates: stock });
-    if (result.exact) {
-      body = (
-        <>
-          <BarDrawing perSide={result.perSide} unit={unit} />
-          <p className="text-lg font-semibold tabular-nums">
-            {t("plates.panel.perSide", {
-              plates: result.perSide
-                .map((w) => new Intl.NumberFormat(locale).format(w))
-                .join(" · "),
-            })}
-          </p>
-        </>
-      );
-    } else {
-      const around = loadableAround({ target, bar, plates: stock });
-      body = (
-        <>
-          <p>{t("plates.panel.notExact", { weight: text(target) })}</p>
-          <div className="flex flex-wrap gap-2">
-            {around.above !== null && moveButton("up", around.above)}
-            {around.below !== null && moveButton("down", around.below)}
-          </div>
-        </>
-      );
-    }
+    body = (
+      <>
+        <p>{t("plates.panel.notExact", { weight: text(target) })}</p>
+        <div className="flex flex-wrap gap-2">
+          {load.up !== null && moveButton("up", load.up)}
+          {load.down !== null && moveButton("down", load.down)}
+        </div>
+      </>
+    );
   }
 
   return (
-    <Popup label={t("plates.panel.title")} onClose={onClose}>
+    <Popup label={t("plates.panel.title")} onClose={close}>
       <div
         data-plates-content=""
         tabIndex={-1}
@@ -211,6 +254,14 @@ export function PlatesPanel({
             label,
             weight: target === null ? "—" : text(target),
           })}
+          {load !== null && load.loaded === null && !same && (
+            <span className="font-normal text-muted">
+              {" "}
+              {t("plates.panel.converted", {
+                weight: `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(load.target)} ${platesUnit}`,
+              })}
+            </span>
+          )}
         </p>
         <div aria-live="polite" className="flex flex-col gap-2">
           {body}
@@ -220,7 +271,7 @@ export function PlatesPanel({
             {t("plates.panel.bar")}
           </legend>
           <div className="flex flex-wrap gap-1 rounded-xl bg-surface p-1">
-            {QUICK_BARS[unit].map((q) => (
+            {QUICK_BARS[platesUnit].map((q) => (
               <label
                 key={q}
                 className="flex min-h-11 min-w-11 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-medium has-[:checked]:bg-accent has-[:checked]:text-bg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
@@ -234,7 +285,7 @@ export function PlatesPanel({
                     chooseBar(q);
                   }}
                 />
-                {text(q)}
+                {plateWeight(q)}
               </label>
             ))}
           </div>
@@ -248,22 +299,34 @@ export function PlatesPanel({
             autoComplete="off"
             value={other}
             placeholder={
-              QUICK_BARS[unit].some((q) => milli(q) === milli(bar))
+              QUICK_BARS[platesUnit].some((q) => milli(q) === milli(bar))
                 ? ""
-                : text(bar)
+                : plateWeight(bar)
             }
             onChange={(e) => {
               setOther(e.target.value);
+              setBadBar(false);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
-                commitOther();
+                commitOther(false);
               }
             }}
-            onBlur={commitOther}
+            onBlur={() => {
+              commitOther(false);
+            }}
+            aria-invalid={badBar}
+            aria-describedby={badBarId}
             className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-bg px-3"
           />
+          <p
+            id={badBarId}
+            aria-live="polite"
+            className="text-sm text-danger empty:hidden"
+          >
+            {badBar ? t("plates.panel.badBar") : ""}
+          </p>
         </fieldset>
       </div>
     </Popup>

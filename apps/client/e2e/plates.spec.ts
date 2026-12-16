@@ -37,13 +37,13 @@ test("load the bar: up to a loadable weight, a lighter bar, fewer plates", async
     panel.getByRole("button", { name: "Down to 80 kg" }),
   ).toBeVisible();
   await panel.getByRole("button", { name: "Up to 82.5 kg" }).click();
-  await expect(panel).toContainText("Per side: 25 · 5 · 1.25");
+  await expect(panel).toContainText("Per side: 25 · 5 · 1.25 kg");
   await expect(
     firstSet(page, BENCH).getByRole("button", { name: /^Weight, 82\.5 kg/ }),
   ).toBeVisible();
 
   await panel.getByText("15 kg", { exact: true }).click();
-  await expect(panel).toContainText("Per side: 25 · 5 · 2.5 · 1.25");
+  await expect(panel).toContainText("Per side: 25 · 5 · 2.5 · 1.25 kg");
   await page.keyboard.press("Escape");
   panel = await openPlates(page);
   await expect(panel.getByRole("radio", { name: "15 kg" })).toBeChecked();
@@ -68,6 +68,23 @@ test("load the bar: up to a loadable weight, a lighter bar, fewer plates", async
   await expect(panel).toContainText("82.5 kg can't be loaded exactly");
 });
 
+test("a gym with lb plates: the set stays in kg", async ({ page }) => {
+  await page.goto("/settings");
+  const plates = page.getByRole("group", { name: en.plates.settings.title });
+  await plates.getByText("lb", { exact: true }).click();
+  await expect(plates.getByRole("switch", { name: "45 lb" })).toBeVisible();
+  await startWith(page, [BENCH]);
+  await typeWeight(page, "101");
+  const panel = await openPlates(page);
+  await expect(panel).toContainText("101 kg (≈ 222.7 lb)");
+  await panel.getByRole("button", { name: "Up to 102 kg" }).click();
+  await expect(panel).toContainText("Per side: 45 · 45 lb");
+  await expect(panel).toContainText("225 lb on the bar");
+  await expect(
+    firstSet(page, BENCH).getByRole("button", { name: /^Weight, 102 kg/ }),
+  ).toBeVisible();
+});
+
 test("the panel fits 360 px at 200% text", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await startWith(page, [BENCH]);
@@ -79,4 +96,43 @@ test("the panel fits 360 px at 200% text", async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
+});
+
+test("the card header fits 360 px at 200% text", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await startWith(page, [BENCH]);
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  const header = card(page, BENCH).locator("header");
+  await expect(
+    header.getByRole("button", { name: `Plates for ${BENCH}` }),
+  ).toBeVisible();
+  expect(await overflowsIn(page, "article header")).toBe(false);
+  for (const name of [`Plates for ${BENCH}`, `Options for ${BENCH}`]) {
+    const box = await header.getByRole("button", { name }).boundingBox();
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+  }
+  const title = await header.getByRole("heading").boundingBox();
+  const plates = await header
+    .getByRole("button", { name: `Plates for ${BENCH}` })
+    .boundingBox();
+  expect((title?.x ?? 0) + (title?.width ?? 0)).toBeLessThanOrEqual(
+    (plates?.x ?? 0) + 1,
+  );
+});
+
+test("on a short screen the whole panel can be reached", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 400 });
+  await startWith(page, [BENCH]);
+  await typeWeight(page, "81");
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  const panel = await openPlates(page);
+  // The sheet sits at the bottom: too tall, and its top would be cut off.
+  for (const part of [
+    panel.getByText("Set 1 · 81 kg"),
+    panel.getByRole("button", { name: "Up to 82.5 kg" }),
+    panel.getByRole("textbox", { name: en.plates.panel.otherBar }),
+  ]) {
+    await part.scrollIntoViewIfNeeded();
+    await expect(part).toBeInViewport({ ratio: 1 });
+  }
 });

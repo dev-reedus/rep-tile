@@ -47,24 +47,30 @@ function reachTable(
 
   const weights = stock.map((p) => p.weight / unit);
   const copiesOf = stock.map((p, i) =>
-    Math.min(p.count, Math.floor(limit / (weights[i] ?? 1))),
+    // Whole plates only: a fractional count rounds down.
+    Math.floor(Math.min(p.count, limit / (weights[i] ?? 1))),
   );
   const reach: Uint8Array[] = Array.from(
     { length: stock.length + 1 },
     () => new Uint8Array(limit + 1),
   );
   (reach[stock.length] as Uint8Array)[0] = 1;
+  // Bounded copies in one pass per plate: `used[s]` is the fewest copies of
+  // this plate that make s on top of lighter plates (time ∝ limit, so even a
+  // tiny custom plate stays fast).
+  const used = new Uint32Array(limit + 1);
   for (let i = stock.length - 1; i >= 0; i--) {
     const w = weights[i] ?? 1;
     const next = reach[i + 1] as Uint8Array;
     const cur = reach[i] as Uint8Array;
     const copies = copiesOf[i] ?? 0;
     for (let s = 0; s <= limit; s++) {
-      for (let k = 0; k <= copies && k * w <= s; k++) {
-        if (next[s - k * w] === 1) {
-          cur[s] = 1;
-          break;
-        }
+      if (next[s] === 1) {
+        cur[s] = 1;
+        used[s] = 0;
+      } else if (s >= w && cur[s - w] === 1 && (used[s - w] ?? 0) < copies) {
+        cur[s] = 1;
+        used[s] = (used[s - w] ?? 0) + 1;
       }
     }
   }
@@ -195,4 +201,79 @@ export function plateSetIndex(
 ): number {
   const open = sets.findIndex((s) => s.completed_at === null);
   return open >= 0 ? open : sets.length - 1;
+}
+
+/** Rounding for a weight written back into the set's unit. */
+export const ROUND_STEP: Record<WeightUnit, number> = { kg: 0.5, lb: 1 };
+
+export type PlateLoad = {
+  /** The set's weight in the plates unit. */
+  target: number;
+  /** Loaded (exactly, or within half a rounding step when the units differ). */
+  loaded: { perSide: number[]; total: number } | null;
+  /** Nearest loadable weights in the set's unit (rounded when the units differ). */
+  up: number | null;
+  down: number | null;
+};
+
+const convert = (x: number, from: WeightUnit, to: WeightUnit): number =>
+  from === to ? x : fromKg(toKg(x, from), to);
+
+/**
+ * Plates for a set whose unit may differ from the plates'. The weight is
+ * converted into the plates unit; with different units, a set within half a
+ * rounding step of a loadable total counts as loaded, and ↑/↓ come back in
+ * the set's unit rounded to 0.5 kg / 1 lb.
+ */
+export function plateLoad(input: {
+  weight: number;
+  weightUnit: WeightUnit;
+  platesUnit: WeightUnit;
+  /** In the plates unit. */
+  bar: number;
+  /** In the plates unit. */
+  plates: readonly PlateStock[];
+}): PlateLoad {
+  const { weight, weightUnit, platesUnit, bar, plates } = input;
+  const same = weightUnit === platesUnit;
+  const step = ROUND_STEP[weightUnit];
+  const target = convert(weight, weightUnit, platesUnit);
+  const toSet = (total: number): number =>
+    same
+      ? total
+      : fromMilli(
+          toMilli(
+            Math.round(convert(total, platesUnit, weightUnit) / step) * step,
+          ),
+        );
+
+  const closest = calculatePlates({ target, bar, plates });
+  const near = same
+    ? closest.exact
+    : Math.abs(convert(closest.total, platesUnit, weightUnit) - weight) <=
+      step / 2 + 1e-9;
+  // The paired empty bar (45 lb ↔ 20 kg …) is the bar itself.
+  const pairedBar =
+    !same &&
+    toMilli(weight) ===
+      toMilli(barIn({ value: bar, unit: platesUnit }, weightUnit));
+  const loaded = pairedBar
+    ? { perSide: [], total: bar }
+    : near
+      ? { perSide: closest.perSide, total: closest.total }
+      : null;
+
+  // Step outwards past any neighbour that rounds onto (or across) the weight.
+  const next = (dir: "up" | "down"): number | null => {
+    let from = target;
+    for (;;) {
+      const around = loadableAround({ target: from, bar, plates });
+      const total = dir === "up" ? around.above : around.below;
+      if (total === null) return null;
+      const value = toSet(total);
+      if (dir === "up" ? value > weight : value < weight) return value;
+      from = total;
+    }
+  };
+  return { target, loaded, up: next("up"), down: next("down") };
 }

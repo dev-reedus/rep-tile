@@ -20,6 +20,7 @@ export const SETTING_IDS = {
   last_backup_at: "01a277b5-1293-752f-bd46-63f079959f64",
   rest_vibration: "01a277b5-1293-752f-bd46-63f079959f65",
   rest_sound: "01a277b5-1293-752f-bd46-63f079959f66",
+  plates_unit: "01a277b5-1293-752f-bd46-63f079959f67",
 } as const;
 
 export type SettingKey = keyof typeof SETTING_IDS;

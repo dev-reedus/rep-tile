@@ -75,7 +75,7 @@ export function Popup({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="relative w-full max-w-sm rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
+        className="relative max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
       >
         {children}
       </div>

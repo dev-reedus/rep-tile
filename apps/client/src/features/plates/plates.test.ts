@@ -3,8 +3,11 @@ import { describe, expect, it } from "vitest";
 import { getRow } from "../../db/repository.ts";
 import { seedExercises } from "../../db/seed.ts";
 import { testContext } from "../../db/test/helpers.ts";
+import { setSetting } from "../../db/settings.ts";
 import {
   addPlate,
+  getPlatesUnit,
+  setPlatesUnit,
   exerciseBar,
   getPlateLists,
   removePlate,
@@ -79,5 +82,21 @@ describe("bar per exercise", () => {
     expect(exerciseBar(await bench())).toEqual({ value: 15, unit: "kg" });
     await setExerciseBar(ctx, BENCH, null);
     expect(exerciseBar(await bench())).toBeNull();
+  });
+});
+
+describe("plates unit", () => {
+  it("defaults to the app's unit", async () => {
+    const ctx = await testContext();
+    expect(await getPlatesUnit(ctx)).toBe("kg");
+    await setSetting(ctx, "weight_unit", "lb");
+    expect(await getPlatesUnit(ctx)).toBe("lb");
+  });
+
+  it("a chosen plates unit stays when the app unit changes", async () => {
+    const ctx = await testContext();
+    await setPlatesUnit(ctx, "lb");
+    await setSetting(ctx, "weight_unit", "kg");
+    expect(await getPlatesUnit(ctx)).toBe("lb");
   });
 });

@@ -16,7 +16,7 @@ import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { updateSet } from "../workout/actions.ts";
-import { setPlateOn } from "./plates.ts";
+import { setPlateOn, setPlatesUnit } from "./plates.ts";
 
 beforeAll(async () => {
   await initI18n("en");
@@ -97,7 +97,7 @@ describe("Plates panel", () => {
     ]);
     const panel = await openPlates();
     expect(panel).toHaveTextContent("Set 2 · 80 kg");
-    expect(panel).toHaveTextContent("Per side: 25 · 5");
+    expect(panel).toHaveTextContent("Per side: 25 · 5 kg");
     expect(within(panel).getByRole("radio", { name: "20 kg" })).toBeChecked();
     expect(within(panel).queryByRole("button", { name: /^Up to/ })).toBeNull();
   });
@@ -126,7 +126,7 @@ describe("Plates panel", () => {
       within(panel).getByRole("button", { name: "Up to 82.5 kg" }),
     );
     await waitFor(() => {
-      expect(panel).toHaveTextContent("Per side: 25 · 5 · 1.25");
+      expect(panel).toHaveTextContent("Per side: 25 · 5 · 1.25 kg");
     });
     expect(panel).toHaveTextContent("Set 1 · 82.5 kg");
     expect(within(panel).queryByRole("button", { name: /^Up to/ })).toBeNull();
@@ -142,7 +142,7 @@ describe("Plates panel", () => {
       within(panel).getByRole("button", { name: "Up to 82.5 kg" }),
     );
     await waitFor(() => {
-      expect(panel).toHaveTextContent("Per side: 25 · 5 · 1.25");
+      expect(panel).toHaveTextContent("Per side: 25 · 5 · 1.25 kg");
     });
     expect(panel.contains(document.activeElement)).toBe(true);
     await userEvent.keyboard("{Escape}");
@@ -182,7 +182,7 @@ describe("Plates panel", () => {
     let panel = await openPlates();
     await userEvent.click(within(panel).getByRole("radio", { name: "15 kg" }));
     await waitFor(() => {
-      expect(panel).toHaveTextContent("Per side: 25 · 5 · 2.5");
+      expect(panel).toHaveTextContent("Per side: 25 · 5 · 2.5 kg");
     });
     await userEvent.keyboard("{Escape}");
     panel = await openPlates();
@@ -192,7 +192,7 @@ describe("Plates panel", () => {
     });
     await userEvent.type(other, "12,5{Enter}");
     await waitFor(() => {
-      expect(panel).toHaveTextContent("Per side: 25 · 5 · 2.5 · 1.25");
+      expect(panel).toHaveTextContent("Per side: 25 · 5 · 2.5 · 1.25 kg");
     });
     expect(
       within(panel)
@@ -202,6 +202,28 @@ describe("Plates panel", () => {
     await userEvent.keyboard("{Escape}");
     panel = await openPlates("Barbell back squat");
     expect(within(panel).getByRole("radio", { name: "20 kg" })).toBeChecked();
+  });
+
+  it("a typed bar is kept when the panel closes; a bad one is flagged", async () => {
+    await live([{ slug: "barbell-bench-press", sets: [{ w: 80 }] }]);
+    let panel = await openPlates();
+    let other = within(panel).getByRole("textbox", {
+      name: en.plates.panel.otherBar,
+    });
+    await userEvent.type(other, "abc{Enter}");
+    expect(other).toHaveAttribute("aria-invalid", "true");
+    expect(panel).toHaveTextContent(en.plates.panel.badBar);
+    await userEvent.clear(other);
+    await userEvent.type(other, "12,5");
+    await userEvent.keyboard("{Escape}");
+    panel = await openPlates();
+    await waitFor(() => {
+      expect(panel).toHaveTextContent("Per side: 25 · 5 · 2.5 · 1.25 kg");
+    });
+    other = within(panel).getByRole("textbox", {
+      name: en.plates.panel.otherBar,
+    });
+    expect(other).not.toHaveAttribute("aria-invalid", "true");
   });
 
   it("a weight typed just before tapping Plates is the one shown", async () => {
@@ -214,19 +236,70 @@ describe("Plates panel", () => {
     await userEvent.clear(input);
     await userEvent.type(input, "100");
     const panel = await openPlates();
-    await waitFor(() => {
-      expect(panel).toHaveTextContent("Set 1 · 100 kg");
-    });
-    expect(panel).toHaveTextContent("Per side: 25 · 15");
+    // Opens only once the typed weight is saved: never the old one first.
+    expect(panel).toHaveTextContent("Set 1 · 100 kg");
+    expect(panel).toHaveTextContent("Per side: 25 · 15 kg");
   });
 
-  it("a set in lb uses lb plates and the matching bar", async () => {
+  it("a set in lb with kg plates: converted, and the set stays in lb", async () => {
     await live([
       { slug: "barbell-bench-press", sets: [{ w: 135, unit: "lb" }] },
     ]);
     const panel = await openPlates();
-    expect(panel).toHaveTextContent("Per side: 45");
+    expect(panel).toHaveTextContent("Set 1 · 135 lb (≈ 61.2 kg)");
+    expect(within(panel).getByRole("radio", { name: "20 kg" })).toBeChecked();
+    expect(
+      within(panel).getByRole("button", { name: "Down to 132 lb" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Up to 138 lb" }),
+    );
+    await waitFor(() => {
+      expect(panel).toHaveTextContent("Per side: 20 · 1.25 kg");
+    });
+    expect(panel).toHaveTextContent("62.5 kg on the bar");
+    expect(
+      screen.getByRole("button", { name: /^Weight, 138 lb/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("kg sets with lb plates: up and down in kg, plates in lb", async () => {
+    await live(
+      [{ slug: "barbell-bench-press", sets: [{ w: 101 }] }],
+      async (ctx) => {
+        await setPlatesUnit(ctx, "lb");
+      },
+    );
+    const panel = await openPlates();
+    expect(panel).toHaveTextContent("Set 1 · 101 kg (≈ 222.7 lb)");
     expect(within(panel).getByRole("radio", { name: "45 lb" })).toBeChecked();
+    expect(
+      within(panel).getByRole("button", { name: "Down to 100 kg" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Up to 102 kg" }),
+    );
+    await waitFor(() => {
+      expect(panel).toHaveTextContent("Per side: 45 · 45 lb");
+    });
+    expect(panel).toHaveTextContent("225 lb on the bar");
+    // Loaded: the real weight on the bar is enough, no second "≈" figure.
+    expect(panel).not.toHaveTextContent("≈");
+    expect(
+      screen.getByRole("button", { name: /^Weight, 102 kg/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("no lb plates switched on, with lb plates", async () => {
+    await live(
+      [{ slug: "barbell-bench-press", sets: [{ w: 101 }] }],
+      async (ctx) => {
+        await setPlatesUnit(ctx, "lb");
+        for (const w of [45, 35, 25, 10, 5, 2.5])
+          await setPlateOn(ctx, "lb", w, false);
+      },
+    );
+    expect(await openPlates()).toHaveTextContent(en.plates.panel.noPlates);
   });
 
   it("no plates switched on", async () => {
@@ -250,11 +323,11 @@ describe("Plates panel", () => {
       { slug: "barbell-bench-press", sets: [{ w: 80 }] },
     ]);
     const panel = await openPlates();
-    expect(panel).toHaveTextContent("Per side: 25 · 5");
+    expect(panel).toHaveTextContent("Per side: 25 · 5 kg");
     await updateSet(ctx, setIds[0] ?? "", { weight_value: 100 });
     notifyDbChanged();
     await waitFor(() => {
-      expect(panel).toHaveTextContent("Per side: 25 · 15");
+      expect(panel).toHaveTextContent("Per side: 25 · 15 kg");
     });
   });
 });

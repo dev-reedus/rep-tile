@@ -400,7 +400,8 @@
       "addLabel": "Add a plate ({{unit}})",
       "remove": "Remove {{plate}}",
       "exists": "You already have that plate",
-      "invalid": "Enter a weight between 0 and 100"
+      "invalid": "Enter a weight between 0 and 100, with up to 2 decimals",
+      "unit": "Plates unit"
     },
     "panel": {
       "button": "Plates for {{name}}",
@@ -415,7 +416,10 @@
       "noWeight": "Enter a weight first",
       "noPlates": "No plates set up",
       "bar": "Bar",
-      "otherBar": "Other bar"
+      "otherBar": "Other bar",
+      "badBar": "Enter a bar between 0 and 100",
+      "onBar": "{{weight}} on the bar",
+      "converted": "(≈ {{weight}})"
     }
   }
 }

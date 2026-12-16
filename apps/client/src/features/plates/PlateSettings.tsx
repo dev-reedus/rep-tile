@@ -3,29 +3,31 @@ import { useTranslation } from "react-i18next";
 import { Switch } from "../../components/Switch.tsx";
 import { useDbQuery } from "../../db/react/hooks.ts";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
-import { weightUnit } from "../history/useWorkoutSummary.ts";
 import {
   addPlate,
   getPlateLists,
-  removePlate,
+  getPlatesUnit,
   plateText,
+  removePlate,
+  setPlatesUnit,
   setPlateOn,
   type PlateEntry,
 } from "./plates.ts";
 
 type Message = "exists" | "invalid" | null;
 
-/** The plates of the current weight unit: switch off, add or remove custom ones. */
+/** The gym's plates: their unit, then switch off, add or remove custom ones. */
 export function PlateSettings() {
   const { t, i18n } = useTranslation();
   const queue = useQueuedWrite();
   const fieldId = useId();
   const messageId = useId();
+  const unitLabelId = useId();
   const [text, setText] = useState("");
   const [message, setMessage] = useState<Message>(null);
   const data = useDbQuery(
     async (ctx) => ({
-      unit: await weightUnit(ctx),
+      unit: await getPlatesUnit(ctx),
       lists: await getPlateLists(ctx),
     }),
     [],
@@ -60,6 +62,38 @@ export function PlateSettings() {
       <p className="px-3 pb-1 text-sm text-muted">
         {t("plates.settings.hint")}
       </p>
+      <p id={unitLabelId} className="px-3 pt-1 text-sm font-medium">
+        {t("plates.settings.unit")}
+      </p>
+      <div
+        role="radiogroup"
+        aria-labelledby={unitLabelId}
+        className="mx-1 mb-1 flex gap-1 rounded-xl bg-bg/40 p-1"
+      >
+        {(["kg", "lb"] as const).map((u) => (
+          <label
+            key={u}
+            className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-lg text-sm font-medium has-[:checked]:bg-accent has-[:checked]:text-bg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent"
+          >
+            <input
+              type="radio"
+              name="plates-unit"
+              className="sr-only"
+              checked={unit === u}
+              onChange={() => {
+                setMessage(null);
+                queue((ctx) => setPlatesUnit(ctx, u));
+              }}
+              // Tapping the unit already shown pins it: it then stays when
+              // the app's unit changes.
+              onClick={() => {
+                if (unit === u) queue((ctx) => setPlatesUnit(ctx, u));
+              }}
+            />
+            {u}
+          </label>
+        ))}
+      </div>
       {list.map((p) => (
         <div key={p.weight} className="flex items-center gap-1">
           <div className="min-w-0 flex-1">

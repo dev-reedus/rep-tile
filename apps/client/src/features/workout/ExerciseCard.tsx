@@ -77,7 +77,7 @@ export function ExerciseCard({
       <header className="flex items-start gap-1">
         {handle}
         <div className="min-w-0 flex-1 py-2">
-          <h3 className="font-semibold">{name}</h3>
+          <h3 className="font-semibold break-words hyphens-auto">{name}</h3>
           {item.previous.length > 0 && (
             <p className="text-sm text-muted">
               {t("log.last", {
@@ -96,9 +96,14 @@ export function ExerciseCard({
             type="button"
             aria-label={t("plates.panel.button", { name })}
             onClick={() => {
-              setPlatesOpen(true);
+              // Open once any value typed just before (saved on blur) has
+              // landed, so the panel never shows the old weight first.
+              queue(() => {
+                setPlatesOpen(true);
+                return Promise.resolve();
+              });
             }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
+            className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2.5 text-muted"
           >
             <svg
               aria-hidden="true"
@@ -112,6 +117,9 @@ export function ExerciseCard({
               <rect x="6" y="5" width="3" height="14" rx="1" />
               <rect x="15" y="5" width="3" height="14" rx="1" />
             </svg>
+            <span aria-hidden="true" className="hidden text-sm sm:inline">
+              {t("plates.panel.title")}
+            </span>
           </button>
         )}
         <button
@@ -120,7 +128,7 @@ export function ExerciseCard({
           onClick={() => {
             setMenu(true);
           }}
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-xl text-muted"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted"
         >
           <span aria-hidden="true">⋮</span>
         </button>

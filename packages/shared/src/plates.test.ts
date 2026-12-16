@@ -3,6 +3,7 @@ import {
   barIn,
   calculatePlates,
   loadableAround,
+  plateLoad,
   plateSetIndex,
 } from "./plates.ts";
 
@@ -228,5 +229,138 @@ describe("plateSetIndex", () => {
   });
   test("no sets", () => {
     expect(plateSetIndex([])).toBe(-1);
+  });
+});
+
+describe("tiny plates stay fast", () => {
+  test("a 0.01 plate with a heavy target", () => {
+    const plates = [...KG, { weight: 0.01 }];
+    const start = performance.now();
+    for (const target of [200.005, 300.005]) {
+      loadableAround({ target, bar: 20, plates });
+      calculatePlates({ target, bar: 20, plates });
+    }
+    expect(performance.now() - start).toBeLessThan(60);
+    expect(calculatePlates({ target: 100.02, bar: 20, plates })).toEqual({
+      perSide: [25, 15, 0.01],
+      total: 100.02,
+      exact: true,
+    });
+  });
+});
+
+describe("plateLoad", () => {
+  test("same units, exact", () => {
+    const r = plateLoad({
+      weight: 80,
+      weightUnit: "kg",
+      platesUnit: "kg",
+      bar: 20,
+      plates: KG,
+    });
+    expect(r.loaded).toEqual({ perSide: [25, 5], total: 80 });
+  });
+  test("same units, not exact: as loadableAround, no rounding", () => {
+    const r = plateLoad({
+      weight: 81,
+      weightUnit: "kg",
+      platesUnit: "kg",
+      bar: 20,
+      plates: KG,
+    });
+    expect(r).toMatchObject({ loaded: null, up: 82.5, down: 80 });
+    const tiny = plateLoad({
+      weight: 80.005,
+      weightUnit: "kg",
+      platesUnit: "kg",
+      bar: 20,
+      plates: [...KG, { weight: 0.01 }],
+    });
+    expect(tiny).toMatchObject({ loaded: null, up: 80.02, down: 80 });
+  });
+  test("kg set, lb plates: within the rounding counts as loaded", () => {
+    const r = plateLoad({
+      weight: 100,
+      weightUnit: "kg",
+      platesUnit: "lb",
+      bar: 45,
+      plates: LB,
+    });
+    expect(r.target).toBeCloseTo(220.46, 2);
+    expect(r.loaded).toEqual({ perSide: [45, 35, 5, 2.5], total: 220 });
+  });
+  test("kg set, lb plates: up and down in kg, rounded to 0.5", () => {
+    const r = plateLoad({
+      weight: 101,
+      weightUnit: "kg",
+      platesUnit: "lb",
+      bar: 45,
+      plates: LB,
+    });
+    expect(r).toMatchObject({ loaded: null, up: 102, down: 100 });
+  });
+  test("the rounded weight reads as loaded", () => {
+    const r = plateLoad({
+      weight: 102,
+      weightUnit: "kg",
+      platesUnit: "lb",
+      bar: 45,
+      plates: LB,
+    });
+    expect(r.loaded).toEqual({ perSide: [45, 45], total: 225 });
+  });
+  test("lb set, kg plates: whole pounds", () => {
+    const r = plateLoad({
+      weight: 225,
+      weightUnit: "lb",
+      platesUnit: "kg",
+      bar: 20,
+      plates: KG,
+    });
+    expect(r).toMatchObject({ loaded: null, up: 226, down: 220 });
+    const back = plateLoad({
+      weight: 226,
+      weightUnit: "lb",
+      platesUnit: "kg",
+      bar: 20,
+      plates: KG,
+    });
+    expect(back.loaded?.total).toBe(102.5);
+  });
+  test("below the bar, other units: only up, to a weight that loads", () => {
+    const r = plateLoad({
+      weight: 15,
+      weightUnit: "kg",
+      platesUnit: "lb",
+      bar: 45,
+      plates: LB,
+    });
+    expect(r).toMatchObject({ loaded: null, up: 20.5, down: null });
+    const bar = plateLoad({
+      weight: 20.5,
+      weightUnit: "kg",
+      platesUnit: "lb",
+      bar: 45,
+      plates: LB,
+    });
+    expect(bar.loaded).toEqual({ perSide: [], total: 45 });
+  });
+  test("the paired empty bar is just the bar", () => {
+    const lb = plateLoad({
+      weight: 45,
+      weightUnit: "lb",
+      platesUnit: "kg",
+      bar: 20,
+      plates: KG,
+    });
+    expect(lb.loaded).toEqual({ perSide: [], total: 20 });
+    const kg = plateLoad({
+      weight: 20,
+      weightUnit: "kg",
+      platesUnit: "lb",
+      bar: 45,
+      plates: LB,
+    });
+    expect(kg.loaded).toEqual({ perSide: [], total: 45 });
   });
 });

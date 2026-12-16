@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
+import { getSetting } from "../../db/settings.ts";
 import { getPlateLists } from "./plates.ts";
 
 beforeEach(async () => {
@@ -127,5 +128,42 @@ describe("Plates in Settings", () => {
     expect(
       within(group).queryByRole("button", { name: "Remove 20 kg" }),
     ).toBeNull();
+  });
+
+  it("a plates unit apart from the app unit", async () => {
+    await renderApp("/settings");
+    const group = await plates();
+    await userEvent.click(within(group).getByRole("radio", { name: "lb" }));
+    await waitFor(async () => {
+      expect(names(await plates())).toEqual([
+        "45 lb",
+        "35 lb",
+        "25 lb",
+        "10 lb",
+        "5 lb",
+        "2.5 lb",
+      ]);
+    });
+    expect(
+      screen.getByRole("radio", { name: en.settings.units.kg }),
+    ).toBeChecked();
+    expect(
+      within(await plates()).getByRole("textbox", {
+        name: "Add a plate (lb)",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("the plates unit has a visible label and can be pinned", async () => {
+    const { ctx } = await renderApp("/settings");
+    const group = await plates();
+    const unit = within(group).getByRole("radiogroup", {
+      name: en.plates.settings.unit,
+    });
+    expect(within(group).getByText(en.plates.settings.unit)).toBeVisible();
+    await userEvent.click(within(unit).getByRole("radio", { name: "kg" }));
+    await waitFor(async () => {
+      expect(await getSetting(ctx, "plates_unit")).toBe("kg");
+    });
   });
 });
