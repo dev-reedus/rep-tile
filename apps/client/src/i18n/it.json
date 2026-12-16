@@ -401,6 +401,21 @@
       "remove": "Rimuovi {{plate}}",
       "exists": "Hai già questo disco",
       "invalid": "Inserisci un peso tra 0 e 100"
+    },
+    "panel": {
+      "button": "Dischi per {{name}}",
+      "title": "Dischi",
+      "set": "Serie {{label}} · {{weight}}",
+      "perSide": "Per lato: {{plates}}",
+      "notExact": "{{weight}} non si può caricare esattamente",
+      "up": "Sali a {{weight}}",
+      "down": "Scendi a {{weight}}",
+      "belowBar": "Più leggero del bilanciere",
+      "justBar": "Solo il bilanciere",
+      "noWeight": "Inserisci prima un peso",
+      "noPlates": "Nessun disco impostato",
+      "bar": "Bilanciere",
+      "otherBar": "Altro bilanciere"
     }
   }
 }

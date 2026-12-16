@@ -1,4 +1,3 @@
-import type { WeightUnit } from "@reptile/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Switch } from "../../components/Switch.tsx";
@@ -9,17 +8,12 @@ import {
   addPlate,
   getPlateLists,
   removePlate,
+  plateText,
   setPlateOn,
   type PlateEntry,
 } from "./plates.ts";
 
 type Message = "exists" | "invalid" | null;
-
-/** "2.5 kg", in the locale's number format. */
-export function plateText(weight: number, unit: WeightUnit, locale: string) {
-  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  return `${n.format(weight)} ${unit}`;
-}
 
 /** The plates of the current weight unit: switch off, add or remove custom ones. */
 export function PlateSettings() {

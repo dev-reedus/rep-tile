@@ -14,6 +14,7 @@ import { setExerciseRest } from "../rest/actions.ts";
 import { RestPicker } from "../rest/RestPicker.tsx";
 import { useRest } from "../rest/RestProvider.tsx";
 import { formatRest } from "../rest/restTimer.ts";
+import { PlatesPanel } from "../plates/PlatesPanel.tsx";
 import { NoteField } from "./NoteField.tsx";
 import { updateExerciseNote } from "./notes.ts";
 import { formatLastLine, setLabels } from "./setLabels.ts";
@@ -58,6 +59,7 @@ export function ExerciseCard({
   const labels = setLabels(item.sets);
   const [menu, setMenu] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
+  const [platesOpen, setPlatesOpen] = useState(false);
   const rest = useRest();
   const navigate = useNavigate();
   const restSec = item.exercise.default_rest_sec;
@@ -89,6 +91,29 @@ export function ExerciseCard({
             </p>
           )}
         </div>
+        {item.exercise.equipment === "barbell" && (
+          <button
+            type="button"
+            aria-label={t("plates.panel.button", { name })}
+            onClick={() => {
+              setPlatesOpen(true);
+            }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <rect x="6" y="5" width="3" height="14" rx="1" />
+              <rect x="15" y="5" width="3" height="14" rx="1" />
+            </svg>
+          </button>
+        )}
         <button
           type="button"
           aria-label={t("log.options", { name })}
@@ -207,6 +232,15 @@ export function ExerciseCard({
               onSelect: onRemove,
             },
           ]}
+        />
+      )}
+      {platesOpen && (
+        <PlatesPanel
+          item={item}
+          queue={queue}
+          onClose={() => {
+            setPlatesOpen(false);
+          }}
         />
       )}
       {restOpen && (

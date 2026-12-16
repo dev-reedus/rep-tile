@@ -119,3 +119,13 @@ export function setExerciseBar(
     });
   });
 }
+
+/** "2.5 kg", in the locale's number format. */
+export function plateText(
+  weight: number,
+  unit: WeightUnit,
+  locale: string,
+): string {
+  const n = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  return `${n.format(weight)} ${unit}`;
+}

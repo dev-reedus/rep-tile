@@ -401,6 +401,21 @@
       "remove": "Remove {{plate}}",
       "exists": "You already have that plate",
       "invalid": "Enter a weight between 0 and 100"
+    },
+    "panel": {
+      "button": "Plates for {{name}}",
+      "title": "Plates",
+      "set": "Set {{label}} · {{weight}}",
+      "perSide": "Per side: {{plates}}",
+      "notExact": "{{weight}} can't be loaded exactly",
+      "up": "Up to {{weight}}",
+      "down": "Down to {{weight}}",
+      "belowBar": "Lighter than the bar",
+      "justBar": "Just the bar",
+      "noWeight": "Enter a weight first",
+      "noPlates": "No plates set up",
+      "bar": "Bar",
+      "otherBar": "Other bar"
     }
   }
 }
