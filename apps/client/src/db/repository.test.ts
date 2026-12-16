@@ -6,6 +6,7 @@ import {
   getRow,
   insertRow,
   listRows,
+  putRows,
   softDeleteRow,
   updateRow,
 } from "./repository.ts";
@@ -325,5 +326,49 @@ describe("atomicity at commit", () => {
     await expect(addExercise(ctx)).rejects.toThrow(/commit/i);
     expect(await ctx.db.all("SELECT id FROM exercises")).toEqual([]);
     expect(await listOutbox(ctx.db)).toEqual([]);
+  });
+});
+
+describe("putRows", () => {
+  test("keeps each row's own sync columns and records the changes", async () => {
+    const ctx = await testContext();
+    const kept = await addExercise(ctx);
+    const row = {
+      ...kept,
+      id: "01a277b5-0000-7000-8000-0000000000aa",
+      created_at: "2020-01-01T00:00:00.000Z",
+      updated_at: "2020-02-01T00:00:00.000Z",
+      deleted_at: "2020-02-01T00:00:00.000Z",
+      name: "Old",
+    };
+    const changed = {
+      ...kept,
+      name: "Renamed",
+      updated_at: "2030-01-01T00:00:00.000Z",
+    };
+    await ctx.db.transaction((tx) =>
+      putRows(tx, "exercises", [row, changed], "2026-05-05T00:00:00.000Z"),
+    );
+    expect(
+      await getRow(ctx, "exercises", row.id, { includeDeleted: true }),
+    ).toEqual(row);
+    expect(await getRow(ctx, "exercises", kept.id)).toEqual(changed);
+    const outbox = await listOutbox(ctx.db);
+    expect(outbox.find((e) => e.row_id === row.id)).toMatchObject({
+      op: "delete",
+      created_at: "2026-05-05T00:00:00.000Z",
+    });
+    expect(outbox.find((e) => e.row_id === kept.id)?.op).toBe("upsert");
+  });
+
+  test("an invalid row throws and writes nothing", async () => {
+    const ctx = await testContext();
+    const kept = await addExercise(ctx);
+    await expect(
+      ctx.db.transaction((tx) =>
+        putRows(tx, "exercises", [{ ...kept, name: "" }], kept.updated_at),
+      ),
+    ).rejects.toThrow(ZodError);
+    expect((await getRow(ctx, "exercises", kept.id))?.name).toBe(kept.name);
   });
 });

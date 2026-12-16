@@ -1,6 +1,7 @@
 import { SettingSchema, type Setting } from "@reptile/shared";
 import type { DbContext } from "./context.ts";
-import { recordChange } from "./outbox.ts";
+import type { SqlDriver } from "./driver.ts";
+import { recordChange, recordChanges } from "./outbox.ts";
 
 /**
  * Fixed id per setting key (like seed exercises), so every device writes the
@@ -71,4 +72,40 @@ export async function setSetting(
     );
     await recordChange(tx, "settings", id, "upsert", now);
   });
+}
+
+/** Import only: writes whole setting rows as they are (sync columns included). */
+export async function putSettings(
+  tx: SqlDriver,
+  rows: readonly Setting[],
+  now: string,
+): Promise<void> {
+  for (const r of rows) {
+    const row = SettingSchema.parse(r);
+    await tx.run(
+      `INSERT INTO settings (id, created_at, updated_at, deleted_at, user_id, key, value)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET created_at = excluded.created_at,
+         updated_at = excluded.updated_at, deleted_at = excluded.deleted_at,
+         user_id = excluded.user_id, value = excluded.value`,
+      [
+        row.id,
+        row.created_at,
+        row.updated_at,
+        row.deleted_at,
+        row.user_id,
+        row.key,
+        JSON.stringify(row.value),
+      ],
+    );
+  }
+  await recordChanges(
+    tx,
+    "settings",
+    rows.map((r) => ({
+      id: r.id,
+      op: r.deleted_at === null ? "upsert" : "delete",
+    })),
+    now,
+  );
 }

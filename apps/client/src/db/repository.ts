@@ -8,7 +8,7 @@ import {
 import type { DbContext } from "./context.ts";
 import type { SqlDriver, SqlValue } from "./driver.ts";
 import { IntegrityError, NotFoundError } from "./errors.ts";
-import { recordChange } from "./outbox.ts";
+import { recordChange, recordChanges } from "./outbox.ts";
 import {
   TABLES,
   type RowTypes,
@@ -137,7 +137,8 @@ export async function updateRow<N extends TableName>(
   });
 }
 
-async function softDeleteCascade(
+/** Soft-deletes a row and its live children, inside an open transaction. */
+export async function softDeleteCascade(
   tx: SqlDriver,
   spec: TableSpec,
   id: string,
@@ -156,6 +157,52 @@ async function softDeleteCascade(
     );
     for (const r of rows) await softDeleteCascade(tx, childSpec, r.id, now);
   }
+}
+
+/**
+ * Import only: writes whole rows as they are, sync columns included (no new
+ * id or timestamps), inserting or overwriting by id. Validates every row
+ * before writing any; parents are not checked (the importer checks them
+ * once everything is in). Batched: a phone's SQLite bridge pays per call.
+ */
+export async function putRows(
+  tx: SqlDriver,
+  table: TableName,
+  rows: readonly Record<string, unknown>[],
+  now: string,
+): Promise<void> {
+  if (rows.length === 0) return;
+  const spec = TABLES[table];
+  const valid = rows.map(
+    (r) =>
+      spec.schema.parse(normalizeTimestamps(spec, r)) as Record<
+        string,
+        unknown
+      >,
+  );
+  const cols = spec.columns;
+  const size = Math.max(1, Math.floor(900 / cols.length));
+  const updates = cols
+    .filter((c) => c !== "id")
+    .map((c) => `${c} = excluded.${c}`)
+    .join(", ");
+  for (let i = 0; i < valid.length; i += size) {
+    const chunk = valid.slice(i, i + size);
+    await tx.run(
+      `INSERT INTO ${spec.name} (${cols.join(", ")}) VALUES ${chunk.map(() => `(${placeholders(cols.length)})`).join(", ")}
+       ON CONFLICT (id) DO UPDATE SET ${updates}`,
+      chunk.flatMap((r) => encodeRow(spec, r)),
+    );
+  }
+  await recordChanges(
+    tx,
+    spec.name,
+    valid.map((r) => ({
+      id: r.id as string,
+      op: r.deleted_at === null ? "upsert" : "delete",
+    })),
+    now,
+  );
 }
 
 /** Soft-deletes a row and its children. Already deleted: no-op. */
