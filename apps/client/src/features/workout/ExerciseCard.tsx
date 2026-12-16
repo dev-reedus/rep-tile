@@ -4,6 +4,7 @@ import {
   type SetType,
   type WorkoutSet,
 } from "@reptile/shared";
+import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, type MenuEntry } from "../../components/Popup.tsx";
@@ -58,6 +59,7 @@ export function ExerciseCard({
   const [menu, setMenu] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
   const rest = useRest();
+  const navigate = useNavigate();
   const restSec = item.exercise.default_rest_sec;
   const addSetRef = useRef<HTMLButtonElement>(null);
   // "Add note" shows the field before anything is saved.
@@ -182,6 +184,19 @@ export function ExerciseCard({
               }),
               onSelect: () => {
                 setRestOpen(true);
+              },
+            },
+            {
+              kind: "item" as const,
+              label: t("progress.progress"),
+              onSelect: () => {
+                // Leaving the workout's URL state closes the surface, like
+                // minimizing; Back restores it.
+                void navigate({
+                  to: "/exercises/$exerciseId",
+                  params: { exerciseId: item.exercise.id },
+                  search: { workout: undefined },
+                });
               },
             },
             ...extraMenu,

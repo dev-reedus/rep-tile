@@ -269,3 +269,29 @@ describe("notes on the summary", () => {
     ).toHaveTextContent("skipped, back tight");
   });
 });
+
+describe("from the summary to progress", () => {
+  it("an exercise name opens its progress; Back returns", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, ["barbell-bench-press"]);
+    const { router } = await renderApp(`/history/${w.id}`, { ctx });
+    const page = await screen.findByRole("region", {
+      name: en.history.summary.title,
+    });
+    await userEvent.click(
+      within(page).getByRole("link", { name: "Barbell bench press" }),
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(
+        `/exercises/${id("barbell-bench-press")}`,
+      );
+    });
+    const back = await screen.findAllByRole("link", { name: /Exercises/ });
+    await userEvent.click(
+      back.find((l) => l.closest("nav") === null) as HTMLElement,
+    );
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/history/${w.id}`);
+    });
+  });
+});

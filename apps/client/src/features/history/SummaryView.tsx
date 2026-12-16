@@ -1,4 +1,5 @@
 import { exerciseKindOf, type Exercise, type PrRecord } from "@reptile/shared";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
@@ -130,7 +131,15 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                 aria-label={name}
                 className="rounded-2xl bg-surface p-3"
               >
-                <h3 className="font-semibold">{name}</h3>
+                <h3 className="font-semibold">
+                  <Link
+                    to="/exercises/$exerciseId"
+                    params={{ exerciseId: exercise.id }}
+                    className="inline-flex min-h-11 items-center text-accent underline-offset-2 hover:underline"
+                  >
+                    {name}
+                  </Link>
+                </h3>
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   {done.map((s, j) => {
                     const weight = setWeightText(s, unit, kind, locale);

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { seedExercises } from "../../db/seed.ts";
 import { testContext } from "../../db/test/helpers.ts";
+import { waitFor } from "@testing-library/react";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -28,7 +29,7 @@ async function open() {
 const names = (list: HTMLElement) =>
   within(list)
     .getAllByRole("listitem")
-    .map((li) => li.firstElementChild?.textContent);
+    .map((li) => li.querySelector(".font-medium")?.textContent);
 
 describe("Exercises tab", () => {
   it("lists the whole library sorted by display name", async () => {
@@ -80,5 +81,19 @@ describe("Exercises tab", () => {
       "Seated calf raise",
       "Standing calf raise",
     ]);
+  });
+
+  it("a row opens the exercise's progress", async () => {
+    const ctx = await testContext();
+    await seedExercises(ctx, SEED_EXERCISES);
+    const { router } = await renderApp("/exercises", { ctx });
+    const list = await screen.findByRole("list", { name: en.exercises.title });
+    await userEvent.click(
+      await within(list).findByRole("link", { name: /^Deadlift/ }),
+    );
+    const id = SEED_EXERCISES.find((e) => e.slug === "barbell-deadlift")?.id;
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/exercises/${id ?? ""}`);
+    });
   });
 });

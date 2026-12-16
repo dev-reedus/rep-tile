@@ -1,4 +1,5 @@
 import type { Exercise } from "@reptile/shared";
+import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { Language } from "../../i18n/language.ts";
@@ -14,7 +15,7 @@ type Props = {
   label?: string;
 };
 
-/** Exercise rows: display name and muscles. Selectable in the picker, read-only in the tab. */
+/** Exercise rows: display name and muscles. Selectable in the picker; in the tab each opens its progress. */
 export function ExerciseList({
   exercises,
   lang,
@@ -44,8 +45,14 @@ export function ExerciseList({
         );
         if (onSelect === undefined) {
           return (
-            <li key={e.id} className="min-h-11 px-4 py-2">
-              {body}
+            <li key={e.id}>
+              <Link
+                to="/exercises/$exerciseId"
+                params={{ exerciseId: e.id }}
+                className="flex min-h-11 items-center gap-3 px-4 py-2"
+              >
+                <span className="min-w-0 flex-1">{body}</span>
+              </Link>
             </li>
           );
         }
