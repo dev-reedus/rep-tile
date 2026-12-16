@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { howToFor, SEED_EXERCISES } from "@reptile/exercise-data";
 import {
   act,
   fireEvent,
@@ -361,6 +361,25 @@ describe("logging sets", () => {
     expect(
       within(card as HTMLElement).getByRole("button", { name: en.log.addSet }),
     ).toHaveFocus();
+  });
+
+  it("the card menu opens How to", async () => {
+    const ctx = await seeded();
+    await startAndAdd(ctx, [BENCH]);
+    await userEvent.click(
+      within(surface()).getByRole("button", { name: `Options for ${BENCH}` }),
+    );
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: en.howTo.menu }),
+    );
+    const sheet = screen.getByRole("dialog", { name: BENCH });
+    const cue = howToFor(seedId("barbell-bench-press"))?.cues.en[0] ?? "";
+    expect(within(sheet).getByText(cue)).toBeInTheDocument();
+    await userEvent.click(
+      within(sheet).getByRole("button", { name: en.howTo.close }),
+    );
+    expect(screen.queryByRole("dialog", { name: BENCH })).toBeNull();
+    expect(within(surface()).getByRole("article")).toBeInTheDocument();
   });
 
   it("after removing an exercise, focus goes to Add exercise", async () => {

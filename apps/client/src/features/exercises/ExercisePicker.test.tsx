@@ -98,6 +98,35 @@ describe("ExercisePicker", () => {
     ]);
   });
 
+  it("the info button opens the how-to without selecting the row", async () => {
+    await open();
+    await userEvent.click(
+      screen.getByRole("button", { name: "How to do Barbell bench press" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Barbell bench press" }),
+    ).toBeInTheDocument();
+    expect(row("Barbell bench press")).toHaveAttribute("aria-pressed", "false");
+    expect(addButton()).toBeDisabled();
+  });
+
+  it("Escape closes only the how-to and keeps the selection", async () => {
+    const { onClose } = await open();
+    await userEvent.click(row("Barbell bench press") as HTMLElement);
+    const info = screen.getByRole("button", {
+      name: "How to do Barbell bench press",
+    });
+    await userEvent.click(info);
+    await userEvent.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("dialog", { name: "Barbell bench press" }),
+    ).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(search()).toBeInTheDocument();
+    expect(row("Barbell bench press")).toHaveAttribute("aria-pressed", "true");
+    expect(info).toHaveFocus();
+  });
+
   it("Close calls onClose", async () => {
     const { onClose } = await open();
     await userEvent.click(

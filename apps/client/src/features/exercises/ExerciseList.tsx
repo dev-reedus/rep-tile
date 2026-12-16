@@ -2,6 +2,7 @@ import type { Exercise } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { InfoIcon } from "../../components/icons.tsx";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
 
@@ -10,6 +11,8 @@ type Props = {
   lang: Language;
   /** Rows become toggle buttons when given. */
   onSelect?: (exercise: Exercise) => void;
+  /** With onSelect: an info button beside each row (the how-to). */
+  onInfo?: (exercise: Exercise) => void;
   selectedIds?: readonly string[];
   /** Accessible name of the list. */
   label?: string;
@@ -20,6 +23,7 @@ export function ExerciseList({
   exercises,
   lang,
   onSelect,
+  onInfo,
   selectedIds = [],
   label,
 }: Props) {
@@ -58,7 +62,7 @@ export function ExerciseList({
         }
         const on = selectedIds.includes(e.id);
         return (
-          <li key={e.id}>
+          <li key={e.id} className={`flex ${on ? "bg-accent/15" : ""}`}>
             <button
               type="button"
               aria-pressed={on}
@@ -67,7 +71,7 @@ export function ExerciseList({
               onClick={() => {
                 onSelect(e);
               }}
-              className={`flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left ${on ? "bg-accent/15" : ""}`}
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left"
             >
               <span className="flex-1">{body}</span>
               {on && (
@@ -76,6 +80,18 @@ export function ExerciseList({
                 </span>
               )}
             </button>
+            {onInfo !== undefined && (
+              <button
+                type="button"
+                aria-label={t("howTo.open", { name })}
+                onClick={() => {
+                  onInfo(e);
+                }}
+                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center text-muted"
+              >
+                <InfoIcon className="h-5 w-5" />
+              </button>
+            )}
           </li>
         );
       })}

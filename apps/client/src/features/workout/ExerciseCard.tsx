@@ -10,6 +10,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu, type MenuEntry } from "../../components/Popup.tsx";
 import { isLanguage } from "../../i18n/language.ts";
+import { HowToSheet } from "../exercises/HowToSheet.tsx";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { setExerciseRest } from "../rest/actions.ts";
 import { RestPicker } from "../rest/RestPicker.tsx";
@@ -63,6 +64,7 @@ export function ExerciseCard({
   const labels = setLabels(item.sets);
   const [menu, setMenu] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
+  const [howTo, setHowTo] = useState(false);
   const [platesOpen, setPlatesOpen] = useState(false);
   const rest = useRest();
   const navigate = useNavigate();
@@ -236,6 +238,13 @@ export function ExerciseCard({
               : []),
             {
               kind: "item" as const,
+              label: t("howTo.menu"),
+              onSelect: () => {
+                setHowTo(true);
+              },
+            },
+            {
+              kind: "item" as const,
               label: t("progress.progress"),
               onSelect: () => {
                 // Leaving the workout's URL state closes the surface, like
@@ -263,6 +272,15 @@ export function ExerciseCard({
           queue={queue}
           onClose={() => {
             setPlatesOpen(false);
+          }}
+        />
+      )}
+      {howTo && (
+        <HowToSheet
+          exercise={item.exercise}
+          lang={lang}
+          onClose={() => {
+            setHowTo(false);
           }}
         />
       )}

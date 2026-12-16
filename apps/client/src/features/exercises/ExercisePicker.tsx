@@ -11,6 +11,7 @@ import { CustomExerciseForm } from "./CustomExerciseForm.tsx";
 import { ExerciseList } from "./ExerciseList.tsx";
 import { MuscleFilter } from "./BodyPicker.tsx";
 import { FilterChips } from "./FilterChips.tsx";
+import { HowToSheet } from "./HowToSheet.tsx";
 import { filterExercises } from "./search.ts";
 import { useExercises } from "./useExercises.ts";
 
@@ -30,6 +31,7 @@ export function ExercisePicker({
   const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
+  const [howTo, setHowTo] = useState<Exercise | null>(null);
 
   const results = useMemo(
     () => filterExercises(data ?? [], { query, muscle, equipment }, lang),
@@ -139,8 +141,18 @@ export function ExercisePicker({
               exercises={results}
               lang={lang}
               onSelect={toggle}
+              onInfo={setHowTo}
               selectedIds={selected}
             />
+            {howTo !== null && (
+              <HowToSheet
+                exercise={howTo}
+                lang={lang}
+                onClose={() => {
+                  setHowTo(null);
+                }}
+              />
+            )}
             {query.trim() !== "" && nameMatches === 0 && (
               <button
                 type="button"
