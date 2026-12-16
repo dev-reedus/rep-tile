@@ -503,11 +503,19 @@
     "close": "Close"
   },
   "credits": {
-    "about": "About",
     "open": "Image credits",
     "mapWork": "Muscle map shapes",
     "license": "License: {{license}}",
     "close": "Close",
     "external": "(opens in browser)"
+  },
+  "about": {
+    "title": "About",
+    "licenses": "Open-source licenses",
+    "licenseOf": "{{name}} {{version}} · {{license}}",
+    "noText": "License text not included in the package.",
+    "homepage": "Homepage",
+    "back": "Back to the list",
+    "imagesPending": "Exercise illustrations: coming soon. Their credits will appear here."
   }
 }

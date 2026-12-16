@@ -48,6 +48,26 @@ describe("SettingsPage", () => {
     ).toHaveAttribute("href", "https://github.com/GV79/react-body-highlighter");
   });
 
+  it("Image credits says exercise illustrations are coming", async () => {
+    await renderApp("/settings");
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.credits.open }),
+    );
+    const sheet = screen.getByRole("dialog", { name: en.credits.open });
+    expect(within(sheet).getByText(en.about.imagesPending)).toBeInTheDocument();
+  });
+
+  it("About opens the open-source licenses", async () => {
+    await renderApp("/settings");
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.about.licenses }),
+    );
+    const sheet = screen.getByRole("dialog", { name: en.about.licenses });
+    expect(
+      await within(sheet).findByRole("button", { name: /^RepTile / }),
+    ).toBeInTheDocument();
+  });
+
   it("choosing Light saves the theme and applies it", async () => {
     const { ctx } = await renderApp("/settings");
     await userEvent.click(

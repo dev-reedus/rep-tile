@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Switch } from "../../components/Switch.tsx";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { DataSettings } from "../data/DataSettings.tsx";
-import { CreditsSheet } from "./CreditsSheet.tsx";
+import { AboutSettings } from "../about/AboutSettings.tsx";
 import { PlateSettings } from "../plates/PlateSettings.tsx";
 import { getSetting, setSetting } from "../../db/settings.ts";
 import { usePlatform } from "../../platform/PlatformContext.tsx";
@@ -197,33 +197,5 @@ export function SettingsPage() {
       <DataSettings />
       <AboutSettings />
     </div>
-  );
-}
-
-function AboutSettings() {
-  const { t } = useTranslation();
-  const [credits, setCredits] = useState(false);
-  return (
-    <fieldset className="rounded-2xl bg-surface p-2">
-      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
-        {t("credits.about")}
-      </legend>
-      <button
-        type="button"
-        onClick={() => {
-          setCredits(true);
-        }}
-        className="min-h-11 w-full rounded-xl px-3 text-left font-medium"
-      >
-        {t("credits.open")}
-      </button>
-      {credits && (
-        <CreditsSheet
-          onClose={() => {
-            setCredits(false);
-          }}
-        />
-      )}
-    </fieldset>
   );
 }

@@ -503,11 +503,19 @@
     "close": "Chiudi"
   },
   "credits": {
-    "about": "Informazioni",
     "open": "Crediti immagini",
     "mapWork": "Forme della mappa muscolare",
     "license": "Licenza: {{license}}",
     "close": "Chiudi",
     "external": "(si apre nel browser)"
+  },
+  "about": {
+    "title": "Informazioni",
+    "licenses": "Licenze open source",
+    "licenseOf": "{{name}} {{version}} · {{license}}",
+    "noText": "Testo della licenza non incluso nel pacchetto.",
+    "homepage": "Sito",
+    "back": "Torna all'elenco",
+    "imagesPending": "Illustrazioni degli esercizi: in arrivo. I loro crediti appariranno qui."
   }
 }

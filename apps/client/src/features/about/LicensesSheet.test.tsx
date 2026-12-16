@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import en from "../../i18n/en.json";
+import { initI18n } from "../../i18n/i18n.ts";
+import type { LicenseEntry } from "./licenses.ts";
+import { LicensesSheet } from "./LicensesSheet.tsx";
+
+const ENTRIES: LicenseEntry[] = [
+  {
+    name: "a",
+    version: "1.0.0",
+    license: "MIT",
+    author: "Ann",
+    homepage: "https://a.example",
+    text: "A license text",
+    notice: "A notice text",
+  },
+  {
+    name: "b",
+    version: "2.0.0",
+    license: "ISC",
+    author: null,
+    homepage: "https://b.example",
+    text: null,
+    notice: null,
+  },
+];
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+afterEach(cleanup);
+
+async function setup() {
+  const onClose = vi.fn<() => void>();
+  render(
+    <LicensesSheet onClose={onClose} load={() => Promise.resolve(ENTRIES)} />,
+  );
+  const sheet = screen.getByRole("dialog", { name: en.about.licenses });
+  await within(sheet).findByRole("button", { name: "a 1.0.0 · MIT" });
+  return { sheet, onClose };
+}
+
+describe("LicensesSheet", () => {
+  it("lists each library with version and license", async () => {
+    const { sheet } = await setup();
+    expect(
+      within(sheet).getByRole("button", { name: "b 2.0.0 · ISC" }),
+    ).toBeInTheDocument();
+  });
+
+  it("tapping one shows its full text and Back returns to the list", async () => {
+    const user = userEvent.setup();
+    const { sheet } = await setup();
+    await user.click(
+      within(sheet).getByRole("button", { name: "a 1.0.0 · MIT" }),
+    );
+    expect(within(sheet).getByText("A license text")).toBeInTheDocument();
+    await user.click(
+      within(sheet).getByRole("button", { name: en.about.back }),
+    );
+    const entry = within(sheet).getByRole("button", { name: "a 1.0.0 · MIT" });
+    expect(entry).toHaveFocus();
+  });
+
+  it("an entry without text says so and links to its homepage", async () => {
+    const user = userEvent.setup();
+    const { sheet } = await setup();
+    await user.click(
+      within(sheet).getByRole("button", { name: "b 2.0.0 · ISC" }),
+    );
+    expect(within(sheet).getByText(en.about.noText)).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("link", { name: new RegExp(en.about.homepage) }),
+    ).toHaveAttribute("href", "https://b.example");
+  });
+
+  it("shows its notice after the text when present", async () => {
+    const user = userEvent.setup();
+    const { sheet } = await setup();
+    await user.click(
+      within(sheet).getByRole("button", { name: "a 1.0.0 · MIT" }),
+    );
+    const text = within(sheet).getByText("A license text");
+    const notice = within(sheet).getByText("A notice text");
+    expect(
+      text.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("Close calls onClose", async () => {
+    const user = userEvent.setup();
+    const { sheet, onClose } = await setup();
+    await user.click(
+      within(sheet).getByRole("button", { name: en.credits.close }),
+    );
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

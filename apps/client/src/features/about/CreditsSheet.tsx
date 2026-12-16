@@ -33,6 +33,8 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
+        {/* Placeholder until the exercise images' license is settled. */}
+        <p className="text-sm text-muted">{t("about.imagesPending")}</p>
         <button
           type="button"
           onClick={onClose}

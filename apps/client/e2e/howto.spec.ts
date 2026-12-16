@@ -69,11 +69,3 @@ test("How to from the card menu", async ({ page }) => {
   await expect(sheet).toBeHidden();
   await expect(card(page, BENCH)).toBeVisible();
 });
-
-test("Image credits in Settings", async ({ page }) => {
-  await page.goto("/settings");
-  await page.getByRole("button", { name: en.credits.open }).click();
-  await expect(
-    page.getByRole("dialog", { name: en.credits.open }).getByText(/^GV79/),
-  ).toBeVisible();
-});
