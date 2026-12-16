@@ -9,9 +9,11 @@ import { Link, useParams, useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { InfoIcon } from "../../components/icons.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { isLanguage } from "../../i18n/language.ts";
+import { HowToSheet } from "../exercises/HowToSheet.tsx";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { formatRecordValue } from "../history/format.ts";
 import { setLabels, setWeightText } from "../workout/setLabels.ts";
@@ -365,6 +367,7 @@ export function ExerciseProgressPage() {
   // Back returns to wherever the person came from; opened directly, it goes
   // to the Exercises tab and says so.
   const [canGoBack] = useState(() => router.history.canGoBack());
+  const [howTo, setHowTo] = useState(false);
   const { data } = useExerciseProgress(exerciseId);
 
   if (data === undefined) return null;
@@ -404,7 +407,30 @@ export function ExerciseProgressPage() {
           {canGoBack ? t("common.back") : t("nav.exercises")}
         </Link>
       </header>
-      <h1 className="text-2xl font-bold break-words">{name}</h1>
+      <div className="flex items-start gap-2">
+        <h1 className="min-w-0 flex-1 text-2xl font-bold break-words">
+          {name}
+        </h1>
+        <button
+          type="button"
+          aria-label={t("howTo.open", { name })}
+          onClick={() => {
+            setHowTo(true);
+          }}
+          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-accent"
+        >
+          <InfoIcon />
+        </button>
+      </div>
+      {howTo && (
+        <HowToSheet
+          exercise={data.exercise}
+          lang={lang}
+          onClose={() => {
+            setHowTo(false);
+          }}
+        />
+      )}
       <MuscleMap
         primary={data.exercise.primary_muscles}
         secondary={data.exercise.secondary_muscles}

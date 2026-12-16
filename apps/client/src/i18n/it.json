@@ -495,5 +495,11 @@
     "count_other": "{{muscle}} · {{count}} esercizi",
     "show": "Mostra esercizi",
     "showAll": "Mostra tutti gli esercizi"
+  },
+  "howTo": {
+    "open": "Come si esegue: {{name}}",
+    "menu": "Come si esegue",
+    "cues": "Indicazioni",
+    "close": "Chiudi"
   }
 }

@@ -120,6 +120,22 @@ describe("exercise progress page", () => {
     ).toBeTruthy();
   });
 
+  it("the info button opens the How to sheet", async () => {
+    const ctx = await seeded();
+    const user = userEvent.setup();
+    await renderApp(`/exercises/${BENCH}`, { ctx });
+    const open = await screen.findByRole("button", {
+      name: "How to do Barbell bench press",
+    });
+    await user.click(open);
+    expect(
+      screen.getByRole("dialog", { name: "Barbell bench press" }),
+    ).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(open).toHaveFocus();
+  });
+
   it("opens on a metric with data; one without says so", async () => {
     const ctx = await seeded();
     await session(ctx, BENCH, "2026-12-01", [{ w: 40, reps: 15 }]);

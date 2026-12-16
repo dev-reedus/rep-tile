@@ -495,5 +495,11 @@
     "count_other": "{{muscle}} · {{count}} exercises",
     "show": "Show exercises",
     "showAll": "Show all exercises"
+  },
+  "howTo": {
+    "open": "How to do {{name}}",
+    "menu": "How to",
+    "cues": "Cues",
+    "close": "Close"
   }
 }
