@@ -46,6 +46,8 @@ export function CustomExerciseForm({
           unit_override: null,
           image_key: null,
           source: "user",
+          bar_weight_value: null,
+          bar_weight_unit: null,
         }),
       onSaved,
     );

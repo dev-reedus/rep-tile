@@ -22,7 +22,7 @@ const V1 = MIGRATIONS[0] as Migration;
 describe("migrate", () => {
   test("a fresh database reaches the latest version with all tables", async () => {
     const db = fresh();
-    expect(await migrate(db)).toBe(2);
+    expect(await migrate(db)).toBe(3);
     expect(await tables(db)).toEqual([
       "device",
       "exercises",
@@ -40,8 +40,8 @@ describe("migrate", () => {
   test("running again is a no-op", async () => {
     const db = fresh();
     await migrate(db);
-    expect(await migrate(db)).toBe(2);
-    expect(await version(db)).toBe(2);
+    expect(await migrate(db)).toBe(3);
+    expect(await version(db)).toBe(3);
   });
 
   test("v2 adds an empty workout title to existing workouts", async () => {
@@ -52,7 +52,7 @@ describe("migrate", () => {
          ended_at, local_date, timezone, routine_id, notes)
        VALUES ('w1', 't', 't', NULL, NULL, 't', 't', '2026-12-15', 'Europe/Rome', NULL, NULL)`,
     );
-    expect(await migrate(db)).toBe(2);
+    expect(await migrate(db)).toBe(3);
     expect(await db.all("SELECT id, title FROM workouts")).toEqual([
       { id: "w1", title: null },
     ]);
@@ -60,6 +60,22 @@ describe("migrate", () => {
     expect(await db.all("SELECT title FROM workouts")).toEqual([
       { title: "Push" },
     ]);
+  });
+
+  test("v3 adds an empty bar to existing exercises", async () => {
+    const db = fresh();
+    await migrate(db, [V1, MIGRATIONS[1] as Migration]);
+    await db.run(
+      `INSERT INTO exercises (id, created_at, updated_at, deleted_at, user_id, name, aliases,
+         equipment, primary_muscles, secondary_muscles, is_custom, default_rest_sec,
+         unit_override, image_key, source)
+       VALUES ('e1', 't', 't', NULL, NULL, 'Bench', '[]', 'barbell', '[]', '[]', 0, 120,
+         NULL, NULL, 'seed')`,
+    );
+    expect(await migrate(db)).toBe(3);
+    expect(
+      await db.all("SELECT bar_weight_value, bar_weight_unit FROM exercises"),
+    ).toEqual([{ bar_weight_value: null, bar_weight_unit: null }]);
   });
 
   test("upgrading keeps existing data", async () => {
@@ -103,8 +119,8 @@ describe("migrate", () => {
 
   test("concurrent migrate calls on one connection both succeed", async () => {
     const db = fresh();
-    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([2, 2]);
-    expect(await version(db)).toBe(2);
+    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([3, 3]);
+    expect(await version(db)).toBe(3);
   });
 
   test("a database newer than the known migrations is refused", async () => {

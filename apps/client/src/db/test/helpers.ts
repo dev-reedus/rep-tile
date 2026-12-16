@@ -45,6 +45,8 @@ export function addExercise(
     unit_override: null,
     image_key: null,
     source: "seed",
+    bar_weight_value: null,
+    bar_weight_unit: null,
     ...patch,
   });
 }

@@ -2,6 +2,7 @@ import { NewerSchemaError } from "./errors.ts";
 import type { SqlDriver } from "./driver.ts";
 import { SCHEMA_V1 } from "./schema-v1.ts";
 import { SCHEMA_V2 } from "./schema-v2.ts";
+import { SCHEMA_V3 } from "./schema-v3.ts";
 
 export type Migration = { version: number; statements: readonly string[] };
 
@@ -9,6 +10,7 @@ export type Migration = { version: number; statements: readonly string[] };
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, statements: SCHEMA_V1 },
   { version: 2, statements: SCHEMA_V2 },
+  { version: 3, statements: SCHEMA_V3 },
 ];
 
 async function currentVersion(db: SqlDriver): Promise<number> {

@@ -25,6 +25,8 @@ const rows: Exercise[] = SEED_EXERCISES.map((e) => ({
   unit_override: null,
   image_key: null,
   source: "seed",
+  bar_weight_value: null,
+  bar_weight_unit: null,
 }));
 const custom: Exercise = {
   ...(rows[0] as Exercise),
@@ -36,6 +38,8 @@ const custom: Exercise = {
   secondary_muscles: [],
   is_custom: true,
   source: "user",
+  bar_weight_value: null,
+  bar_weight_unit: null,
 };
 const all = [...rows, custom];
 const f = (p: Partial<ExerciseFilter>): ExerciseFilter => ({

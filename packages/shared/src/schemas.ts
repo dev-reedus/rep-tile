@@ -74,6 +74,9 @@ export const ExerciseSchema = SyncColumns.extend({
   unit_override: WeightUnitSchema.nullable(),
   image_key: z.string().nullable(),
   source: ExerciseSourceSchema,
+  /** The bar this exercise uses (plate calculator); both or neither. */
+  bar_weight_value: z.number().positive().nullable(),
+  bar_weight_unit: WeightUnitSchema.nullable(),
 });
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
