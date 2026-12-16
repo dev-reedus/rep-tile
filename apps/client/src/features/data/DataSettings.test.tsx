@@ -21,12 +21,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function fakeFiles(share: "shared" | "cancelled" = "shared") {
+function fakeFiles(
+  share: "shared" | "cancelled" = "shared",
+  keepsIn: "documents" | "downloads" = "documents",
+) {
   const order: string[] = [];
   const shared: OutFile[] = [];
   const kept: OutFile[] = [];
   const files: Files = {
-    keepsIn: "documents",
+    keepsIn,
     share: vi.fn((f: OutFile) => {
       shared.push(f);
       order.push("share");
@@ -35,7 +38,7 @@ function fakeFiles(share: "shared" | "cancelled" = "shared") {
     keep: vi.fn((f: OutFile) => {
       kept.push(f);
       order.push("keep");
-      return Promise.resolve("documents" as const);
+      return Promise.resolve(keepsIn);
     }),
   };
   return { files, shared, kept, order };
@@ -140,7 +143,7 @@ describe("Your data in Settings", () => {
     await choose(await backupFile());
     expect(
       await screen.findByText(
-        "Imported 2 workouts, 1 routine, 0 custom exercises.",
+        "Done. This phone now has 2 workouts, 1 routine, 0 custom exercises.",
       ),
     ).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBe(null);
@@ -162,7 +165,9 @@ describe("Your data in Settings", () => {
     await userEvent.click(
       within(dialog).getByRole("button", { name: en.data.merge }),
     );
-    expect(await screen.findByText(/^Imported 2 workouts/)).toBeTruthy();
+    expect(
+      await screen.findByText(/^Done\. This phone now has 3 workouts/),
+    ).toBeTruthy();
     expect(await liveWorkouts(ctx)).toBe(3);
   });
 
@@ -188,11 +193,53 @@ describe("Your data in Settings", () => {
     await userEvent.click(
       within(confirm).getByRole("button", { name: en.data.replaceConfirm }),
     );
-    expect(await screen.findByText(/^Imported 2 workouts/)).toBeTruthy();
+    expect(
+      await screen.findByText(/^Done\. This phone now has 2 workouts/),
+    ).toBeTruthy();
     expect(order).toEqual(["keep"]);
     expect(kept[0]?.name).toMatch(/^reptile-before-replace-.*\.json$/);
     const safety = JSON.parse(kept[0]?.text ?? "") as ExportFile;
     expect(safety.data.workouts).toHaveLength(1);
+    expect(await liveWorkouts(ctx)).toBe(2);
+  });
+
+  it("on the web, replace waits until the downloaded copy is confirmed", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    const { files, kept } = fakeFiles("shared", "downloads");
+    await renderApp("/settings", { ctx, files });
+    for (const go of [false, true]) {
+      await choose(await backupFile());
+      await userEvent.click(
+        await screen.findByRole("button", { name: en.data.replace }),
+      );
+      const confirm = await screen.findByRole("dialog", {
+        name: en.data.replaceTitle,
+      });
+      expect(
+        within(confirm).getByText(en.data.replaceBodyDownloads),
+      ).toBeTruthy();
+      await userEvent.click(
+        within(confirm).getByRole("button", { name: en.data.replaceConfirm }),
+      );
+      const check = await screen.findByRole("dialog", {
+        name: en.data.copyCheck.title,
+      });
+      expect(check).toHaveTextContent(kept.at(-1)?.name ?? "missing");
+      expect(await liveWorkouts(ctx)).toBe(1);
+      await userEvent.click(
+        within(check).getByRole("button", {
+          name: go ? en.data.copyCheck.continue : en.data.cancel,
+        }),
+      );
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBe(null);
+      });
+      if (!go) expect(await liveWorkouts(ctx)).toBe(1);
+    }
+    expect(
+      await screen.findByText(/^Done\. This phone now has 2 workouts/),
+    ).toBeTruthy();
     expect(await liveWorkouts(ctx)).toBe(2);
   });
 
@@ -228,6 +275,31 @@ describe("Your data in Settings", () => {
     await choose(new File([newer], "new.json", { type: "application/json" }));
     expect(await screen.findByText(en.data.errors.newer)).toBeTruthy();
     expect(await liveWorkouts(ctx)).toBe(1);
+  });
+
+  it("the same message is announced again", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx, { ended_at: null });
+    await renderApp("/settings", { ctx, files: fakeFiles().files });
+    const group = await section();
+    // The live region exists (and is empty) before anything is said.
+    const status = within(group).getByRole("status");
+    expect(status.textContent).toBe("");
+    const importButton = within(group).getByRole("button", {
+      name: en.data.import,
+    });
+    await userEvent.click(importButton);
+    const first = await within(status).findByText(en.data.errors.workout);
+    await userEvent.click(importButton);
+    await waitFor(() => {
+      expect(within(status).getByText(en.data.errors.workout)).not.toBe(first);
+    });
+  });
+
+  it("the picker shows every file (other apps label backups loosely)", async () => {
+    await renderApp("/settings", { files: fakeFiles().files });
+    const input = await screen.findByLabelText(en.data.chooseFile);
+    expect(input.hasAttribute("accept")).toBe(false);
   });
 
   it("import is blocked during a workout", async () => {

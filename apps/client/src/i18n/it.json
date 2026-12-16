@@ -447,7 +447,7 @@
     "replaceBodyDocuments": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene salvata una copia dei dati attuali nella cartella Documenti dell'app (File su iPhone).",
     "replaceBodyDownloads": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene scaricata una copia dei dati attuali.",
     "replaceConfirm": "Sostituisci",
-    "imported": "Importati {{workouts}}, {{routines}}, {{exercises}}.",
+    "imported": "Fatto. Ora su questo telefono ci sono {{workouts}}, {{routines}}, {{exercises}}.",
     "count": {
       "workouts_one": "{{count}} allenamento",
       "workouts_other": "{{count}} allenamenti",
@@ -468,6 +468,11 @@
       "text": "Nessun backup da oltre 30 giorni.",
       "later": "Non ora",
       "settings": "Sono passati più di 30 giorni dall'ultimo backup."
+    },
+    "copyCheck": {
+      "title": "Controlla la copia",
+      "body": "È stata scaricata una copia dei dati attuali come {{name}}. Verifica che sia tra i download prima di sostituire.",
+      "continue": "Continua e sostituisci"
     }
   }
 }

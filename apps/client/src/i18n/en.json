@@ -447,7 +447,7 @@
     "replaceBodyDocuments": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is saved first in the app's Documents folder (Files on iPhone).",
     "replaceBodyDownloads": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is downloaded first.",
     "replaceConfirm": "Replace",
-    "imported": "Imported {{workouts}}, {{routines}}, {{exercises}}.",
+    "imported": "Done. This phone now has {{workouts}}, {{routines}}, {{exercises}}.",
     "count": {
       "workouts_one": "{{count}} workout",
       "workouts_other": "{{count}} workouts",
@@ -468,6 +468,11 @@
       "text": "No backup for over 30 days.",
       "later": "Not now",
       "settings": "It's been over 30 days since your last backup."
+    },
+    "copyCheck": {
+      "title": "Check the copy",
+      "body": "A copy of your current data was downloaded as {{name}}. Make sure it's in your downloads before replacing.",
+      "continue": "Continue and replace"
     }
   }
 }

@@ -28,17 +28,23 @@ import { useBackup } from "./useBackup.ts";
 type Step =
   | { kind: "idle" }
   | { kind: "choose"; file: ExportFile }
-  | { kind: "confirmReplace"; file: ExportFile };
+  | { kind: "confirmReplace"; file: ExportFile }
+  // Web only: the download can't be confirmed, so the user checks it.
+  | { kind: "copyCheck"; file: ExportFile; name: string };
 
 const button =
   "min-h-11 flex-1 rounded-xl border border-border px-4 text-left font-medium text-accent disabled:opacity-50";
 
-/** The safety copy's name: dated to the minute, so two replaces never overwrite each other's copy. */
+/**
+ * The safety copy's name, dated to the second: two replaces never overwrite
+ * each other's copy, and a file left by an earlier install can't clash.
+ */
 function safetyName(now: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
+  const time = `${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`;
   return exportFileName("json", now)
     .replace(/^reptile-/, "reptile-before-replace-")
-    .replace(/\.json$/, `-${p(now.getHours())}${p(now.getMinutes())}.json`);
+    .replace(/\.json$/, `-${time}.json`);
 }
 
 function InfoButton({
@@ -75,7 +81,11 @@ export function DataSettings() {
   );
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
-  const [message, setMessage] = useState("");
+  // `n` remounts the text, so the same message is announced again.
+  const [message, setMessageState] = useState({ text: "", n: 0 });
+  const setMessage = (text: string) => {
+    setMessageState((m) => ({ text, n: m.n + 1 }));
+  };
   const [info, setInfo] = useState<"backup" | "csv" | null>(null);
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const input = useRef<HTMLInputElement>(null);
@@ -137,9 +147,11 @@ export function DataSettings() {
     setStep({ kind: "idle" });
     task(async () => {
       const current = await buildExport(ctx);
+      const name = safetyName(new Date(current.exported_at));
+      let where: "documents" | "downloads";
       try {
-        await files.keep({
-          name: safetyName(new Date(current.exported_at)),
+        where = await files.keep({
+          name,
           mime: "application/json",
           text: JSON.stringify(current),
         });
@@ -148,7 +160,8 @@ export function DataSettings() {
         setMessage(t("data.safetyFailed"));
         return;
       }
-      await runImport(file, "replace");
+      if (where === "downloads") setStep({ kind: "copyCheck", file, name });
+      else await runImport(file, "replace");
     });
   };
 
@@ -237,13 +250,15 @@ export function DataSettings() {
       <input
         ref={input}
         type="file"
-        accept="application/json,.json"
         hidden
         aria-label={t("data.chooseFile")}
         onChange={onFile}
       />
-      <p role="status" className="px-3 py-2 text-sm empty:hidden">
-        {message}
+      {/* Always rendered, so screen readers know the region before it speaks. */}
+      <p role="status" className="px-3 text-sm">
+        <span key={message.n} className="block py-2 empty:py-0">
+          {message.text}
+        </span>
       </p>
 
       {info !== null && (
@@ -322,6 +337,24 @@ export function DataSettings() {
             </button>
           </div>
         </Popup>
+      )}
+
+      {step.kind === "copyCheck" && (
+        <ConfirmDialog
+          title={t("data.copyCheck.title")}
+          body={t("data.copyCheck.body", { name: step.name })}
+          confirmLabel={t("data.copyCheck.continue")}
+          cancelLabel={t("data.cancel")}
+          danger
+          onConfirm={() => {
+            const { file } = step;
+            setStep({ kind: "idle" });
+            task(() => runImport(file, "replace"));
+          }}
+          onCancel={() => {
+            setStep({ kind: "idle" });
+          }}
+        />
       )}
 
       {step.kind === "confirmReplace" && (

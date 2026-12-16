@@ -22,7 +22,10 @@ export type Files = {
 type Deps =
   | {
       native: true;
-      filesystem: Pick<FilesystemPlugin, "writeFile">;
+      filesystem: Pick<
+        FilesystemPlugin,
+        "writeFile" | "deleteFile" | "requestPermissions"
+      >;
       share: Pick<SharePlugin, "share">;
     }
   | {
@@ -31,7 +34,11 @@ type Deps =
       url: Pick<typeof URL, "createObjectURL" | "revokeObjectURL">;
     };
 
-/** Both platforms report a dismissed share sheet as this rejection. */
+/**
+ * Both platforms reject a dismissed share sheet with "Share canceled"
+ * (checked against @capacitor/share 9.0.2, SharePlugin.swift and
+ * SharePlugin.java). Re-check this match when upgrading the plugin.
+ */
 const isCancel = (e: unknown) =>
   e instanceof Error && /cancel/i.test(e.message);
 
@@ -53,9 +60,19 @@ export function createFiles(deps: Deps): Files {
         } catch (e) {
           if (isCancel(e)) return "cancelled";
           throw e;
+        } finally {
+          // The sheet has handed the file on (or was closed): drop our copy.
+          await filesystem
+            .deleteFile({ path: file.name, directory: Directory.Cache })
+            .catch(() => undefined);
         }
       },
       async keep(file) {
+        // Android 8–10 need the storage permission for the public Documents
+        // folder; iOS and newer Android answer "granted" straight away.
+        const { publicStorage } = await filesystem.requestPermissions();
+        if (publicStorage !== "granted")
+          throw new Error("no permission to write to Documents");
         await filesystem.writeFile({
           path: file.name,
           data: file.text,

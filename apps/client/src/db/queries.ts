@@ -173,43 +173,52 @@ export async function listFinishedWorkouts(
   return decodeRows(TABLES.workouts, rows, ctx.onInvalidRow) as Workout[];
 }
 
-/** getWorkoutDetail for many workouts in three queries, in `ids` order; missing or deleted skipped. */
+/**
+ * Runs `SELECT * FROM table WHERE deleted_at IS NULL AND column IN (…)` in
+ * chunks, so long id lists stay under SQLite's 999 bound values.
+ */
+async function allIn(
+  ctx: DbContext,
+  table: "workouts" | "workout_exercises" | "sets",
+  column: string,
+  ids: readonly string[],
+  orderBy: string,
+): Promise<unknown[]> {
+  const out: unknown[] = [];
+  for (let i = 0; i < ids.length; i += 500) {
+    const chunk = ids.slice(i, i + 500);
+    const rows = await ctx.db.all(
+      `SELECT * FROM ${table} WHERE deleted_at IS NULL AND ${column} IN (${chunk.map(() => "?").join(", ")})${orderBy}`,
+      chunk,
+    );
+    out.push(...decodeRows(TABLES[table], rows, ctx.onInvalidRow));
+  }
+  return out;
+}
+
+/** getWorkoutDetail for many workouts in few queries, in `ids` order; missing or deleted skipped. */
 export async function getWorkoutsDetail(
   ctx: DbContext,
   ids: readonly string[],
 ): Promise<WorkoutDetail[]> {
   if (ids.length === 0) return [];
-  const marks = ids.map(() => "?").join(", ");
-  const workouts = decodeRows(
-    TABLES.workouts,
-    await ctx.db.all(
-      `SELECT * FROM workouts WHERE deleted_at IS NULL AND id IN (${marks})`,
-      [...ids],
-    ),
-    ctx.onInvalidRow,
-  ) as Workout[];
-  const wes = decodeRows(
-    TABLES.workout_exercises,
-    await ctx.db.all(
-      `SELECT * FROM workout_exercises WHERE deleted_at IS NULL AND workout_id IN (${marks})
-       ORDER BY position, id`,
-      [...ids],
-    ),
-    ctx.onInvalidRow,
-  ) as WorkoutExercise[];
-  const weIds = wes.map((we) => we.id);
-  const sets =
-    weIds.length === 0
-      ? []
-      : (decodeRows(
-          TABLES.sets,
-          await ctx.db.all(
-            `SELECT * FROM sets WHERE deleted_at IS NULL AND workout_exercise_id IN (${weIds.map(() => "?").join(", ")})
-             ORDER BY position, id`,
-            weIds,
-          ),
-          ctx.onInvalidRow,
-        ) as WorkoutSet[]);
+  const workouts = (await allIn(ctx, "workouts", "id", ids, "")) as Workout[];
+  // A workout's exercises (and an exercise's sets) always land in one chunk,
+  // so the per-chunk order is the order within each parent.
+  const wes = (await allIn(
+    ctx,
+    "workout_exercises",
+    "workout_id",
+    ids,
+    " ORDER BY position, id",
+  )) as WorkoutExercise[];
+  const sets = (await allIn(
+    ctx,
+    "sets",
+    "workout_exercise_id",
+    wes.map((we) => we.id),
+    " ORDER BY position, id",
+  )) as WorkoutSet[];
   const setsByWe = new Map<string, WorkoutSet[]>();
   for (const set of sets) {
     const list = setsByWe.get(set.workout_exercise_id) ?? [];

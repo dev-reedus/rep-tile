@@ -7,7 +7,6 @@ import { putRows, softDeleteCascade } from "../../db/repository.ts";
 import { putSettings, SETTING_IDS } from "../../db/settings.ts";
 import { TABLES } from "../../db/tables.ts";
 import {
-  contentCounts,
   EXPORT_TABLES,
   ExportFileSchema,
   FORMAT_VERSION,
@@ -65,6 +64,22 @@ export function readExport(text: string): ReadResult {
     if (new Set(ids).size !== ids.length)
       return { ok: false, error: "invalid" };
   }
+  // Every live row's parent must be in the file (exports carry every row,
+  // tombstones included), so a damaged file is refused before any write.
+  const ids = new Map<string, Set<string>>(
+    EXPORT_TABLES.map((t) => [t, new Set(data[t].map((r) => r.id))]),
+  );
+  for (const table of EXPORT_TABLES) {
+    for (const { column, table: parent } of TABLES[table].parents) {
+      const parentIds = ids.get(parent);
+      for (const row of data[table] as Record<string, unknown>[]) {
+        const ref = row[column];
+        if (row.deleted_at !== null || typeof ref !== "string") continue;
+        if (parentIds?.has(ref) !== true)
+          return { ok: false, error: "invalid" };
+      }
+    }
+  }
   for (const s of data.settings) {
     const id = (SETTING_IDS as Record<string, string>)[s.key];
     if (id !== undefined && id !== s.id) return { ok: false, error: "invalid" };
@@ -72,14 +87,20 @@ export function readExport(text: string): ReadResult {
   return { ok: true, file: parsed.data };
 }
 
+/** The phone's own live workouts, routines and custom exercises. */
+async function phoneCounts(db: SqlDriver): Promise<ContentCounts> {
+  const rows = await db.all<ContentCounts>(
+    `SELECT (SELECT COUNT(*) FROM workouts WHERE deleted_at IS NULL) AS workouts,
+            (SELECT COUNT(*) FROM routines WHERE deleted_at IS NULL) AS routines,
+            (SELECT COUNT(*) FROM exercises WHERE deleted_at IS NULL AND is_custom = 1) AS customExercises`,
+  );
+  return rows[0] ?? { workouts: 0, routines: 0, customExercises: 0 };
+}
+
 /** Any live workout, routine or custom exercise (the library doesn't count). */
 export async function hasUserData(ctx: DbContext): Promise<boolean> {
-  const rows = await ctx.db.all<{ n: number }>(
-    `SELECT (SELECT COUNT(*) FROM workouts WHERE deleted_at IS NULL)
-          + (SELECT COUNT(*) FROM routines WHERE deleted_at IS NULL)
-          + (SELECT COUNT(*) FROM exercises WHERE deleted_at IS NULL AND is_custom = 1) AS n`,
-  );
-  return (rows[0]?.n ?? 0) > 0;
+  const c = await phoneCounts(ctx.db);
+  return c.workouts + c.routines + c.customExercises > 0;
 }
 
 export type ImportMode = "merge" | "replace";
@@ -131,16 +152,23 @@ async function softDeleteMissing(
  * a live row whose parent is deleted goes too, along the edges a normal
  * delete cascades over (a workout whose routine was deleted is fine).
  */
-async function settleParents(tx: SqlDriver, now: string): Promise<void> {
+async function settleParents(
+  tx: SqlDriver,
+  now: string,
+  fromFile: ReadonlyMap<string, ReadonlySet<string>>,
+): Promise<void> {
   for (const table of EXPORT_TABLES) {
     const spec = TABLES[table];
     for (const { column, table: parent } of spec.parents) {
       const join = `FROM ${table} c LEFT JOIN ${parent} p ON p.id = c.${column}
         WHERE c.deleted_at IS NULL AND c.${column} IS NOT NULL`;
-      const missing = await tx.all(
-        `SELECT c.id ${join} AND p.id IS NULL LIMIT 1`,
+      // Rows the phone already had are its own business; only the file's
+      // rows can make this import fail.
+      const missing = await tx.all<{ id: string }>(
+        `SELECT c.id ${join} AND p.id IS NULL`,
       );
-      if (missing.length > 0) throw new MissingParent();
+      if (missing.some((m) => fromFile.get(table)?.has(m.id) === true))
+        throw new MissingParent();
       const cascades = TABLES[parent].children.some(
         (ch) => ch.table === table && ch.column === column,
       );
@@ -168,6 +196,7 @@ export async function importExport(
   if ((await getActiveWorkout(ctx)) !== null)
     return { ok: false, error: "workout_in_progress" };
   const now = ctx.now();
+  let counts: ContentCounts | undefined;
   try {
     await ctx.db.transaction(async (tx) => {
       for (const table of EXPORT_TABLES) {
@@ -197,14 +226,22 @@ export async function importExport(
         await toWrite(tx, "settings", settings, mode, now),
         now,
       );
-      await settleParents(tx, now);
+      await settleParents(
+        tx,
+        now,
+        new Map(
+          EXPORT_TABLES.map((t) => [t, new Set(file.data[t].map((r) => r.id))]),
+        ),
+      );
+      counts = await phoneCounts(tx);
     });
   } catch (e) {
     if (e instanceof MissingParent)
       return { ok: false, error: "missing_parent" };
     throw e;
   }
-  return { ok: true, counts: contentCounts(file.data) };
+  if (counts === undefined) throw new Error("import finished without counts");
+  return { ok: true, counts };
 }
 
 /** Merge: rows newer than the phone's (or new). Replace: every row, stamped now. */

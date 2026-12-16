@@ -381,3 +381,30 @@ describe("getWorkoutsDetail", () => {
     ]);
   });
 });
+
+describe("getWorkoutsDetail with many workouts", () => {
+  test("stays under SQLite's 999 bound values per statement", async () => {
+    const ctx = await testContext();
+    const ex = await addExercise(ctx);
+    const ids: string[] = [];
+    for (let i = 0; i < 1100; i++) {
+      const w = await addWorkout(ctx);
+      await addSet(ctx, (await addWorkoutExercise(ctx, w.id, ex.id)).id);
+      ids.push(w.id);
+    }
+    // A driver that fails like SQLite builds limited to 999 variables.
+    const limited: DbContext = {
+      ...ctx,
+      db: {
+        ...ctx.db,
+        all: (sql, params = []) =>
+          params.length > 999
+            ? Promise.reject(new Error("too many SQL variables"))
+            : ctx.db.all(sql, params),
+      },
+    };
+    const details = await getWorkoutsDetail(limited, ids);
+    expect(details.map((d) => d.workout.id)).toEqual(ids);
+    expect(details.every((d) => d.exercises[0]?.sets.length === 1)).toBe(true);
+  }, 30000);
+});

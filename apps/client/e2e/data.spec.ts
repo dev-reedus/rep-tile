@@ -66,7 +66,7 @@ test("back up, then merging the same backup changes nothing", async ({
   );
   await dialog.getByRole("button", { name: en.data.merge }).click();
   await expect(data(page)).toContainText(
-    "Imported 1 workout, 0 routines, 0 custom exercises.",
+    "Done. This phone now has 1 workout, 0 routines, 0 custom exercises.",
   );
   await page
     .getByRole("navigation", { name: en.nav.label })
@@ -87,7 +87,7 @@ test("a backup moves to an empty phone", async ({ page, browser }, info) => {
   await other.goto("/settings");
   await importFile(other, file);
   await expect(data(other)).toContainText(
-    "Imported 1 workout, 0 routines, 0 custom exercises.",
+    "Done. This phone now has 1 workout, 0 routines, 0 custom exercises.",
   );
   await expect(other.getByRole("dialog")).toHaveCount(0);
   await other.goto("/history");

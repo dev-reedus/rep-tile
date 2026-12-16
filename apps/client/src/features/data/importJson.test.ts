@@ -84,6 +84,19 @@ describe("readExport", () => {
     });
   });
 
+  it("a live row whose parent isn't in the file is invalid", async () => {
+    const a = await seeded();
+    const { we } = await logWorkout(a);
+    const file = structuredClone(await buildExport(a));
+    file.data.workout_exercises = file.data.workout_exercises.filter(
+      (x) => x.id !== we.id,
+    );
+    expect(readExport(JSON.stringify(file))).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+  });
+
   it("a setting whose id doesn't match its key is invalid", async () => {
     const a = await seeded();
     await setSetting(a, "weight_unit", "lb");
@@ -216,12 +229,34 @@ describe("importExport — merge", () => {
     );
     const before = await content(b);
     const outbox = await listOutbox(b.db);
-    expect(await importExport(b, roundTrip(file), "merge")).toEqual({
+    expect(await importExport(b, file, "merge")).toEqual({
       ok: false,
       error: "missing_parent",
     });
     expect(await content(b)).toEqual(before);
     expect(await listOutbox(b.db)).toEqual(outbox);
+  });
+
+  it("a broken row already on the phone doesn't block an import", async () => {
+    const a = await seeded();
+    await logWorkout(a);
+    const b = await seeded();
+    const { we } = await logWorkout(b);
+    // A set left behind by an old bug: its workout exercise is gone.
+    await b.db.run("DELETE FROM workout_exercises WHERE id = ?", [we.id]);
+    const r = await importExport(b, roundTrip(await buildExport(a)), "merge");
+    expect(r.ok).toBe(true);
+  });
+
+  it("the result counts what the phone now has", async () => {
+    const a = await seeded();
+    await logWorkout(a);
+    const b = await seeded();
+    await logWorkout(b);
+    const file = await buildExport(a);
+    const counts = { workouts: 2, routines: 0, customExercises: 0 };
+    expect(await merge(b, file)).toEqual({ ok: true, counts });
+    expect(await merge(b, file)).toEqual({ ok: true, counts });
   });
 
   it("an unfinished workout in the file becomes the workout in progress", async () => {

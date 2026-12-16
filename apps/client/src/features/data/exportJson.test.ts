@@ -10,6 +10,7 @@ import {
   addWorkoutExercise,
   testContext,
 } from "../../db/test/helpers.ts";
+import { MIGRATIONS } from "../../db/migrations.ts";
 import { buildExport } from "./exportJson.ts";
 import {
   contentCounts,
@@ -74,6 +75,17 @@ describe("JSON export", () => {
         "workouts",
       ].sort(),
     );
+  });
+
+  it("a schema change comes with a decision about the format version", () => {
+    // AGENT.md §5: every schema change needs the export format updated.
+    // When a migration is added: if it changes an exported table, bump
+    // FORMAT_VERSION and add an upgrade step in importJson's UPGRADES;
+    // either way, update this pair.
+    expect({
+      schema: MIGRATIONS.at(-1)?.version,
+      format: FORMAT_VERSION,
+    }).toEqual({ schema: 3, format: 1 });
   });
 
   it("file names use the local date", () => {
