@@ -19,6 +19,13 @@ describe("how-to text", () => {
     }
   });
 
+  it("cues are unique within an entry", () => {
+    for (const [s, h] of Object.entries(HOW_TO)) {
+      expect(new Set(h.cues.en).size, s).toBe(h.cues.en.length);
+      expect(new Set(h.cues.it).size, s).toBe(h.cues.it.length);
+    }
+  });
+
   it("text is non-empty and short", () => {
     for (const [s, h] of Object.entries(HOW_TO)) {
       for (const d of [h.description.en, h.description.it]) {

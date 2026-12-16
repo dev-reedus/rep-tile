@@ -28,7 +28,15 @@ export function HowToSheet({
   return (
     <Popup label={name} onClose={onClose}>
       <div className="flex flex-col gap-3 p-2">
-        <h2 className="text-lg font-semibold break-words">{name}</h2>
+        {/* Focus starts here: on a short phone, focusing Close would open the
+            sheet scrolled to the bottom. */}
+        <h2
+          data-autofocus
+          tabIndex={-1}
+          className="text-lg font-semibold break-words outline-none"
+        >
+          {name}
+        </h2>
         {howTo !== undefined && (
           <>
             <p className="text-muted">{howTo.description[lang]}</p>
@@ -36,8 +44,9 @@ export function HowToSheet({
               aria-label={t("howTo.cues")}
               className="flex list-decimal flex-col gap-1 pl-6"
             >
-              {howTo.cues[lang].map((cue) => (
-                <li key={cue}>{cue}</li>
+              {howTo.cues[lang].map((cue, i) => (
+                // A fixed list: the index is a stable key.
+                <li key={i}>{cue}</li>
               ))}
             </ol>
           </>

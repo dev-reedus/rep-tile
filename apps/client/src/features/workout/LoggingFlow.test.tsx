@@ -380,6 +380,9 @@ describe("logging sets", () => {
     );
     expect(screen.queryByRole("dialog", { name: BENCH })).toBeNull();
     expect(within(surface()).getByRole("article")).toBeInTheDocument();
+    expect(
+      within(surface()).getByRole("button", { name: `Options for ${BENCH}` }),
+    ).toHaveFocus();
   });
 
   it("after removing an exercise, focus goes to Add exercise", async () => {

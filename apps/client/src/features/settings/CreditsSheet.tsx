@@ -14,8 +14,9 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
       <div className="flex flex-col gap-3 p-2">
         <h2 className="text-lg font-semibold">{t("credits.open")}</h2>
         <ul className="flex flex-col gap-3">
-          {credits.map((c) => (
-            <li key={c.work} className="text-sm">
+          {credits.map((c, i) => (
+            // A fixed list: the index is a stable key.
+            <li key={i} className="text-sm">
               <span className="block font-medium">{c.work}</span>
               <span className="block text-muted">
                 {c.author} · {t("credits.license", { license: c.license })}
@@ -26,7 +27,8 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
                 rel="noreferrer"
                 className="break-all text-accent underline"
               >
-                {c.sourceUrl.replace(/^https?:\/\//, "")}
+                {c.sourceUrl.replace(/^https?:\/\//, "")}{" "}
+                <span className="sr-only">{t("credits.external")}</span>
               </a>
             </li>
           ))}

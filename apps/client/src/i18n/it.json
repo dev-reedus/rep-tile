@@ -507,6 +507,7 @@
     "open": "Crediti immagini",
     "mapWork": "Forme della mappa muscolare",
     "license": "Licenza: {{license}}",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "external": "(si apre nel browser)"
   }
 }

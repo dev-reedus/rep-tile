@@ -9,6 +9,7 @@ import { Link, useParams, useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { howToFor } from "@reptile/exercise-data";
 import { InfoIcon } from "../../components/icons.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
@@ -411,16 +412,19 @@ export function ExerciseProgressPage() {
         <h1 className="min-w-0 flex-1 text-2xl font-bold break-words">
           {name}
         </h1>
-        <button
-          type="button"
-          aria-label={t("howTo.open", { name })}
-          onClick={() => {
-            setHowTo(true);
-          }}
-          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-accent"
-        >
-          <InfoIcon />
-        </button>
+        {/* A custom exercise has no cues: the sheet would repeat the page. */}
+        {howToFor(data.exercise.id) !== undefined && (
+          <button
+            type="button"
+            aria-label={t("howTo.open", { name })}
+            onClick={() => {
+              setHowTo(true);
+            }}
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-accent"
+          >
+            <InfoIcon />
+          </button>
+        )}
       </div>
       {howTo && (
         <HowToSheet

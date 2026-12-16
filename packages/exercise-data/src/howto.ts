@@ -42,7 +42,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
         "Push up through mid-foot without tipping forward",
       ],
       it: [
-        "Bilanciere sulle spalle davanti, gomiti alti",
+        "Bilanciere sui deltoidi anteriori, gomiti alti",
         "Scendi dritto tra i talloni",
         "Busto eretto e gomiti alti per tutto il movimento",
         "Risali spingendo dal centro del piede senza sbilanciarti",
@@ -83,7 +83,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
       ],
       it: [
         "Schienale a 30–45°, scapole addotte",
-        "Porta il bilanciere sulla parte alta del petto",
+        "Porta il bilanciere al petto alto, sotto le clavicole",
         "Polsi allineati sopra i gomiti",
         "Spingi dritto in alto, glutei sempre sulla panca",
       ],
@@ -125,7 +125,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
         "Bilanciere sopra il centro del piede, tibie vicine",
         "Schiena neutra, petto alto, metti in tensione il bilanciere",
         "Spingi via il pavimento, bilanciere a contatto con le gambe",
-        "Chiudi le anche in piedi, senza inclinarti indietro",
+        "Estendi le anche in piedi, senza inclinarti indietro",
       ],
     },
   },
@@ -163,7 +163,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
       ],
       it: [
         "Bilanciere sulle spalle, presa appena più larga",
-        "Glutei e addome contratti, non inarcarti",
+        "Glutei e addome contratti, non inclinarti indietro",
         "Sposta la testa indietro e spingi dritto in alto",
         "Chiudi con il bilanciere sopra il centro del piede",
       ],
@@ -225,7 +225,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
         "Braccia tese sopra le spalle",
         "Piega solo i gomiti, scendi verso la fronte",
         "Gomiti rivolti in alto, non aprirli",
-        "Distendi senza muovere le braccia",
+        "Distendi le braccia tenendo fermi i gomiti",
       ],
     },
   },
@@ -311,8 +311,8 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
   },
   "dumbbell-shoulder-press": {
     description: {
-      en: "Seated or standing, press two dumbbells from shoulder height to overhead.",
-      it: "Seduto o in piedi, spingi due manubri dall'altezza delle spalle fin sopra la testa.",
+      en: "Seated on an upright bench, press two dumbbells from shoulder height to overhead.",
+      it: "Seduto su una panca a schienale verticale, spingi due manubri dalle spalle fin sopra la testa.",
     },
     cues: {
       en: [
@@ -442,7 +442,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
         "Extend up without arching your back",
       ],
       it: [
-        "Tieni un manubrio sopra la testa con due mani",
+        "Tieni un manubrio sopra la testa con entrambe le mani",
         "Gomiti in avanti, vicini alla testa",
         "Scendi dietro la nuca allungando bene",
         "Distendi in alto senza inarcare la schiena",
@@ -544,7 +544,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
       it: [
         "In piedi, manubri lungo i fianchi",
         "Alza le spalle dritte verso l'alto",
-        "Tieni un secondo in alto",
+        "Mantieni la posizione un secondo in alto",
         "Non ruotare le spalle e non piegare i gomiti",
       ],
     },
@@ -632,7 +632,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
   "seated-leg-curl": {
     description: {
       en: "Seated in a machine, bend your knees to pull a pad down and back to work the hamstrings.",
-      it: "Seduto alla macchina, piega le ginocchia spingendo il rullo in basso e indietro per i femorali.",
+      it: "Seduto alla macchina, piega le ginocchia tirando il rullo in basso e indietro per i femorali.",
     },
     cues: {
       en: [
@@ -651,19 +651,19 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
   },
   "standing-calf-raise": {
     description: {
-      en: "Standing with the balls of your feet on a step, rise onto your toes to work the calves.",
-      it: "In piedi con l'avampiede su un gradino, sali sulle punte per allenare i polpacci.",
+      en: "In a standing calf machine, rise onto your toes to work the calves.",
+      it: "Alla macchina per polpacci in piedi, sali sulle punte per allenare i polpacci.",
     },
     cues: {
       en: [
-        "Balls of your feet on the edge, knees straight",
-        "Lower your heels for a full stretch",
+        "Shoulders under the pads, knees straight",
+        "Balls of your feet on the edge, drop your heels to stretch",
         "Rise as high as you can onto your toes",
         "Pause at the top, no bouncing",
       ],
       it: [
-        "Avampiede sul bordo, ginocchia distese",
-        "Abbassa i talloni per allungare bene",
+        "Spalle sotto i cuscinetti, ginocchia distese",
+        "Avampiede sul bordo, abbassa i talloni per allungare",
         "Sali sulle punte il più in alto possibile",
         "Fermati in alto, senza rimbalzi",
       ],
@@ -839,13 +839,13 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
         "Elbows tucked at your sides",
         "Push down until your arms are straight",
         "Squeeze your triceps at the bottom",
-        "Let it rise only to your elbows' 90°",
+        "Let the bar rise until your elbows reach 90°",
       ],
       it: [
         "Gomiti fermi lungo i fianchi",
         "Spingi in basso fino a braccia tese",
         "Contrai i tricipiti in basso",
-        "Risali solo fino a gomiti a 90°",
+        "Lascia risalire la barra fino a gomiti a 90°",
       ],
     },
   },
@@ -864,15 +864,15 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
       it: [
         "Un passo avanti, piedi sfalsati, petto in fuori",
         "Gomiti leggermente piegati e fissi",
-        "Porta le mani insieme con un arco ampio",
+        "Avvicina le mani con un arco ampio",
         "Riapri lento fino ad allungare il petto",
       ],
     },
   },
   "face-pull": {
     description: {
-      en: "Pull a rope from a high cable toward your face to work the rear shoulders and upper back.",
-      it: "Tira una corda dal cavo alto verso il viso per i deltoidi posteriori e la parte alta della schiena.",
+      en: "Pull a rope from a cable at face height toward your face to work the rear shoulders and upper back.",
+      it: "Tira una corda dal cavo all'altezza del viso verso di te, per deltoidi posteriori e parte alta della schiena.",
     },
     cues: {
       en: [
@@ -882,7 +882,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
         "Return slowly, shoulders stay down",
       ],
       it: [
-        "Cavo all'altezza del viso, corda con due mani",
+        "Cavo all'altezza del viso, corda con entrambe le mani",
         "Tira verso il viso, gomiti alti",
         "Allarga la corda alla fine del movimento",
         "Torna lento, spalle basse",
@@ -1064,7 +1064,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
       it: [
         "Appeso a braccia tese, spalle attive",
         "Solleva le gambe senza oscillare",
-        "In alto ruota il bacino verso l'alto",
+        "In cima porta il bacino in retroversione",
         "Scendi lento con controllo",
       ],
     },
@@ -1112,7 +1112,7 @@ export const HOW_TO: Readonly<Record<string, HowTo>> = {
   "kettlebell-swing": {
     description: {
       en: "Swing a kettlebell from between your legs to chest height with a fast hip drive.",
-      it: "Fai oscillare il kettlebell da tra le gambe fino al petto con una spinta veloce delle anche.",
+      it: "Fai oscillare il kettlebell da in mezzo alle gambe fino al petto con una spinta veloce delle anche.",
     },
     cues: {
       en: [

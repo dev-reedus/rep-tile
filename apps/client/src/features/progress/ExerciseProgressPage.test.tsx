@@ -7,6 +7,7 @@ import type { DbContext } from "../../db/context.ts";
 import { notifyDbChanged } from "../../db/react/changes.ts";
 import { seedExercises } from "../../db/seed.ts";
 import {
+  addExercise,
   addSet,
   addWorkout,
   addWorkoutExercise,
@@ -134,6 +135,22 @@ describe("exercise progress page", () => {
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(open).toHaveFocus();
+  });
+
+  it("a custom exercise has no info button (the page already shows all the sheet would)", async () => {
+    const ctx = await seeded();
+    const ex = await addExercise(ctx, {
+      name: "My curl",
+      is_custom: true,
+      source: "user",
+    });
+    await renderApp(`/exercises/${ex.id}`, { ctx });
+    expect(
+      await screen.findByRole("heading", { name: "My curl" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "How to do My curl" }),
+    ).toBeNull();
   });
 
   it("opens on a metric with data; one without says so", async () => {

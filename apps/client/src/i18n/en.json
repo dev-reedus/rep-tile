@@ -507,6 +507,7 @@
     "open": "Image credits",
     "mapWork": "Muscle map shapes",
     "license": "License: {{license}}",
-    "close": "Close"
+    "close": "Close",
+    "external": "(opens in browser)"
   }
 }

@@ -42,7 +42,9 @@ describe("SettingsPage", () => {
     const sheet = screen.getByRole("dialog", { name: en.credits.open });
     expect(within(sheet).getByText("GV79 · License: MIT")).toBeInTheDocument();
     expect(
-      within(sheet).getByRole("link", { name: /github\.com\/GV79/ }),
+      within(sheet).getByRole("link", {
+        name: `github.com/GV79/react-body-highlighter ${en.credits.external}`,
+      }),
     ).toHaveAttribute("href", "https://github.com/GV79/react-body-highlighter");
   });
 

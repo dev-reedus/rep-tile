@@ -68,6 +68,13 @@ describe("HowToSheet", () => {
     expect(within(sheet).getByRole("img")).toBeTruthy();
   });
 
+  it("focus starts on the title, not the Close button at the bottom", () => {
+    setup();
+    expect(
+      screen.getByRole("heading", { name: "Barbell bench press" }),
+    ).toHaveFocus();
+  });
+
   it("Close and Escape call onClose", async () => {
     const user = userEvent.setup();
     const { onClose } = setup();
