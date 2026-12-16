@@ -13,6 +13,9 @@ export function LicensesSheet({
 }) {
   const { t } = useTranslation();
   const [entries, setEntries] = useState<LicenseEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  // Bumped by Try again to run the load once more.
+  const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   // The entry to focus again when Back returns to the list.
   const returnTo = useRef<number | null>(null);
@@ -20,13 +23,19 @@ export function LicensesSheet({
 
   useEffect(() => {
     let live = true;
-    void load().then((list) => {
-      if (live) setEntries(list);
-    });
+    load().then(
+      (list) => {
+        if (live) setEntries(list);
+      },
+      () => {
+        // E.g. the chunk is gone after an update without the service worker.
+        if (live) setFailed(true);
+      },
+    );
     return () => {
       live = false;
     };
-  }, [load]);
+  }, [load, attempt]);
 
   useEffect(() => {
     if (open !== null) {
@@ -60,7 +69,18 @@ export function LicensesSheet({
         >
           {t("about.licenses")}
         </h2>
-        {entries === null ? (
+        {failed ? (
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+            className="min-h-11 self-start rounded-xl px-4 font-medium text-accent"
+          >
+            {t("common.retry")}
+          </button>
+        ) : entries === null ? (
           <p role="status" className="text-muted">
             {t("common.loading")}
           </p>

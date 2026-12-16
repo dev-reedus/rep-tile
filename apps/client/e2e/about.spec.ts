@@ -20,3 +20,17 @@ test("licenses at 320 px wrap and scroll", async ({ page }) => {
     true,
   );
 });
+
+test("a license far down the list opens at its top", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/settings");
+  await page.getByRole("button", { name: en.about.licenses }).click();
+  const sheet = page.getByRole("dialog", { name: en.about.licenses });
+  // A long text far down: the detail is taller than the scroll offset.
+  const last = sheet.getByRole("button", { name: /^victory-vendor / });
+  await last.scrollIntoViewIfNeeded();
+  await last.click();
+  await expect(
+    sheet.getByRole("button", { name: en.about.back }),
+  ).toBeInViewport({ ratio: 1 });
+});

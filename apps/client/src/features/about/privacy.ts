@@ -27,14 +27,15 @@ export const PRIVACY: {
       {
         heading: "Your data stays on your device",
         paragraphs: [
-          "Everything you enter (workouts, sets, routines, custom exercises, notes and settings) is stored only on your device. This version of RepTile has no account and no server, and sends nothing anywhere.",
-          "On the web, your data is kept in your browser's storage for this site.",
+          "Everything you enter (workouts, sets, routines, custom exercises, notes and settings) is stored on your device. This version of RepTile has no account and no server, and sends nothing anywhere: the developer never receives your data.",
+          "If you turned on your phone's own backup (iCloud or Google), it may include RepTile's data, under your account's terms.",
+          "There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.",
         ],
       },
       {
         heading: "No tracking",
         paragraphs: [
-          "RepTile has no analytics, no ads, no crash reporting and no third-party services that collect data. The app stores and the site that serves the web version may keep their own usual records, such as downloads or access logs, under their own policies.",
+          "RepTile has no analytics, no ads, no crash reporting and no third-party services that collect data. The app stores may keep their own usual records, such as downloads, under their own policies. When a public web version starts, this policy will say what its server records and for how long.",
         ],
       },
       {
@@ -47,13 +48,14 @@ export const PRIVACY: {
         heading: "You are in control",
         paragraphs: [
           "Settings → Your data lets you export everything (JSON, which can be imported again, or CSV) and import a backup.",
-          "Uninstalling the app, or clearing its data or the site's data in your browser, deletes everything on that device. Keep a backup first if you want to keep your history.",
+          "Uninstalling the app, or clearing its data or the site's data in your browser, deletes the data RepTile keeps. Keep a backup first if you want to keep your history.",
+          "Files saved outside the app stay until you delete them: backups you exported or shared, and the safety copy RepTile saves before an import replaces your data (in the Documents folder on Android, in Downloads on the web).",
         ],
       },
       {
         heading: "Permissions",
         paragraphs: [
-          "RepTile asks only for what its features need: notifications and exact alarms for the rest timer, keeping the screen awake during a workout, and access to files to save or share backups. They are used for nothing else.",
+          "RepTile asks only for what its features need: notifications and alarms for the rest timer (also after the phone restarts), vibration for haptic feedback, keeping the screen awake during a workout, and access to files to save or share backups. Internet access is used only to open links you tap. None of them is used for anything else.",
         ],
       },
       {
@@ -77,14 +79,15 @@ export const PRIVACY: {
       {
         heading: "I tuoi dati restano sul dispositivo",
         paragraphs: [
-          "Tutto ciò che inserisci (allenamenti, serie, routine, esercizi personalizzati, note e impostazioni) è salvato solo sul tuo dispositivo. Questa versione di RepTile non ha account né server e non invia nulla da nessuna parte.",
-          "Sul web, i dati sono conservati nello spazio di archiviazione del browser per questo sito.",
+          "Tutto ciò che inserisci (allenamenti, serie, routine, esercizi personalizzati, note e impostazioni) è salvato sul tuo dispositivo. Questa versione di RepTile non ha account né server e non invia nulla da nessuna parte: lo sviluppatore non riceve mai i tuoi dati.",
+          "Se hai attivato il backup del telefono (iCloud o Google), può includere i dati di RepTile, secondo i termini del tuo account.",
+          "Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.",
         ],
       },
       {
         heading: "Nessun tracciamento",
         paragraphs: [
-          "RepTile non usa analisi statistiche, pubblicità, segnalazione degli arresti anomali né servizi di terze parti che raccolgono dati. Gli store delle app e il sito che ospita la versione web possono conservare i propri normali registri, come download o log di accesso, secondo le proprie informative.",
+          "RepTile non usa analisi statistiche, pubblicità, segnalazione degli arresti anomali né servizi di terze parti che raccolgono dati. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Quando partirà una versione web pubblica, questa informativa dirà cosa registra il suo server e per quanto tempo.",
         ],
       },
       {
@@ -97,13 +100,14 @@ export const PRIVACY: {
         heading: "Il controllo è tuo",
         paragraphs: [
           "Da Impostazioni → I tuoi dati puoi esportare tutto (JSON, che si può reimportare, o CSV) e importare un backup.",
-          "Disinstallare l'app, o cancellarne i dati o quelli del sito nel browser, elimina tutto da quel dispositivo. Se vuoi conservare lo storico, fai prima un backup.",
+          "Disinstallare l'app, o cancellarne i dati o quelli del sito nel browser, elimina i dati conservati da RepTile. Se vuoi conservare lo storico, fai prima un backup.",
+          "I file salvati fuori dall'app restano finché non li elimini tu: i backup che hai esportato o condiviso e la copia di sicurezza che RepTile salva prima che un'importazione sostituisca i tuoi dati (nella cartella Documents su Android, in Downloads sul web).",
         ],
       },
       {
         heading: "Permessi",
         paragraphs: [
-          "RepTile chiede solo ciò che serve alle sue funzioni: notifiche e sveglie esatte per il timer di recupero, schermo sempre acceso durante l'allenamento e accesso ai file per salvare o condividere i backup. Non vengono usati per altro.",
+          "RepTile chiede solo ciò che serve alle sue funzioni: notifiche e \"Sveglie e promemoria\" per il timer di recupero (anche dopo il riavvio del telefono), vibrazione per il feedback aptico, schermo sempre acceso durante l'allenamento e accesso ai file per salvare o condividere i backup. L'accesso a Internet serve solo ad aprire i link che tocchi. Nessuno di questi viene usato per altro.",
         ],
       },
       {
@@ -130,4 +134,19 @@ export function privacyMarkdown(): string {
     `# ${en.title}\n\nLast updated: ${updated}\n\n${sectionsMarkdown(en.sections)}` +
     `---\n\n# ${it.title}\n\nUltimo aggiornamento: ${updated}\n\n${sectionsMarkdown(it.sections)}`;
   return `${md.trimEnd()}\n`;
+}
+
+/** A paragraph split into text and links; a URL ends before trailing punctuation. */
+export function linkParts(text: string): { text: string; url?: string }[] {
+  const parts: { text: string; url?: string }[] = [];
+  let rest = text;
+  for (;;) {
+    const m = /https:\/\/\S*[^\s.,;:!?)]/.exec(rest);
+    if (m === null) break;
+    if (m.index > 0) parts.push({ text: rest.slice(0, m.index) });
+    parts.push({ text: m[0], url: m[0] });
+    rest = rest.slice(m.index + m[0].length);
+  }
+  if (rest !== "") parts.push({ text: rest });
+  return parts;
 }

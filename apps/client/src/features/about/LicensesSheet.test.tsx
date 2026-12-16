@@ -90,6 +90,23 @@ describe("LicensesSheet", () => {
     ).toBeTruthy();
   });
 
+  it("a failed load offers Try again, which loads again", async () => {
+    const user = userEvent.setup();
+    const load = vi
+      .fn<() => Promise<LicenseEntry[]>>()
+      .mockRejectedValueOnce(new Error("chunk 404"))
+      .mockResolvedValueOnce(ENTRIES);
+    render(<LicensesSheet onClose={vi.fn()} load={load} />);
+    const sheet = screen.getByRole("dialog", { name: en.about.licenses });
+    await user.click(
+      await within(sheet).findByRole("button", { name: en.common.retry }),
+    );
+    expect(
+      await within(sheet).findByRole("button", { name: "a 1.0.0 · MIT" }),
+    ).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it("Close calls onClose", async () => {
     const user = userEvent.setup();
     const { sheet, onClose } = await setup();

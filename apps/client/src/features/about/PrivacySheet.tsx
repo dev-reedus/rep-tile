@@ -2,28 +2,26 @@ import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
 import { isLanguage } from "../../i18n/language.ts";
-import { PRIVACY } from "./privacy.ts";
-
-const URL_PATTERN = /(https:\/\/\S+)/;
+import { linkParts, PRIVACY } from "./privacy.ts";
 
 /** A paragraph with its URLs as links that open in the browser. */
 function Paragraph({ text, external }: { text: string; external: string }) {
   return (
     <p className="text-sm">
-      {text.split(URL_PATTERN).map((part, i) =>
-        i % 2 === 1 ? (
+      {linkParts(text).map((part, i) =>
+        part.url === undefined ? (
+          <Fragment key={i}>{part.text}</Fragment>
+        ) : (
           <a
             key={i}
-            href={part}
+            href={part.url}
             target="_blank"
             rel="noreferrer"
             className="break-all text-accent underline"
           >
-            {part.replace(/^https:\/\//, "")}{" "}
+            {part.url.replace(/^https:\/\//, "")}{" "}
             <span className="sr-only">{external}</span>
           </a>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
         ),
       )}
     </p>
