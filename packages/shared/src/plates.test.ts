@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { calculatePlates } from "./plates.ts";
+import {
+  barIn,
+  calculatePlates,
+  loadableAround,
+  plateSetIndex,
+} from "./plates.ts";
 
 const KG = [25, 20, 15, 10, 5, 2.5, 1.25].map((weight) => ({ weight }));
 const LB = [45, 35, 25, 10, 5, 2.5].map((weight) => ({ weight }));
@@ -140,5 +145,88 @@ describe("calculatePlates", () => {
       total: 60,
       exact: false,
     });
+  });
+});
+
+describe("loadableAround", () => {
+  test("neighbours of an unloadable weight", () => {
+    expect(loadableAround({ target: 81, bar: 20, plates: KG })).toEqual({
+      below: 80,
+      above: 82.5,
+    });
+  });
+  test("an exact weight has neighbours too", () => {
+    expect(loadableAround({ target: 80, bar: 20, plates: KG })).toEqual({
+      below: 77.5,
+      above: 82.5,
+    });
+  });
+  test("below the bar: only up, to the bar", () => {
+    expect(loadableAround({ target: 15, bar: 20, plates: KG })).toEqual({
+      below: null,
+      above: 20,
+    });
+  });
+  test("at the bar: nothing below", () => {
+    expect(loadableAround({ target: 20, bar: 20, plates: KG })).toEqual({
+      below: null,
+      above: 22.5,
+    });
+  });
+  test("lb plates stay clean", () => {
+    expect(loadableAround({ target: 136, bar: 45, plates: LB })).toEqual({
+      below: 135,
+      above: 140,
+    });
+  });
+  test("odd plates: gaps follow what is switched on", () => {
+    const plates = [{ weight: 20 }, { weight: 10 }];
+    expect(loadableAround({ target: 50, bar: 20, plates })).toEqual({
+      below: 40,
+      above: 60,
+    });
+  });
+  test("plate counts limit the way up", () => {
+    const plates = [{ weight: 10, count: 1 }];
+    expect(loadableAround({ target: 50, bar: 20, plates })).toEqual({
+      below: 40,
+      above: null,
+    });
+  });
+  test("no plates", () => {
+    expect(loadableAround({ target: 50, bar: 20, plates: [] })).toEqual({
+      below: 20,
+      above: null,
+    });
+  });
+});
+
+describe("barIn", () => {
+  test("default when none saved", () => {
+    expect(barIn(null, "kg")).toBe(20);
+    expect(barIn(null, "lb")).toBe(45);
+  });
+  test("standard bars pair across units", () => {
+    expect(barIn({ value: 15, unit: "kg" }, "lb")).toBe(35);
+    expect(barIn({ value: 45, unit: "lb" }, "kg")).toBe(20);
+  });
+  test("other bars convert to the nearest 0.5", () => {
+    expect(barIn({ value: 12, unit: "kg" }, "lb")).toBe(26.5);
+    expect(barIn({ value: 12, unit: "kg" }, "kg")).toBe(12);
+  });
+});
+
+describe("plateSetIndex", () => {
+  const s = (done: boolean) => ({
+    completed_at: done ? "2026-01-01T00:00:00.000Z" : null,
+  });
+  test("first unticked", () => {
+    expect(plateSetIndex([s(true), s(false), s(false)])).toBe(1);
+  });
+  test("all ticked: the last", () => {
+    expect(plateSetIndex([s(true), s(true)])).toBe(1);
+  });
+  test("no sets", () => {
+    expect(plateSetIndex([])).toBe(-1);
   });
 });

@@ -1,3 +1,5 @@
+import { fromKg, toKg } from "./units.ts";
+import type { WeightUnit } from "./units.ts";
 /** count = plates available per side; omitted = unlimited. */
 export type PlateStock = { weight: number; count?: number };
 
@@ -10,39 +12,39 @@ const fromMilli = (m: number): number => m / 1000;
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
-/**
- * Plates to load per side for a target total (all values in one unit).
- * Finds the achievable total closest to the target, respecting plate counts;
- * a tie goes to the lighter load. Search is exhaustive over reachable
- * per-side loads (a small subset-sum), with plates tried heaviest first so
- * the chosen combination favors heavy plates.
- */
-export function calculatePlates(input: {
-  target: number;
-  bar: number;
-  plates: readonly PlateStock[];
-}): PlateResult {
-  const target = toMilli(input.target);
-  const bar = toMilli(input.bar);
-  if (target <= bar) {
-    return { perSide: [], total: input.bar, exact: target === bar };
-  }
+type Table = {
+  /** Plates heaviest first, in milli-units. */
+  stock: { weight: number; count: number }[];
+  /** Common divisor of the plates, in milli-units. */
+  unit: number;
+  /** Plate weights and usable copies, in `unit`s. */
+  weights: number[];
+  copiesOf: number[];
+  /** reach[i][s]: per-side load s can be made from plates i.. (lighter ones). */
+  reach: Uint8Array[];
+  limit: number;
+};
 
-  const stock = input.plates
+/**
+ * Which per-side loads the plates can make, up to one heaviest plate past
+ * `perSide` (milli-units). Nothing further can be the nearest above: drop the
+ * lightest plate of a nearer-above load and it would sit at or below.
+ */
+function reachTable(
+  plates: readonly PlateStock[],
+  perSide: number,
+): Table | null {
+  const stock = plates
     .map((p) => ({ weight: toMilli(p.weight), count: p.count ?? Infinity }))
     .filter((p) => p.weight > 0 && p.count > 0)
     .sort((a, b) => b.weight - a.weight);
-  if (stock.length === 0)
-    return { perSide: [], total: input.bar, exact: false };
+  if (stock.length === 0) return null;
 
   // Work in units of the plates' common divisor to keep the table small.
   const unit = stock.reduce((g, p) => gcd(g, p.weight), 0);
-  const perSideTarget = (target - bar) / 2 / unit;
   const heaviest = (stock[0]?.weight ?? 0) / unit;
-  // Nothing beyond one heaviest plate past the target can be closest.
-  const limit = Math.ceil(perSideTarget) + heaviest;
+  const limit = Math.ceil(Math.max(perSide, 0) / unit) + heaviest;
 
-  // reach[i][s]: per-side load s can be made from plates i.. (lighter ones).
   const weights = stock.map((p) => p.weight / unit);
   const copiesOf = stock.map((p, i) =>
     Math.min(p.count, Math.floor(limit / (weights[i] ?? 1))),
@@ -66,6 +68,30 @@ export function calculatePlates(input: {
       }
     }
   }
+  return { stock, unit, weights, copiesOf, reach, limit };
+}
+
+/**
+ * Plates to load per side for a target total (all values in one unit).
+ * Finds the achievable total closest to the target, respecting plate counts;
+ * a tie goes to the lighter load. Search is exhaustive over reachable
+ * per-side loads (a small subset-sum), with plates tried heaviest first so
+ * the chosen combination favors heavy plates.
+ */
+export function calculatePlates(input: {
+  target: number;
+  bar: number;
+  plates: readonly PlateStock[];
+}): PlateResult {
+  const target = toMilli(input.target);
+  const bar = toMilli(input.bar);
+  if (target <= bar) {
+    return { perSide: [], total: input.bar, exact: target === bar };
+  }
+  const table = reachTable(input.plates, (target - bar) / 2);
+  if (table === null) return { perSide: [], total: input.bar, exact: false };
+  const { stock, unit, weights, copiesOf, reach, limit } = table;
+  const perSideTarget = (target - bar) / 2 / unit;
 
   const reachable = reach[0] as Uint8Array;
   let best = 0;
@@ -98,4 +124,75 @@ export function calculatePlates(input: {
     total: fromMilli(total),
     exact: total === target,
   };
+}
+
+/**
+ * The nearest loadable totals strictly below and strictly above `target`.
+ * Below the bar the only way is up, to the bar itself.
+ */
+export function loadableAround(input: {
+  target: number;
+  bar: number;
+  plates: readonly PlateStock[];
+}): { below: number | null; above: number | null } {
+  const target = toMilli(input.target);
+  const bar = toMilli(input.bar);
+  if (target < bar) return { below: null, above: input.bar };
+  const table = reachTable(input.plates, (target - bar) / 2);
+  if (table === null)
+    return { below: target > bar ? input.bar : null, above: null };
+  const { unit, reach, limit } = table;
+  const reachable = reach[0] as Uint8Array;
+  const perSide = (target - bar) / 2 / unit;
+  let below: number | null = null;
+  let above: number | null = null;
+  for (let s = 0; s <= limit; s++) {
+    if (reachable[s] !== 1) continue;
+    if (s < perSide) below = s;
+    else if (s > perSide) {
+      above = s;
+      break;
+    }
+  }
+  const total = (s: number | null) =>
+    s === null ? null : fromMilli(bar + 2 * s * unit);
+  return { below: total(below), above: total(above) };
+}
+
+export type Bar = { value: number; unit: WeightUnit };
+
+export const DEFAULT_PLATES: Record<WeightUnit, readonly number[]> = {
+  kg: [25, 20, 15, 10, 5, 2.5, 1.25],
+  lb: [45, 35, 25, 10, 5, 2.5],
+};
+
+export const DEFAULT_BAR: Record<WeightUnit, number> = { kg: 20, lb: 45 };
+
+export const QUICK_BARS: Record<WeightUnit, readonly number[]> = {
+  kg: [20, 15, 10],
+  lb: [45, 35, 25],
+};
+
+/** The same bar in either unit: 20 kg ↔ 45 lb, 15 ↔ 35, 10 ↔ 25. */
+const PAIRED: readonly { kg: number; lb: number }[] = [
+  { kg: 20, lb: 45 },
+  { kg: 15, lb: 35 },
+  { kg: 10, lb: 25 },
+];
+
+/** A saved bar in `unit`: standard bars pair, others convert to the nearest 0.5. */
+export function barIn(bar: Bar | null, unit: WeightUnit): number {
+  if (bar === null) return DEFAULT_BAR[unit];
+  if (bar.unit === unit) return bar.value;
+  const pair = PAIRED.find((p) => p[bar.unit] === bar.value);
+  if (pair !== undefined) return pair[unit];
+  return Math.round(fromKg(toKg(bar.value, bar.unit), unit) * 2) / 2;
+}
+
+/** The set to load next: the first not ticked, else the last; −1 if none. */
+export function plateSetIndex(
+  sets: readonly { completed_at: string | null }[],
+): number {
+  const open = sets.findIndex((s) => s.completed_at === null);
+  return open >= 0 ? open : sets.length - 1;
 }
