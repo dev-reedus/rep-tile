@@ -31,6 +31,25 @@ pnpm e2e                            # browser tests (Playwright)
 pnpm typecheck && pnpm lint
 ```
 
+### Exercise library
+
+The catalog, instructions and media in `packages/exercise-data` are
+generated from a pinned dataset and committed; builds never regenerate them.
+To regenerate (needs `ffmpeg` and `cwebp`):
+
+```sh
+pnpm --filter @reptile/exercise-data generate
+```
+
+Edit names, merges and muscles in `curation/exercises.json`. When
+`src/generated/catalog.json` changes, bump `CATALOG_VERSION` in
+`src/version.ts` (its test prints the new hash): installed apps update their
+library rows once per version. Exercise IDs derive from the dataset's media
+IDs and must never change.
+
+Dev installs from before the full catalog still hold the old 56 exercises:
+clear the app's data once (or reinstall).
+
 ### Pre-commit checks
 
 `pnpm install` sets up Husky. Before each commit, lint-staged runs ESLint with automatic fixes on staged TypeScript and JavaScript files, then formats them with Prettier. It also formats staged JSON, CSS, Markdown, YAML and HTML files. Fixes are staged automatically. If a check fails, fix the reported errors, stage your changes and retry the commit.
@@ -70,5 +89,14 @@ and are not phone performance targets.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party notices: [LICENSES.md](packages/exercise-data/LICENSES.md) and
+The code is MIT, see [LICENSE](LICENSE).
+
+The exercise media in `packages/exercise-data/media/` (and its copies in
+built apps) is not MIT:
+
+> Exercise media (images & GIFs) is © Gym visual and redistributed here with permission, at 180×180 resolution. Keep the © Gym visual — https://gymvisual.com/ attribution intact. Reuse is governed by Gym visual's Terms & Conditions; obtain your own license there before reusing the media.
+
+The exercise names, muscles and instructions derive from
+[exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (MIT,
+© 2026 Hasan Emir Yıldırım). Third-party notices: [LICENSES.md](packages/exercise-data/LICENSES.md) and
 Settings → About → Open-source licenses in the app. Privacy: [PRIVACY.md](PRIVACY.md).
