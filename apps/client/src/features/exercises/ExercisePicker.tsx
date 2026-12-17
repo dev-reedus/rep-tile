@@ -140,7 +140,7 @@ export function ExercisePicker({
                 onChange={(e) => {
                   setQuery(e.target.value);
                 }}
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3"
+                className="min-h-12 min-w-0 flex-1 rounded-full bg-raised px-5 placeholder:text-muted"
               />
               <ViewSelect view={view} onChange={setView} />
             </div>
@@ -214,7 +214,7 @@ export function ExercisePicker({
               onClick={() => {
                 onAdd(selected);
               }}
-              className="min-h-11 w-full rounded-xl bg-accent font-semibold text-bg disabled:opacity-40"
+              className="action action-primary w-full disabled:opacity-40"
             >
               {t("picker.add", { count: selected.length })}
             </button>

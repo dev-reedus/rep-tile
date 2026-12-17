@@ -52,7 +52,7 @@ export function HistoryPage() {
       ref={rootRef}
       className="mx-auto flex max-w-2xl flex-col gap-3 p-4 @3xl/page:max-w-none @3xl/page:p-8 @3xl/page:gap-6"
     >
-      <h1 className="text-2xl font-bold">{t("nav.history")}</h1>
+      <h1 className="page-title">{t("nav.history")}</h1>
       {!loaded && (
         <DelayedSkeleton>
           <div className="grid gap-2 @3xl/page:grid-cols-2 @3xl/page:gap-4">
@@ -78,7 +78,7 @@ export function HistoryPage() {
             action={
               <Link
                 to="/workout"
-                className="hidden @3xl/page:inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
+                className="action action-primary hidden @3xl/page:inline-flex"
               >
                 {t("history.goToWorkout")}
               </Link>

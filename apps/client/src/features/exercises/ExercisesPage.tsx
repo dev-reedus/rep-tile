@@ -67,10 +67,10 @@ export function ExercisesPage() {
   return (
     <div className="flex flex-col gap-3 p-4 @3xl/page:gap-5 @3xl/page:p-8">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{t("exercises.title")}</h1>
+        <h1 className="page-title">{t("exercises.title")}</h1>
         <button
           type="button"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-accent px-3 font-semibold text-bg"
+          className="action action-primary items-center gap-1.5"
           onClick={() => {
             setCreating(true);
           }}
@@ -110,7 +110,7 @@ export function ExercisesPage() {
           onChange={(e) => {
             setQuery(e.target.value);
           }}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3"
+          className="min-h-12 min-w-0 flex-1 rounded-full bg-raised px-5 placeholder:text-muted"
         />
         <ViewSelect view={view} onChange={setView} />
       </div>
@@ -141,7 +141,7 @@ export function ExercisesPage() {
           )}
         </EmptyMessage>
       )}
-      <div className="rounded-2xl bg-surface @3xl/page:bg-transparent">
+      <div className="rounded-[var(--rt-card-radius)] bg-surface @3xl/page:bg-transparent">
         <ExerciseList
           stars={stars}
           exercises={results}

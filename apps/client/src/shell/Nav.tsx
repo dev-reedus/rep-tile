@@ -19,7 +19,7 @@ const ITEMS: {
   { to: "/settings", key: "nav.settings", Icon: SettingsIcon },
 ];
 
-/** Bottom tab bar on phones, sidebar from 640 px. */
+/** Floating icon bar on phones, sidebar from 640 px. */
 export function Nav({ placement }: { placement: "bottom" | "side" }) {
   const { t } = useTranslation();
   const bottom = placement === "bottom";
@@ -29,7 +29,7 @@ export function Nav({ placement }: { placement: "bottom" | "side" }) {
       data-placement={placement}
       className={
         bottom
-          ? "border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]"
+          ? "phone-nav"
           : "flex h-dvh w-52 shrink-0 flex-col gap-1 border-r border-border bg-surface p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pl-[max(0.75rem,env(safe-area-inset-left))]"
       }
     >
@@ -48,19 +48,17 @@ export function Nav({ placement }: { placement: "bottom" | "side" }) {
           <li key={to}>
             <Link
               to={to}
+              title={bottom ? t(key) : undefined}
               className={
                 bottom
-                  ? "flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-muted data-[status=active]:text-accent"
-                  : "flex min-h-11 items-center gap-3 rounded-lg px-3 text-muted data-[status=active]:bg-bg data-[status=active]:text-accent"
+                  ? "flex h-12 items-center justify-center rounded-full text-muted"
+                  : "flex min-h-12 items-center gap-3 rounded-full px-4 font-medium text-muted data-[status=active]:bg-tonal data-[status=active]:font-bold data-[status=active]:text-on-tonal"
               }
             >
-              <Icon />
-              {/* Large text: shorten with "…" inside the tab (the link's name stays whole). */}
-              <span
-                className={bottom ? "w-full truncate px-0.5 text-center" : ""}
-              >
-                {t(key)}
+              <span className={bottom ? "nav-indicator" : undefined}>
+                <Icon />
               </span>
+              <span className={bottom ? "sr-only" : undefined}>{t(key)}</span>
             </Link>
           </li>
         ))}

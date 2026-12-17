@@ -145,7 +145,7 @@ export function ExerciseList({
           .join(", ");
         const body = (
           <>
-            <span className="block font-medium">{name}</span>
+            <strong className="block font-semibold">{name}</strong>
             <span
               id={`${idPrefix}-${e.id}`}
               className="block text-sm text-muted"
@@ -206,7 +206,7 @@ export function ExerciseList({
           <li
             key={item.key}
             {...common}
-            className={`absolute top-0 flex ${border} ${on ? "bg-accent/15" : ""}`}
+            className={`absolute top-0 flex ${border} ${on ? "bg-tonal text-on-tonal" : ""}`}
           >
             <button
               type="button"

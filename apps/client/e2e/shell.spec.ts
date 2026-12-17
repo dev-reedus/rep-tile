@@ -176,22 +176,29 @@ test("desktop shows the workout next to the content", async ({
   await expect(surface(page)).toBeVisible();
 });
 
-test("tab labels stay inside their tabs at 200% text size", async ({
+test("floating tabs keep accessible names and touch targets at 200% text size", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
-  await openDiary(page, "/workout");
-  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await page.setViewportSize({ width: 320, height: 680 });
+  await openDiary(page, "/settings");
+  await page.addStyleTag({ content: "html {font-size:200% !important}" });
   const nav = page.getByRole("navigation", { name: en.nav.label });
+  const dock = await nav.boundingBox();
+  expect(dock?.x).toBeGreaterThan(0);
+  expect((dock?.y ?? 0) + (dock?.height ?? 0)).toBeLessThan(680);
   for (const key of ["workout", "history", "exercises", "settings"] as const) {
     const link = nav.getByRole("link", { name: en.nav[key] });
+    await expect(link).toBeInViewport({ ratio: 1 });
     const box = await link.boundingBox();
-    const label = await link.locator("span").last().boundingBox();
-    expect(label?.x ?? -1).toBeGreaterThanOrEqual((box?.x ?? 0) - 0.5);
-    expect((label?.x ?? 0) + (label?.width ?? 0)).toBeLessThanOrEqual(
-      (box?.x ?? 0) + (box?.width ?? 0) + 0.5,
-    );
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    await expect(link.locator("svg")).toBeVisible();
+    await expect(link.getByText(en.nav[key])).toHaveCSS("position", "absolute");
   }
+  const last = page.getByRole("button", { name: en.about.privacy });
+  await last.scrollIntoViewIfNeeded();
+  const row = await last.boundingBox();
+  expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(dock?.y ?? 0);
 });
 
 test("settings headings sit inside their cards", async ({ page }) => {
@@ -252,4 +259,41 @@ test("navigation and dialogs respect the system motion preference", async ({
   await expect(workout.locator("svg")).toHaveCSS("translate", "none");
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
+});
+
+test("mobile navigation follows the selected tab and the sheet handle dismisses only a long pull", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openDiary(page, "/workout");
+  const indicator = (name: string) =>
+    page
+      .getByRole("navigation")
+      .getByRole("link", { name })
+      .locator(".nav-indicator")
+      .evaluate((el) => getComputedStyle(el, "::before").opacity);
+  await expect.poll(() => indicator(en.nav.workout)).toBe("1");
+  await page.getByRole("link", { name: en.nav.settings }).click();
+  await expect.poll(() => indicator(en.nav.settings)).toBe("1");
+  expect(await indicator(en.nav.workout)).toBe("0");
+  const opener = page.getByRole("button", { name: en.about.privacy });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: en.about.privacy });
+  const handle = dialog.locator("[data-sheet-handle]");
+  await expect(handle).toBeVisible();
+  const pull = async (distance: number) => {
+    const box = await handle.boundingBox();
+    if (!box) throw Error("Missing sheet handle");
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + distance, { steps: 5 });
+    await page.mouse.up();
+  };
+  await pull(20);
+  await expect(dialog).toHaveCSS("translate", "none");
+  await pull(88);
+  await expect(dialog).toBeHidden();
 });

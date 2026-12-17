@@ -34,7 +34,7 @@ function Choice({
   onChange: () => void;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 has-[:checked]:bg-bg">
+    <label className="setting-row flex min-h-12 cursor-pointer items-center gap-3 px-3 has-[:checked]:bg-tonal has-[:checked]:font-semibold has-[:checked]:text-on-tonal">
       <input
         type="radio"
         name={name}
@@ -88,8 +88,8 @@ function RestSettings() {
   if (feedback.data === undefined) return null;
   const { vibration, sound } = feedback.data;
   return (
-    <fieldset className="rounded-2xl bg-surface p-2">
-      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+    <fieldset className="card p-2">
+      <legend className="px-3 pt-2 text-sm font-bold text-accent">
         {t("settings.rest.title")}
       </legend>
       <Switch
@@ -144,13 +144,11 @@ export function SettingsPage() {
     : "dark";
 
   return (
-    <div className="settings-page flex flex-col gap-6 p-4 @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:items-start @3xl/page:p-8">
-      <h1 className="col-span-full text-2xl font-bold">
-        {t("settings.title")}
-      </h1>
+    <div className="settings-page flex flex-col gap-4 p-4 @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:items-start @3xl/page:p-8">
+      <h1 className="col-span-full page-title">{t("settings.title")}</h1>
       <AccountSettings />
-      <fieldset className="rounded-2xl bg-surface p-2">
-        <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+      <fieldset className="card p-2">
+        <legend className="px-3 pt-2 text-sm font-bold text-accent">
           {t("settings.language")}
         </legend>
         {(Object.keys(LANGUAGE_NAMES) as Language[]).map((lang) => (
@@ -165,8 +163,8 @@ export function SettingsPage() {
           />
         ))}
       </fieldset>
-      <fieldset className="rounded-2xl bg-surface p-2">
-        <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+      <fieldset className="card p-2">
+        <legend className="px-3 pt-2 text-sm font-bold text-accent">
           {t("settings.unitsTitle")}
         </legend>
         {UNITS.map((u) => (
@@ -182,8 +180,8 @@ export function SettingsPage() {
         ))}
       </fieldset>
       <PlateSettings />
-      <fieldset className="rounded-2xl bg-surface p-2">
-        <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+      <fieldset className="card p-2">
+        <legend className="px-3 pt-2 text-sm font-bold text-accent">
           {t("settings.theme")}
         </legend>
         {THEMES.map((th) => (

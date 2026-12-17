@@ -154,8 +154,8 @@ function BrowserVideos() {
 export function MediaSettings() {
   const { t } = useTranslation();
   return (
-    <fieldset className="min-w-0 rounded-2xl bg-surface p-2">
-      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+    <fieldset className="min-w-0 card p-2">
+      <legend className="px-3 pt-2 text-sm font-bold text-accent">
         {t("mediaStorage.title")}
       </legend>
       <div className="flex flex-col gap-1">

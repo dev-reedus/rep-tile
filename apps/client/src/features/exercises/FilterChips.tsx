@@ -25,9 +25,7 @@ export function FilterChips<T extends string>(p: Props<T>) {
             onClick={() => {
               p.onToggle(value);
             }}
-            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm ${
-              on ? "border-accent bg-accent text-bg" : "border-border text-text"
-            }`}
+            className="chip shrink-0"
           >
             {p.labelOf(value)}
           </button>

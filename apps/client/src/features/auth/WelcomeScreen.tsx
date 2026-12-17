@@ -5,10 +5,8 @@ import { useDbAction } from "../../db/react/hooks.ts";
 import { PrivacySheet } from "../about/PrivacySheet.tsx";
 import { accounts, AccountSheet } from "./AccountSettings.tsx";
 
-const primary =
-  "min-h-13 w-full rounded-2xl bg-accent px-5 py-3 font-bold text-bg disabled:opacity-60";
-const secondary =
-  "min-h-13 w-full rounded-2xl border border-accent bg-accent/5 px-5 py-3 font-bold text-text disabled:opacity-60";
+const primary = "action action-primary min-h-13 w-full";
+const secondary = "action action-tonal min-h-13 w-full";
 
 export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
@@ -40,10 +38,10 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
             />
             {t("app.name")}
           </p>
-          <div className="relative isolate mx-auto grid w-[min(60vw,clamp(7rem,70dvh_-_18rem,30dvh),16rem)] place-items-center lg:col-start-2 lg:row-start-1 lg:row-end-4 lg:w-full">
+          <div className="welcome-art relative isolate mx-auto grid w-[min(60vw,clamp(7rem,70dvh_-_18rem,30dvh),16rem)] place-items-center lg:col-start-2 lg:row-start-1 lg:row-end-4 lg:w-full">
             <div
               aria-hidden="true"
-              className="absolute -z-10 size-[94%] rounded-full border border-accent/15 bg-accent/5 ring-[1rem] ring-accent/[0.03] lg:ring-[2rem]"
+              className="absolute -z-10 size-[94%] rotate-6 rounded-[45%_55%_48%_52%/56%_44%_56%_44%] bg-tonal"
             />
             <Gecko pose="welcome" decorative className="aspect-square w-full" />
           </div>

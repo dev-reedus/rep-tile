@@ -168,7 +168,7 @@ function Picker({ first, last }: { first: IsoDay; last: IsoDay }) {
             <button
               type="button"
               disabled={action.pending}
-              className="min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg disabled:opacity-50"
+              className="action action-primary disabled:opacity-50"
               onClick={() => {
                 action.run(
                   (ctx) =>

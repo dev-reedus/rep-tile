@@ -242,6 +242,21 @@ describe("the rest bar", () => {
       vi.useRealTimers();
     });
 
+    it("the rest ring depletes with elapsed time", async () => {
+      const { ctx } = await activeWith(["warmup"]);
+      await open(ctx);
+      await tick(0);
+      await findTimer();
+      const ring = document.querySelector("[data-rest-progress]");
+      expect(ring?.getAttribute("stroke-dashoffset")).toBe("0");
+      // Sample halfway between second boundaries to allow for the 250 ms clock tick.
+      await act(() => vi.advanceTimersByTimeAsync(30_500));
+      expect(Number(ring?.getAttribute("stroke-dashoffset"))).toBeCloseTo(
+        50,
+        0,
+      );
+    });
+
     it("'Rest over' is announced, then goes", async () => {
       const { ctx } = await activeWith(["warmup"]);
       await open(ctx);
@@ -298,6 +313,6 @@ describe("the rest bar", () => {
     await findTimer();
     const fill = document.querySelector("[data-rest-progress]");
     expect(fill).not.toBeNull();
-    expect(fill?.className.includes("transition")).toBe(animates);
+    expect(fill?.getAttribute("class")?.includes("transition")).toBe(animates);
   });
 });

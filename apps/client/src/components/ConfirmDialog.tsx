@@ -63,9 +63,9 @@ export function ConfirmDialog(p: Props) {
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
         onKeyDown={onKeyDown}
-        className="sheet-enter relative max-h-full w-full max-w-sm overflow-y-auto [overflow-wrap:anywhere] rounded-2xl bg-surface p-5"
+        className="sheet-enter relative max-h-full w-full max-w-sm overflow-y-auto [overflow-wrap:anywhere] rounded-[var(--rt-sheet-radius)] bg-surface p-6"
       >
-        <h2 id="confirm-title" className="text-lg font-semibold">
+        <h2 id="confirm-title" className="section-title">
           {p.title}
         </h2>
         <p id="confirm-body" className="mt-2 text-muted">
@@ -75,7 +75,7 @@ export function ConfirmDialog(p: Props) {
           <button
             ref={cancelRef}
             type="button"
-            className="min-h-11 rounded-xl px-4"
+            className="action action-tonal"
             onClick={p.onCancel}
           >
             {p.cancelLabel}
@@ -83,7 +83,7 @@ export function ConfirmDialog(p: Props) {
           <button
             ref={confirmRef}
             type="button"
-            className={`min-h-11 rounded-xl px-4 font-semibold ${p.danger === true ? "bg-danger text-bg" : "bg-accent text-bg"}`}
+            className={`action ${p.danger === true ? "bg-danger text-bg" : "action-primary"}`}
             onClick={p.onConfirm}
           >
             {p.confirmLabel}

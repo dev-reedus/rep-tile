@@ -35,10 +35,7 @@ export function WorkoutSummaryPage() {
         title={t("history.notFound.title")}
         body={t("history.notFound.body")}
         action={
-          <Link
-            to="/history"
-            className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
-          >
+          <Link to="/history" className="action action-primary items-center">
             {t("history.notFound.link")}
           </Link>
         }
@@ -69,7 +66,7 @@ export function WorkoutSummaryPage() {
               onClick={() => {
                 setEditing(true);
               }}
-              className="min-h-11 shrink-0 rounded-xl border border-border px-4 font-medium text-accent"
+              className="action action-tonal shrink-0"
             >
               {t("history.edit.edit")}
             </button>
@@ -89,7 +86,7 @@ export function WorkoutSummaryPage() {
             <button
               type="button"
               disabled={action.pending}
-              className="mt-2 min-h-11 rounded-xl border border-border px-5 font-medium text-accent disabled:opacity-50"
+              className="action action-tonal mt-2"
               onClick={() => {
                 action.run(
                   (ctx) =>

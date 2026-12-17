@@ -184,7 +184,7 @@ export function PlanSheet({
           </button>
           <button
             type="submit"
-            className="min-h-11 flex-1 rounded-xl bg-accent px-3 font-semibold text-bg disabled:opacity-50"
+            className="action action-primary flex-1 disabled:opacity-50"
             disabled={!canSave || action.pending}
           >
             {t("common.save")}

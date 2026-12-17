@@ -161,3 +161,29 @@ test("the empty and loaded bar span almost the whole panel", async ({
     await page.keyboard.press("Escape");
   }
 });
+
+test("plate settings group the switches and custom removal into full-width rows", async ({
+  page,
+}) => {
+  await openDiary(page, "/settings");
+  const plates = page.getByRole("group", { name: en.plates.settings.title });
+  await plates.getByRole("textbox").fill("3");
+  await plates
+    .getByRole("button", { name: en.plates.settings.add, exact: true })
+    .click();
+  const custom = page.getByRole("switch", { name: "3 kg", exact: true });
+  await expect(custom).toBeVisible();
+  const rows = plates.locator(".setting-row");
+  await expect(rows.filter({ has: custom }).getByRole("button")).toBeVisible();
+  const corners = await rows.evaluateAll((items) =>
+    items.map((item) => {
+      const css = getComputedStyle(item);
+      return [
+        parseFloat(css.borderTopLeftRadius),
+        parseFloat(css.borderBottomLeftRadius),
+      ];
+    }),
+  );
+  expect(corners[0]?.[0]).toBeGreaterThan(corners[1]?.[0] ?? 0);
+  expect(corners.at(-1)?.[1]).toBeGreaterThan(corners[1]?.[1] ?? 0);
+});

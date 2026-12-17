@@ -69,13 +69,13 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
       className="mt-6 flex min-w-0 flex-col gap-2 @3xl/page:mt-0 @3xl/page:gap-4"
     >
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h2 id={headingId} className="text-lg font-semibold">
+        <h2 id={headingId} className="section-title">
           {t("routines.title")}
         </h2>
         <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
-            className="min-h-11 rounded-xl px-2 font-medium text-accent"
+            className="action action-tonal px-3 text-sm"
             aria-label={t("plans.new")}
             onClick={() => {
               setDraft(null);
@@ -87,7 +87,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
             type="button"
             aria-label={t("routines.new")}
             onClick={openSheet}
-            className="min-h-11 rounded-xl px-3 font-medium text-accent"
+            className="action action-tonal px-3 text-sm"
           >
             + {t("routines.new")}
           </button>
@@ -104,7 +104,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
               type="button"
               key={p.id ?? "all"}
               aria-pressed={(current?.id ?? null) === p.id}
-              className="min-h-11 max-w-full rounded-full border border-border px-4 text-sm font-medium wrap-anywhere aria-pressed:border-accent aria-pressed:bg-accent/10 aria-pressed:text-accent"
+              className="chip max-w-full"
               onClick={() => {
                 setSelected(p.id);
               }}
@@ -160,14 +160,14 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
             {t("routines.emptyPrompt")}
           </button>
         ))}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-1">
         {shown.map(({ routine, exercises }, index) => (
           <li
             key={current ? String(index) + routine.id : routine.id}
-            className="flex items-center gap-2 rounded-2xl bg-surface p-2"
+            className="group-row flex items-center gap-2 p-2.5"
           >
             {current && (
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent/15 text-sm text-accent">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-tonal text-sm font-bold text-on-tonal">
                 {index + 1}
               </span>
             )}
@@ -203,7 +203,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
                     nav.open,
                   );
                 }}
-                className="min-h-11 shrink-0 rounded-xl bg-accent px-4 font-semibold text-bg disabled:opacity-50"
+                className="action action-primary shrink-0 disabled:opacity-50"
               >
                 {t("routines.start")}
               </button>

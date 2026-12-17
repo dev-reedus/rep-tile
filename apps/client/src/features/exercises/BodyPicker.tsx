@@ -54,7 +54,7 @@ export function BodyPicker(p: {
           <button
             type="button"
             data-autofocus
-            className="min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg"
+            className="action action-primary"
             onClick={() => {
               p.onApply(pending);
             }}
@@ -97,7 +97,7 @@ export function MuscleFilter(p: {
         onClick={() => {
           setBody(true);
         }}
-        className="min-h-11 shrink-0 rounded-full border border-accent px-4 text-sm text-accent"
+        className="action action-tonal shrink-0 text-sm"
       >
         {t("body.button")}
       </button>

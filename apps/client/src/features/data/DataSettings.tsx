@@ -211,8 +211,8 @@ export function DataSettings() {
       : t("data.noBackup");
 
   return (
-    <fieldset className="rounded-2xl bg-surface p-2">
-      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+    <fieldset className="card p-2">
+      <legend className="px-3 pt-2 text-sm font-bold text-accent">
         {t("data.title")}
       </legend>
       {!last.loading && (

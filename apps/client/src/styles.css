@@ -36,10 +36,14 @@
   }
 }
 
-/* Design tokens. Placeholder values; the visual pass replaces them here. */
+/* Brand colors and surface roles shared by both themes. */
 .dark {
   --rt-bg: #0e1110;
   --rt-surface: #181d1b;
+  --rt-raised: #222b26;
+  --rt-tonal: #224631;
+  --rt-on-tonal: #adf4bf;
+  --rt-on-accent: #092512;
   --rt-text: #eef2ef;
   --rt-muted: #9aa5a0;
   --rt-accent: #7bd88f;
@@ -54,9 +58,13 @@
 .light {
   --rt-bg: #f7f8f7;
   --rt-surface: #ffffff;
+  --rt-raised: #edf2ee;
+  --rt-tonal: #cef2d5;
+  --rt-on-tonal: #13532b;
+  --rt-on-accent: #ffffff;
   --rt-text: #141816;
   --rt-muted: #5b6661;
-  --rt-accent: #1f8a3b;
+  --rt-accent: #187438;
   --rt-danger: #c62828;
   --rt-border: #d9dfdc;
   --rt-muscle: #c5cec9;
@@ -70,6 +78,10 @@
   --color-muscle-secondary: var(--rt-muscle-secondary);
   --color-muscle-primary: var(--rt-muscle-primary);
   --color-surface: var(--rt-surface);
+  --color-raised: var(--rt-raised);
+  --color-tonal: var(--rt-tonal);
+  --color-on-tonal: var(--rt-on-tonal);
+  --color-on-accent: var(--rt-on-accent);
   --color-text: var(--rt-text);
   --color-muted: var(--rt-muted);
   --color-accent: var(--rt-accent);
@@ -97,6 +109,125 @@ html {
   }
 }
 
+/* Shared shapes and motion. The compact workout grid owns its own sizing. */
+:root {
+  --rt-row-radius: 0.375rem;
+  --rt-card-radius: 1.5rem;
+  --rt-sheet-radius: 1.875rem;
+  --rt-gutter: 1rem;
+  --rt-quick: 120ms;
+  --rt-move: 220ms;
+  --rt-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --rt-spring: cubic-bezier(0.25, 1.5, 0.5, 1);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--rt-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .page-title {
+    font-size: clamp(1.75rem, 4vw, 2rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .card {
+    background: var(--rt-surface);
+    border-radius: var(--rt-card-radius);
+    padding: var(--rt-gutter);
+  }
+
+  .action,
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    padding: 0.5rem var(--rt-gutter);
+    border-radius: 2rem;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .action:disabled {
+    opacity: 0.5;
+  }
+  .action-primary {
+    background: var(--rt-accent);
+    color: var(--rt-on-accent);
+  }
+  .action-tonal,
+  .chip[aria-pressed="true"] {
+    background: var(--rt-tonal);
+    color: var(--rt-on-tonal);
+  }
+  .chip {
+    border: 1px solid var(--rt-border);
+    font-size: 0.875rem;
+    padding-inline: 0.875rem;
+    border-radius: 0.875rem;
+  }
+  .chip[aria-pressed="true"] {
+    border-color: currentColor;
+    border-radius: 2rem;
+  }
+  .chip:focus-visible {
+    outline-offset: -3px;
+  }
+  .group-row {
+    border-radius: var(--rt-row-radius);
+    background-color: var(--rt-surface);
+  }
+  .group-row:first-child {
+    border-top-left-radius: var(--rt-card-radius);
+    border-top-right-radius: var(--rt-card-radius);
+  }
+  .group-row:last-child {
+    border-bottom-left-radius: var(--rt-card-radius);
+    border-bottom-right-radius: var(--rt-card-radius);
+  }
+}
+
+@media (hover: hover) {
+  .action:enabled:hover,
+  a.action:hover,
+  .chip:hover {
+    filter: brightness(1.07);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action,
+  .chip,
+  .set-complete {
+    transition:
+      scale var(--rt-quick) var(--rt-ease),
+      border-radius var(--rt-move) var(--rt-ease),
+      background-color var(--rt-quick),
+      color var(--rt-quick);
+  }
+  .action:not(:disabled):active,
+  .chip:active,
+  .set-complete:enabled:active {
+    scale: 0.97;
+    border-radius: 0.875rem;
+  }
+}
+
 /* Keep the accessible legend in the card's flow instead of straddling its edge. */
 .settings-page > fieldset > legend {
   float: left;
@@ -121,16 +252,16 @@ html {
       background-color 120ms ease-out;
   }
 
-  nav[data-placement] a > svg {
-    transition: translate 150ms ease-out;
+  .nav-indicator::before {
+    transition:
+      scale var(--rt-move) var(--rt-spring),
+      opacity var(--rt-quick);
   }
 
-  nav[data-placement="bottom"] a[data-status="active"] > svg {
-    translate: 0 -2px;
-  }
-
-  nav[data-placement="side"] a[data-status="active"] > svg {
-    translate: 2px 0;
+  .switch-thumb {
+    transition:
+      translate var(--rt-move) var(--rt-spring),
+      scale var(--rt-quick);
   }
 
   .sheet-backdrop {
@@ -138,7 +269,7 @@ html {
   }
 
   .sheet-enter {
-    animation: sheet-enter 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: sheet-enter var(--rt-move) var(--rt-ease);
   }
 }
 
@@ -158,5 +289,92 @@ html {
   from {
     opacity: 0.5;
     translate: 0 10px;
+  }
+}
+
+/* Reserve the dock's height so scrolling controls, undo and a minimized
+   workout remain reachable. Keep the four touch targets inside the pill. */
+.phone-nav {
+  flex: none;
+  align-self: center;
+  width: min(84%, 21rem);
+  margin-block: 0.5rem max(0.75rem, env(safe-area-inset-bottom));
+  padding: 0.25rem 0.375rem;
+  background: var(--rt-surface);
+  border: 1px solid var(--rt-border);
+  border-radius: 999px;
+  box-shadow:
+    0 4px 16px rgb(0 0 0 / 12%),
+    0 1px 3px rgb(0 0 0 / 6%);
+}
+
+.nav-indicator {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  width: min(3.75rem, 92%);
+  height: 2.625rem;
+}
+.nav-indicator::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--rt-tonal);
+  border-radius: 2rem;
+  scale: 0.6 1;
+  opacity: 0;
+}
+[data-status="active"] .nav-indicator {
+  color: var(--rt-on-tonal);
+}
+[data-status="active"] .nav-indicator::before {
+  scale: 1;
+  opacity: 1;
+}
+
+@layer components {
+  .setting-row {
+    background: var(--rt-raised);
+    border-radius: var(--rt-row-radius);
+    overflow-wrap: anywhere;
+  }
+  .setting-row:first-child,
+  .settings-page legend + .setting-row {
+    border-radius: 1.125rem 1.125rem var(--rt-row-radius) var(--rt-row-radius);
+  }
+  .setting-row + .setting-row {
+    margin-top: 0.1875rem;
+  }
+  .setting-row:last-child {
+    border-bottom-left-radius: 1.125rem;
+    border-bottom-right-radius: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-art img,
+  .empty-art {
+    animation: gecko-enter 340ms var(--rt-spring);
+  }
+  .record-title > span:first-child {
+    display: inline-block;
+    animation: record-enter 360ms var(--rt-spring);
+  }
+}
+
+@keyframes gecko-enter {
+  from {
+    translate: 0 0.5rem;
+    rotate: -4deg;
+    scale: 0.94;
+  }
+}
+
+@keyframes record-enter {
+  from {
+    rotate: -35deg;
+    scale: 0.55;
   }
 }

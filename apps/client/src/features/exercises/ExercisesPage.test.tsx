@@ -30,7 +30,7 @@ async function open() {
 const names = (list: HTMLElement) =>
   within(list)
     .getAllByRole("listitem")
-    .map((li) => li.querySelector(".font-medium")?.textContent);
+    .map((li) => li.querySelector("strong")?.textContent);
 
 describe("Exercises tab", () => {
   it("lists the whole library sorted by display name", async () => {

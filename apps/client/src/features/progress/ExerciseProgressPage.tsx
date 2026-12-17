@@ -411,10 +411,7 @@ export function ExerciseProgressPage() {
         title={t("progress.notFound")}
         body={t("progress.notFoundBody")}
         action={
-          <Link
-            to="/exercises"
-            className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
-          >
+          <Link to="/exercises" className="action action-primary items-center">
             {t("nav.exercises")}
           </Link>
         }

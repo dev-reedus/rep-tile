@@ -151,7 +151,7 @@ export function RoutineEditorPage() {
           <Link
             to="/workout"
             search={{ plan }}
-            className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
+            className="action action-primary items-center"
           >
             {t("nav.workout")}
           </Link>
@@ -271,7 +271,7 @@ export function RoutineEditorPage() {
           type="button"
           aria-label={t("routines.startNamed", { name: routine.name })}
           disabled={action.pending}
-          className="min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg disabled:opacity-50"
+          className="action action-primary disabled:opacity-50"
           onClick={() => {
             action.run(
               (ctx) =>

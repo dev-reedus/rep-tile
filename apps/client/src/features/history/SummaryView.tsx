@@ -60,10 +60,10 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-bold">{workout.title ?? date}</h1>
+      <div className="card">
+        <h1 className="page-title">{workout.title ?? date}</h1>
         {workout.title !== null && <p className="text-muted">{date}</p>}
-        <p className="text-muted">
+        <p className="mt-2 font-semibold text-accent tabular-nums">
           {summary.setsDone === 0
             ? formatDuration(summary.durationMs, t)
             : t("history.summary.stats", {
@@ -85,8 +85,11 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
       ) : (
         <>
           {summary.records.length > 0 && (
-            <section aria-labelledby="summary-records">
-              <h2 id="summary-records" className="font-semibold">
+            <section
+              aria-labelledby="summary-records"
+              className="card bg-tonal text-on-tonal"
+            >
+              <h2 id="summary-records" className="record-title section-title">
                 <Star />{" "}
                 {t("history.records", { count: summary.records.length })}
               </h2>
@@ -137,7 +140,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
               <section
                 key={`${exercise.id}-${String(i)}`}
                 aria-label={name}
-                className="rounded-2xl bg-surface p-3"
+                className="card"
               >
                 <h3 className="font-semibold">
                   <Link
@@ -154,7 +157,10 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                     const text = `${labels[j] ?? ""} ${s.duration_sec != null ? timedText(s) : weight + "×" + String(s.reps ?? 0)}`;
                     const pr = summary.prSetIds.has(s.id);
                     return (
-                      <li key={s.id} className="tabular-nums">
+                      <li
+                        key={s.id}
+                        className="rounded-lg bg-raised px-2 py-1 tabular-nums"
+                      >
                         {text}
                         {pr && (
                           <>

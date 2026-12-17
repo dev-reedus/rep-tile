@@ -20,8 +20,7 @@ const origin = apiOrigin(
 export const accounts = origin
   ? createSession(origin, refreshStore(origin))
   : null;
-const primary =
-  "min-h-11 rounded-xl bg-accent px-4 font-semibold text-bg disabled:opacity-50";
+const primary = "action action-primary disabled:opacity-50";
 const link =
   "min-h-11 rounded-xl px-2 font-medium text-accent disabled:opacity-50";
 const field =
@@ -39,14 +38,14 @@ export function AccountSettings({
   const [open, setOpen] = useState(false);
   if (!session) return null;
   return (
-    <section className="col-span-full flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface p-5">
+    <section className="card col-span-full flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1 basis-56">
         <h2 className="font-semibold">{t("auth.title")}</h2>
         <p className="mt-1 text-sm text-muted">{t("auth.description")}</p>
       </div>
       <button
         type="button"
-        className="min-h-11 rounded-xl bg-bg px-4 font-semibold text-accent"
+        className="action action-tonal"
         onClick={() => {
           setOpen(true);
         }}

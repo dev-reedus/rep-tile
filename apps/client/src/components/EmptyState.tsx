@@ -14,10 +14,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <section className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-      <Gecko pose={pose} decorative />
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <p className="max-w-sm text-muted">{body}</p>
+    <section className="flex flex-col items-center gap-3 px-5 py-8 @3xl/page:py-12 text-center">
+      <Gecko pose={pose} decorative className="empty-art size-32" />
+      <h2 className="section-title">{title}</h2>
+      <p className="mb-2 max-w-sm text-pretty text-muted">{body}</p>
       {action}
     </section>
   );

@@ -125,7 +125,7 @@ export function RestPicker({
           </button>
           <button
             type="button"
-            className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg"
+            className="action action-primary flex-1"
             onClick={() => {
               onClose();
               onSave(draft);

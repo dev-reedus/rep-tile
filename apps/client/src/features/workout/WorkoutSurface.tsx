@@ -99,7 +99,7 @@ export function WorkoutSurface({
         </h2>
         <WorkoutTimer
           startedAt={workout.started_at}
-          className="shrink-0 px-3 text-lg"
+          className="shrink-0 rounded-full bg-tonal px-3 py-1 text-lg font-bold text-on-tonal tabular-nums"
         />
       </header>
       <div className="flex-1 overflow-y-auto p-1.5">
@@ -125,7 +125,7 @@ export function WorkoutSurface({
       <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
-          className="min-h-11 rounded-xl px-4 text-danger"
+          className="action text-danger"
           onClick={() => {
             setConfirming(true);
           }}
@@ -134,7 +134,7 @@ export function WorkoutSurface({
         </button>
         <button
           type="button"
-          className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg disabled:opacity-60"
+          className="action action-primary flex-1 disabled:opacity-60"
           disabled={finishBusy}
           onClick={() => {
             // Through the edit queue so pending set edits land before counting.

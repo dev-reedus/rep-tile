@@ -6,7 +6,7 @@ import { PrivacySheet } from "./PrivacySheet.tsx";
 
 type Sheet = "credits" | "licenses" | "privacy";
 
-const row = "min-h-11 w-full rounded-xl px-3 text-left font-medium";
+const row = "setting-row min-h-12 w-full px-3 text-left font-medium";
 
 /** Settings → About: image credits, open-source licenses, privacy policy. */
 export function AboutSettings() {
@@ -16,8 +16,8 @@ export function AboutSettings() {
     setSheet(null);
   };
   return (
-    <fieldset className="rounded-2xl bg-surface p-2">
-      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+    <fieldset className="card p-2">
+      <legend className="px-3 pt-2 text-sm font-bold text-accent">
         {t("about.title")}
       </legend>
       <button

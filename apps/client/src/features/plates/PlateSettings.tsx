@@ -55,8 +55,8 @@ export function PlateSettings() {
   };
 
   return (
-    <fieldset className="@3xl/page:row-span-3 rounded-2xl bg-surface p-2">
-      <legend className="px-3 pt-2 text-sm font-semibold text-muted">
+    <fieldset className="@3xl/page:row-span-3 card p-2">
+      <legend className="px-3 pt-2 text-sm font-bold text-accent">
         {t("plates.settings.title")}
       </legend>
       <p className="px-3 pb-1 text-sm text-muted">
@@ -94,10 +94,11 @@ export function PlateSettings() {
           </label>
         ))}
       </div>
-      {list.map((p) => (
-        <div key={p.weight} className="flex items-center gap-1">
-          <div className="min-w-0 flex-1">
+      <div className="mt-2">
+        {list.map((p) => (
+          <div key={p.weight} className="setting-row flex items-center">
             <Switch
+              className="min-w-0 flex-1 rounded-[inherit]"
               label={label(p.weight)}
               checked={p.on}
               onChange={() => {
@@ -112,23 +113,23 @@ export function PlateSettings() {
                 });
               }}
             />
+            {p.custom && (
+              <button
+                type="button"
+                aria-label={t("plates.settings.remove", {
+                  plate: label(p.weight),
+                })}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
+                onClick={() => {
+                  queue((ctx) => removePlate(ctx, unit, p.weight));
+                }}
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
+            )}
           </div>
-          {p.custom && (
-            <button
-              type="button"
-              aria-label={t("plates.settings.remove", {
-                plate: label(p.weight),
-              })}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
-              onClick={() => {
-                queue((ctx) => removePlate(ctx, unit, p.weight));
-              }}
-            >
-              <span aria-hidden="true">✕</span>
-            </button>
-          )}
-        </div>
-      ))}
+        ))}
+      </div>
       <form
         className="flex flex-wrap items-end gap-2 px-3 pt-2 pb-1"
         onSubmit={(e) => {
@@ -155,10 +156,7 @@ export function PlateSettings() {
             className="min-h-11 w-full min-w-0 rounded-lg border border-border bg-bg px-3"
           />
         </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-lg bg-accent px-4 font-semibold text-bg"
-        >
+        <button type="submit" className="action action-primary">
           {t("plates.settings.add")}
         </button>
         <p

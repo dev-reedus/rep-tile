@@ -80,12 +80,12 @@ export function ExerciseCard({
   return (
     <article
       aria-label={name}
-      className="rounded-2xl border border-border bg-bg/40 p-1.5"
+      className="rounded-[1.25rem] border border-border bg-bg/50 p-1.5"
     >
       <header className="flex items-start gap-1">
         {handle}
         <div className="min-w-0 flex-1 py-2">
-          <h3 className="font-semibold break-words hyphens-auto">{name}</h3>
+          <h3 className="font-bold break-words hyphens-auto">{name}</h3>
           {item.previous.length > 0 && (
             <p className="text-sm text-muted">
               {t("log.last", {
@@ -197,7 +197,7 @@ export function ExerciseCard({
         type="button"
         aria-label={t("log.addSet")}
         onClick={onAddSet}
-        className="mt-1 min-h-11 w-full rounded-xl text-accent"
+        className="action mt-1 w-full rounded-xl bg-raised text-accent"
       >
         {t("log.addSetShort")}
       </button>

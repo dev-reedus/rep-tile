@@ -82,7 +82,7 @@ export function EditWorkoutLayer({
           <button
             type="button"
             onClick={done}
-            className="min-h-11 shrink-0 rounded-xl bg-accent px-4 font-semibold text-bg"
+            className="action action-primary shrink-0"
           >
             {t("history.edit.done")}
           </button>

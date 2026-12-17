@@ -7,7 +7,11 @@ export async function openDiary(page: Page, path: string) {
   const offline = page.getByRole("button", { name: en.welcome.offline });
   const nav = page.getByRole("navigation", { name: en.nav.label });
   await offline.or(nav).first().waitFor();
-  if (await offline.isVisible()) await offline.click();
+  if (await offline.isVisible()) {
+    await offline.click();
+    // Another navigation or reload must wait for the welcome write to commit.
+    await nav.waitFor();
+  }
 }
 
 export const surface = (page: Page) =>

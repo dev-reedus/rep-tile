@@ -3,8 +3,10 @@ export function Switch({
   label,
   checked,
   onChange,
+  className = "setting-row w-full",
 }: {
   label: string;
+  className?: string;
   checked: boolean;
   onChange: (next: boolean) => void;
 }) {
@@ -16,16 +18,18 @@ export function Switch({
       onClick={() => {
         onChange(!checked);
       }}
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-left"
+      className={`${className} flex min-h-12 items-center gap-3 px-3 text-left`}
     >
       <span className="flex-1">{label}</span>
       <span
         aria-hidden="true"
-        className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 ${
-          checked ? "justify-end bg-accent" : "justify-start bg-border"
+        className={`flex h-7 w-12 shrink-0 items-center rounded-full p-1 ${
+          checked ? "bg-accent" : "bg-border"
         }`}
       >
-        <span className="h-5 w-5 rounded-full bg-bg" />
+        <span
+          className={`switch-thumb size-5 rounded-full ${checked ? "translate-x-5 bg-on-accent" : "scale-75 bg-muted"}`}
+        />
       </span>
     </button>
   );

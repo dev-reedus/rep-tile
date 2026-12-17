@@ -139,7 +139,7 @@ export function CustomExerciseForm({
         <button
           type="submit"
           disabled={!valid || action.pending}
-          className="min-h-11 rounded-xl bg-accent px-4 font-semibold text-bg disabled:opacity-40"
+          className="action action-primary disabled:opacity-40"
         >
           {t("custom.save")}
         </button>

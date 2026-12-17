@@ -9,7 +9,7 @@ import { useActiveWorkout } from "./useActiveWorkout.ts";
 import { useWorkoutNav } from "./WorkoutNav.tsx";
 import { WorkoutTimer } from "./WorkoutTimer.tsx";
 
-const primary = "min-h-11 rounded-xl bg-accent px-5 font-semibold text-bg";
+const primary = "action action-primary min-h-13 w-full px-6 text-lg";
 
 export function WorkoutPage() {
   const { t } = useTranslation();
@@ -22,7 +22,7 @@ export function WorkoutPage() {
 
   return (
     <div className="p-4 @3xl/page:p-8">
-      <h1 className="text-2xl font-bold">{t("nav.workout")}</h1>
+      <h1 className="page-title">{t("nav.workout")}</h1>
       {workout === null && <BackupReminder />}
       <div className="@3xl/page:mt-6 @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:items-start @3xl/page:gap-6">
         {workout !== null ? (
@@ -30,7 +30,7 @@ export function WorkoutPage() {
             type="button"
             onClick={nav.open}
             aria-label={t("workout.resume")}
-            className="mt-4 flex min-h-16 w-full min-w-0 @3xl/page:mt-0 items-center gap-3 rounded-2xl bg-surface px-4 text-left"
+            className="mt-4 flex min-h-16 w-full min-w-0 @3xl/page:mt-0 items-center gap-3 rounded-3xl bg-tonal px-4 text-left text-on-tonal"
           >
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{t("workout.resume")}</span>
@@ -40,16 +40,16 @@ export function WorkoutPage() {
             </span>
             <WorkoutTimer
               startedAt={workout.started_at}
-              className="text-muted"
+              className="rounded-full bg-surface px-3 py-1 font-bold text-accent"
             />
           </button>
         ) : (
-          <div className="@3xl/page:rounded-3xl @3xl/page:border @3xl/page:border-accent/20 @3xl/page:bg-linear-to-b @3xl/page:from-accent/10 @3xl/page:to-surface">
+          <div className="mt-4 rounded-[var(--rt-sheet-radius)] bg-linear-to-b from-tonal/60 to-surface @3xl/page:mt-0">
             <EmptyState
               title={t("workout.empty.title")}
               body={t("workout.empty.body")}
               action={
-                <div className="flex flex-col items-center gap-2">
+                <div className="flex w-full max-w-xs flex-col items-center gap-2">
                   <button
                     type="button"
                     className={primary}
@@ -66,7 +66,7 @@ export function WorkoutPage() {
                   </button>
                   <Link
                     to="/workout/copy"
-                    className="flex min-h-11 items-center rounded-xl px-5 font-medium text-accent"
+                    className="action action-tonal w-full"
                   >
                     {t("workout.copy.button")}
                   </Link>

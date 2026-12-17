@@ -35,8 +35,7 @@ function spoken(sec: number, locale: string): string {
   return formatRest(s);
 }
 
-const control =
-  "min-h-11 min-w-11 rounded-xl border border-border px-3 font-medium tabular-nums";
+const control = "action min-w-11 shrink-0 px-3 tabular-nums";
 
 /** The running rest, shown in the workout surface above Finish. */
 export function RestBar() {
@@ -61,14 +60,15 @@ export function RestBar() {
           aria-label={t("rest.title")}
           className="flex flex-col gap-2 border-t border-border px-3 pt-2 pb-3"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <Progress state={state} now={now} reduced={reduced} />
             <RestTime state={state} now={now} locale={i18n.language} />
             <span className="min-w-0 flex-1 truncate text-sm text-muted">
               {state.exerciseName}
             </span>
             <button
               type="button"
-              className={`${control} shrink-0 text-accent`}
+              className={`${control} action-tonal`}
               onClick={() => {
                 rest.skip();
               }}
@@ -76,13 +76,12 @@ export function RestBar() {
               {t("rest.skip")}
             </button>
           </div>
-          <Progress state={state} now={now} reduced={reduced} />
           {/* One row at any text size: it scrolls sideways rather than grow. */}
           <div className="-mx-3 flex gap-2 overflow-x-auto px-3">
             <button
               type="button"
               aria-label={t("rest.minus")}
-              className={`${control} shrink-0`}
+              className={`${control} bg-raised`}
               onClick={() => {
                 rest.adjust(-15);
               }}
@@ -92,7 +91,7 @@ export function RestBar() {
             <button
               type="button"
               aria-label={t("rest.plus")}
-              className={`${control} shrink-0`}
+              className={`${control} bg-raised`}
               onClick={() => {
                 rest.adjust(15);
               }}
@@ -104,7 +103,7 @@ export function RestBar() {
                 key={sec}
                 type="button"
                 aria-label={t("rest.chip", { time: formatRest(sec) })}
-                className={`${control} shrink-0 text-muted`}
+                className={`${control} border border-border text-muted`}
                 onClick={() => {
                   rest.restart(sec);
                 }}
@@ -152,17 +151,28 @@ function Progress({
   reduced: boolean;
 }) {
   const left = secondsLeft(state, now);
-  const done = state.durationSec === 0 ? 1 : 1 - left / state.durationSec;
+  const fraction =
+    state.durationSec > 0 ? Math.min(1, left / state.durationSec) : 0;
   return (
-    <div
+    <svg
       aria-hidden="true"
-      className="h-1 overflow-hidden rounded-full bg-border"
+      className="size-8 shrink-0 -rotate-90"
+      viewBox="0 0 32 32"
+      fill="none"
+      strokeWidth="4"
     >
-      <div
+      <circle cx="16" cy="16" r="13" className="stroke-border" />
+      <circle
         data-rest-progress
-        className={`h-full rounded-full bg-accent ${reduced ? "" : "transition-[width] duration-300 ease-linear"}`}
-        style={{ width: `${String(Math.round(Math.min(1, done) * 100))}%` }}
+        cx="16"
+        cy="16"
+        r="13"
+        pathLength="100"
+        strokeDasharray="100"
+        strokeDashoffset={(1 - fraction) * 100}
+        strokeLinecap="round"
+        className={`stroke-accent ${reduced ? "" : "transition-[stroke-dashoffset] duration-300 ease-linear"}`}
       />
-    </div>
+    </svg>
   );
 }

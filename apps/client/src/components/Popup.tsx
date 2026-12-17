@@ -22,6 +22,7 @@ export function Popup({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<number | null>(null);
   useBackHandler(onClose);
   useEffect(() => {
     const opener = document.activeElement;
@@ -82,8 +83,37 @@ export function Popup({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="sheet-enter relative max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
+        className="sheet-enter relative max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-[var(--rt-sheet-radius)] bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-[var(--rt-sheet-radius)]"
       >
+        <div
+          aria-hidden="true"
+          data-sheet-handle
+          className="mx-auto grid h-7 w-28 touch-none cursor-grab place-items-center sm:hidden"
+          onPointerDown={(event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = event.clientY;
+          }}
+          onPointerMove={(event) => {
+            if (event.isPrimary && drag.current !== null && ref.current) {
+              ref.current.style.translate = `0 ${String(Math.max(0, event.clientY - drag.current))}px`;
+            }
+          }}
+          onPointerUp={(event) => {
+            if (
+              event.isPrimary &&
+              drag.current !== null &&
+              event.clientY - drag.current >= 64
+            )
+              onClose();
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null;
+            ref.current?.style.removeProperty("translate");
+          }}
+        >
+          <span className="h-1 w-9 rounded-full bg-muted/60" />
+        </div>
         {children}
       </div>
     </div>

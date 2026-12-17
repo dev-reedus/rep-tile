@@ -35,10 +35,10 @@ export function HistoryRow({
     <Link
       to="/history/$workoutId"
       params={{ workoutId: workout.id }}
-      className="flex min-h-11 flex-col @3xl/page:h-full @3xl/page:gap-2 @3xl/page:p-5 @3xl/page:hover:bg-accent/10 gap-0.5 rounded-2xl bg-surface p-3"
+      className="card flex min-h-11 flex-col gap-1.5 hover:bg-raised @3xl/page:h-full @3xl/page:p-5"
     >
       <span className="flex items-baseline gap-2">
-        <span className="min-w-0 flex-1 text-sm text-muted">
+        <span className="min-w-0 flex-1 text-sm font-bold text-accent">
           {historyDateLabel(
             workout.started_at,
             workout.timezone,
@@ -51,21 +51,25 @@ export function HistoryRow({
           <span
             role="img"
             aria-label={t("history.records", { count: records })}
-            className="shrink-0 font-semibold text-accent"
+            className="shrink-0 rounded-full bg-tonal px-2 py-0.5 text-sm font-bold text-on-tonal"
           >
             ★{records}
           </span>
         )}
       </span>
       {workout.title === null ? (
-        <span className="font-semibold">{exerciseLine}</span>
+        <span className="text-lg leading-tight font-bold wrap-anywhere">
+          {exerciseLine}
+        </span>
       ) : (
         <>
-          <span className="font-semibold">{workout.title}</span>
+          <span className="text-lg leading-tight font-bold wrap-anywhere">
+            {workout.title}
+          </span>
           <span className="text-sm text-muted">{exerciseLine}</span>
         </>
       )}
-      <span className="text-sm text-muted">
+      <span className="mt-auto pt-1 text-sm font-medium text-muted tabular-nums">
         {summary.setsDone === 0
           ? formatDuration(summary.durationMs, t)
           : t("history.summary.stats", {

@@ -302,8 +302,10 @@ export function SetRow({
           write({ done: next }, (ctx) => setDone(ctx, set.id, next));
           onDoneChange?.(next, latest.current.set_type);
         }}
-        className={`ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg disabled:opacity-30 ${
-          shown.done ? "bg-accent text-bg" : "border border-border text-muted"
+        className={`set-complete ml-auto flex h-11 w-11 shrink-0 items-center justify-center text-lg font-bold disabled:opacity-30 ${
+          shown.done
+            ? "rounded-full bg-accent text-on-accent"
+            : "rounded-xl border border-border text-muted"
         }`}
       >
         <span aria-hidden="true">{pr && shown.done ? "★" : "✓"}</span>

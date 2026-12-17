@@ -48,7 +48,7 @@ export function NameForm({
         <button
           type="submit"
           disabled={blank || busy}
-          className="min-h-11 flex-1 rounded-xl bg-accent font-semibold text-bg disabled:opacity-50"
+          className="action action-primary flex-1 disabled:opacity-50"
         >
           {t("common.save")}
         </button>
