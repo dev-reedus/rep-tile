@@ -79,6 +79,19 @@ describe("CSV export", () => {
     ]);
   });
 
+  it("escapes formula prefixes in text and preserves assisted loads", async () => {
+    const ctx = await seeded();
+    await workout(ctx, "2026-12-01", [{ weight_value: -5, reps: 8 }], {
+      slug: "pull-up",
+      title: "=1+1",
+      notes: "  @SUM(1,2)",
+    });
+    const csv = await buildCsv(ctx, "en");
+    expect(csv).toContain(",'=1+1,");
+    expect(csv).toContain(`,"'  @SUM(1,2)",`);
+    expect(csv).toContain(",-5,kg,");
+  });
+
   it("warm-ups are marked W", async () => {
     const ctx = await seeded();
     await workout(ctx, "2026-12-01", [

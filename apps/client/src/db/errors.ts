@@ -12,3 +12,8 @@ export class IntegrityError extends Error {
 export class NewerSchemaError extends Error {
   override name = "NewerSchemaError";
 }
+
+/** SQLite changed in memory, but the web store could not confirm the save. */
+export class PersistenceError extends Error {
+  override name = "PersistenceError";
+}

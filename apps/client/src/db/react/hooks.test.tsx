@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 import { Component, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { PersistenceError } from "../errors.ts";
 import type { DbContext } from "../context.ts";
 import { getActiveWorkout } from "../queries.ts";
 import { addWorkout, testContext } from "../test/helpers.ts";
@@ -22,6 +23,23 @@ function wrapper(ctx: DbContext) {
 }
 
 describe("DB hooks", () => {
+  it("reports failed persistence even when the caller handles the rejection", async () => {
+    const ctx = await testContext();
+    const onWriteError = vi.fn();
+    const { result } = renderHook(useDbWrite, {
+      wrapper: ({ children }) => (
+        <DbProvider ctx={ctx} onWriteError={onWriteError}>
+          {children}
+        </DbProvider>
+      ),
+    });
+    const error = new PersistenceError();
+    await expect(result.current(() => Promise.reject(error))).rejects.toBe(
+      error,
+    );
+    expect(onWriteError).toHaveBeenCalledWith(error);
+  });
+
   it("useDbQuery returns data and refreshes after a useDbWrite", async () => {
     const ctx = await testContext();
     const { result } = renderHook(

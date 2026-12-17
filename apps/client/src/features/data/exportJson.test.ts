@@ -56,6 +56,35 @@ describe("JSON export", () => {
     ).not.toThrow();
   });
 
+  it("omits deleted notes while keeping live notes and deletion markers", async () => {
+    const ctx = await seeded();
+    const w = await addWorkout(ctx, { notes: "private workout" });
+    await addWorkoutExercise(ctx, w.id, BENCH, { notes: "private exercise" });
+    const routine = await insertRow(ctx, "routines", {
+      name: "Push",
+      notes: "private routine",
+      position: 0,
+    });
+    await softDeleteRow(ctx, "routines", routine.id);
+    await softDeleteRow(ctx, "workouts", w.id);
+    await addWorkout(ctx, { notes: "keep me" });
+    const file = await buildExport(ctx);
+    expect(JSON.stringify(file)).not.toContain("private");
+    expect(file.data.workouts.find((row) => row.id === w.id)?.notes).toBeNull();
+    expect(file.data.workouts.some((row) => row.notes === "keep me")).toBe(
+      true,
+    );
+    expect(ExportFileSchema.safeParse(file).success).toBe(true);
+  });
+
+  it("excludes writes queued after a snapshot starts", async () => {
+    const ctx = await seeded();
+    const snapshot = buildExport(ctx);
+    await addWorkout(ctx);
+    expect((await snapshot).data.workouts).toHaveLength(0);
+    expect((await buildExport(ctx)).data.workouts).toHaveLength(1);
+  });
+
   it("leaves out device-local data", async () => {
     const ctx = await seeded();
     await setSetting(ctx, "last_backup_at", "2026-12-01T00:00:00.000Z");

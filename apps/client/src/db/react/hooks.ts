@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { PersistenceError } from "../errors.ts";
 import type { DbContext } from "../context.ts";
 import { dbVersion, notifyDbChanged, subscribeDbChanges } from "./changes.ts";
 import { DbReactContext, DbWriteErrorContext } from "./context.ts";
@@ -72,15 +73,20 @@ export function useDbWrite(): <T>(
   fn: (ctx: DbContext) => Promise<T>,
 ) => Promise<T> {
   const ctx = useDb();
+  const onWriteError = useContext(DbWriteErrorContext);
   return useCallback(
     async <T>(fn: (ctx: DbContext) => Promise<T>): Promise<T> => {
       try {
         return await fn(ctx);
+      } catch (error) {
+        // Import and backup handlers catch ordinary failures locally.
+        if (error instanceof PersistenceError) onWriteError(error);
+        throw error;
       } finally {
         notifyDbChanged();
       }
     },
-    [ctx],
+    [ctx, onWriteError],
   );
 }
 
@@ -117,7 +123,7 @@ export function useDbAction(): DbAction {
         (error: unknown) => {
           busy.current = false;
           setPending(false);
-          onWriteError(error);
+          if (!(error instanceof PersistenceError)) onWriteError(error);
         },
       );
     },

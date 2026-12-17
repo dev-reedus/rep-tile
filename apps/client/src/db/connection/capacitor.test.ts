@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { createDriver } from "../driver.ts";
+import { PersistenceError } from "../errors.ts";
 import type { Row, SqlValue } from "../driver.ts";
 import { capacitorConnection, type PluginDb } from "./capacitor.ts";
 
@@ -27,6 +29,48 @@ function deferred(): { promise: Promise<void>; resolve: () => void } {
 }
 
 describe("capacitorConnection", () => {
+  it.each([true, false])(
+    "blocks queued work after a failed save (transaction %s)",
+    async (transaction) => {
+      const db = fakeDb();
+      let saves = 0;
+      const driver = createDriver(
+        capacitorConnection(db, {
+          save: () => {
+            saves++;
+            return Promise.reject(new Error("quota"));
+          },
+        }),
+      );
+      const first = transaction
+        ? driver.transaction((tx) => tx.run("UPDATE t SET a=2"))
+        : driver.run("UPDATE t SET a=2");
+      const queued = driver.run("UPDATE t SET a=3");
+      await Promise.all(
+        [first, queued, driver.all("SELECT * FROM t")].map(async (result) => {
+          await expect(result).rejects.toBeInstanceOf(PersistenceError);
+        }),
+      );
+      expect(saves).toBe(1);
+      expect(db.calls.map((c) => c.sql)).toEqual(
+        transaction
+          ? ["BEGIN", "UPDATE t SET a=2", "COMMIT"]
+          : ["UPDATE t SET a=2"],
+      );
+    },
+  );
+
+  it("does not save a read-only snapshot", async () => {
+    const driver = createDriver(
+      capacitorConnection(fakeDb(), {
+        save: () => Promise.reject(new Error("unexpected save")),
+      }),
+    );
+    await expect(
+      driver.transaction((tx) => tx.all("SELECT 1")),
+    ).resolves.toEqual([]);
+  });
+
   it("passes transaction=false to the plugin", async () => {
     const db = fakeDb();
     const conn = capacitorConnection(db, {});
@@ -115,7 +159,9 @@ describe("capacitorConnection", () => {
     const conn = capacitorConnection(fakeDb(), {
       save: () => Promise.reject(boom),
     });
-    await expect(conn.run("INSERT INTO t VALUES (1)", [])).rejects.toBe(boom);
+    await expect(
+      conn.run("INSERT INTO t VALUES (1)", []),
+    ).rejects.toMatchObject({ name: "PersistenceError", cause: boom });
   });
 
   it("a failing ROLLBACK still ends the transaction, so later writes save", async () => {

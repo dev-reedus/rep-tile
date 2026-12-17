@@ -1,5 +1,6 @@
 import { SettingSchema } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
+import { withTransaction } from "../../db/transaction.ts";
 import { MIGRATIONS } from "../../db/migrations.ts";
 import { listRows } from "../../db/repository.ts";
 import {
@@ -39,6 +40,16 @@ async function exportSettings(ctx: DbContext): Promise<ExportData["settings"]> {
 
 /** Every synced row, tombstones included, plus the portable settings. */
 export async function buildExport(ctx: DbContext): Promise<ExportFile> {
+  return withTransaction(ctx, snapshot);
+}
+
+function redactDeletedNotes<
+  T extends { deleted_at: string | null; notes: string | null },
+>(row: T): T {
+  return row.deleted_at === null ? row : { ...row, notes: null };
+}
+
+async function snapshot(ctx: DbContext): Promise<ExportFile> {
   const all = async <N extends (typeof EXPORT_TABLES)[number]>(table: N) =>
     listRows(ctx, table, { includeDeleted: true, orderBy: "id" });
   return {
@@ -48,10 +59,12 @@ export async function buildExport(ctx: DbContext): Promise<ExportFile> {
     schema_version: MIGRATIONS.at(-1)?.version ?? 0,
     data: {
       exercises: await all("exercises"),
-      routines: await all("routines"),
+      routines: (await all("routines")).map(redactDeletedNotes),
       routine_exercises: await all("routine_exercises"),
-      workouts: await all("workouts"),
-      workout_exercises: await all("workout_exercises"),
+      workouts: (await all("workouts")).map(redactDeletedNotes),
+      workout_exercises: (await all("workout_exercises")).map(
+        redactDeletedNotes,
+      ),
       sets: await all("sets"),
       settings: await exportSettings(ctx),
     },

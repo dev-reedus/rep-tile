@@ -1,3 +1,4 @@
+import { PersistenceError } from "../errors.ts";
 import type { RawConnection, Row, SqlValue } from "../driver.ts";
 
 /** The slice of the plugin's SQLiteDBConnection this module uses. */
@@ -23,8 +24,11 @@ export function capacitorConnection(
   opts: { save?: () => Promise<void> },
 ): RawConnection {
   let inTransaction = false;
+  let dirty = false;
+  let failure: PersistenceError | undefined;
   return {
     async run(sql, params) {
+      if (failure) throw failure;
       const word = firstWord(sql);
       if (word === "ROLLBACK") {
         // Even when ROLLBACK fails (SQLite may already have rolled back on
@@ -39,12 +43,29 @@ export function capacitorConnection(
       await db.run(sql, [...params], false);
       if (word === "BEGIN") {
         inTransaction = true;
+        dirty = false;
         return;
       }
-      if (word === "COMMIT" || word === "END") inTransaction = false;
-      if (!inTransaction && opts.save !== undefined) await opts.save();
+      if (word === "COMMIT" || word === "END") {
+        inTransaction = false;
+        if (!dirty) return; // A read-only export needs no IndexedDB write.
+      }
+      if (inTransaction) {
+        dirty = true;
+        return;
+      }
+      if (!opts.save) return;
+      try {
+        await opts.save();
+      } catch (cause) {
+        // COMMIT has already happened. Even a queued write would persist
+        // the failed change, so retire this connection until page reload.
+        failure = new PersistenceError("Web database save failed", { cause });
+        throw failure;
+      }
     },
     async all(sql, params) {
+      if (failure) throw failure;
       const result = await db.query(sql, [...params]);
       return result.values ?? [];
     },

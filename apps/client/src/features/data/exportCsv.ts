@@ -1,4 +1,5 @@
 import type { DbContext } from "../../db/context.ts";
+import { withTransaction } from "../../db/transaction.ts";
 import { decodeRows } from "../../db/codec.ts";
 import { getWorkoutsDetail } from "../../db/queries.ts";
 import { listRows } from "../../db/repository.ts";
@@ -27,6 +28,9 @@ const HEADER = [
 
 /** RFC 4180: quote fields with a comma, quote or line break; double quotes. */
 function field(value: string | number | null): string {
+  // Treat user text as literal in spreadsheets. Assisted loads stay numeric.
+  if (typeof value === "string" && /^\s*[=+@-]/u.test(value))
+    value = "'" + value;
   const text = value === null ? "" : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
@@ -39,6 +43,10 @@ export async function buildCsv(
   ctx: DbContext,
   lang: Language,
 ): Promise<string> {
+  return withTransaction(ctx, (tx) => snapshot(tx, lang));
+}
+
+async function snapshot(ctx: DbContext, lang: Language): Promise<string> {
   const workouts = decodeRows(
     TABLES.workouts,
     await ctx.db.all(

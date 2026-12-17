@@ -14,7 +14,7 @@ export const PRIVACY: {
   en: { title: string; sections: PolicySection[] };
   it: { title: string; sections: PolicySection[] };
 } = {
-  updated: "2026-12-16",
+  updated: "2026-12-17",
   en: {
     title: "RepTile privacy policy",
     sections: [
@@ -41,7 +41,7 @@ export const PRIVACY: {
       {
         heading: "Your notes",
         paragraphs: [
-          "Notes may contain personal or health details you choose to write. They are never analyzed or shared. They are included in your exports and deleted with the rest of your data.",
+          "Notes may contain personal or health details you choose to write. They are never analyzed or shared. Deleting a workout, exercise entry or routine hides it but keeps its data on this device for undo. New JSON backups keep deleted records, including names and titles, but omit their notes. Earlier backups are unchanged. CSV includes notes from completed, visible workout entries.",
         ],
       },
       {
@@ -93,7 +93,7 @@ export const PRIVACY: {
       {
         heading: "Le tue note",
         paragraphs: [
-          "Le note possono contenere dettagli personali o sulla salute che scegli di scrivere. Non vengono mai analizzate né condivise. Sono incluse nelle esportazioni e vengono eliminate insieme al resto dei dati.",
+          "Le note possono contenere dettagli personali o sulla salute che scegli di scrivere. Non vengono mai analizzate né condivise. Quando elimini un allenamento, una voce di esercizio o una routine, i dati restano sul dispositivo per consentirti di annullare l’eliminazione. I nuovi backup JSON conservano i dati eliminati, inclusi nomi e titoli, ma ne escludono le note. I backup precedenti restano invariati. Il CSV include le note delle voci visibili degli allenamenti completati.",
         ],
       },
       {
