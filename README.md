@@ -96,7 +96,7 @@ and are not phone performance targets.
 
 ## Optional M2 API for local development
 
-The Fastify service in `apps/server` currently exposes only `GET /health`. It applies PostgreSQL migrations before listening. The client continues to store the diary locally and makes no requests to this service.
+The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client continues to store the diary locally and makes no requests to this service.
 
 To run the development stack separately from the web app, create `infra/server/.env` once from [the example](infra/server/.env.example). Set `REPTILE_DB_PASSWORD` to the output of `openssl rand -hex 32`. Keep the same password when reusing the database volume.
 
@@ -110,7 +110,23 @@ The API binds to loopback on the host. PostgreSQL stays on the Compose network. 
 
 For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database and run `pnpm dev:server`. The defaults are `HOST=127.0.0.1` and `PORT=3001`. Append new SQL migrations to the list in `apps/server/src/migrate.ts`. Previously applied files are checksum-verified on startup.
 
-Set `TEST_DATABASE_URL` to a separate disposable database to run the migration integration test with `pnpm test`. The test creates and removes its own schema. CI supplies PostgreSQL automatically.
+Set `TEST_DATABASE_URL` to a separate disposable database to run migration and account integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
+
+### Optional account API
+
+Leave all three mail and origin settings unset to disable account routes. To enable them, set `WEB_ORIGIN` to the exact web origin without a trailing slash, `RESEND_API_KEY` to a Resend API key and `MAIL_FROM` to a verified sender address. Use the Compose environment file or export these variables for Node. Enabling this sends real emails when codes are requested. Never put the key in the client.
+
+| Endpoint                                | JSON body                                    | Result                                                                                      |
+| --------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `POST /auth/register` or `/auth/forgot` | `email`, optional `language` (en or it)      | 202 for a valid request. Eligible addresses receive a single-use code valid for 15 minutes. |
+| `POST /auth/verify` or `/auth/reset`    | `token`, `password` (at least 15 characters) | 204 after creating the account or changing the password and revoking sessions.              |
+| `POST /auth/login`                      | `email`, `password`                          | An access token valid for 10 minutes and a device session lasting up to 30 days.            |
+| `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native        | Rotate the session credentials or end this session.                                         |
+| `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`   | The account ID and email.                                                                   |
+
+Web POSTs require the configured Origin. Serve the app and API over HTTPS on the same site and include credentials for the secure HttpOnly refresh cookie. Native apps send `X-Reptile-Client: native` and receive the refresh token in JSON for secure storage. Serialize refresh requests across tabs. Reusing an old refresh token revokes that device session.
+
+Email delivery is best effort. A 202 response acknowledges the request without revealing account status or guaranteeing delivery. Wait a minute before requesting another code. Rate limits use the direct peer IP and process memory. Configure trusted proxy boundaries and review limits before public deployment.
 
 ## Self-hosting on a Raspberry Pi
 

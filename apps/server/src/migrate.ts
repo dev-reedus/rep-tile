@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import type { Pool } from "pg";
 
 // Append only. Keep the SQL alongside this module in the runtime image.
-const migrations = ["001-users.sql"].map((name, index) => {
+const migrations = ["001-users.sql", "002-auth.sql"].map((name, index) => {
   const sql = readFileSync(new URL(name, import.meta.url), "utf8").replaceAll(
     "\r\n",
     "\n",

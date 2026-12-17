@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 const config = z.object({
+  WEB_ORIGIN: z.string().optional(),
+  RESEND_API_KEY: z.string().trim().min(1).optional(),
+  MAIL_FROM: z.email().optional(),
   HOST: z.string().trim().min(1).default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   DATABASE_URL: z.string().refine((value) => {
@@ -22,5 +25,26 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     throw new Error("Invalid server configuration for " + fields.join(", "));
   }
   const { HOST: host, PORT: port, DATABASE_URL: databaseUrl } = result.data;
-  return { host, port, databaseUrl };
+  const {
+    WEB_ORIGIN: origin,
+    RESEND_API_KEY: key,
+    MAIL_FROM: from,
+  } = result.data;
+  if (origin === undefined && key === undefined && from === undefined)
+    return { host, port, databaseUrl, auth: undefined };
+  const web = origin ? URL.parse(origin) : null;
+  if (
+    !origin ||
+    !web ||
+    web.origin !== origin ||
+    !(
+      web.protocol === "https:" ||
+      (web.protocol === "http:" &&
+        ["localhost", "127.0.0.1"].includes(web.hostname))
+    ) ||
+    !key ||
+    !from
+  )
+    throw Error("Configure WEB_ORIGIN, RESEND_API_KEY and MAIL_FROM together");
+  return { host, port, databaseUrl, auth: { origin, key, from } };
 }

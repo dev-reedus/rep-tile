@@ -1,9 +1,11 @@
+import { pruneExpired } from "./authStore.ts";
+import { resend } from "./mail.ts";
 import { Pool } from "pg";
 import { parseConfig } from "./config.ts";
 import { migrate } from "./migrate.ts";
 import { createServer } from "./server.ts";
 
-const { host, port, databaseUrl } = parseConfig(process.env);
+const { host, port, databaseUrl, auth } = parseConfig(process.env);
 const pool = new Pool({
   connectionString: databaseUrl,
   max: 5,
@@ -14,14 +16,30 @@ const pool = new Pool({
 pool.on("error", () => {
   console.error("Idle database connection lost");
 });
-const server = createServer(async () => {
-  // Check the schema too if the database is replaced while the API runs.
-  await pool.query("SELECT id FROM users LIMIT 0");
-});
+const server = createServer(
+  async () => {
+    // Check the schema too if the database is replaced while the API runs.
+    await pool.query("SELECT id FROM users LIMIT 0");
+  },
+  auth
+    ? { pool, origin: auth.origin, send: resend(auth.key, auth.from) }
+    : undefined,
+);
 server.addHook("onClose", () => pool.end());
 
 try {
   await migrate(pool);
+  await pruneExpired(pool);
+  const cleanup = setInterval(() => {
+    void pruneExpired(pool).catch(() => {
+      console.error("Expired session cleanup failed");
+    });
+  }, 3600000);
+  cleanup.unref();
+  server.addHook("onClose", (_app, done) => {
+    clearInterval(cleanup);
+    done();
+  });
   await server.listen({ host, port });
   console.log("RepTile API listening on port " + String(port));
   for (const signal of ["SIGINT", "SIGTERM"]) {

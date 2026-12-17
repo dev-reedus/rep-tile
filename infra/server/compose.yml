@@ -21,6 +21,9 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      WEB_ORIGIN:
+      RESEND_API_KEY:
+      MAIL_FROM:
       DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD}@postgres:5432/reptile
     ports:
       - "127.0.0.1:${REPTILE_API_PORT:-3001}:3001"

@@ -7,3 +7,4 @@ export * from "./exercise-kind.ts";
 export * from "./prs.ts";
 export * from "./plates.ts";
 export * from "./uuidv7.ts";
+export * from "./auth.ts";

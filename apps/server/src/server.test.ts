@@ -39,3 +39,24 @@ describe("API startup", () => {
     }
   });
 });
+
+it("enables accounts only with complete mail settings and an exact web origin", () => {
+  const base = { DATABASE_URL: "postgres://localhost/reptile" };
+  expect(parseConfig(base).auth).toBeUndefined();
+  const env = {
+    ...base,
+    RESEND_API_KEY: "test",
+    MAIL_FROM: "accounts@example.test",
+  };
+  for (const WEB_ORIGIN of [
+    undefined,
+    "http://example.test",
+    "https://example.test/path",
+    "*",
+  ]) {
+    expect(() => parseConfig({ ...env, WEB_ORIGIN })).toThrow();
+  }
+  expect(
+    parseConfig({ ...env, WEB_ORIGIN: "https://example.test" }).auth?.origin,
+  ).toBe("https://example.test");
+});

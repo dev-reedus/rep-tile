@@ -1,0 +1,149 @@
+import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import cookie from "@fastify/cookie";
+import cors from "@fastify/cors";
+import rateLimit from "@fastify/rate-limit";
+import type { Pool } from "pg";
+import {
+  AuthToken,
+  CompleteChallenge,
+  EmailRequest,
+  LoginRequest,
+  NativeRefresh,
+  WebRefresh,
+} from "@reptile/shared";
+import type { SendMail } from "./mail.ts";
+import { account, complete, issueCode, login, redeem } from "./authStore.ts";
+
+export type AuthOptions = { pool: Pool; origin: string; send: SendMail };
+const nativeOrigins = ["capacitor://localhost", "https://localhost"];
+const native = (req: FastifyRequest) =>
+  req.headers["x-reptile-client"] === "native";
+const cookieName = "__Host-reptile";
+const settings = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "strict",
+  path: "/",
+} as const;
+const unauthorized = (reply: FastifyReply) =>
+  reply.code(401).send({ error: "unauthorized" });
+const invalid = (reply: FastifyReply) =>
+  reply.code(400).send({ error: "invalid_request" });
+function respond(
+  req: FastifyRequest,
+  reply: FastifyReply,
+  session: Awaited<ReturnType<typeof login>>,
+) {
+  if (!session) return unauthorized(reply);
+  if (native(req)) return reply.send(session);
+  const { refreshToken, ...body } = session;
+  return reply
+    .setCookie(cookieName, refreshToken, { ...settings, maxAge: 30 * 86400 })
+    .send(body);
+}
+
+export async function authRoutes(
+  app: FastifyInstance,
+  { pool, origin, send }: AuthOptions,
+) {
+  await app.register(cookie);
+  await app.register(cors, {
+    origin: [origin, ...nativeOrigins],
+    credentials: true,
+    methods: ["GET", "POST"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Reptile-Client"],
+  });
+  await app.register(rateLimit, { max: 30, timeWindow: "1 minute" });
+  app.setErrorHandler((error: Error & { statusCode?: number }, _req, reply) => {
+    const status = error.statusCode ?? 500;
+    if (status >= 500) console.error("Authentication service error");
+    void reply.code(status).send({
+      error:
+        status === 429
+          ? "rate_limited"
+          : status >= 500
+            ? "unavailable"
+            : "invalid_request",
+    });
+  });
+  app.addHook("onRequest", async (req, reply) => {
+    if (req.method !== "POST") return;
+    // Cookie requests must originate from our own web UI. Native requests
+    // never read or write browser cookies and require a non-simple header.
+    const source = req.headers.origin;
+    const allowed = native(req)
+      ? source === undefined || nativeOrigins.includes(source)
+      : source === origin;
+    if (!allowed) return reply.code(403).send({ error: "forbidden" });
+  });
+  const sensitive = {
+    bodyLimit: 4096,
+    config: {
+      rateLimit: { max: 10, timeWindow: "1 minute", groupId: "credentials" },
+    },
+  };
+  for (const purpose of ["verify", "reset"] as const) {
+    app.post(
+      purpose === "verify" ? "/register" : "/forgot",
+      sensitive,
+      async (req, reply) => {
+        const data = EmailRequest.safeParse(req.body);
+        if (!data.success) return invalid(reply);
+        const message = await issueCode(pool, { ...data.data, purpose });
+        // Waiting for provider delivery here would expose whether an account exists.
+        if (message)
+          void send(message).catch(() => {
+            console.error("Account email delivery failed");
+          });
+        return reply.code(202).send({ status: "accepted" });
+      },
+    );
+    app.post("/" + purpose, sensitive, async (req, reply) => {
+      const data = CompleteChallenge.safeParse(req.body);
+      if (
+        !data.success ||
+        !(await complete(pool, purpose, data.data.token, data.data.password))
+      )
+        return invalid(reply);
+      return reply.code(204).send();
+    });
+  }
+  app.post("/login", sensitive, async (req, reply) => {
+    const data = LoginRequest.safeParse(req.body);
+    if (!data.success) return invalid(reply);
+    return respond(
+      req,
+      reply,
+      await login(pool, data.data.email, data.data.password),
+    );
+  });
+  for (const route of ["/refresh", "/logout"]) {
+    app.post(route, { bodyLimit: 4096 }, async (req, reply) => {
+      const parsed = native(req)
+        ? NativeRefresh.safeParse(req.body)
+        : WebRefresh.safeParse(req.body ?? {});
+      if (!parsed.success) return invalid(reply);
+      const token = AuthToken.safeParse(
+        "refreshToken" in parsed.data
+          ? parsed.data.refreshToken
+          : req.cookies[cookieName],
+      );
+      const session = token.success
+        ? await redeem(pool, token.data, route === "/logout")
+        : null;
+      if (route === "/logout") {
+        if (!native(req)) reply.clearCookie(cookieName, settings);
+        return reply.code(204).send();
+      }
+      return respond(req, reply, session);
+    });
+  }
+  app.get("/me", async (req, reply) => {
+    const token = AuthToken.safeParse(
+      /^Bearer (\S+)$/i.exec(req.headers.authorization ?? "")?.[1],
+    );
+    const user = token.success ? await account(pool, token.data) : undefined;
+    if (!user) return unauthorized(reply);
+    return reply.send(user);
+  });
+}
