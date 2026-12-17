@@ -162,7 +162,9 @@ html {
     font-weight: 650;
     line-height: 1.25;
     text-align: center;
-    overflow-wrap: anywhere;
+    /* Not "anywhere": that lets a squeezed row shrink a label to one letter
+       per line. break-word still breaks a word too long for the screen. */
+    overflow-wrap: break-word;
   }
   .action:disabled {
     opacity: 0.5;

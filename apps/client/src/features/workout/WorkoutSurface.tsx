@@ -122,7 +122,9 @@ export function WorkoutSurface({
       </div>
       <RestBar />
       {undo.toast}
-      <footer className="flex gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      {/* Large text: Finish takes its own full-width line instead of
+          running off the screen. */}
+      <footer className="flex flex-wrap gap-3 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           className="action text-danger"

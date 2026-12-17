@@ -43,7 +43,7 @@ export function BodyPicker(p: {
                 count: p.countFor(pending),
               })}
         </p>
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
           <button
             type="button"
             className="min-h-11 rounded-xl px-4"

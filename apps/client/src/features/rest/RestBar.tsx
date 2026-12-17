@@ -60,15 +60,17 @@ export function RestBar() {
           aria-label={t("rest.title")}
           className="flex flex-col gap-2 border-t border-border px-3 pt-2 pb-3"
         >
-          <div className="flex items-center gap-2">
+          {/* Large text or a wide font: Skip moves under the time rather
+              than off the screen. The name only takes what is left. */}
+          <div className="flex flex-wrap items-center gap-2">
             <Progress state={state} now={now} reduced={reduced} />
             <RestTime state={state} now={now} locale={i18n.language} />
-            <span className="min-w-0 flex-1 truncate text-sm text-muted">
+            <span className="min-w-0 flex-1 basis-0 truncate text-sm text-muted">
               {state.exerciseName}
             </span>
             <button
               type="button"
-              className={`${control} action-tonal`}
+              className={`${control} action-tonal ml-auto`}
               onClick={() => {
                 rest.skip();
               }}

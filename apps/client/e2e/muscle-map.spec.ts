@@ -37,9 +37,12 @@ test("tapping the chest filters the exercises", async ({ page }) => {
       .getByRole("group", { name: en.picker.muscle })
       .getByRole("button", { name: en.muscles.chest }),
   ).toHaveAttribute("aria-pressed", "true");
+  // The list renders only rows near the screen, and with a wide font long
+  // names wrap: narrow to barbell lifts so the bench press is among them.
+  await page.getByRole("searchbox", { name: en.picker.search }).fill("Barbell");
   const list = page.getByRole("list", { name: en.exercises.title });
   await expect(list.getByText(BENCH, { exact: true })).toBeVisible();
-  await expect(list.getByText("Deadlift", { exact: true })).toBeHidden();
+  await expect(list.getByText("Barbell curl", { exact: true })).toBeHidden();
 });
 
 test("the exercise page shows its muscles", async ({ page }) => {
