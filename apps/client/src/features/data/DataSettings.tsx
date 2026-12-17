@@ -25,7 +25,12 @@ import {
 import { backupDue } from "./reminder.ts";
 import { useBackup } from "./useBackup.ts";
 
+// Parsing and validation hold several copies in memory. Keep large
+// device-generated backups recoverable with an explicit opt-in.
+const LARGE_BACKUP_MIB = 32;
+
 type Step =
+  | { kind: "large"; file: File }
   | { kind: "idle" }
   | { kind: "choose"; file: ExportFile }
   | { kind: "confirmReplace"; file: ExportFile }
@@ -126,6 +131,14 @@ export function DataSettings() {
     // Let the same file be picked again later.
     e.currentTarget.value = "";
     if (picked === undefined) return;
+    if (picked.size > LARGE_BACKUP_MIB * 1024 * 1024) {
+      setStep({ kind: "large", file: picked });
+      return;
+    }
+    readFile(picked);
+  };
+
+  const readFile = (picked: File) => {
     task(async () => {
       const read = readExport(await picked.text());
       if (!read.ok) {
@@ -287,6 +300,22 @@ export function DataSettings() {
             {t("data.close")}
           </button>
         </Popup>
+      )}
+
+      {step.kind === "large" && (
+        <ConfirmDialog
+          title={t("data.large.title")}
+          body={t("data.large.body", { limit: LARGE_BACKUP_MIB })}
+          confirmLabel={t("data.large.continue")}
+          cancelLabel={t("data.cancel")}
+          onCancel={() => {
+            setStep({ kind: "idle" });
+          }}
+          onConfirm={() => {
+            setStep({ kind: "idle" });
+            readFile(step.file);
+          }}
+        />
       )}
 
       {step.kind === "choose" && (

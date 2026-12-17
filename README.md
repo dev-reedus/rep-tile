@@ -1,6 +1,15 @@
 # rep-tile
 
-Offline-first strength training log with progress charts and optional sync. Web, Android &amp; iOS. Self-hostable.
+Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Optional account sync is planned for M2.
+
+## Backup and recovery
+
+Use **Settings → Your data → Back up now** and keep a copy on another device. Check that the JSON file exists before confirming a browser download. CSV is for spreadsheets. Only JSON can restore a diary.
+
+- If saving fails, free space without clearing RepTile's data, then reload. Check the last workout before continuing. A change that failed to save may need to be entered again.
+- If the diary cannot open, keep the original app or browser profile intact. Avoid clearing site data or uninstalling the app. Try the latest compatible version. Restore a known good JSON backup into a separate empty profile or device first and check your history.
+- Before Replace, keep the safety copy and check that it downloaded. If needed, import that copy to recover the earlier diary. The app asks before reading files over 32 MiB because parsing them can exhaust device memory. Use a device with more memory if necessary.
+- Without a readable local database or a backup, recovery is not guaranteed. There is no server copy in this release.
 
 ## Development
 
@@ -8,7 +17,7 @@ Needs Node (see `.nvmrc`) and pnpm.
 
 ```sh
 pnpm install
-pnpm --filter @reptile/client dev   # web app on localhost
+pnpm dev                            # web app on localhost
 pnpm test                           # unit tests
 pnpm e2e                            # browser tests (Playwright)
 pnpm typecheck && pnpm lint
@@ -26,7 +35,26 @@ pnpm's store (`node_modules/.pnpm/<name>@<version>…`), so a new version
 breaks the iOS build until it is regenerated.
 
 `jeep-sqlite` and `sql.js` (the web database) are pinned to exact versions
-that are known to work together; update them together.
+that are known to work together. Update them together. The pnpm patch for
+`jeep-sqlite` keeps the last IndexedDB snapshot intact if a save fails.
+Recheck the web loader and run the quota test in `e2e/data.spec.ts` before
+changing or removing the patch.
+
+### Large diary benchmark
+
+Run the production browser benchmark with synthetic data in isolated profiles.
+
+```sh
+pnpm run bench
+```
+
+On macOS arm64 with headless Chromium 160.0.8195.19, the median of three
+runs with 2,000 workouts and 20,000 sets was 105 ms to open the workout
+screen, 14 ms from marking a prefilled set done to IndexedDB completion,
+170 ms to show the first history entry, 930 ms to show the exercise chart,
+148 ms to export CSV and 117 ms to download JSON. All workouts used the
+same exercise. These local measurements include browser automation overhead
+and are not phone performance targets.
 
 ## License
 

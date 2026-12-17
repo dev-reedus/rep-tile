@@ -476,6 +476,11 @@
       "later": "Not now",
       "settings": "It's been over 30 days since your last backup."
     },
+    "large": {
+      "title": "Large backup",
+      "body": "This file is over {{limit}} MiB. Opening it may use more memory than this device has. Continue only if you trust the file.",
+      "continue": "Open file"
+    },
     "checkBackup": {
       "title": "Did the backup download?",
       "body": "Check your downloads for {{name}}. Confirm only if the file was saved.",

@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  jeep-sqlite@2.8.0: 54ef530a1eb94e9736ee300b081fdca2f92cb5e7e8ab4a0f62c3bb3edfd8c4c3
+
 importers:
 
   .:
@@ -268,7 +271,7 @@ importers:
         version: 27.2.13(typescript@6.0.3)
       jeep-sqlite:
         specifier: 2.8.0
-        version: 2.8.0
+        version: 2.8.0(patch_hash=54ef530a1eb94e9736ee300b081fdca2f92cb5e7e8ab4a0f62c3bb3edfd8c4c3)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -4391,7 +4394,7 @@ snapshots:
   '@capacitor-community/sqlite@9.0.0(@capacitor/core@9.2.0)':
     dependencies:
       '@capacitor/core': 9.2.0
-      jeep-sqlite: 2.8.0
+      jeep-sqlite: 2.8.0(patch_hash=54ef530a1eb94e9736ee300b081fdca2f92cb5e7e8ab4a0f62c3bb3edfd8c4c3)
 
   '@capacitor/android@9.2.0(@capacitor/core@9.2.0)':
     dependencies:
@@ -6064,7 +6067,7 @@ snapshots:
       filelist: 1.0.6
       picocolors: 1.1.1
 
-  jeep-sqlite@2.8.0:
+  jeep-sqlite@2.8.0(patch_hash=54ef530a1eb94e9736ee300b081fdca2f92cb5e7e8ab4a0f62c3bb3edfd8c4c3):
     dependencies:
       '@stencil/core': 4.45.6
       browser-fs-access: 0.35.0

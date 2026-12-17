@@ -476,6 +476,11 @@
       "later": "Non ora",
       "settings": "Sono passati più di 30 giorni dall'ultimo backup."
     },
+    "large": {
+      "title": "Backup di grandi dimensioni",
+      "body": "Il file supera {{limit}} MiB. Per aprirlo potrebbe servire più memoria di quella disponibile. Continua solo se conosci la provenienza del file.",
+      "continue": "Apri file"
+    },
     "checkBackup": {
       "title": "Backup scaricato?",
       "body": "Cerca {{name}} nei download. Conferma solo se il file è stato salvato.",

@@ -1,0 +1,13 @@
+diff --git a/dist/esm/jeep-sqlite.entry.js b/dist/esm/jeep-sqlite.entry.js
+--- a/dist/esm/jeep-sqlite.entry.js
++++ b/dist/esm/jeep-sqlite.entry.js
+@@ -2701,8 +2701,7 @@
+     }
+     static async saveDBToStore(dbName, data, store) {
+         try {
+-            await store.removeItem(dbName);
+-            // store the database
++            // IndexedDB put replaces atomically. Keep the old diary if it fails.
+             await store.setItem(dbName, data);
+             return Promise.resolve();
+         }

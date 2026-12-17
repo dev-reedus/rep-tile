@@ -137,3 +137,39 @@ test("Your data and the import dialog fit 360 px at 200% text", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
 });
+
+test("failed replacement reloads the durable diary after a quota error", async ({
+  page,
+}) => {
+  await page.goto("/settings");
+  const empty = await download(page, en.data.backup);
+  await logWorkout(page);
+  await openSettings(page);
+  await importFile(page, empty.file);
+  await page
+    .getByRole("button", { name: en.data.replace, exact: true })
+    .click();
+  await Promise.all([
+    page.waitForEvent("download"),
+    page
+      .getByRole("dialog", { name: en.data.replaceTitle })
+      .getByRole("button", { name: en.data.replaceConfirm })
+      .click(),
+  ]);
+  const proceed = page.getByRole("button", {
+    name: en.data.copyCheck.continue,
+  });
+  await expect(proceed).toBeVisible();
+  // Only this document fails. Reloading restores the real IndexedDB API.
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+  });
+  await proceed.click();
+  await expect(page.getByText(en.boot.writeFailed)).toBeVisible();
+  await page.getByRole("button", { name: en.boot.reloadApp }).click();
+  await expect(data(page)).toBeVisible();
+  const recovered = await download(page, en.data.csv);
+  expect(recovered.text).toContain(",Barbell bench press,1,working,60,kg,8,");
+});

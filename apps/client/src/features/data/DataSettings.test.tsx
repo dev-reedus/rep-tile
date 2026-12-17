@@ -281,6 +281,30 @@ describe("Your data in Settings", () => {
     ]);
   });
 
+  it("checks large file size before reading and lets users cancel or proceed", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx);
+    await renderApp("/settings", { ctx, files: fakeFiles().files });
+    const file = await backupFile();
+    Object.defineProperty(file, "size", { value: 32 * 1024 * 1024 + 1 });
+    const read = vi.spyOn(file, "text");
+    await choose(file);
+    const dialog = await screen.findByRole("dialog", {
+      name: en.data.large.title,
+    });
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: en.data.cancel }),
+    );
+    expect(read).not.toHaveBeenCalled();
+    await choose(file);
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.large.continue }),
+    );
+    await screen.findByRole("dialog", { name: en.data.importTitle });
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(await liveWorkouts(ctx)).toBe(1);
+  });
+
   it("bad files change nothing", async () => {
     const ctx = await testContext();
     await addWorkout(ctx);
