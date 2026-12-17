@@ -24,7 +24,8 @@ export default defineConfig({
     { name: "webkit-phone", use: { ...devices["iPhone 15"] } },
   ],
   webServer: {
-    command: `pnpm build && pnpm preview --port ${String(PORT)} --strictPort`,
+    env: { VITE_API_ORIGIN: `http://localhost:${String(PORT)}` },
+    command: `pnpm build --outDir .e2e-dist && pnpm preview --outDir .e2e-dist --port ${String(PORT)} --strictPort`,
     port: PORT,
     // Always build fresh: a reused server may be serving a stale dist.
     reuseExistingServer: false,

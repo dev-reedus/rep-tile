@@ -18,6 +18,7 @@ RUN pnpm install --frozen-lockfile --filter "@reptile/client..."
 COPY tsconfig.base.json ./
 COPY packages ./packages
 COPY apps/client ./apps/client
+ARG VITE_API_ORIGIN
 RUN pnpm --filter @reptile/client build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine

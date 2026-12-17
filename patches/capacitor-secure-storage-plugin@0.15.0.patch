@@ -1,0 +1,54 @@
+diff --git a/android/src/main/java/com/whitestein/securestorage/PasswordStorageHelper.java b/android/src/main/java/com/whitestein/securestorage/PasswordStorageHelper.java
+index 1aea2f39c3be68c9ed6444b6b2a03e295b693d59..fc01cf7142092b6e81dce60d590d95fee2b0edac 100755
+--- a/android/src/main/java/com/whitestein/securestorage/PasswordStorageHelper.java
++++ b/android/src/main/java/com/whitestein/securestorage/PasswordStorageHelper.java
+@@ -48,12 +48,7 @@ public class PasswordStorageHelper {
+     private PasswordStorageImpl passwordStorage = null;
+ 
+     public PasswordStorageHelper(Context context) {
+-        if (android.os.Build.VERSION.SDK_INT < 18) {
+-            passwordStorage = new PasswordStorageHelper_SDK16();
+-        } else {
+-            passwordStorage = new PasswordStorageHelper_SDK18();
+-        }
+-
++        passwordStorage = new PasswordStorageHelper_SDK18();
+         boolean isInitialized = false;
+ 
+         try {
+@@ -62,17 +57,18 @@ public class PasswordStorageHelper {
+             Log.e(LOG_TAG, "PasswordStorage initialisation error:" + ex.getMessage(), ex);
+         }
+ 
+-        if (!isInitialized && passwordStorage instanceof PasswordStorageHelper_SDK18) {
+-            passwordStorage = new PasswordStorageHelper_SDK16();
+-            passwordStorage.init(context);
+-        }
++        ready = isInitialized;
+     }
+ 
++    private final boolean ready;
++
+     public void setData(String key, byte[] data) {
++        if (!ready) throw new IllegalStateException("Keystore unavailable");
+         passwordStorage.setData(key, data);
+     }
+ 
+     public byte[] getData(String key) {
++        if (!ready) throw new IllegalStateException("Keystore unavailable");
+         return passwordStorage.getData(key);
+     }
+ 
+diff --git a/ios/Sources/SecureStoragePlugin/Keychain.swift b/ios/Sources/SecureStoragePlugin/Keychain.swift
+index b72e6a0dc2e0598ca036d882d058acaeba4f0fe8..061709869b71d23258f32a6df0f540aaef540a4a 100644
+--- a/ios/Sources/SecureStoragePlugin/Keychain.swift
++++ b/ios/Sources/SecureStoragePlugin/Keychain.swift
+@@ -25,7 +25,7 @@ struct Keychain {
+     func set(_ value: String, forKey key: String) throws {
+         let attributes: [String: Any] = [
+             kSecValueData as String: Data(value.utf8),
+-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock
++            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+         ]
+         let query = itemQuery(forKey: key)
+ 

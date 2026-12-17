@@ -1,3 +1,4 @@
+import { AccountSettings } from "../auth/AccountSettings.tsx";
 import type { WeightUnit } from "@reptile/shared";
 import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -147,6 +148,7 @@ export function SettingsPage() {
       <h1 className="col-span-full text-2xl font-bold">
         {t("settings.title")}
       </h1>
+      <AccountSettings />
       <fieldset className="rounded-2xl bg-surface p-2">
         <legend className="px-3 pt-2 text-sm font-semibold text-muted">
           {t("settings.language")}

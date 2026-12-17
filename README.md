@@ -96,7 +96,7 @@ and are not phone performance targets.
 
 ## Optional M2 API for local development
 
-The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client continues to store the diary locally and makes no requests to this service.
+The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client stores the diary locally. Only builds configured for accounts contact the API, starting when you open **Settings → Manage account**.
 
 To run the development stack separately from the web app, create `infra/server/.env` once from [the example](infra/server/.env.example). Set `REPTILE_DB_PASSWORD` to the output of `openssl rand -hex 32`. Keep the same password when reusing the database volume.
 
@@ -111,6 +111,16 @@ The API binds to loopback on the host. PostgreSQL stays on the Compose network. 
 For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database and run `pnpm dev:server`. The defaults are `HOST=127.0.0.1` and `PORT=3001`. Append new SQL migrations to the list in `apps/server/src/migrate.ts`. Previously applied files are checksum-verified on startup.
 
 Set `TEST_DATABASE_URL` to a separate disposable database to run migration and account integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
+
+### Enable account screens
+
+With `pnpm dev`, **Settings → Manage account** is visible by default and uses `http://localhost:3001`. You can preview the forms while the API is offline. To hide them during development, set `VITE_API_ORIGIN=` in `apps/client/.env.local`.
+
+Production builds hide account controls by default. To enable them or override the development origin, configure the API below and put its exact origin, such as `VITE_API_ORIGIN=https://api.example.com`, in `apps/client/.env.local`. Restart Vite or rebuild the client. For Docker web builds, pass `--build-arg VITE_API_ORIGIN=https://api.example.com`. For native builds, run `pnpm --filter @reptile/client cap:sync` with that variable set. Use a server the device can reach.
+
+Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN` to the client origin. HTTP localhost can work for Chromium development, but WebKit rejects the secure cookie there. The app checks cookie persistence at sign-in.
+
+Open **Settings → Manage account** to register, verify your address, sign in, reset a password or sign out. Account actions require connectivity. The diary works offline, stays on this device after logout and is not synced yet. Keep making backups. Sessions are separate from diary backups. The client keeps access tokens in memory and stores refresh credentials in a browser HttpOnly cookie, iOS Keychain or Android Keystore-backed storage.
 
 ### Optional account API
 

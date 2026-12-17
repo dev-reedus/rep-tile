@@ -23,3 +23,6 @@ project(':capacitor-local-notifications').projectDir = new File('../../../node_m
 
 include ':capacitor-share'
 project(':capacitor-share').projectDir = new File('../../../node_modules/.pnpm/@capacitor+share@9.0.2_@capacitor+core@9.2.0/node_modules/@capacitor/share/android')
+
+include ':capacitor-secure-storage-plugin'
+project(':capacitor-secure-storage-plugin').projectDir = new File('../../../node_modules/.pnpm/capacitor-secure-storage-plugin@0.15.0_patch_hash=eacc8e48c0750496bb112edbc493d8c7bd8c8_36fab807927d532424a865d484e9c65f/node_modules/capacitor-secure-storage-plugin/android')

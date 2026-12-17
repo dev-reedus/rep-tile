@@ -4,6 +4,7 @@ const config: CapacitorConfig = {
   appId: "dev.reedus.reptile",
   appName: "RepTile",
   webDir: "dist",
+  loggingBehavior: "none",
   plugins: {
     CapacitorSQLite: {
       iosDatabaseLocation: "Library/CapacitorDatabase",

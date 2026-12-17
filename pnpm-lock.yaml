@@ -182,6 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  capacitor-secure-storage-plugin@0.15.0: eacc8e48c0750496bb112edbc493d8c7bd8c8c2abd3e8186528123a40e5129f5
   jeep-sqlite@2.8.0: 54ef530a1eb94e9736ee300b081fdca2f92cb5e7e8ab4a0f62c3bb3edfd8c4c3
 
 importers:
@@ -275,6 +276,9 @@ importers:
       '@tanstack/react-virtual':
         specifier: ^3.15.1
         version: 3.15.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      capacitor-secure-storage-plugin:
+        specifier: 0.15.0
+        version: 0.15.0(patch_hash=eacc8e48c0750496bb112edbc493d8c7bd8c8c2abd3e8186528123a40e5129f5)(@capacitor/core@9.2.0)
       i18next:
         specifier: ^27.2.13
         version: 27.2.13(typescript@6.0.3)
@@ -2148,6 +2152,11 @@ packages:
 
   caniuse-lite@1.0.30001833:
     resolution: {integrity: sha512-XJcnnYFV24XmwtjzSWuL0kXxIzVT7o7V3FQevoF/jfMn4AYLhr3FGXAzUwyS82mXyVW6X9i9rb4SgB/jUPPYFA==}
+
+  capacitor-secure-storage-plugin@0.15.0:
+    resolution: {integrity: sha512-GvS6eKR5BM7ZtiHv1ajncgCdwSTlWk1yZWZqJDbX0PcNdYHXU5H2DwmKzX9wE35RvcgtQtyxfuUU0nxOYGHpDg==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
@@ -5949,6 +5958,10 @@ snapshots:
       get-intrinsic: 1.3.0
 
   caniuse-lite@1.0.30001833: {}
+
+  capacitor-secure-storage-plugin@0.15.0(patch_hash=eacc8e48c0750496bb112edbc493d8c7bd8c8c2abd3e8186528123a40e5129f5)(@capacitor/core@9.2.0):
+    dependencies:
+      '@capacitor/core': 9.2.0
 
   chai@6.3.0: {}
 

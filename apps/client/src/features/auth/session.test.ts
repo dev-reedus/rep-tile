@@ -1,0 +1,141 @@
+import { describe, expect, it, vi } from "vitest";
+import { apiOrigin, createSession } from "./session.ts";
+import { nativeStore } from "../../platform/refreshStore.ts";
+
+const origin = "https://api.example.test";
+const profile = {
+  id: "10000000-0000-4000-8000-000000000001",
+  email: "member@example.test",
+};
+const accessToken = "a".repeat(43),
+  refreshToken = "b".repeat(43),
+  next = "c".repeat(43);
+const web = { accessToken, expiresIn: 600 };
+const session = { ...web, refreshToken };
+const unauthorized = () => new Response(null, { status: 401 });
+
+describe("account session", () => {
+  it("only accepts exact HTTPS origins or local development origins", () => {
+    for (const value of [
+      undefined,
+      "",
+      "http://example.test",
+      "https://secret@example.test",
+      "https://example.test/path",
+      "null",
+    ])
+      expect(apiOrigin(value)).toBeNull();
+    expect(apiOrigin(origin)).toBe(origin);
+    expect(apiOrigin("http://localhost:3001")).toBe("http://localhost:3001");
+  });
+  it("keeps web credentials in cookies, sharing one rotation across overlapping restores", async () => {
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(web))
+      .mockResolvedValueOnce(Response.json(profile))
+      .mockResolvedValueOnce(Response.json(profile))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const auth = createSession(origin, null, send);
+    expect(await Promise.all([auth.restore(), auth.restore()])).toEqual([
+      profile,
+      profile,
+    ]);
+    expect(send.mock.calls[0]).toMatchObject([
+      origin + "/auth/refresh",
+      { credentials: "include", body: "{}", redirect: "error" },
+    ]);
+    expect(send.mock.calls[1]?.[1]?.headers).toEqual({
+      Authorization: "Bearer " + accessToken,
+    });
+    await auth.logout();
+    expect(send.mock.calls.at(-1)).toMatchObject([
+      origin + "/auth/logout",
+      { body: "{}" },
+    ]);
+  });
+  it("persists only the rotated native refresh secret across app restarts and clears it on logout", async () => {
+    let value: string | null = null;
+    const store = {
+      read: () => Promise.resolve(value),
+      write: (token: string | null) => {
+        value = token;
+        return Promise.resolve();
+      },
+    };
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(Response.json(profile))
+      .mockResolvedValueOnce(Response.json({ ...session, refreshToken: next }))
+      .mockResolvedValueOnce(Response.json(profile))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await createSession(origin, store, send).login(
+      profile.email,
+      "an example password",
+    );
+    expect(value).toBe(refreshToken);
+    const restarted = createSession(origin, store, send);
+    expect(await restarted.restore()).toEqual(profile);
+    expect(value).toBe(next);
+    expect(send.mock.calls[2]?.[1]).toMatchObject({
+      credentials: "omit",
+      headers: { "X-Reptile-Client": "native" },
+      body: JSON.stringify({ refreshToken }),
+    });
+    await restarted.logout();
+    expect(send.mock.calls[4]?.[1]?.body).toBe(
+      JSON.stringify({ refreshToken: next }),
+    );
+    expect(value).toBeNull();
+    expect(await restarted.restore()).toBeNull();
+  });
+  it("retains credentials on network failure and discards a rejected refresh token", async () => {
+    const store = {
+      read: () => Promise.resolve(refreshToken),
+      write: vi.fn(() => Promise.resolve()),
+    };
+    const send = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(Error("offline"))
+      .mockResolvedValueOnce(unauthorized());
+    const auth = createSession(origin, store, send);
+    await expect(auth.restore()).rejects.toThrow();
+    expect(store.write).not.toHaveBeenCalled();
+    expect(await auth.restore()).toBeNull();
+    expect(store.write).toHaveBeenCalledWith(null);
+  });
+  it("revokes the new session if a native write silently fails", async () => {
+    const plugin = {
+      get: () => Promise.resolve({ value: next }),
+      keys: () => Promise.resolve({ value: [] }),
+      set: () => Promise.resolve({ value: true }),
+      remove: () => Promise.resolve({ value: true }),
+    };
+    const store = nativeStore("account", plugin);
+    const send = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(session))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const auth = createSession(origin, store, send);
+    await expect(auth.login(profile.email, "example")).rejects.toMatchObject({
+      problem: "storage",
+    });
+    expect(send.mock.calls[1]).toMatchObject([
+      origin + "/auth/logout",
+      { body: JSON.stringify({ refreshToken }) },
+    ]);
+  });
+});
+
+it("does not report a persistent login when a browser drops its cookie", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(web))
+    .mockResolvedValueOnce(unauthorized());
+  await expect(
+    createSession(origin, null, send).login(
+      profile.email,
+      "an example password",
+    ),
+  ).rejects.toMatchObject({ problem: "cookie" });
+});

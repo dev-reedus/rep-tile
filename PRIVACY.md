@@ -6,17 +6,23 @@ Last updated: 2026-12-17
 
 RepTile is a free, open-source training diary made by George Caliment, Italy. Its source code is public: https://github.com/dev-reedus/rep-tile
 
-## Your data stays on your device
+## Your diary stays on your device
 
-Everything you enter (workouts, sets, plans, routines, custom exercises, notes and settings) is stored on your device. This version of RepTile has no account and no server, and sends nothing anywhere: the developer never receives your data.
+Workouts, sets, plans, routines, custom exercises, notes and settings stay on your device, even when you sign in.
 
 If you turned on your phone's own backup (iCloud or Google), it may include RepTile's data, under your account's terms.
 
 There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.
 
+## Optional accounts
+
+Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. Resend receives your address and the message to deliver verification and password reset codes. Codes expire after 15 minutes.
+
+Sessions last up to 30 days. The browser keeps a secure cookie and the mobile app uses protected device storage. Sign out before uninstalling because iOS Keychain entries can survive removal. Signing out leaves your local diary accessible. To remove an account, contact the server operator privately.
+
 ## No tracking
 
-RepTile has no analytics, no ads, no crash reporting and no third-party services that collect data. The app stores may keep their own usual records, such as downloads, under their own policies. When a public web version starts, this policy will say what its server records and for how long.
+RepTile has no analytics, no ads and no crash reporting. The app stores may keep their own usual records, such as downloads, under their own policies. When a public web version starts, this policy will say what its server records and for how long.
 
 ## Your notes
 
@@ -24,19 +30,19 @@ Notes may contain personal or health details you choose to write. They are never
 
 ## You are in control
 
-Settings → Your data lets you export everything (JSON, which can be imported again, or CSV) and import a backup.
+Settings → Your data lets you export your diary (JSON, which can be imported again, or CSV) and import a backup.
 
-Uninstalling the app, or clearing its data or the site's data in your browser, deletes the data RepTile keeps. Keep a backup first if you want to keep your history.
+Uninstalling the app, or clearing its data or the site's data in your browser, removes the local diary. Keep a backup first if you want to keep your history.
 
 Files saved outside the app stay until you delete them: backups you exported or shared, and the safety copy RepTile saves before an import replaces your data (in the Documents folder on Android, in Downloads on the web).
 
 ## Permissions
 
-RepTile asks only for what its features need: notifications and alarms for the rest timer (also after the phone restarts), vibration for haptic feedback, keeping the screen awake during a workout, and access to files to save or share backups. Internet access is used only to open links you tap. None of them is used for anything else.
+RepTile asks only for what its features need: notifications and alarms for the rest timer (also after the phone restarts), vibration for haptic feedback, keeping the screen awake during a workout, and access to files to save or share backups. Internet access supports links you open, exercise media on the web and optional account actions.
 
 ## Changes and contact
 
-If this policy changes, the new version will be published here with a new date. Future versions may add an optional account and sync; this policy will be updated before that happens.
+If this policy changes, the new version will be published here with a new date. Future versions may add sync and this policy will be updated before that happens.
 
 Questions: open an issue at https://github.com/dev-reedus/rep-tile/issues
 
@@ -50,17 +56,23 @@ Ultimo aggiornamento: 2026-12-17
 
 RepTile è un diario di allenamento gratuito e open source, realizzato da George Caliment, Italia. Il codice sorgente è pubblico: https://github.com/dev-reedus/rep-tile
 
-## I tuoi dati restano sul dispositivo
+## Il diario resta sul dispositivo
 
-Tutto ciò che inserisci (allenamenti, serie, piani, routine, esercizi personalizzati, note e impostazioni) è salvato sul tuo dispositivo. Questa versione di RepTile non ha account né server e non invia nulla da nessuna parte: lo sviluppatore non riceve mai i tuoi dati.
+Allenamenti, serie, piani, routine, esercizi personalizzati, note e impostazioni restano sul tuo dispositivo anche quando accedi.
 
 Se hai attivato il backup del telefono (iCloud o Google), può includere i dati di RepTile, secondo i termini del tuo account.
 
 Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.
 
+## Account facoltativi
+
+Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Resend riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici scadono dopo 15 minuti.
+
+Le sessioni durano fino a 30 giorni. Il browser conserva un cookie sicuro e l’app usa l’archivio protetto del dispositivo. Esci prima di disinstallare l’app perché i dati nel portachiavi di iOS possono restare dopo la rimozione. Il diario locale resta accessibile quando esci. Per eliminare un account, contatta in privato il gestore del server.
+
 ## Nessun tracciamento
 
-RepTile non usa analisi statistiche, pubblicità, segnalazione degli arresti anomali né servizi di terze parti che raccolgono dati. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Quando partirà una versione web pubblica, questa informativa dirà cosa registra il suo server e per quanto tempo.
+RepTile non usa analisi statistiche, pubblicità né segnalazioni degli arresti anomali. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Quando partirà una versione web pubblica, questa informativa dirà cosa registra il suo server e per quanto tempo.
 
 ## Le tue note
 
@@ -68,18 +80,18 @@ Le note possono contenere dettagli personali o sulla salute che scegli di scrive
 
 ## Il controllo è tuo
 
-Da Impostazioni → I tuoi dati puoi esportare tutto (JSON, che si può reimportare, o CSV) e importare un backup.
+Da Impostazioni → I tuoi dati puoi esportare il diario (JSON, che si può reimportare, o CSV) e importare un backup.
 
-Disinstallare l'app, o cancellarne i dati o quelli del sito nel browser, elimina i dati conservati da RepTile. Se vuoi conservare lo storico, fai prima un backup.
+Disinstallare l'app, o cancellarne i dati o quelli del sito nel browser, elimina il diario locale. Se vuoi conservare lo storico, fai prima un backup.
 
 I file salvati fuori dall'app restano finché non li elimini tu: i backup che hai esportato o condiviso e la copia di sicurezza che RepTile salva prima che un'importazione sostituisca i tuoi dati (nella cartella Documents su Android, in Downloads sul web).
 
 ## Permessi
 
-RepTile chiede solo ciò che serve alle sue funzioni: notifiche e "Sveglie e promemoria" per il timer di recupero (anche dopo il riavvio del telefono), vibrazione per il feedback aptico, schermo sempre acceso durante l'allenamento e accesso ai file per salvare o condividere i backup. L'accesso a Internet serve solo ad aprire i link che tocchi. Nessuno di questi viene usato per altro.
+RepTile chiede solo ciò che serve alle sue funzioni: notifiche e "Sveglie e promemoria" per il timer di recupero (anche dopo il riavvio del telefono), vibrazione per il feedback aptico, schermo sempre acceso durante l'allenamento e accesso ai file per salvare o condividere i backup. L’accesso a Internet serve per i link che apri, i contenuti multimediali degli esercizi sul web e le funzioni facoltative dell’account.
 
 ## Modifiche e contatti
 
-Se questa informativa cambia, la nuova versione sarà pubblicata qui con una nuova data. Le versioni future potranno aggiungere un account facoltativo e la sincronizzazione; l'informativa sarà aggiornata prima.
+Se questa informativa cambia, la nuova versione sarà pubblicata qui con una nuova data. Le versioni future potranno aggiungere la sincronizzazione e l'informativa sarà aggiornata prima.
 
 Domande: apri una segnalazione su https://github.com/dev-reedus/rep-tile/issues
