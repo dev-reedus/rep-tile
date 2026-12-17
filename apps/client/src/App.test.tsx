@@ -9,6 +9,12 @@ import { App } from "./App.tsx";
 import { NewerSchemaError } from "./db/errors.ts";
 import { useDb, useDbAction } from "./db/react/hooks.ts";
 
+async function continueOffline() {
+  await userEvent.click(
+    await screen.findByRole("button", { name: en.welcome.offline }),
+  );
+}
+
 const ok = () => Promise.resolve(true);
 
 /** Like Web Locks: a second request from anyone is refused. */
@@ -34,6 +40,7 @@ describe("App", () => {
         <p>ready</p>
       </App>,
     );
+    await continueOffline();
     expect(await screen.findByText("ready")).toBeInTheDocument();
     expect(screen.getByTestId("app-root")).toBeInTheDocument();
   });
@@ -94,6 +101,7 @@ describe("App", () => {
     );
     expect(await screen.findByText(en.boot.locked)).toBeInTheDocument();
     release();
+    await continueOffline();
     expect(await screen.findByText("ready")).toBeInTheDocument();
     expect(connects).toBe(1);
   });
@@ -117,6 +125,7 @@ describe("App", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: en.common.retry }),
     );
+    await continueOffline();
     expect(await screen.findByText("ready")).toBeInTheDocument();
   });
 
@@ -161,6 +170,7 @@ describe("App", () => {
         </App>
       </StrictMode>,
     );
+    await continueOffline();
     expect(await screen.findByText("ready")).toBeInTheDocument();
   });
 
@@ -180,6 +190,7 @@ describe("App", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: en.common.retry }),
     );
+    await continueOffline();
     expect(await screen.findByText("ready")).toBeInTheDocument();
   });
 
@@ -199,6 +210,7 @@ describe("App", () => {
         <Probe />
       </App>,
     );
+    await continueOffline();
     expect(await screen.findByText("has db")).toBeInTheDocument();
   });
 
@@ -227,6 +239,7 @@ describe("App", () => {
         <Saver />
       </App>,
     );
+    await continueOffline();
     await userEvent.click(await screen.findByRole("button", { name: "save" }));
     expect(await screen.findByText(en.boot.writeFailed)).toBeInTheDocument();
     expect(

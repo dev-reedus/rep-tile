@@ -1,4 +1,12 @@
 {
+  "welcome": {
+    "training": "Your training.",
+    "progress": "Your progress.",
+    "description": "Log workouts offline. Your diary stays on this device, with or without an account.",
+    "local": "Log workouts offline and track your progress. Your diary stays on this device.",
+    "offline": "Continue offline",
+    "existing": "Already have an account?"
+  },
   "auth": {
     "cookie": "This browser couldn’t save your session. Use HTTPS and allow cookies for this site.",
     "title": "Account",

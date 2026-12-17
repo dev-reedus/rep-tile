@@ -1,7 +1,14 @@
 import { expect, test } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import it from "../src/i18n/it.json" with { type: "json" };
-import { BENCH, card, firstSet, startWith, surface } from "./helpers.ts";
+import {
+  openDiary,
+  BENCH,
+  card,
+  firstSet,
+  startWith,
+  surface,
+} from "./helpers.ts";
 
 test("log a set and keep it across a reload", async ({ page }) => {
   await startWith(page, [BENCH]);
@@ -35,7 +42,7 @@ test("log a set and keep it across a reload", async ({ page }) => {
 });
 
 test("search finds exercises in Italian", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("radio", { name: "Italiano" }).click();
   await page.getByRole("link", { name: it.nav.workout }).click();
   await page.getByRole("button", { name: it.workout.start }).click();
@@ -52,7 +59,7 @@ test("Italian decimal entry accepts a dot and displays a comma", async ({
   page,
 }) => {
   await startWith(page, [BENCH]);
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("radio", { name: "Italiano" }).click();
   await page.getByRole("link", { name: it.nav.workout }).click();
   await page.getByRole("button", { name: it.workout.resume }).click();
@@ -118,7 +125,7 @@ test("set rows still fit at 200% text size", async ({ page }) => {
 });
 
 test("the exercise picker fills the workout panel", async ({ page }, info) => {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   await surface(page).getByRole("button", { name: en.log.addExercise }).click();
   const picker = await page

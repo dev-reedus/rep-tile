@@ -1,12 +1,21 @@
 import { expect, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 
+/** Follow the normal offline path on a new install, keeping deep links intact. */
+export async function openDiary(page: Page, path: string) {
+  await page.goto(path);
+  const offline = page.getByRole("button", { name: en.welcome.offline });
+  const nav = page.getByRole("navigation", { name: en.nav.label });
+  await offline.or(nav).first().waitFor();
+  if (await offline.isVisible()) await offline.click();
+}
+
 export const surface = (page: Page) =>
   page.getByRole("region", { name: en.workout.title, exact: true });
 export const BENCH = "Barbell bench press";
 
 export async function startWith(page: Page, names: string[]) {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   await surface(page).getByRole("button", { name: en.log.addExercise }).click();
   const picker = page.getByRole("dialog", { name: en.picker.title });

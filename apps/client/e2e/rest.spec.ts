@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  openDiary,
   BENCH,
   logFirstSet,
   overflowsIn,
@@ -50,7 +51,7 @@ test("the rest bar fits a small phone at 200% text size", async ({ page }) => {
 });
 
 test("Settings has the rest timer switches", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   const vibration = page.getByRole("switch", {
     name: en.settings.rest.vibration,
   });

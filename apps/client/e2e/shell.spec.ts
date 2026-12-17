@@ -1,3 +1,4 @@
+import { openDiary } from "./helpers.ts";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 
@@ -6,7 +7,7 @@ const surface = (page: Page) =>
 const bar = (page: Page) => page.getByRole("button", { name: en.workout.open });
 
 async function startWorkout(page: Page) {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   await expect(surface(page)).toBeVisible();
 }
@@ -63,7 +64,7 @@ test("finish clears the active workout", async ({ page }) => {
   await expect(
     page.getByRole("region", { name: en.history.summary.title }),
   ).toBeVisible();
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await expect(
     page.getByRole("button", { name: en.workout.start }),
   ).toBeVisible();
@@ -110,7 +111,7 @@ test("without Web Locks a second tab waits and reads the saved workout", async (
 });
 
 test("a second tab is locked out", async ({ context, page }) => {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await expect(
     page.getByRole("button", { name: en.workout.start }),
   ).toBeVisible();
@@ -125,7 +126,7 @@ test("a locked tab opens by itself when the other tab closes", async ({
   context,
   page,
 }) => {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await expect(
     page.getByRole("button", { name: en.workout.start }),
   ).toBeVisible();
@@ -179,7 +180,7 @@ test("tab labels stay inside their tabs at 200% text size", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   const nav = page.getByRole("navigation", { name: en.nav.label });
   for (const key of ["workout", "history", "exercises", "settings"] as const) {
@@ -194,7 +195,7 @@ test("tab labels stay inside their tabs at 200% text size", async ({
 });
 
 test("settings headings sit inside their cards", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   const cards = page.locator(".settings-page > fieldset");
   await expect(cards).toHaveCount(8);
   for (const card of await cards.all()) {
@@ -212,7 +213,7 @@ test("desktop shows starter plans beside the workout and adds a plan directly", 
   page,
 }, info) => {
   test.skip(info.project.name !== "chromium-desktop", "desktop layout only");
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page
     .locator("nav img")
     .evaluate((image: HTMLImageElement) => image.decode());
@@ -233,7 +234,7 @@ test("navigation and dialogs respect the system motion preference", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/history");
+  await openDiary(page, "/history");
   const workout = page
     .getByRole("navigation")
     .getByRole("link", { name: en.nav.workout });

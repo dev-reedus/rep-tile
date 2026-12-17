@@ -7,7 +7,12 @@ import type { CatalogExercise } from "@reptile/exercise-data";
 
 export type BootState =
   | { status: "opening" }
-  | { status: "ready"; ctx: DbContext; storagePersisted: boolean }
+  | {
+      status: "ready";
+      ctx: DbContext;
+      storagePersisted: boolean;
+      welcome: boolean;
+    }
   | { status: "locked" }
   | { status: "error"; error: unknown; newerSchema: boolean };
 
@@ -28,7 +33,15 @@ export async function boot(deps: BootDeps): Promise<BootState> {
     const ctx = await openDatabase(await deps.connect());
     await syncCatalog(ctx, deps.catalog?.exercises, deps.catalog?.version);
     const storagePersisted = await deps.persist();
-    return { status: "ready", ctx, storagePersisted };
+    const [device] = await ctx.db.all(
+      "SELECT welcome_complete FROM device LIMIT 1",
+    );
+    return {
+      status: "ready",
+      ctx,
+      storagePersisted,
+      welcome: device?.welcome_complete === 0,
+    };
   } catch (error) {
     return {
       status: "error",

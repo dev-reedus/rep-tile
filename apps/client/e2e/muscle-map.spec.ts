@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { BENCH, overflowsIn } from "./helpers.ts";
+import { openDiary, BENCH, overflowsIn } from "./helpers.ts";
 
 /** Clicks the Body sheet's map at a point in shape units of a view. */
 async function tapMap(
@@ -26,7 +26,7 @@ const bodyButton = (page: Page) =>
   page.getByRole("button", { name: en.body.button, exact: true });
 
 test("tapping the chest filters the exercises", async ({ page }) => {
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await bodyButton(page).click();
   await tapMap(page, "front", 60, 50);
   await expect(page.getByText(/^Chest · \d+ exercises$/)).toBeVisible();
@@ -43,7 +43,7 @@ test("tapping the chest filters the exercises", async ({ page }) => {
 });
 
 test("the exercise page shows its muscles", async ({ page }) => {
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.getByRole("searchbox", { name: en.picker.search }).fill(BENCH);
   await page
     .getByRole("link", { name: new RegExp(BENCH) })
@@ -56,7 +56,7 @@ test("the exercise page shows its muscles", async ({ page }) => {
 
 test("the Body sheet fits 360 px at 200% text", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await bodyButton(page).click();
   await tapMap(page, "front", 60, 50);
@@ -84,11 +84,11 @@ function contrast(a: string, b: string): number {
 test("the light theme keeps idle, secondary and primary apart", async ({
   page,
 }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   const light = page.getByRole("radio", { name: en.settings.themes.light });
   await light.click();
   await expect(light).toBeChecked();
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.getByRole("searchbox", { name: en.picker.search }).fill(BENCH);
   await page
     .getByRole("link", { name: new RegExp(BENCH) })

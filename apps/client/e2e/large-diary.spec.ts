@@ -3,7 +3,14 @@ import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import type { ExportFile } from "../src/features/data/format.ts";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { BENCH, firstSet, logFirstSet, startWith, surface } from "./helpers.ts";
+import {
+  openDiary,
+  BENCH,
+  firstSet,
+  logFirstSet,
+  startWith,
+  surface,
+} from "./helpers.ts";
 
 function expand(file: ExportFile) {
   const { workouts, workout_exercises: entries, sets } = file.data;
@@ -51,7 +58,7 @@ if (process.env.REPTILE_BENCH === "1")
     await expect(
       sample.getByRole("region", { name: en.history.summary.title }),
     ).toBeVisible();
-    await sample.goto("/settings");
+    await openDiary(sample, "/settings");
     const [download] = await Promise.all([
       sample.waitForEvent("download"),
       sample.getByRole("button", { name: en.data.backup, exact: true }).click(),
@@ -66,7 +73,7 @@ if (process.env.REPTILE_BENCH === "1")
       await fn();
       timings[label] = Math.round(performance.now() - begin);
     };
-    await page.goto("/settings");
+    await openDiary(page, "/settings");
     await page.getByLabel(en.data.chooseFile).setInputFiles({
       name: "large.json",
       mimeType: "application/json",
@@ -76,7 +83,7 @@ if (process.env.REPTILE_BENCH === "1")
       timeout: 60000,
     });
     await measure("startup", async () => {
-      await page.goto("/workout");
+      await openDiary(page, "/workout");
       await page.getByRole("button", { name: en.workout.start }).waitFor();
     });
     const nav = page.getByRole("navigation", { name: en.nav.label });

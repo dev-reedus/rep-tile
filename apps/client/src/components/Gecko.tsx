@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-export type GeckoPose = "plates" | "lift" | "journal" | "search" | "progress";
+export type GeckoPose =
+  "plates" | "lift" | "journal" | "search" | "progress" | "welcome";
 
 export function Gecko({
   pose = "plates",

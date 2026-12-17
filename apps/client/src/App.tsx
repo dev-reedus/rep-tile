@@ -1,3 +1,4 @@
+import { WelcomeScreen } from "./features/auth/WelcomeScreen.tsx";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { boot, type BootDeps, type BootState } from "./boot/boot.ts";
 import { BootScreen, WriteFailedScreen } from "./boot/BootScreen.tsx";
@@ -130,7 +131,15 @@ export function App({ bootDeps, children, onReload, native = false }: Props) {
             setWriteFailed(true);
           }}
         >
-          {children}
+          {state.welcome ? (
+            <WelcomeScreen
+              onDone={() => {
+                setState({ ...state, welcome: false });
+              }}
+            />
+          ) : (
+            children
+          )}
         </DbProvider>
       ) : (
         <BootScreen

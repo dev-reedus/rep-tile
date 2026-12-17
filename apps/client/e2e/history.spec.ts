@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  openDiary,
   BENCH,
   logFirstSet,
   overflowsIn,
@@ -116,7 +117,7 @@ test("tabs and the live workout stay reachable while editing", async ({
 }) => {
   await finishOneSet(page);
   // A new live workout, minimized.
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   await surface(page)
     .getByRole("button", { name: en.workout.minimize })

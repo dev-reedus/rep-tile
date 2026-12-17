@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { startWith, card, surface, BENCH } from "./helpers.ts";
+import { openDiary, startWith, card, surface, BENCH } from "./helpers.ts";
 
 async function saveExercise(page: Page, name: string) {
   const form = page.getByRole("form", { name: en.custom.title });
@@ -22,7 +22,7 @@ test("create from the library, reload and use in a workout", async ({
   page,
 }) => {
   const name = "Incline cable squeeze";
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.getByRole("searchbox").fill(name);
   await page.getByRole("button", { name: en.custom.title }).click();
   await saveExercise(page, name);
@@ -37,7 +37,7 @@ test("create from the library, reload and use in a workout", async ({
 test("create in the picker without losing existing selections", async ({
   page,
 }) => {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   await surface(page).getByRole("button", { name: en.log.addExercise }).click();
   const picker = page.getByRole("dialog", { name: en.picker.title });

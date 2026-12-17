@@ -7,7 +7,7 @@ import {
 import { expect, test } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import it from "../src/i18n/it.json" with { type: "json" };
-import { BENCH, card, startWith, surface } from "./helpers.ts";
+import { openDiary, BENCH, card, startWith, surface } from "./helpers.ts";
 
 const stepsEn = await loadInstructions("en");
 const stepsIt = await loadInstructions("it");
@@ -23,7 +23,7 @@ const longest = stepsIt[hipThrust.id] ?? [];
 test("the picker's info button shows the cues and keeps the picker", async ({
   page,
 }) => {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   await surface(page).getByRole("button", { name: en.log.addExercise }).click();
   const picker = page.getByRole("dialog", { name: en.picker.title });
@@ -40,7 +40,7 @@ test("on a small phone the longest Italian how-to opens at the top and scrolls",
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("radio", { name: "Italiano" }).click();
   await page.getByRole("link", { name: it.nav.workout }).click();
   await page.getByRole("button", { name: it.workout.start }).click();

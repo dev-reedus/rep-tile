@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  openDiary,
   BENCH,
   card,
   firstSet,
@@ -69,7 +70,7 @@ test("load the bar: up to a loadable weight, a lighter bar, fewer plates", async
 });
 
 test("a gym with lb plates: the set stays in kg", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   const plates = page.getByRole("group", { name: en.plates.settings.title });
   await plates.getByText("lb", { exact: true }).click();
   await expect(plates.getByRole("switch", { name: "45 lb" })).toBeVisible();

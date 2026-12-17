@@ -1,6 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { BENCH, card, logFirstSet, startWith, surface } from "./helpers.ts";
+import {
+  openDiary,
+  BENCH,
+  card,
+  logFirstSet,
+  startWith,
+  surface,
+} from "./helpers.ts";
 
 /** Visible, enabled controls whose cursor is not the pointer (or a drag hand). */
 function withoutPointer(page: Page) {
@@ -44,13 +51,13 @@ for (const path of ["/", "/history", "/exercises", "/settings"])
   test(`every control on ${path} shows the pointer cursor`, async ({
     page,
   }) => {
-    await page.goto(path);
+    await openDiary(page, path);
     await page.locator("main").waitFor();
     expect(await withoutPointer(page)).toEqual([]);
   });
 
 test("controls in a sheet show the pointer cursor", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("button", { name: en.credits.open }).click();
   await page.getByRole("dialog").waitFor();
   expect(await withoutPointer(page)).toEqual([]);
@@ -66,7 +73,7 @@ test("controls in a live workout, its summary and the exercise page show the poi
   await surface(page).getByRole("button", { name: en.workout.finish }).click();
   await page.getByRole("region", { name: en.history.summary.title }).waitFor();
   expect(await withoutPointer(page)).toEqual([]);
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.getByRole("searchbox", { name: en.picker.search }).fill(BENCH);
   await page
     .getByRole("list", { name: en.exercises.title })
@@ -77,7 +84,7 @@ test("controls in a live workout, its summary and the exercise page show the poi
 });
 
 test("disabled buttons keep the default cursor", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.locator("main").waitFor();
   const cursors = await page.evaluate(() =>
     [...document.querySelectorAll("button:disabled")].map(

@@ -1,8 +1,9 @@
+import { openDiary } from "./helpers.ts";
 import { expect, test } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 
 test("Image credits in Settings", async ({ page }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("button", { name: en.credits.open }).click();
   await expect(
     page.getByRole("dialog", { name: en.credits.open }).getByText(/^GV79/),
@@ -11,7 +12,7 @@ test("Image credits in Settings", async ({ page }) => {
 
 test("licenses at 320 px wrap and scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("button", { name: en.about.licenses }).click();
   const sheet = page.getByRole("dialog", { name: en.about.licenses });
   await sheet.getByRole("button", { name: /^react 19\./ }).click();
@@ -23,7 +24,7 @@ test("licenses at 320 px wrap and scroll", async ({ page }) => {
 
 test("a license far down the list opens at its top", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("button", { name: en.about.licenses }).click();
   const sheet = page.getByRole("dialog", { name: en.about.licenses });
   // A long text far down: the detail is taller than the scroll offset.

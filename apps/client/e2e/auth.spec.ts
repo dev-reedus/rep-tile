@@ -1,3 +1,4 @@
+import { openDiary } from "./helpers.ts";
 import { expect, test } from "@playwright/test";
 import it from "../src/i18n/it.json" with { type: "json" };
 import en from "../src/i18n/en.json" with { type: "json" };
@@ -29,7 +30,7 @@ test("account access is opt-in and restores a browser session after reload", asy
   });
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await expect(button(en.auth.open)).toBeVisible();
   expect(calls).toEqual([]);
   await button(en.auth.open).click();
@@ -56,7 +57,7 @@ test("Italian account forms fit narrow screens with large text", async ({
   await page.route("**/auth/refresh", (route) =>
     route.fulfill({ status: 401 }),
   );
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("radio", { name: "Italiano" }).click();
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "200%";

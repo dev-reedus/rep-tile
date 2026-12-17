@@ -17,7 +17,9 @@ const origin = apiOrigin(
   import.meta.env.VITE_API_ORIGIN ??
     (dev ? "http://localhost:3001" : undefined),
 );
-const accounts = origin ? createSession(origin, refreshStore(origin)) : null;
+export const accounts = origin
+  ? createSession(origin, refreshStore(origin))
+  : null;
 const primary =
   "min-h-11 rounded-xl bg-accent px-4 font-semibold text-bg disabled:opacity-50";
 const link =
@@ -63,15 +65,19 @@ export function AccountSettings({
   );
 }
 
-function AccountSheet({
+export function AccountSheet({
   session,
   close,
+  initial = "check",
+  onSignedIn,
 }: {
   session: Session;
   close: () => void;
+  initial?: "check" | "login" | "register";
+  onSignedIn?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const [step, setStep] = useState<Step>("check");
+  const [step, setStep] = useState<Step>(initial);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Problem | null>(null);
@@ -107,6 +113,8 @@ function AccountSheet({
   const restored = useEffectEvent(show);
   // Start only once the user opens the sheet. No background account traffic.
   useEffect(() => {
+    // Welcome opens the selected form directly. Only Settings checks the current session.
+    if (initial !== "check") return;
     let live = true;
     void session.restore().then(
       (profile) => {
@@ -123,7 +131,7 @@ function AccountSheet({
     return () => {
       live = false;
     };
-  }, [session]);
+  }, [session, initial]);
 
   async function sendCode(route: "register" | "forgot") {
     if (!EmailRequest.safeParse({ email }).success)
@@ -139,7 +147,8 @@ function AccountSheet({
         throw new AuthError("invalid");
       const profile = await session.login(email, password);
       if (!profile) throw new AuthError("expired");
-      show(profile);
+      if (onSignedIn) onSignedIn();
+      else show(profile);
     } else if (step === "register" || step === "forgot") await sendCode(step);
     else if (step === "verify" || step === "reset") {
       const code = data.get("token");

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  openDiary,
   BENCH,
   card,
   logFirstSet,
@@ -17,7 +18,7 @@ const setsOf = (page: Page, name: string) =>
   card(page, name).getByRole("group", { name: /^Set / });
 
 async function addPushPullLegs(page: Page) {
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page
     .getByRole("button", { name: en.routines.new, exact: true })
     .click();
@@ -65,7 +66,7 @@ test("start a starter routine, finish it, edit the routine, start again", async 
   const list = page.getByRole("list", { name: en.history.listLabel });
   await expect(list.getByRole("link").first()).toContainText("Pull");
 
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await routines(page).getByRole("link", { name: /^Pull/ }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Pull" }),
@@ -85,7 +86,7 @@ test("copy a past workout through the calendar", async ({ page }) => {
   await surface(page).getByRole("button", { name: en.workout.finish }).click();
   await expect(summary(page)).toContainText("1 set · 480 kg");
 
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("link", { name: en.workout.copy.button }).click();
   const page_ = page.getByRole("region", { name: en.workout.copy.title });
   await expect(page_.getByRole("grid")).toBeVisible();
@@ -113,7 +114,7 @@ test("routine editor and copy calendar fit 360 px at 200% text", async ({
   ).toBeVisible();
   await fitsAt200(page);
 
-  await page.goto("/workout/copy");
+  await openDiary(page, "/workout/copy");
   await expect(page.getByRole("grid")).toBeVisible();
   await fitsAt200(page);
 });
@@ -135,7 +136,7 @@ test("a horizontal swipe on the calendar changes the month", async ({
       .click();
     await expect(summary(page)).toBeVisible();
   }
-  await page.goto("/workout/copy");
+  await openDiary(page, "/workout/copy");
   const grid = page.getByRole("grid");
   await expect(grid).toHaveAccessibleName("December 2026");
   const box = await grid.boundingBox();
@@ -225,7 +226,7 @@ test("deleting a plan keeps routines and a new plan fits large text", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.addStyleTag({ content: "html {font-size:200% !important}" });
   const region = routines(page);
   await region.getByRole("button", { name: en.plans.new }).click();

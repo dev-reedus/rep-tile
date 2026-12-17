@@ -1,4 +1,12 @@
 {
+  "welcome": {
+    "training": "Ti alleni.",
+    "progress": "Fai progressi.",
+    "description": "Registra gli allenamenti offline. Il diario resta su questo dispositivo, con o senza account.",
+    "local": "Registra gli allenamenti offline e segui i tuoi progressi. Il diario resta su questo dispositivo.",
+    "offline": "Continua offline",
+    "existing": "Hai già un account?"
+  },
   "auth": {
     "cookie": "Il browser non ha potuto salvare la sessione. Usa HTTPS e consenti i cookie per questo sito.",
     "title": "Account",

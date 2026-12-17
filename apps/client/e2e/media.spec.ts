@@ -1,7 +1,14 @@
 import { CATALOG_BY_SLUG } from "@reptile/exercise-data";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { BENCH, card, logFirstSet, startWith, surface } from "./helpers.ts";
+import {
+  openDiary,
+  BENCH,
+  card,
+  logFirstSet,
+  startWith,
+  surface,
+} from "./helpers.ts";
 
 const bench = CATALOG_BY_SLUG.get("barbell-bench-press");
 if (bench === undefined) throw new Error("no bench");
@@ -18,7 +25,7 @@ async function plays(page: Page) {
 }
 
 test("the exercise page plays the animation", async ({ page }) => {
-  await page.goto(`/exercises/${bench.id}`);
+  await openDiary(page, `/exercises/${bench.id}`);
   await plays(page);
 });
 
@@ -31,7 +38,7 @@ test("the animation plays offline once it has played", async ({
     browserName !== "chromium",
     "Playwright runs service workers on Chromium only",
   );
-  await page.goto(`/exercises/${bench.id}`);
+  await openDiary(page, `/exercises/${bench.id}`);
   await page
     .waitForFunction(() => navigator.serviceWorker.controller !== null, null, {
       timeout: 15_000,
@@ -77,7 +84,7 @@ test("every request stays on the app's origin", async ({ page, baseURL }) => {
   await startWith(page, [BENCH]);
   await logFirstSet(page, BENCH, "60", "5");
   // On phones the open workout covers the tab bar.
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.getByRole("searchbox", { name: en.picker.search }).fill("curl");
   await page
     .getByRole("link", { name: /^Barbell curl/ })
@@ -91,7 +98,7 @@ test("the picker opens and filters the full library quickly", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "chromium-desktop", "timing on desktop only");
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.start }).click();
   const started = Date.now();
   await page
@@ -129,11 +136,11 @@ test("log a run with seconds and metres and reopen it", async ({ page }) => {
   ).toContainText("1:30 · 400 m");
   const run = CATALOG_BY_SLUG.get("run");
   if (!run) throw Error("Missing run");
-  await page.goto("/exercises/" + run.id);
+  await openDiary(page, "/exercises/" + run.id);
   await expect(page.getByText(/1:30 · 400 m/)).toBeVisible();
 });
 test("favorites survive a reload and filter the library", async ({ page }) => {
-  await page.goto("/exercises");
+  await openDiary(page, "/exercises");
   await page.getByRole("searchbox").fill("hip thrust");
   await page
     .getByRole("button", { name: "Favorite Hip thrust", exact: true })
@@ -168,7 +175,7 @@ test("clearing saved videos keeps stills and the workout", async ({
       await caches.open("exercise-stills")
     ).put("/media/exercises/test.webp", new Response("still"));
   }, "/media/exercises/" + media.video);
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   await page.getByRole("button", { name: en.mediaStorage.clear }).click();
   await page
     .getByRole("dialog")
@@ -180,7 +187,7 @@ test("clearing saved videos keeps stills and the workout", async ({
       Boolean(await caches.match("/media/exercises/test.webp")),
     ),
   ).toBe(true);
-  await page.goto("/workout");
+  await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.open }).click();
   await expect(card(page, BENCH)).toBeVisible();
 });

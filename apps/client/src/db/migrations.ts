@@ -22,6 +22,14 @@ export const MIGRATIONS: readonly Migration[] = [
       "ALTER TABLE sets ADD COLUMN distance_m INTEGER",
     ],
   },
+  {
+    version: 7,
+    statements: [
+      // New devices are inserted after migration. Upgrades skip onboarding.
+      "ALTER TABLE device ADD COLUMN welcome_complete INTEGER NOT NULL DEFAULT 0",
+      "UPDATE device SET welcome_complete = 1",
+    ],
+  },
 ];
 
 async function currentVersion(db: SqlDriver): Promise<number> {

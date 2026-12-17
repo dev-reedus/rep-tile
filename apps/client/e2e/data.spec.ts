@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Download, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  openDiary,
   BENCH,
   logFirstSet,
   overflowsIn,
@@ -87,13 +88,13 @@ test("a backup moves to an empty phone", async ({ page, browser }, info) => {
 
   const fresh = await browser.newContext({ baseURL: info.project.use.baseURL });
   const other = await fresh.newPage();
-  await other.goto("/settings");
+  await openDiary(other, "/settings");
   await importFile(other, file);
   await expect(data(other)).toContainText(
     "Done. This phone now has 1 workout, 0 plans, 0 routines, 0 custom exercises.",
   );
   await expect(other.getByRole("dialog")).toHaveCount(0);
-  await other.goto("/history");
+  await openDiary(other, "/history");
   await expect(other.getByText(BENCH).first()).toBeVisible();
   await fresh.close();
 });
@@ -141,7 +142,7 @@ test("Your data and the import dialog fit 360 px at 200% text", async ({
 test("failed replacement reloads the durable diary after a quota error", async ({
   page,
 }) => {
-  await page.goto("/settings");
+  await openDiary(page, "/settings");
   const empty = await download(page, en.data.backup);
   await logWorkout(page);
   await openSettings(page);

@@ -2,6 +2,8 @@
 
 Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Optional account sync is planned for M2.
 
+On first launch, choose **Continue offline** to open your diary immediately. Builds with accounts enabled also offer **Create account** and **Sign in**. Opening the welcome screen or reading the privacy policy makes no account request. Signing in or continuing offline dismisses the screen on this device. Existing installations skip it. The choice stays out of backups.
+
 ## Training plans
 
 In **Workout → New plan**, name the plan, add existing routines or create new ones, then arrange them in training order. Select a plan to start any routine. Open a routine to edit its exercises. Changes apply everywhere that routine is used. Deleting a plan keeps its routines and past workouts.
