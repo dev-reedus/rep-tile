@@ -9,6 +9,7 @@ import { listRows } from "../../db/repository.ts";
 import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
+import { pickExercise } from "../../test/pickExercise.ts";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 
@@ -38,11 +39,7 @@ async function setup(): Promise<DbContext> {
     await within(surface()).findByRole("button", { name: en.log.addExercise }),
   );
   const picker = await screen.findByRole("dialog", { name: en.picker.title });
-  for (const n of NAMES) {
-    await userEvent.click(
-      await within(picker).findByRole("button", { name: n }),
-    );
-  }
+  for (const n of NAMES) await pickExercise(picker, n);
   await userEvent.click(
     within(picker).getByRole("button", { name: /^Add \(/ }),
   );

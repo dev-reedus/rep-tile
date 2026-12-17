@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { CATALOG } from "@reptile/exercise-data";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
@@ -38,6 +45,10 @@ async function open() {
 const search = () => screen.getByRole("searchbox", { name: en.picker.search });
 const row = (name: string) => screen.queryByRole("button", { name });
 const addButton = () => screen.getByRole("button", { name: /^Add \(/ });
+// Looking a name up among ~1,280 unfiltered rows is slow on CI: narrow first.
+const narrow = (query: string) => {
+  fireEvent.change(search(), { target: { value: query } });
+};
 
 describe("ExercisePicker", () => {
   it("focuses search; typing 'panca' shows bench press", async () => {
@@ -86,9 +97,15 @@ describe("ExercisePicker", () => {
 
   it("selecting two and Add calls onAdd in tap order", async () => {
     const { onAdd } = await open();
-    await userEvent.click(row("Pull-up") as HTMLElement);
-    await userEvent.click(row("Barbell bench press") as HTMLElement);
-    expect(row("Pull-up")).toHaveAttribute("aria-pressed", "true");
+    // Search first, as a person would: the full list has ~1,280 rows. The
+    // selection survives each new search.
+    const find = async (name: string) => {
+      narrow(name);
+      return screen.findByRole("button", { name });
+    };
+    await userEvent.click(await find("Pull-up"));
+    await userEvent.click(await find("Barbell bench press"));
+    expect(await find("Pull-up")).toHaveAttribute("aria-pressed", "true");
     expect(addButton()).toHaveAccessibleName("Add (2)");
     await userEvent.click(row("Pull-up") as HTMLElement);
     await userEvent.click(row("Pull-up") as HTMLElement);
@@ -101,6 +118,7 @@ describe("ExercisePicker", () => {
 
   it("the info button opens the how-to without selecting the row", async () => {
     await open();
+    narrow("Barbell bench press");
     await userEvent.click(
       screen.getByRole("button", { name: "How to do Barbell bench press" }),
     );
@@ -113,6 +131,7 @@ describe("ExercisePicker", () => {
 
   it("Escape closes only the how-to and keeps the selection", async () => {
     const { onClose } = await open();
+    narrow("Barbell bench press");
     await userEvent.click(row("Barbell bench press") as HTMLElement);
     const info = screen.getByRole("button", {
       name: "How to do Barbell bench press",

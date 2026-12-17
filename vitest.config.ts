@@ -8,5 +8,8 @@ export default defineConfig({
       "apps/*/src/**/*.test.{ts,tsx}",
     ],
     setupFiles: ["apps/client/src/test/setup.ts"],
+    // CI runners are several times slower than a laptop; keep the local
+    // limit tight so slow tests show up here first.
+    testTimeout: process.env.CI ? 15_000 : 5_000,
   },
 });

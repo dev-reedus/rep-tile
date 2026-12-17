@@ -21,6 +21,7 @@ import {
   testContext,
 } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
+import { pickExercise } from "../../test/pickExercise.ts";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 
@@ -81,11 +82,7 @@ async function startAndAdd(ctx: DbContext, names: string[]) {
     await within(surface()).findByRole("button", { name: en.log.addExercise }),
   );
   const picker = await screen.findByRole("dialog", { name: en.picker.title });
-  for (const n of names) {
-    await userEvent.click(
-      await within(picker).findByRole("button", { name: n }),
-    );
-  }
+  for (const n of names) await pickExercise(picker, n);
   await userEvent.click(
     within(picker).getByRole("button", { name: /^Add \(/ }),
   );
@@ -635,12 +632,8 @@ describe("logging sets", () => {
       }),
     );
     const picker = await screen.findByRole("dialog", { name: en.picker.title });
-    await userEvent.click(
-      await within(picker).findByRole("button", { name: BENCH }),
-    );
-    await userEvent.click(
-      await within(picker).findByRole("button", { name: "Pull-up" }),
-    );
+    await pickExercise(picker, BENCH);
+    await pickExercise(picker, "Pull-up");
     await userEvent.click(
       within(picker).getByRole("button", { name: /^Add \(/ }),
     );
