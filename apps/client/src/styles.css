@@ -24,6 +24,18 @@
   }
 }
 
+/* Reserve space for the chevron while keeping the platform picker. */
+@media (forced-colors: none) {
+  select:not([multiple]) {
+    appearance: none;
+    padding-right: 2rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2375807b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 0.625rem center;
+    background-size: 1rem;
+    background-repeat: no-repeat;
+  }
+}
+
 /* Design tokens. Placeholder values; the visual pass replaces them here. */
 .dark {
   --rt-bg: #0e1110;

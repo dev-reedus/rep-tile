@@ -19,7 +19,7 @@ export type CatalogExercise = {
   equipment: Equipment;
   primary: Muscle[];
   secondary: Muscle[];
-  /** Dataset muscle terms the muscle map can't show yet. */
+  /** Dataset terms grouped under broader regions or absent from the map. */
   unmappedMuscles: string[];
   tracking: TrackingType;
   defaultRestSec: number;

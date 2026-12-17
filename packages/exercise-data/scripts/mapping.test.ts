@@ -43,6 +43,18 @@ describe("mapEquipment", () => {
 });
 
 describe("mapMuscles", () => {
+  it("groups lower legs and neck and keeps the original terms", () => {
+    const terms = [
+      "ankles",
+      "ankle stabilizers",
+      "feet",
+      "shins",
+      "sternocleidomastoid",
+    ];
+    expect(
+      mapMuscles(src({ target: "calves", secondary_muscles: terms })),
+    ).toEqual({ primary: ["calves"], secondary: ["traps"], unmapped: terms });
+  });
   it("maps target and secondary, keeping unmapped terms", () => {
     expect(
       mapMuscles(

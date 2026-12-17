@@ -44,9 +44,6 @@ export const MuscleSchema = z.enum([
   "calves",
   "hip_flexors",
   "serratus",
-  "shins",
-  "neck",
-  "ankles",
 ]);
 export type Muscle = z.infer<typeof MuscleSchema>;
 
@@ -68,12 +65,20 @@ export type SyncColumns = z.infer<typeof SyncColumns>;
 
 // ---- Entities ----
 
+// Both SQLite rows and older backups can contain the former map regions.
+const storedMuscle = z.preprocess((value) => {
+  if (value === "ankles" || value === "shins" || value === "feet")
+    return "calves";
+  if (value === "neck") return "traps";
+  return value;
+}, MuscleSchema);
+
 export const ExerciseSchema = SyncColumns.extend({
   name: z.string().min(1),
   aliases: z.array(z.string()),
   equipment: EquipmentSchema,
-  primary_muscles: z.array(MuscleSchema),
-  secondary_muscles: z.array(MuscleSchema),
+  primary_muscles: z.array(storedMuscle),
+  secondary_muscles: z.array(storedMuscle),
   is_custom: z.boolean(),
   default_rest_sec: nonNegInt,
   unit_override: WeightUnitSchema.nullable(),
@@ -82,6 +87,20 @@ export const ExerciseSchema = SyncColumns.extend({
   /** The bar this exercise uses (plate calculator); both or neither. */
   bar_weight_value: z.number().positive().nullable(),
   bar_weight_unit: WeightUnitSchema.nullable(),
+}).overwrite((row) => {
+  const primary = new Set(row.primary_muscles);
+  const secondary = new Set(row.secondary_muscles);
+  for (const muscle of primary) secondary.delete(muscle);
+  if (
+    primary.size === row.primary_muscles.length &&
+    secondary.size === row.secondary_muscles.length
+  )
+    return row;
+  return {
+    ...row,
+    primary_muscles: [...primary],
+    secondary_muscles: [...secondary],
+  };
 });
 export type Exercise = z.infer<typeof ExerciseSchema>;
 

@@ -7,7 +7,7 @@ import { CUT_LINES, SHAPES, type View } from "./muscleMap/shapes.ts";
 // One viewBox for both figures: front at x 0, back at x 110. FRONT/BACK
 // are page text under it, so they follow the text size.
 const WIDTH = 210;
-const HEIGHT = 206;
+const HEIGHT = 200;
 const OFFSET: Record<View, number> = { front: 0, back: 110 };
 const TOP = 2;
 
@@ -99,7 +99,7 @@ export function MuscleMap(p: Props) {
               ),
             })}
         viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
-        className="block aspect-[210/206] h-auto w-full"
+        className="block aspect-[210/200] h-auto w-full"
         onClick={p.onPointer === undefined ? undefined : onClick}
       >
         {(["front", "back"] as const).map((view) => (

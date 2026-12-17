@@ -111,28 +111,6 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "ankles",
-      points: [
-        [21, 196],
-        [27, 196],
-        [27, 201],
-        [25, 204],
-        [17, 204],
-        [18, 201],
-      ],
-    },
-    {
-      muscle: "ankles",
-      points: [
-        [79, 196],
-        [73, 196],
-        [73, 201],
-        [75, 204],
-        [83, 204],
-        [82, 201],
-      ],
-    },
-    {
       muscle: "serratus",
       points: [
         [31, 55],
@@ -421,7 +399,7 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "shins",
+      muscle: "calves",
       points: [
         [71.43, 160.41],
         [73.47, 153.47],
@@ -433,7 +411,7 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "shins",
+      muscle: "calves",
       points: [
         [24.9, 194.69],
         [27.76, 164.9],
@@ -523,7 +501,7 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "neck",
+      muscle: "traps",
       points: [
         [43, 22],
         [46, 24],
@@ -532,7 +510,7 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "neck",
+      muscle: "traps",
       points: [
         [57, 22],
         [54, 24],
@@ -542,24 +520,6 @@ export const SHAPES: Record<View, readonly Shape[]> = {
     },
   ],
   back: [
-    {
-      muscle: "ankles",
-      points: [
-        [21, 196],
-        [28, 196],
-        [28, 203],
-        [19, 204],
-      ],
-    },
-    {
-      muscle: "ankles",
-      points: [
-        [72, 196],
-        [79, 196],
-        [81, 204],
-        [72, 203],
-      ],
-    },
     {
       muscle: null,
       points: [

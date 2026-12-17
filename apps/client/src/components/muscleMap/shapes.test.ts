@@ -16,7 +16,7 @@ describe("muscle shapes", () => {
   it("front and back are the same height", () => {
     for (const view of ["front", "back"] as const) {
       expect(Math.min(...ys(view))).toBeCloseTo(0, 1);
-      expect(Math.max(...ys(view))).toBeCloseTo(204, 0);
+      expect(Math.max(...ys(view))).toBeCloseTo(195.5, 0);
     }
   });
 });
@@ -24,11 +24,10 @@ describe("muscle shapes", () => {
 describe("muscleAt", () => {
   it("selects both sides of the new front regions", () => {
     for (const [x, y, muscle] of [
-      [45.5, 26.5, "neck"],
+      [45.5, 26.5, "traps"],
       [37, 91, "hip_flexors"],
       [35, 61, "serratus"],
-      [24, 174, "shins"],
-      [22, 200, "ankles"],
+      [24, 174, "calves"],
     ] as const) {
       expect(muscleAt("front", x, y, 0)).toBe(muscle);
       expect(muscleAt("front", 100 - x, y, 0)).toBe(muscle);

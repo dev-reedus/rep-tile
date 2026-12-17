@@ -79,12 +79,8 @@ export function mapEquipment(raw: string): Equipment {
 
 const MUSCLES: Record<string, Muscle> = {
   "hip flexors": "hip_flexors",
-  "ankle stabilizers": "ankles",
-  ankles: "ankles",
-  feet: "ankles",
-  shins: "shins",
   "serratus anterior": "serratus",
-  sternocleidomastoid: "neck",
+
   pectorals: "chest",
   chest: "chest",
   "upper chest": "chest",
@@ -130,7 +126,14 @@ const GENERIC_DELTS = new Set([
   "rear deltoids",
   "rotator cuff",
 ]);
-/** Terms the muscle map can't show; kept in unmappedMuscles. */
+// Preserve finer source terms alongside the region shown in RepTile.
+const GROUPED: Record<string, Muscle> = {
+  "ankle stabilizers": "calves",
+  ankles: "calves",
+  feet: "calves",
+  shins: "calves",
+  sternocleidomastoid: "traps",
+};
 const UNMAPPED = new Set(["cardiovascular system"]);
 
 export class UndecidedDelt extends Error {
@@ -162,9 +165,10 @@ export function mapMuscles(
     }
     const m = MUSCLES[term];
     if (m !== undefined) return m;
-    if (UNMAPPED.has(term)) {
+    const group = GROUPED[term];
+    if (group !== undefined || UNMAPPED.has(term)) {
       if (!unmapped.includes(term)) unmapped.push(term);
-      return undefined;
+      return group;
     }
     throw new Error(`Unknown muscle term: ${term} (${src.media_id})`);
   };

@@ -191,10 +191,10 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankle stabilizers"
     ],
-    "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -2346,10 +2346,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -2739,10 +2740,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -7237,10 +7239,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -11415,10 +11418,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -19820,10 +19824,10 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
+    "secondary": [],
+    "unmappedMuscles": [
       "ankles"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -20211,10 +20215,10 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
+    "secondary": [],
+    "unmappedMuscles": [
       "ankles"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -28081,10 +28085,10 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankle stabilizers"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -29531,10 +29535,10 @@
     "primary": [
       "traps"
     ],
-    "secondary": [
-      "neck"
+    "secondary": [],
+    "unmappedMuscles": [
+      "sternocleidomastoid"
     ],
-    "unmappedMuscles": [],
     "tracking": "duration",
     "defaultRestSec": 60,
     "media": {
@@ -29885,10 +29889,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -30231,10 +30236,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "duration",
     "defaultRestSec": 60,
     "media": {
@@ -32440,7 +32446,9 @@
       "calves"
     ],
     "secondary": [],
-    "unmappedMuscles": [],
+    "unmappedMuscles": [
+      "ankle stabilizers"
+    ],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -33124,10 +33132,10 @@
     "primary": [
       "traps"
     ],
-    "secondary": [
-      "neck"
+    "secondary": [],
+    "unmappedMuscles": [
+      "sternocleidomastoid"
     ],
-    "unmappedMuscles": [],
     "tracking": "duration",
     "defaultRestSec": 60,
     "media": {
@@ -33332,10 +33340,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -35266,11 +35275,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
+    "secondary": [],
+    "unmappedMuscles": [
       "ankles",
       "shins"
     ],
-    "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -35849,7 +35858,9 @@
       "calves"
     ],
     "secondary": [],
-    "unmappedMuscles": [],
+    "unmappedMuscles": [
+      "ankle stabilizers"
+    ],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
     "media": {
@@ -35875,10 +35886,11 @@
     "primary": [
       "calves"
     ],
-    "secondary": [
-      "ankles"
+    "secondary": [],
+    "unmappedMuscles": [
+      "ankles",
+      "feet"
     ],
-    "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
     "defaultRestSec": 90,
     "media": {

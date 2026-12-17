@@ -151,7 +151,7 @@ describe("Exercises tab", () => {
     );
     const chip = within(
       screen.getByRole("group", { name: en.picker.muscle }),
-    ).getByRole("button", { name: en.muscles.shins });
+    ).getByRole("button", { name: en.muscles.calves });
     expect(scrolled.mock.contexts).toContain(chip);
   });
 

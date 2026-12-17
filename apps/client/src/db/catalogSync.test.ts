@@ -4,6 +4,7 @@ import {
   type CatalogExercise,
 } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
+import { readExport } from "../features/data/importJson.ts";
 import { buildExport } from "../features/data/exportJson.ts";
 import { syncCatalog } from "./catalogSync.ts";
 import { listOutbox } from "./outbox.ts";
@@ -122,4 +123,37 @@ describe("syncCatalog with an unreadable stored version", () => {
     expect(await syncCatalog(ctx, renamed, 1)).toBe("synced");
     expect((await getRow(ctx, "exercises", a.id))?.name).toBe("Renamed");
   });
+});
+
+it("groups legacy muscles on custom rows and backup import without double counting", async () => {
+  const ctx = await testContext();
+  const custom = await addExercise(ctx, { is_custom: true, source: "user" });
+  const legacy = {
+    primary_muscles: ["shins", "ankles", "calves"],
+    secondary_muscles: ["ankles", "neck", "traps"],
+  };
+  await ctx.db.run(
+    "UPDATE exercises SET primary_muscles=?,secondary_muscles=? WHERE id=?",
+    [
+      JSON.stringify(legacy.primary_muscles),
+      JSON.stringify(legacy.secondary_muscles),
+      custom.id,
+    ],
+  );
+  const expected = {
+    primary_muscles: ["calves"],
+    secondary_muscles: ["traps"],
+  };
+  expect(await getRow(ctx, "exercises", custom.id)).toMatchObject(expected);
+  const file = await buildExport(ctx);
+  expect(file.data.exercises[0]).toMatchObject(expected);
+  const restored = readExport(
+    JSON.stringify({
+      ...file,
+      data: { ...file.data, exercises: [{ ...custom, ...legacy }] },
+    }),
+  );
+  expect(restored.ok && restored.file.data.exercises[0]).toMatchObject(
+    expected,
+  );
 });
