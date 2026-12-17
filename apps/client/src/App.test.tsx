@@ -54,6 +54,23 @@ describe("App", () => {
     expect(screen.queryByText("ready")).toBeNull();
   });
 
+  it("shows a boot error when the queued tab lock fails", async () => {
+    render(
+      <App
+        bootDeps={{
+          lock: () => Promise.resolve(false),
+          waitForLock: () => Promise.reject(new Error("storage unavailable")),
+          connect: () => Promise.reject(new Error("unused")),
+          persist: ok,
+        }}
+      >
+        <p>ready</p>
+      </App>,
+    );
+    expect(await screen.findByText(en.boot.error)).toBeInTheDocument();
+    expect(screen.queryByText("ready")).toBeNull();
+  });
+
   it("opens by itself when the other tab lets go of the lock", async () => {
     let release: () => void = () => undefined;
     const freed = new Promise<void>((r) => {

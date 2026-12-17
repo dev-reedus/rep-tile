@@ -47,7 +47,11 @@ export function App({ bootDeps, children, onReload, native = false }: Props) {
   const deps = useMemo<BootDeps & { forget: () => void; grant: () => void }>(
     () => ({
       ...bootDeps,
-      lock: () => (lock.current ??= bootDeps.lock()),
+      lock: () =>
+        (lock.current ??= bootDeps.lock().catch((error: unknown) => {
+          lock.current = null;
+          throw error;
+        })),
       forget: () => {
         lock.current = null;
       },
@@ -93,11 +97,18 @@ export function App({ bootDeps, children, onReload, native = false }: Props) {
     if (wait === undefined) return;
     // Once per page: the request stays queued until the other tab closes.
     waiting.current = true;
-    void wait().then(() => {
-      deps.grant();
-      setState({ status: "opening" });
-      setAttempt((a) => a + 1);
-    });
+    void wait().then(
+      () => {
+        deps.grant();
+        setState({ status: "opening" });
+        setAttempt((a) => a + 1);
+      },
+      (error: unknown) => {
+        waiting.current = false;
+        deps.forget();
+        setState({ status: "error", error, newerSchema: false });
+      },
+    );
   }, [state.status, deps]);
 
   return (

@@ -260,6 +260,27 @@ describe("Your data in Settings", () => {
     expect(await liveWorkouts(ctx)).toBe(1);
   });
 
+  it("refuses replacement if the safety copy fails import validation", async () => {
+    const ctx = await testContext();
+    const before = await addWorkout(ctx, {
+      ended_at: "2020-01-01T10:00:00.000Z",
+    });
+    const { files, kept } = fakeFiles();
+    await renderApp("/settings", { ctx, files });
+    await choose(await backupFile());
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.replace }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.replaceConfirm }),
+    );
+    expect(await screen.findByText(en.data.safetyFailed)).toBeTruthy();
+    expect(kept).toHaveLength(0);
+    expect((await listRows(ctx, "workouts")).map((w) => w.id)).toEqual([
+      before.id,
+    ]);
+  });
+
   it("bad files change nothing", async () => {
     const ctx = await testContext();
     await addWorkout(ctx);

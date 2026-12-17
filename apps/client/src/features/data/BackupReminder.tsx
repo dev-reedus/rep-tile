@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDbQuery, useDbWrite } from "../../db/react/hooks.ts";
@@ -8,7 +9,7 @@ import { useBackup } from "./useBackup.ts";
 export function BackupReminder() {
   const { t } = useTranslation();
   const write = useDbWrite();
-  const backUp = useBackup();
+  const { backUp, confirmation } = useBackup();
   const due = useDbQuery((c) => backupDue(c, new Date(c.now())), []);
   const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -56,6 +57,7 @@ export function BackupReminder() {
           {t("data.reminder.later")}
         </button>
       </div>
+      {confirmation && <ConfirmDialog {...confirmation} />}
     </section>
   );
 }

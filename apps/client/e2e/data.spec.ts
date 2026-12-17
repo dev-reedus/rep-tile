@@ -34,6 +34,9 @@ async function download(page: Page, name: string) {
     page.waitForEvent("download"),
     data(page).getByRole("button", { name, exact: true }).click(),
   ]);
+  if (name === en.data.backup) {
+    await page.getByRole("button", { name: en.data.checkBackup.saved }).click();
+  }
   return { file, text: await readFile(await file.path(), "utf8") };
 }
 

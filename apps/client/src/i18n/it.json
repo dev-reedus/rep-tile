@@ -476,6 +476,11 @@
       "later": "Non ora",
       "settings": "Sono passati più di 30 giorni dall'ultimo backup."
     },
+    "checkBackup": {
+      "title": "Backup scaricato?",
+      "body": "Cerca {{name}} nei download. Conferma solo se il file è stato salvato.",
+      "saved": "Sì, salvato"
+    },
     "copyCheck": {
       "title": "Controlla la copia",
       "body": "È stata scaricata una copia dei dati attuali come {{name}}. Verifica che sia tra i download prima di sostituire.",

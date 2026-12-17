@@ -80,6 +80,22 @@ test("discard asks first, then removes the workout (transaction on web)", async 
   ).toBeVisible();
 });
 
+test("without Web Locks a second tab waits and reads the saved workout", async ({
+  context,
+  page,
+}) => {
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, "locks", { value: undefined });
+  });
+  await startWorkout(page);
+  const second = await context.newPage();
+  await second.goto("/workout");
+  await expect(second.getByText(en.boot.locked)).toBeVisible();
+  await page.close();
+  await second.getByRole("button", { name: en.workout.resume }).click();
+  await expect(surface(second)).toBeVisible();
+});
+
 test("a second tab is locked out", async ({ context, page }) => {
   await page.goto("/workout");
   await expect(

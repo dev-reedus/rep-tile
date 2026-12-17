@@ -97,6 +97,44 @@ describe("readExport", () => {
     });
   });
 
+  it("rejects two active workouts or an end before the start", async () => {
+    const ctx = await seeded();
+    await addWorkout(ctx, { ended_at: null });
+    await addWorkout(ctx, { ended_at: null });
+    const file = await buildExport(ctx);
+    expect(readExport(JSON.stringify(file)).ok).toBe(false);
+    const first = file.data.workouts[0];
+    if (!first) throw new Error("missing workout");
+    first.ended_at = "2025-01-01T10:00:00.000Z";
+    expect(readExport(JSON.stringify(file)).ok).toBe(false);
+  });
+
+  it("rejects live children of deleted workouts but allows retired exercises", async () => {
+    const ctx = await seeded();
+    await logWorkout(ctx);
+    const file = await buildExport(ctx);
+    const exercise = file.data.exercises.find((e) => e.id === BENCH);
+    const workout = file.data.workouts[0];
+    if (!exercise || !workout) throw new Error("missing rows");
+    exercise.deleted_at = ctx.now();
+    expect(readExport(JSON.stringify(file)).ok).toBe(true);
+    workout.deleted_at = ctx.now();
+    expect(readExport(JSON.stringify(file)).ok).toBe(false);
+  });
+
+  it("rejects malformed or repeated settings", async () => {
+    const ctx = await seeded();
+    await setSetting(ctx, "theme", "dark");
+    const file = await buildExport(ctx);
+    const setting = file.data.settings[0];
+    if (!setting) throw new Error("missing setting");
+    file.data.settings.push({ ...setting });
+    expect(readExport(JSON.stringify(file)).ok).toBe(false);
+    file.data.settings.pop();
+    setting.value = "unknown";
+    expect(readExport(JSON.stringify(file)).ok).toBe(false);
+  });
+
   it("a setting whose id doesn't match its key is invalid", async () => {
     const a = await seeded();
     await setSetting(a, "weight_unit", "lb");
@@ -292,7 +330,7 @@ describe("importExport — merge", () => {
 });
 
 describe("importExport — replace", () => {
-  it("makes the phone match the file, keeping the library and other settings", async () => {
+  it("makes the phone match the file, keeping the library and device settings", async () => {
     const a = await seeded();
     const { w } = await logWorkout(a, 2);
     await setSetting(a, "weight_unit", "lb");
@@ -314,9 +352,18 @@ describe("importExport — replace", () => {
       name: "Custom",
     });
     await setSetting(b, "plates_unit", "kg");
+    await setSetting(b, "plates", { kg: [], lb: [] });
+    await setSetting(b, "language", "it");
+    await setSetting(b, "theme", "light");
+    await setSetting(
+      b,
+      "backup_reminder_dismissed_at",
+      "2025-06-02T00:00:00.000Z",
+    );
     await setSetting(b, "last_backup_at", "2025-06-01T00:00:00.000Z");
     // The phone also added a set to a workout the file has.
     await merge(b, file);
+    expect(await getSetting(b, "theme")).toBe("light");
     const phoneSet = await addSet(
       b,
       (await content(b)).workout_exercises.find((x) => x.workout_id === w.id)
@@ -334,7 +381,11 @@ describe("importExport — replace", () => {
     expect(await getRow(b, "exercises", custom.id)).toBe(null);
     expect(await getRow(b, "exercises", missing)).not.toBe(null);
     expect(await getSetting(b, "weight_unit")).toBe("lb");
-    expect(await getSetting(b, "plates_unit")).toBe("kg");
+    for (const key of ["plates_unit", "plates", "language", "theme"] as const)
+      expect(await getSetting(b, key)).toBeNull();
+    expect(await getSetting(b, "backup_reminder_dismissed_at")).toBe(
+      "2025-06-02T00:00:00.000Z",
+    );
     expect(await getSetting(b, "last_backup_at")).toBe(
       "2025-06-01T00:00:00.000Z",
     );

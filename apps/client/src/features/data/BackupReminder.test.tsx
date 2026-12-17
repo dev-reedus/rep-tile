@@ -73,6 +73,35 @@ describe("Backup reminder", () => {
     expect(await getSetting(ctx, "last_backup_at")).not.toBe(null);
   });
 
+  it.each(["/workout", "/settings"])(
+    "requires a confirmed web download on %s",
+    async (route) => {
+      const ctx = await dueCtx();
+      await renderApp(route, {
+        ctx,
+        files: { ...files(), keepsIn: "downloads" },
+      });
+      const start = async () => {
+        await userEvent.click(
+          await screen.findByRole("button", { name: en.data.backup }),
+        );
+        return screen.findByRole("dialog", { name: en.data.checkBackup.title });
+      };
+      const dialog = await start();
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: en.data.cancel }),
+      );
+      expect(await getSetting(ctx, "last_backup_at")).toBeNull();
+      const retry = await start();
+      await userEvent.click(
+        within(retry).getByRole("button", { name: en.data.checkBackup.saved }),
+      );
+      await waitFor(async () => {
+        expect(await getSetting(ctx, "last_backup_at")).not.toBeNull();
+      });
+    },
+  );
+
   it("not shown when no backup is due", async () => {
     const ctx = await testContext();
     await addWorkout(ctx);

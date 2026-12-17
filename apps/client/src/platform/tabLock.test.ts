@@ -22,9 +22,6 @@ describe("acquireTabLock", () => {
   it("returns false when another tab holds it", async () => {
     expect(await acquireTabLock(fakeLocks(false))).toBe(false);
   });
-  it("returns true without the Web Locks API", async () => {
-    expect(await acquireTabLock(undefined)).toBe(true);
-  });
 });
 
 describe("waitForTabLock", () => {
@@ -52,14 +49,5 @@ describe("waitForTabLock", () => {
     grant({ name: "reptile-db", mode: "exclusive" });
     await waiting;
     expect(done).toBe(true);
-  });
-
-  it("never resolves without the Web Locks API (nothing to wait for)", async () => {
-    let done = false;
-    void waitForTabLock(undefined).then(() => {
-      done = true;
-    });
-    await new Promise((r) => setTimeout(r, 10));
-    expect(done).toBe(false);
   });
 });

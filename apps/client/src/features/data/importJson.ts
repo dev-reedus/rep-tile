@@ -1,3 +1,7 @@
+import { WeightUnitSchema, type Setting } from "@reptile/shared";
+import { isLanguage } from "../../i18n/language.ts";
+import { isThemeSetting } from "../../theme/theme.ts";
+import { PlateListsSchema, isValidPlate } from "../plates/plates.ts";
 import type { DbContext } from "../../db/context.ts";
 import { normalizeTimestamps } from "../../db/codec.ts";
 import type { SqlDriver } from "../../db/driver.ts";
@@ -32,6 +36,36 @@ const UPGRADES: Record<
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
+/** Validate settings with a defined client format. Future keys are ignored on import. */
+function validSetting({ key, value }: Setting): boolean {
+  switch (key) {
+    case "weight_unit":
+    case "plates_unit":
+      return WeightUnitSchema.safeParse(value).success;
+    case "language":
+      return isLanguage(value);
+    case "theme":
+      return isThemeSetting(value);
+    case "keep_awake":
+    case "rest_sound":
+    case "rest_vibration":
+      return typeof value === "boolean";
+    case "plates": {
+      const parsed = PlateListsSchema.safeParse(value);
+      return (
+        parsed.success &&
+        Object.values(parsed.data).every(
+          (list) =>
+            list.every((p) => isValidPlate(p.weight)) &&
+            new Set(list.map((p) => p.weight)).size === list.length,
+        )
+      );
+    }
+    default:
+      return true;
+  }
+}
+
 /** Parses and checks a backup file's text. Never touches the DB. */
 export function readExport(text: string): ReadResult {
   let raw: unknown;
@@ -59,30 +93,51 @@ export function readExport(text: string): ReadResult {
   if (!parsed.success) return { ok: false, error: "invalid" };
 
   const { data } = parsed.data;
-  for (const table of EXPORT_TABLES) {
-    const ids = data[table].map((r) => r.id);
-    if (new Set(ids).size !== ids.length)
-      return { ok: false, error: "invalid" };
+  const invalid = { ok: false, error: "invalid" } as const;
+  let active = 0;
+  for (const w of data.workouts) {
+    if (
+      w.ended_at !== null &&
+      Date.parse(w.ended_at) < Date.parse(w.started_at)
+    )
+      return invalid;
+    if (w.deleted_at === null && w.ended_at === null && ++active > 1)
+      return invalid;
   }
-  // Every live row's parent must be in the file (exports carry every row,
-  // tombstones included), so a damaged file is refused before any write.
-  const ids = new Map<string, Set<string>>(
-    EXPORT_TABLES.map((t) => [t, new Set(data[t].map((r) => r.id))]),
-  );
+  const parents = new Map<string, Map<string, string | null>>();
+  for (const table of EXPORT_TABLES) {
+    const rows = new Map(data[table].map((r) => [r.id, r.deleted_at] as const));
+    if (rows.size !== data[table].length) return invalid;
+    parents.set(table, rows);
+  }
   for (const table of EXPORT_TABLES) {
     for (const { column, table: parent } of TABLES[table].parents) {
-      const parentIds = ids.get(parent);
+      // Historical links to retired exercises and routines remain valid.
+      const cascades = TABLES[parent].children.some(
+        (ch) => ch.table === table && ch.column === column,
+      );
+      const parentRows = parents.get(parent);
       for (const row of data[table] as Record<string, unknown>[]) {
         const ref = row[column];
         if (row.deleted_at !== null || typeof ref !== "string") continue;
-        if (parentIds?.has(ref) !== true)
-          return { ok: false, error: "invalid" };
+        const deleted = parentRows?.get(ref);
+        if (deleted === undefined || (cascades && deleted !== null))
+          return invalid;
       }
     }
   }
+  const keys = new Set<string>();
+  const ids = new Set<string>();
   for (const s of data.settings) {
-    const id = (SETTING_IDS as Record<string, string>)[s.key];
-    if (id !== undefined && id !== s.id) return { ok: false, error: "invalid" };
+    if (keys.has(s.key) || ids.has(s.id)) return invalid;
+    keys.add(s.key);
+    ids.add(s.id);
+    if (!Object.hasOwn(SETTING_IDS, s.key)) continue;
+    if (
+      SETTING_IDS[s.key as keyof typeof SETTING_IDS] !== s.id ||
+      (s.deleted_at === null && !validSetting(s))
+    )
+      return invalid;
   }
   return { ok: true, file: parsed.data };
 }
@@ -113,7 +168,8 @@ class MissingParent extends Error {}
 type Raw = Record<string, unknown> & { id: string; updated_at: string };
 
 /** Rows Replace removes when the file lacks them: the user's own, never the library. */
-const OWN_ROWS: Record<(typeof EXPORT_TABLES)[number], string> = {
+const OWN_ROWS = {
+  settings: "",
   exercises: "AND is_custom = 1",
   routines: "",
   routine_exercises: "",
@@ -124,7 +180,7 @@ const OWN_ROWS: Record<(typeof EXPORT_TABLES)[number], string> = {
 
 async function softDeleteMissing(
   tx: SqlDriver,
-  table: (typeof EXPORT_TABLES)[number],
+  table: keyof typeof OWN_ROWS,
   keep: ReadonlySet<string>,
   now: string,
 ): Promise<void> {
@@ -185,8 +241,7 @@ async function settleParents(
  * Imports a checked backup in one transaction: all of it lands or nothing
  * changes. Merge: per row, the later updated_at wins (deletions included).
  * Replace: the file's rows become the newest state (updated_at = now) and
- * the user's own rows missing from it are deleted; the library and settings
- * the file lacks stay.
+ * the user's own rows missing from it are deleted; library exercises and device-only settings stay.
  */
 export async function importExport(
   ctx: DbContext,
@@ -219,13 +274,21 @@ export async function importExport(
           );
       }
       const settings = file.data.settings.filter(
-        (s) => !LOCAL_SETTINGS.includes(s.key) && s.key in SETTING_IDS,
+        (s) =>
+          !LOCAL_SETTINGS.includes(s.key) && Object.hasOwn(SETTING_IDS, s.key),
       );
       await putSettings(
         tx,
         await toWrite(tx, "settings", settings, mode, now),
         now,
       );
+      if (mode === "replace") {
+        const keep = new Set(settings.map((s) => s.id));
+        for (const [key, id] of Object.entries(SETTING_IDS)) {
+          if (LOCAL_SETTINGS.includes(key)) keep.add(id);
+        }
+        await softDeleteMissing(tx, "settings", keep, now);
+      }
       await settleParents(
         tx,
         now,

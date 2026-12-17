@@ -20,7 +20,7 @@ const EntrySchema = z.object({
   on: z.boolean(),
   custom: z.boolean(),
 });
-const ListsSchema = z.object({
+export const PlateListsSchema = z.object({
   kg: z.array(EntrySchema),
   lb: z.array(EntrySchema),
 });
@@ -30,7 +30,7 @@ const defaults = (unit: WeightUnit): PlateEntry[] =>
 
 /** The saved plate lists, or the defaults (all on) when none or unreadable. */
 export async function getPlateLists(ctx: DbContext): Promise<PlateLists> {
-  const parsed = ListsSchema.safeParse(await getSetting(ctx, "plates"));
+  const parsed = PlateListsSchema.safeParse(await getSetting(ctx, "plates"));
   return parsed.success
     ? parsed.data
     : { kg: defaults("kg"), lb: defaults("lb") };

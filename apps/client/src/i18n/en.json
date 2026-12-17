@@ -476,6 +476,11 @@
       "later": "Not now",
       "settings": "It's been over 30 days since your last backup."
     },
+    "checkBackup": {
+      "title": "Did the backup download?",
+      "body": "Check your downloads for {{name}}. Confirm only if the file was saved.",
+      "saved": "Yes, saved"
+    },
     "copyCheck": {
       "title": "Check the copy",
       "body": "A copy of your current data was downloaded as {{name}}. Make sure it's in your downloads before replacing.",

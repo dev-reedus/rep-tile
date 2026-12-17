@@ -72,7 +72,7 @@ export function DataSettings() {
   const ctx = useDb();
   const write = useDbWrite();
   const { files } = usePlatform();
-  const backUp = useBackup();
+  const { backUp, confirmation } = useBackup();
   const last = useDbQuery((c) => getSetting(c, "last_backup_at"), []);
   const active = useDbQuery((c) => getActiveWorkout(c), []);
   const due = useDbQuery(
@@ -150,10 +150,16 @@ export function DataSettings() {
       const name = safetyName(new Date(current.exported_at));
       let where: "documents" | "downloads";
       try {
+        // Never replace a diary with a safety copy that cannot be read back.
+        const text = JSON.stringify(current);
+        if (!readExport(text).ok) {
+          setMessage(t("data.safetyFailed"));
+          return;
+        }
         where = await files.keep({
           name,
           mime: "application/json",
-          text: JSON.stringify(current),
+          text,
         });
       } catch (e) {
         console.warn("[data] safety copy failed", e);
@@ -376,6 +382,7 @@ export function DataSettings() {
           }}
         />
       )}
+      {confirmation && <ConfirmDialog {...confirmation} />}
     </fieldset>
   );
 }

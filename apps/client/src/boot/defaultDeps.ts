@@ -1,17 +1,26 @@
 import { Capacitor } from "@capacitor/core";
 import { requestPersistentStorage } from "../platform/storage.ts";
-import { acquireTabLock, waitForTabLock } from "../platform/tabLock.ts";
+import {
+  acquireTabLock,
+  waitForTabLock,
+  indexedDbTabLock,
+} from "../platform/tabLock.ts";
 import type { BootDeps } from "./boot.ts";
 
 /** Real platform dependencies for boot(). */
 export function defaultBootDeps(): BootDeps {
   const native = Capacitor.isNativePlatform();
+  const locks = (navigator as Partial<Navigator>).locks;
+  const tab = native
+    ? { lock: () => Promise.resolve(true) }
+    : locks === undefined
+      ? indexedDbTabLock()
+      : {
+          lock: () => acquireTabLock(locks),
+          waitForLock: () => waitForTabLock(locks),
+        };
   return {
-    // Native apps have one WebView: no lock needed.
-    lock: () =>
-      native ? Promise.resolve(true) : acquireTabLock(navigator.locks),
-    waitForLock: () =>
-      native ? Promise.resolve() : waitForTabLock(navigator.locks),
+    ...tab,
     connect: async () => {
       const { openPlatformConnection } =
         await import("../db/connection/open-platform.ts");
