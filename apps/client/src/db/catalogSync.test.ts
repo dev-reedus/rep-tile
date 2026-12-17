@@ -110,3 +110,16 @@ describe("syncCatalog", () => {
     ).toBe(false);
   });
 });
+
+describe("syncCatalog with an unreadable stored version", () => {
+  it("treats it as missing and syncs instead of failing boot", async () => {
+    const ctx = await testContext();
+    await syncCatalog(ctx, small, 1);
+    await ctx.db.run("UPDATE settings SET value = ? WHERE id = ?", [
+      "{not json",
+      SETTING_IDS.catalog_version,
+    ]);
+    expect(await syncCatalog(ctx, renamed, 1)).toBe("synced");
+    expect((await getRow(ctx, "exercises", a.id))?.name).toBe("Renamed");
+  });
+});

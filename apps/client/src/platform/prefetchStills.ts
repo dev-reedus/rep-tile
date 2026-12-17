@@ -68,3 +68,20 @@ export function browserMediaDeps(native: boolean): Deps {
     native,
   };
 }
+
+/**
+ * Web only: deletes cached stills and videos whose path is not in `keep`
+ * (files from an earlier catalog; names are content-hashed, so they would
+ * otherwise stay forever).
+ */
+export async function pruneMediaCaches(
+  keep: ReadonlySet<string>,
+  deps: Deps,
+): Promise<void> {
+  if (deps.native || deps.caches === undefined) return;
+  for (const name of [STILLS_CACHE, VIDEOS_CACHE]) {
+    const cache = await deps.caches.open(name);
+    for (const req of await cache.keys())
+      if (!keep.has(new URL(req.url).pathname)) await cache.delete(req);
+  }
+}

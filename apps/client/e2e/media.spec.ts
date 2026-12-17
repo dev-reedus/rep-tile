@@ -53,7 +53,7 @@ test("the animation plays offline once it has played", async ({
 test("without media the app still logs and How to shows the muscles", async ({
   page,
 }) => {
-  await page.route("**/exercises/**", (r) => r.abort());
+  await page.route("**/media/exercises/**", (r) => r.abort());
   await startWith(page, [BENCH]);
   await logFirstSet(page, BENCH, "60", "5");
   await card(page, BENCH)

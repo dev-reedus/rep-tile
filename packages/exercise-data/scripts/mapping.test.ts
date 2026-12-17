@@ -165,6 +165,24 @@ describe("buildCatalog", () => {
       buildCatalog([a, b], { A: curlA, B: { ...curlB, mergeInto: "Z" } }),
     ).toThrow(/Z/);
   });
+  it("throws when an explicit slug is given twice (an old slug on two twins)", () => {
+    expect(() =>
+      buildCatalog([a, b], {
+        A: { ...curlA, slug: "biceps-curl" },
+        B: { en: "Other curl", it: "Altro curl", slug: "biceps-curl" },
+      }),
+    ).toThrow(/biceps-curl/);
+  });
+  it("throws when mergeInto points at a record that is itself merged", () => {
+    const c = src({
+      media_id: "C",
+      name: "barbell curl v. 3",
+      target: "biceps",
+    });
+    expect(() =>
+      buildCatalog([a, b, c], { ...base, C: { ...curlA, mergeInto: "B" } }),
+    ).toThrow(/B/);
+  });
   it("uses an explicit slug", () => {
     const { exercises } = buildCatalog([a], {
       A: { en: "Barbell curl", it: "Curl", slug: "barbell-biceps-curl" },

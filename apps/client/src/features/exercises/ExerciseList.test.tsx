@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { CATALOG } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ReactNode } from "react";
 import {
@@ -55,11 +55,24 @@ beforeEach(() => {
   // A phone-sized viewport with 64 px rows.
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(ROW);
+  // Content height, as a browser reports it once the list has laid out.
+  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      const content = this.querySelector("ul");
+      return content === null ? 0 : parseFloat(content.style.height || "0");
+    },
+  );
   // jsdom has no scrolling: scrollTo just moves scrollTop.
   Object.defineProperty(Element.prototype, "scrollTo", {
     configurable: true,
     value: function (this: Element, o: ScrollToOptions) {
-      this.scrollTop = o.top ?? this.scrollTop;
+      // Like a browser: never past the content.
+      const content = this.querySelector("ul") as HTMLElement | null;
+      const max = Math.max(
+        (content === null ? 0 : parseFloat(content.style.height || "0")) - 600,
+        0,
+      );
+      this.scrollTop = Math.min(o.top ?? this.scrollTop, max);
       this.dispatchEvent(new Event("scroll"));
     },
   });
@@ -156,5 +169,86 @@ describe("ExerciseList (virtualized)", () => {
     expect(
       await screen.findByRole("button", { name: (rows[300] as Exercise).name }),
     ).toBeTruthy();
+  });
+
+  it("restores the place when the rows arrive after mounting", async () => {
+    const list = (items: Exercise[]) => (
+      <Scroller>
+        <ExerciseList
+          exercises={items}
+          lang="en"
+          onSelect={() => undefined}
+          label="L"
+          restoreKey="async"
+        />
+      </Scroller>
+    );
+    const first = render(list(rows));
+    scrollTo(300 * ROW);
+    first.unmount();
+    const second = render(list([]));
+    second.rerender(list(rows));
+    await waitFor(() => {
+      expect(screen.getByTestId("scroller").scrollTop).toBe(300 * ROW);
+    });
+    expect(
+      await screen.findByRole("button", { name: (rows[300] as Exercise).name }),
+    ).toBeTruthy();
+  });
+
+  it("re-measures when content above the list changes height", async () => {
+    // Only observers watching something other than the list itself.
+    const observers: ((entries: unknown[]) => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        cb: (entries: unknown[]) => void;
+        constructor(cb: (entries: unknown[]) => void) {
+          this.cb = cb;
+        }
+        observe(el: Element) {
+          if (el.tagName !== "UL" && el.tagName !== "LI")
+            observers.push(this.cb);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    let top = 0;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const t = this.tagName === "UL" ? top : 0;
+        return {
+          top: t,
+          left: 0,
+          right: 360,
+          bottom: t,
+          width: 360,
+          height: 0,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        };
+      },
+    );
+    render(
+      <Scroller>
+        <div>banner</div>
+        <ExerciseList exercises={rows} lang="en" onSelect={vi.fn()} label="L" />
+      </Scroller>,
+    );
+    // The banner above grows by 100 rows' height; the list itself keeps its size.
+    top = 100 * ROW;
+    act(() => {
+      for (const cb of observers) cb([]);
+    });
+    scrollTo(100 * ROW + 300 * ROW);
+    expect(
+      await screen.findByRole("button", { name: (rows[300] as Exercise).name }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: (rows[400] as Exercise).name }),
+    ).toBeNull();
+    vi.unstubAllGlobals();
   });
 });

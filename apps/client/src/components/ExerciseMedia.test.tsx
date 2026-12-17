@@ -33,6 +33,7 @@ const custom = {
 };
 
 let reduced = false;
+let motionChanged: (() => void) | undefined;
 let observe: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
 const play = vi.fn(() => Promise.resolve());
 const pause = vi.fn();
@@ -50,7 +51,9 @@ beforeEach(() => {
     (q: string) =>
       ({
         matches: q.includes("reduce") && reduced,
-        addEventListener: () => undefined,
+        addEventListener: (_: string, fn: () => void) => {
+          if (q.includes("reduce")) motionChanged = fn;
+        },
         removeEventListener: () => undefined,
       }) as unknown as MediaQueryList,
   );
@@ -79,7 +82,7 @@ afterEach(() => {
 
 describe("mediaUrl", () => {
   it("points at the bundled exercises folder", () => {
-    expect(mediaUrl("a.webp")).toBe("/exercises/a.webp");
+    expect(mediaUrl("a.webp")).toBe("/media/exercises/a.webp");
   });
 });
 
@@ -87,7 +90,7 @@ describe("ExerciseThumb", () => {
   it("shows the still, lazily, as decoration", () => {
     const { container } = render(<ExerciseThumb exercise={row} />);
     const img = container.querySelector("img");
-    expect(img).toHaveAttribute("src", `/exercises/${lib.media.still}`);
+    expect(img).toHaveAttribute("src", `/media/exercises/${lib.media.still}`);
     expect(img).toHaveAttribute("loading", "lazy");
     expect(img).toHaveAttribute("decoding", "async");
     expect(img).toHaveAttribute("alt", "");
@@ -121,8 +124,8 @@ describe("ExerciseAnimation", () => {
     expect(v.muted).toBe(true);
     expect(v.loop).toBe(true);
     expect(v).toHaveAttribute("playsinline");
-    expect(v).toHaveAttribute("poster", `/exercises/${lib.media.still}`);
-    expect(v).toHaveAttribute("src", `/exercises/${lib.media.video}`);
+    expect(v).toHaveAttribute("poster", `/media/exercises/${lib.media.still}`);
+    expect(v).toHaveAttribute("src", `/media/exercises/${lib.media.video}`);
     expect(v.autoplay).toBe(true);
   });
 
@@ -143,6 +146,17 @@ describe("ExerciseAnimation", () => {
     expect(video().autoplay).toBe(false);
     await user.click(screen.getByRole("button", { name: en.media.play }));
     expect(play).toHaveBeenCalled();
+  });
+
+  it("pauses when reduced motion is switched on while it plays", () => {
+    setup();
+    expect(screen.getByRole("button", { name: en.media.pause })).toBeTruthy();
+    reduced = true;
+    act(() => {
+      motionChanged?.();
+    });
+    expect(pause).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: en.media.play })).toBeTruthy();
   });
 
   it("pauses off screen and when the app is hidden", () => {
@@ -171,7 +185,7 @@ describe("ExerciseAnimation", () => {
     expect(container.querySelector("video")).toBeNull();
     expect(container.querySelector("img")).toHaveAttribute(
       "src",
-      `/exercises/${lib.media.still}`,
+      `/media/exercises/${lib.media.still}`,
     );
   });
 

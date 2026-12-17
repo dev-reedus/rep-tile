@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   cacheVideo,
+  pruneMediaCaches,
   prefetchStills,
   STILLS_CACHE,
   VIDEOS_CACHE,
@@ -38,7 +39,7 @@ describe("prefetchStills", () => {
     const { caches, store } = fakeCaches();
     const urls = Array.from(
       { length: 20 },
-      (_, i) => `/exercises/${String(i)}.webp`,
+      (_, i) => `/media/exercises/${String(i)}.webp`,
     );
     await prefetchStills(urls, { caches, fetch, native: false });
     expect(peak).toBe(4);
@@ -48,14 +49,20 @@ describe("prefetchStills", () => {
 
   it("skips stills already cached, so a later launch resumes", async () => {
     const fetch = vi.fn(() => Promise.resolve(new Response("img")));
-    const { caches } = fakeCaches(["/exercises/a.webp"]);
-    await prefetchStills(["/exercises/a.webp", "/exercises/b.webp"], {
-      caches,
-      fetch,
-      native: false,
-    });
+    const { caches } = fakeCaches(["/media/exercises/a.webp"]);
+    await prefetchStills(
+      ["/media/exercises/a.webp", "/media/exercises/b.webp"],
+      {
+        caches,
+        fetch,
+        native: false,
+      },
+    );
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/exercises/b.webp", expect.anything());
+    expect(fetch).toHaveBeenCalledWith(
+      "/media/exercises/b.webp",
+      expect.anything(),
+    );
   });
 
   it("keeps going after a failed fetch and does not store errors", async () => {
@@ -68,21 +75,25 @@ describe("prefetchStills", () => {
     );
     const { caches, store } = fakeCaches();
     await prefetchStills(
-      ["/exercises/bad.webp", "/exercises/404.webp", "/exercises/ok.webp"],
+      [
+        "/media/exercises/bad.webp",
+        "/media/exercises/404.webp",
+        "/media/exercises/ok.webp",
+      ],
       { caches, fetch, native: false },
     );
-    expect([...store.keys()]).toEqual(["/exercises/ok.webp"]);
+    expect([...store.keys()]).toEqual(["/media/exercises/ok.webp"]);
   });
 
   it("does nothing on native (the stills ship in the app) or without Cache Storage", async () => {
     const fetch = vi.fn();
     const { caches } = fakeCaches();
-    await prefetchStills(["/exercises/a.webp"], {
+    await prefetchStills(["/media/exercises/a.webp"], {
       caches,
       fetch,
       native: true,
     });
-    await prefetchStills(["/exercises/a.webp"], {
+    await prefetchStills(["/media/exercises/a.webp"], {
       caches: undefined,
       fetch,
       native: false,
@@ -95,18 +106,66 @@ describe("cacheVideo", () => {
   it("stores the whole file once, so range requests can be served offline", async () => {
     const fetch = vi.fn(() => Promise.resolve(new Response("mp4")));
     const { caches, store } = fakeCaches([], VIDEOS_CACHE);
-    await cacheVideo("/exercises/a.mp4", { caches, fetch, native: false });
-    await cacheVideo("/exercises/a.mp4", { caches, fetch, native: false });
+    await cacheVideo("/media/exercises/a.mp4", {
+      caches,
+      fetch,
+      native: false,
+    });
+    await cacheVideo("/media/exercises/a.mp4", {
+      caches,
+      fetch,
+      native: false,
+    });
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect([...store.keys()]).toEqual(["/exercises/a.mp4"]);
+    expect([...store.keys()]).toEqual(["/media/exercises/a.mp4"]);
   });
 
   it("does nothing on native or when the fetch fails", async () => {
     const fetch = vi.fn(() => Promise.reject(new Error("offline")));
     const { caches, store } = fakeCaches([], VIDEOS_CACHE);
-    await cacheVideo("/exercises/a.mp4", { caches, fetch, native: true });
+    await cacheVideo("/media/exercises/a.mp4", { caches, fetch, native: true });
     expect(fetch).not.toHaveBeenCalled();
-    await cacheVideo("/exercises/a.mp4", { caches, fetch, native: false });
+    await cacheVideo("/media/exercises/a.mp4", {
+      caches,
+      fetch,
+      native: false,
+    });
     expect(store.size).toBe(0);
+  });
+});
+
+describe("pruneMediaCaches", () => {
+  it("drops cached media the current catalog no longer uses", async () => {
+    const stores = new Map<string, Map<string, Response>>([
+      [
+        STILLS_CACHE,
+        new Map([
+          ["http://x/media/exercises/old.webp", new Response()],
+          ["http://x/media/exercises/a.webp", new Response()],
+        ]),
+      ],
+      [
+        VIDEOS_CACHE,
+        new Map([["http://x/media/exercises/old.mp4", new Response()]]),
+      ],
+    ]);
+    const caches = {
+      open: (n: string) => {
+        const m = stores.get(n) ?? new Map<string, Response>();
+        return Promise.resolve({
+          keys: () => Promise.resolve([...m.keys()].map((u) => new Request(u))),
+          delete: (r: Request) => Promise.resolve(m.delete(r.url)),
+        } as unknown as Cache);
+      },
+    } as unknown as CacheStorage;
+    await pruneMediaCaches(new Set(["/media/exercises/a.webp"]), {
+      caches,
+      fetch: vi.fn(),
+      native: false,
+    });
+    expect([...(stores.get(STILLS_CACHE)?.keys() ?? [])]).toEqual([
+      "http://x/media/exercises/a.webp",
+    ]);
+    expect(stores.get(VIDEOS_CACHE)?.size).toBe(0);
   });
 });

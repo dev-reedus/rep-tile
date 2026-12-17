@@ -3,6 +3,8 @@ import { isLanguage } from "../../i18n/language.ts";
 import { isThemeSetting } from "../../theme/theme.ts";
 import { PlateListsSchema, isValidPlate } from "../plates/plates.ts";
 import type { DbContext } from "../../db/context.ts";
+import { CATALOG } from "@reptile/exercise-data";
+import { applyCatalog } from "../../db/catalogSync.ts";
 import { normalizeTimestamps } from "../../db/codec.ts";
 import type { SqlDriver } from "../../db/driver.ts";
 import { recordChanges } from "../../db/outbox.ts";
@@ -317,6 +319,8 @@ export async function importExport(
           EXPORT_TABLES.map((t) => [t, new Set(file.data[t].map((r) => r.id))]),
         ),
       );
+      // Library fields belong to the bundled catalog, not the backup.
+      await applyCatalog(tx, CATALOG, now);
       counts = await phoneCounts(tx);
     });
   } catch (e) {

@@ -5,7 +5,12 @@ import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { syncCatalog } from "../../db/catalogSync.ts";
 import { DbProvider } from "../../db/react/DbProvider.tsx";
-import { addExercise, testContext } from "../../db/test/helpers.ts";
+import {
+  addExercise,
+  addWorkout,
+  addWorkoutExercise,
+  testContext,
+} from "../../db/test/helpers.ts";
 import { isVisibleExercise, useExercises } from "./useExercises.ts";
 
 const timed = CATALOG.find((e) => e.tracking === "duration");
@@ -57,5 +62,21 @@ describe("useExercises", () => {
     expect(ids.size).toBe(
       CATALOG.filter((e) => isLoggable(e.tracking)).length + 1,
     );
+  });
+
+  it("keeps a retired library exercise that history uses", async () => {
+    const ctx = await testContext();
+    await syncCatalog(ctx);
+    const used = await addExercise(ctx, { name: "Used", source: "seed" });
+    const w = await addWorkout(ctx);
+    await addWorkoutExercise(ctx, w.id, used.id);
+    const { result } = renderHook(() => useExercises(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <DbProvider ctx={ctx}>{children}</DbProvider>
+      ),
+    });
+    await waitFor(() => {
+      expect(result.current.data?.some((e) => e.id === used.id)).toBe(true);
+    });
   });
 });

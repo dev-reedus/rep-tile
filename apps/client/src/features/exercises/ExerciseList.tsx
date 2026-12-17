@@ -71,6 +71,10 @@ export function ExerciseList({
     if (typeof ResizeObserver !== "function") return;
     const ro = new ResizeObserver(measure);
     ro.observe(list);
+    // Content above the list (chips wrapping, a message) moves it without
+    // resizing it: watch the scroller's own children too.
+    for (const child of scroller.children)
+      if (child !== list) ro.observe(child);
     return () => {
       ro.disconnect();
     };
@@ -96,15 +100,20 @@ export function ExerciseList({
       restoreKey === undefined ? 0 : (offsets.get(restoreKey) ?? 0),
   });
 
-  // A new result list (search, filter) starts at the top; the first
-  // non-empty one keeps the restored position.
+  // A new result list (search, filter) starts at the top. The first
+  // non-empty one goes back to the remembered place: rows often arrive after
+  // mounting, when the empty list had nothing to scroll. Layout effect: no
+  // frame of the new list paints at the old offset.
   const seen = useRef<readonly Exercise[] | null>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (exercises.length === 0) return;
-    if (seen.current !== null && seen.current !== exercises)
-      virtualizer.scrollToOffset(0);
+    if (seen.current === null) {
+      const saved =
+        restoreKey === undefined ? undefined : offsets.get(restoreKey);
+      if (saved !== undefined) virtualizer.scrollToOffset(saved);
+    } else if (seen.current !== exercises) virtualizer.scrollToOffset(0);
     seen.current = exercises;
-  }, [exercises, virtualizer]);
+  }, [exercises, virtualizer, restoreKey]);
 
   const offset = virtualizer.scrollOffset;
   useEffect(() => {

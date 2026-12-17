@@ -6,20 +6,30 @@ import { useDbQuery, type DbQueryResult } from "../../db/react/hooks.ts";
 /**
  * Custom exercises always show. Library rows show while the bundled catalog
  * has them and the app can log them (timed and distance ones wait for those
- * set types); hidden rows stay in the DB for history and backups.
+ * set types). A library row the catalog dropped still shows while a workout
+ * or routine uses it, so the user can keep logging it. Hidden rows stay in
+ * the DB for history and backups.
  */
 export function isVisibleExercise(
   e: Pick<Exercise, "id" | "is_custom">,
+  used: ReadonlySet<string> = new Set(),
 ): boolean {
   if (e.is_custom) return true;
   const c = CATALOG_BY_ID.get(e.id);
-  return c !== undefined && isLoggable(c.tracking);
+  return c === undefined ? used.has(e.id) : isLoggable(c.tracking);
 }
 
 /** The exercises the Exercises page and picker offer. */
 export function useExercises(): DbQueryResult<Exercise[]> {
-  return useDbQuery(
-    async (ctx) => (await listExercises(ctx)).filter(isVisibleExercise),
-    [],
-  );
+  return useDbQuery(async (ctx) => {
+    const used = new Set(
+      (
+        await ctx.db.all<{ id: string }>(
+          `SELECT exercise_id AS id FROM workout_exercises WHERE deleted_at IS NULL
+           UNION SELECT exercise_id FROM routine_exercises WHERE deleted_at IS NULL`,
+        )
+      ).map((r) => r.id),
+    );
+    return (await listExercises(ctx)).filter((e) => isVisibleExercise(e, used));
+  }, []);
 }

@@ -459,6 +459,42 @@ describe("importExport — replace", () => {
   });
 });
 
+describe("importExport — library fields", () => {
+  it.each(["merge", "replace"] as const)(
+    "%s keeps the bundled catalog's fields, not an old backup's",
+    async (mode) => {
+      const a = await seeded();
+      const file = structuredClone(await buildExport(a));
+      // An old backup: its library rows carry earlier catalog fields, newer
+      // updated_at so Merge would take them.
+      for (const e of file.data.exercises)
+        if (e.id === BENCH)
+          Object.assign(e, {
+            name: "Old bench",
+            aliases: ["old"],
+            equipment: "other",
+            primary_muscles: ["calves"],
+            secondary_muscles: [],
+            image_key: null,
+            default_rest_sec: 42,
+            updated_at: "2099-01-01T00:00:00.000Z",
+          });
+      const b = await seeded();
+      const r = await importExport(b, roundTrip(file), mode);
+      expect(r.ok).toBe(true);
+      const lib = CATALOG.find((e) => e.id === BENCH);
+      expect(await getRow(b, "exercises", BENCH)).toMatchObject({
+        name: lib?.names.en,
+        equipment: lib?.equipment,
+        primary_muscles: lib?.primary,
+        image_key: lib?.media.mediaId,
+        // The user's own field comes from the backup.
+        default_rest_sec: 42,
+      });
+    },
+  );
+});
+
 describe("large files", () => {
   it("2,000 workouts of 10 sets import in one go", async () => {
     const a = await seeded();

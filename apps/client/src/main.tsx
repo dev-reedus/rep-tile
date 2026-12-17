@@ -12,7 +12,11 @@ import { defaultPlatform } from "./platform/defaultPlatform.ts";
 import { PlatformProvider } from "./platform/PlatformContext.tsx";
 import { CATALOG, isLoggable } from "@reptile/exercise-data";
 import { mediaUrl } from "./components/ExerciseMedia.tsx";
-import { browserMediaDeps, prefetchStills } from "./platform/prefetchStills.ts";
+import {
+  browserMediaDeps,
+  prefetchStills,
+  pruneMediaCaches,
+} from "./platform/prefetchStills.ts";
 import { PwaUpdatePrompt } from "./pwa/PwaUpdatePrompt.tsx";
 import { registerPwa } from "./pwa/registerPwa.ts";
 import { createAppRouter } from "./router.tsx";
@@ -54,15 +58,27 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-// Once the app has settled, download every visible exercise's still for
-// offline lists (web only; on-screen ones already load through <img>).
+// Once the app has settled, drop media from earlier catalogs, then download
+// every visible exercise's still for offline lists (web only; on-screen ones
+// already load through <img>).
 window.addEventListener("load", () => {
   setTimeout(() => {
-    void prefetchStills(
-      CATALOG.filter((e) => isLoggable(e.tracking)).map((e) =>
+    const deps = browserMediaDeps(Capacitor.isNativePlatform());
+    const keep = new Set(
+      CATALOG.flatMap((e) => [
         mediaUrl(e.media.still),
-      ),
-      browserMediaDeps(Capacitor.isNativePlatform()),
+        mediaUrl(e.media.video),
+      ]),
     );
+    void pruneMediaCaches(keep, deps)
+      .catch(() => undefined)
+      .then(() =>
+        prefetchStills(
+          CATALOG.filter((e) => isLoggable(e.tracking)).map((e) =>
+            mediaUrl(e.media.still),
+          ),
+          deps,
+        ),
+      );
   }, 3000);
 });

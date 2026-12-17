@@ -1,5 +1,5 @@
 import { cpSync, createReadStream, existsSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -18,8 +18,9 @@ const TYPES: Record<string, string> = {
 
 /**
  * The exercise stills and animations live in packages/exercise-data/media
- * (one copy for web and native). Dev serves them at /exercises/; a build
- * copies them to dist/exercises/, which Capacitor bundles into the apps.
+ * (one copy for web and native). Dev serves them at /media/exercises/; a
+ * build copies them to dist/media/exercises/, which Capacitor bundles into
+ * the apps. Not /exercises/: that is a page route.
  */
 function exerciseMedia(): Plugin {
   let outDir = "dist";
@@ -29,12 +30,19 @@ function exerciseMedia(): Plugin {
       outDir = resolve(config.root, config.build.outDir);
     },
     configureServer(server) {
-      server.middlewares.use("/exercises", (req, res, next) => {
-        const name = decodeURIComponent((req.url ?? "").split("?")[0] ?? "");
+      server.middlewares.use("/media/exercises", (req, res, next) => {
+        let name: string;
+        try {
+          name = decodeURIComponent((req.url ?? "").split("?")[0] ?? "");
+        } catch {
+          // A malformed % escape: not one of ours.
+          next();
+          return;
+        }
         const file = join(MEDIA, name);
         const type = TYPES[name.slice(name.lastIndexOf("."))];
         if (
-          !file.startsWith(MEDIA) ||
+          !file.startsWith(MEDIA + sep) ||
           type === undefined ||
           !existsSync(file)
         ) {
@@ -64,7 +72,7 @@ function exerciseMedia(): Plugin {
       });
     },
     writeBundle() {
-      cpSync(MEDIA, join(outDir, "exercises"), { recursive: true });
+      cpSync(MEDIA, join(outDir, "media", "exercises"), { recursive: true });
     },
   };
 }
@@ -81,11 +89,11 @@ export default defineConfig({
         // Exercise media is not precached (15 MB): stills are prefetched in
         // the background (prefetchStills.ts), videos cached as they play.
         globPatterns: ["**/*.{js,css,html,wasm,json,png,svg,webmanifest}"],
-        globIgnores: ["exercises/**"],
+        globIgnores: ["media/**"],
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>
-              url.pathname.startsWith("/exercises/") &&
+              url.pathname.startsWith("/media/exercises/") &&
               url.pathname.endsWith(".webp"),
             handler: "CacheFirst",
             options: {
@@ -95,7 +103,7 @@ export default defineConfig({
           },
           {
             urlPattern: ({ url }) =>
-              url.pathname.startsWith("/exercises/") &&
+              url.pathname.startsWith("/media/exercises/") &&
               url.pathname.endsWith(".mp4"),
             handler: "CacheFirst",
             options: {

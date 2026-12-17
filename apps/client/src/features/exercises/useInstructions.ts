@@ -16,9 +16,14 @@ export function useInstructions(
   useEffect(() => {
     if (!library) return;
     let live = true;
-    void loadInstructions(lang).then((all) => {
-      if (live) setSteps({ key, steps: all[id] });
-    });
+    loadInstructions(lang).then(
+      (all) => {
+        if (live) setSteps({ key, steps: all[id] });
+      },
+      () => {
+        // Offline before the chunk was cached: no steps; reopening retries.
+      },
+    );
     return () => {
       live = false;
     };

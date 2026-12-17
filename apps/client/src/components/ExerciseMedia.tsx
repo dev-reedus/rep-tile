@@ -13,9 +13,13 @@ type MediaExercise = Pick<
   "id" | "primary_muscles" | "secondary_muscles"
 >;
 
-/** URL of a bundled media file (copied to /exercises/ at build time). */
+/**
+ * URL of a bundled media file (copied to /media/exercises/ at build time).
+ * Not /exercises/: a real folder there would shadow the Exercises route on
+ * static hosts that redirect directories.
+ */
 export function mediaUrl(file: string): string {
-  return `/exercises/${file}`;
+  return `/media/exercises/${file}`;
 }
 
 // The drawings are dark on white: a white card in both themes, no filters.
@@ -73,6 +77,12 @@ export function ExerciseAnimation({
   const media = CATALOG_BY_ID.get(exercise.id)?.media;
   const reduced = usePrefersReducedMotion();
   const [wanted, setWanted] = useState(!reduced);
+  // Reduced motion switched on mid-view: stop, and wait for Play again.
+  const [wasReduced, setWasReduced] = useState(reduced);
+  if (reduced !== wasReduced) {
+    setWasReduced(reduced);
+    if (reduced) setWanted(false);
+  }
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
   const onScreen = useRef(true);
@@ -85,6 +95,10 @@ export function ExerciseAnimation({
       v.play().catch(() => undefined);
     else v.pause();
   }, []);
+
+  useEffect(() => {
+    if (reduced) apply(false);
+  }, [reduced, apply]);
 
   useEffect(() => {
     const v = ref.current;
