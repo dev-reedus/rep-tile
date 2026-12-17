@@ -91,6 +91,8 @@ and are not phone performance targets.
 
 The code is MIT, see [LICENSE](LICENSE).
 
+The logo is based on a concept by [jabrele](https://jabrele.artstation.com/).
+
 The exercise media in `packages/exercise-data/media/` (and its copies in
 built apps) is not MIT:
 

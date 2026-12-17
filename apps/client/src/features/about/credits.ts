@@ -4,20 +4,27 @@ import { ATTRIBUTION } from "@reptile/exercise-data";
 export type Credit = {
   work: string;
   author: string;
-  license: string;
+  /** Absent for work made for RepTile, with no licence to name. */
+  license?: string;
   sourceUrl: string;
   /** Text the licence requires verbatim. */
   notice?: string;
 };
 
-/** Every bundled third-party work shown in the app and its credit (AGENT.md §7). */
+/** The logo artist and every bundled third-party work, with its credit (AGENT.md §7). */
 export function buildCredits(labels: {
   map: string;
   media: string;
   data: string;
   permission: string;
+  logo: string;
 }): Credit[] {
   return [
+    {
+      work: labels.logo,
+      author: "jabrele",
+      sourceUrl: "https://jabrele.artstation.com/",
+    },
     {
       work: labels.media,
       author: "Gym visual",

@@ -589,7 +589,8 @@
     "external": "(si apre nel browser)",
     "mediaWork": "Immagini e animazioni degli esercizi",
     "dataWork": "Dati degli esercizi (nomi, muscoli, istruzioni)",
-    "permission": "uso autorizzato"
+    "permission": "uso autorizzato",
+    "logoWork": "Bozza del logo"
   },
   "about": {
     "title": "Informazioni",

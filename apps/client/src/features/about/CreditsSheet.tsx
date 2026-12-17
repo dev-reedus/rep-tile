@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
 import { buildCredits } from "./credits.ts";
 
-/** Credits for the bundled images, animations, exercise data and muscle map. */
+/** Credits for the logo, bundled images, animations, exercise data and muscle map. */
 export function CreditsSheet({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const credits = buildCredits({
@@ -10,6 +10,7 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
     media: t("credits.mediaWork"),
     data: t("credits.dataWork"),
     permission: t("credits.permission"),
+    logo: t("credits.logoWork"),
   });
   return (
     <Popup label={t("credits.open")} onClose={onClose}>
@@ -21,7 +22,9 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
             <li key={i} className="text-sm">
               <span className="block font-medium">{c.work}</span>
               <span className="block text-muted">
-                {c.author} · {t("credits.license", { license: c.license })}
+                {c.license === undefined
+                  ? c.author
+                  : `${c.author} · ${t("credits.license", { license: c.license })}`}
               </span>
               {c.notice !== undefined && (
                 <span className="mt-1 block text-muted">{c.notice}</span>

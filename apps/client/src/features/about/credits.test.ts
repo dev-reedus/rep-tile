@@ -7,11 +7,17 @@ const labels = {
   media: "Exercise images and animations",
   data: "Exercise data",
   permission: "used with permission",
+  logo: "Logo concept",
 };
 
 describe("buildCredits", () => {
-  it("credits the muscle map, the Gym visual media and the dataset", () => {
+  it("credits the logo, the muscle map, the Gym visual media and the dataset", () => {
     expect(buildCredits(labels)).toEqual([
+      {
+        work: "Logo concept",
+        author: "jabrele",
+        sourceUrl: "https://jabrele.artstation.com/",
+      },
       {
         work: "Exercise images and animations",
         author: "Gym visual",
