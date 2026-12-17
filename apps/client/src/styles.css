@@ -2,6 +2,28 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Tailwind v4 gives buttons the default cursor. Every enabled control,
+   including labels that wrap a hidden radio or checkbox, gets the pointer. */
+@layer base {
+  :is(
+    a[href],
+    button,
+    summary,
+    select,
+    [role="button"],
+    [role="switch"],
+    [role="radio"],
+    [role="tab"],
+    [role="option"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    input:is([type="checkbox"], [type="radio"]),
+    label:has(input:is([type="checkbox"], [type="radio"]))
+  ):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* Design tokens. Placeholder values; the visual pass replaces them here. */
 .dark {
   --rt-bg: #0e1110;
