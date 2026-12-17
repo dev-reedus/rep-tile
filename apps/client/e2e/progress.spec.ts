@@ -31,6 +31,7 @@ async function openBench(page: Page) {
     .getByRole("navigation", { name: en.nav.label })
     .getByRole("link", { name: en.nav.exercises })
     .click();
+  await page.getByRole("searchbox", { name: en.picker.search }).fill(BENCH);
   await page
     .getByRole("list", { name: en.exercises.title })
     .getByRole("link", { name: new RegExp(`^${BENCH}`) })

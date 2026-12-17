@@ -44,6 +44,7 @@ test("tapping the chest filters the exercises", async ({ page }) => {
 
 test("the exercise page shows its muscles", async ({ page }) => {
   await page.goto("/exercises");
+  await page.getByRole("searchbox", { name: en.picker.search }).fill(BENCH);
   await page
     .getByRole("link", { name: new RegExp(BENCH) })
     .first()
@@ -88,6 +89,7 @@ test("the light theme keeps idle, secondary and primary apart", async ({
   await light.click();
   await expect(light).toBeChecked();
   await page.goto("/exercises");
+  await page.getByRole("searchbox", { name: en.picker.search }).fill(BENCH);
   await page
     .getByRole("link", { name: new RegExp(BENCH) })
     .first()

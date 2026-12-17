@@ -1,0 +1,70 @@
+/** Cache the service worker serves stills from (vite.config.ts runtimeCaching). */
+export const STILLS_CACHE = "exercise-stills";
+const IN_FLIGHT = 4;
+
+type Deps = {
+  caches: CacheStorage | undefined;
+  fetch: (url: string, init: RequestInit) => Promise<Response>;
+  native: boolean;
+};
+
+/**
+ * Web only: downloads the exercise stills into Cache Storage in the
+ * background, four at a time at low priority, so lists work offline.
+ * Already-cached stills are skipped (a later launch resumes); failures are
+ * left for the next launch. Native apps ship the files, so it does nothing.
+ */
+export async function prefetchStills(
+  urls: readonly string[],
+  deps: Deps,
+): Promise<void> {
+  if (deps.native || deps.caches === undefined) return;
+  const cache = await deps.caches.open(STILLS_CACHE);
+  let next = 0;
+  const worker = async () => {
+    while (next < urls.length) {
+      const url = urls[next++];
+      if (url === undefined) return;
+      try {
+        if ((await cache.match(url)) !== undefined) continue;
+        const res = await deps.fetch(url, { priority: "low" });
+        if (res.ok) await cache.put(url, res);
+      } catch {
+        // Offline or blocked: the next launch tries again.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: IN_FLIGHT }, worker));
+}
+
+/** Cache the service worker serves videos from (vite.config.ts runtimeCaching). */
+export const VIDEOS_CACHE = "exercise-videos";
+
+/**
+ * Web only: stores a whole video the first time it plays. Players ask for
+ * byte ranges (206 responses, which the service worker does not cache); with
+ * the full file cached it serves those ranges offline.
+ */
+export async function cacheVideo(url: string, deps: Deps): Promise<void> {
+  if (deps.native || deps.caches === undefined) return;
+  try {
+    const cache = await deps.caches.open(VIDEOS_CACHE);
+    if ((await cache.match(url)) !== undefined) return;
+    const res = await deps.fetch(url, { priority: "low" });
+    if (res.ok) await cache.put(url, res);
+  } catch {
+    // Offline or blocked: tried again on the next play.
+  }
+}
+
+/** The browser's own Cache Storage and fetch; nothing on native. */
+export function browserMediaDeps(native: boolean): Deps {
+  return {
+    caches:
+      typeof window !== "undefined" && "caches" in window
+        ? window.caches
+        : undefined,
+    fetch: (url, init) => fetch(url, init),
+    native,
+  };
+}

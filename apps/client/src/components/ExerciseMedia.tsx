@@ -2,6 +2,8 @@ import { CATALOG_BY_ID } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Capacitor } from "@capacitor/core";
+import { browserMediaDeps, cacheVideo } from "../platform/prefetchStills.ts";
 import { usePrefersReducedMotion } from "../platform/usePrefersReducedMotion.ts";
 import { PauseIcon, PlayIcon } from "./icons.tsx";
 import { MuscleMap } from "./MuscleMap.tsx";
@@ -135,6 +137,12 @@ export function ExerciseAnimation({
         preload={reduced ? "none" : "auto"}
         onError={() => {
           setFailed(true);
+        }}
+        onPlaying={() => {
+          void cacheVideo(
+            mediaUrl(media.video),
+            browserMediaDeps(Capacitor.isNativePlatform()),
+          );
         }}
         className="aspect-square w-full"
       />

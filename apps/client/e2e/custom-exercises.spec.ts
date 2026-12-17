@@ -41,6 +41,7 @@ test("create in the picker without losing existing selections", async ({
   await page.getByRole("button", { name: en.workout.start }).click();
   await surface(page).getByRole("button", { name: en.log.addExercise }).click();
   const picker = page.getByRole("dialog", { name: en.picker.title });
+  await picker.getByRole("searchbox").fill(BENCH);
   await picker.getByRole("button", { name: BENCH, exact: true }).click();
   const create = picker.getByRole("button", { name: en.custom.title });
   await create.click();
