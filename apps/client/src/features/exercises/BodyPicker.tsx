@@ -80,14 +80,15 @@ export function MuscleFilter(p: {
   const [reveal, setReveal] = useState<{ m: Muscle | null } | null>(null);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (reveal?.m == null) return;
+    // Waits for the pick to arrive (the parent may apply it a tick later).
+    if (reveal?.m == null || reveal.m !== p.muscle) return;
     const chip = row.current?.querySelector<HTMLElement>(
       '[aria-pressed="true"]',
     );
     // Not every engine has it (jsdom).
     if (typeof chip?.scrollIntoView === "function")
       chip.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [reveal]);
+  }, [reveal, p.muscle]);
   return (
     <div ref={row} className="flex items-start gap-2">
       <button

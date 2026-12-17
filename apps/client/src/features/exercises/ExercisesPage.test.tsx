@@ -111,6 +111,35 @@ describe("Exercises tab", () => {
     });
   });
 
+  it("coming back from an exercise keeps the search and filters", async () => {
+    const ctx = await testContext();
+    await syncCatalog(ctx);
+    const { router } = await renderApp("/exercises", { ctx });
+    const list = await screen.findByRole("list", { name: en.exercises.title });
+    await userEvent.type(
+      screen.getByRole("searchbox", { name: en.picker.search }),
+      "stacco",
+    );
+    await userEvent.click(
+      within(
+        screen.getByRole("group", { name: en.picker.equipment }),
+      ).getByRole("button", { name: en.equipment.barbell }),
+    );
+    await userEvent.click(
+      await within(list).findByRole("link", { name: /^Deadlift/ }),
+    );
+    await screen.findByRole("heading", { name: "Deadlift" });
+    router.history.back();
+    expect(
+      await screen.findByRole("searchbox", { name: en.picker.search }),
+    ).toHaveValue("stacco");
+    expect(
+      within(
+        screen.getByRole("group", { name: en.picker.equipment }),
+      ).getByRole("button", { name: en.equipment.barbell }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("a muscle picked on the body scrolls its chip into view", async () => {
     const scrolled = vi.fn<(this: Element) => void>();
     Element.prototype.scrollIntoView = scrolled;

@@ -1,9 +1,11 @@
 import type { Exercise } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
-import { useId } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExerciseThumb } from "../../components/ExerciseMedia.tsx";
 import { InfoIcon } from "../../components/icons.tsx";
+import { useScrollParent } from "../../components/ScrollParent.tsx";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
 
@@ -17,9 +19,20 @@ type Props = {
   selectedIds?: readonly string[];
   /** Accessible name of the list. */
   label?: string;
+  /** Remembers the scroll position under this key while the app runs. */
+  restoreKey?: string;
 };
 
-/** Exercise rows: display name and muscles. Selectable in the picker; in the tab each opens its progress. */
+const ROW_ESTIMATE = 64;
+// Two columns once the list is this wide (the desktop page grid).
+const TWO_LANES_AT = 704;
+const offsets = new Map<string, number>();
+
+/**
+ * Exercise rows: thumbnail, display name and muscles. Selectable in the
+ * picker; in the tab each opens its progress. Only the rows near the
+ * viewport are in the DOM; each announces its position in the whole list.
+ */
 export function ExerciseList({
   exercises,
   lang,
@@ -27,19 +40,89 @@ export function ExerciseList({
   onInfo,
   selectedIds = [],
   label,
+  restoreKey,
 }: Props) {
   const { t } = useTranslation();
   const idPrefix = useId();
+  const scrollParent = useScrollParent();
+  const listRef = useRef<HTMLUListElement>(null);
+  const [margin, setMargin] = useState(0);
+  const [lanes, setLanes] = useState(1);
+
+  // Where the list starts inside the scroller, and how many columns fit.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    const scroller = scrollParent;
+    if (list === null || scroller === null) return;
+    const measure = () => {
+      setMargin(
+        list.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top +
+          scroller.scrollTop,
+      );
+      setLanes(
+        onSelect === undefined &&
+          list.getBoundingClientRect().width >= TWO_LANES_AT
+          ? 2
+          : 1,
+      );
+    };
+    measure();
+    if (typeof ResizeObserver !== "function") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(list);
+    return () => {
+      ro.disconnect();
+    };
+  }, [scrollParent, onSelect]);
+
+  // TanStack Virtual returns a mutable instance the React Compiler cannot
+  // memoize around: the compiler skips this component, which is intended.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const virtualizer = useVirtualizer({
+    count: exercises.length,
+    getScrollElement: () => scrollParent,
+    estimateSize: () => ROW_ESTIMATE,
+    // A row not laid out (hidden, or no layout engine) keeps the estimate.
+    measureElement: (el, entry) =>
+      entry?.borderBoxSize[0]?.blockSize ||
+      (el as HTMLElement).offsetHeight ||
+      ROW_ESTIMATE,
+    overscan: 6,
+    lanes,
+    scrollMargin: margin,
+    getItemKey: (i) => exercises[i]?.id ?? i,
+    initialOffset: () =>
+      restoreKey === undefined ? 0 : (offsets.get(restoreKey) ?? 0),
+  });
+
+  // A new result list (search, filter) starts at the top; the first
+  // non-empty one keeps the restored position.
+  const seen = useRef<readonly Exercise[] | null>(null);
+  useEffect(() => {
+    if (exercises.length === 0) return;
+    if (seen.current !== null && seen.current !== exercises)
+      virtualizer.scrollToOffset(0);
+    seen.current = exercises;
+  }, [exercises, virtualizer]);
+
+  const offset = virtualizer.scrollOffset;
+  useEffect(() => {
+    if (restoreKey !== undefined && offset !== null && seen.current !== null)
+      offsets.set(restoreKey, offset);
+  }, [restoreKey, offset]);
+
+  const items = virtualizer.getVirtualItems();
   return (
     <ul
+      ref={listRef}
       aria-label={label}
-      className={
-        onSelect
-          ? "divide-y divide-border"
-          : "divide-y divide-border @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:divide-y-0 @3xl/page:gap-3"
-      }
+      className="relative"
+      style={{ height: virtualizer.getTotalSize() }}
     >
-      {exercises.map((e) => {
+      {items.map((item) => {
+        const e = exercises[item.index];
+        if (e === undefined) return null;
         const name = exerciseDisplayName(e, lang);
         const muscles = e.primary_muscles
           .map((m) => t(`muscles.${m}`))
@@ -55,13 +138,32 @@ export function ExerciseList({
             </span>
           </>
         );
+        const twoLanes = lanes === 2;
+        const style = {
+          transform: `translateY(${String(item.start - margin)}px)`,
+          left: twoLanes && item.lane === 1 ? "50%" : 0,
+          width: twoLanes ? "50%" : "100%",
+        };
+        const common = {
+          "data-index": item.index,
+          ref: virtualizer.measureElement,
+          "aria-posinset": item.index + 1,
+          "aria-setsize": exercises.length,
+          style,
+        };
+        const border =
+          !twoLanes && item.index > 0 ? "border-t border-border" : "";
         if (onSelect === undefined) {
           return (
-            <li key={e.id}>
+            <li
+              key={item.key}
+              {...common}
+              className={`absolute top-0 ${border} ${twoLanes ? (item.lane === 0 ? "pr-1.5 pb-3" : "pl-1.5 pb-3") : ""}`}
+            >
               <Link
                 to="/exercises/$exerciseId"
                 params={{ exerciseId: e.id }}
-                className="flex min-h-11 items-center gap-3 px-4 py-2 @3xl/page:h-full @3xl/page:rounded-2xl @3xl/page:bg-surface @3xl/page:py-4 @3xl/page:hover:bg-accent/10"
+                className={`flex min-h-11 items-center gap-3 px-4 py-2 ${twoLanes ? "h-full rounded-2xl bg-surface py-4 hover:bg-accent/10" : ""}`}
               >
                 <ExerciseThumb exercise={e} />
                 <span className="min-w-0 flex-1">{body}</span>
@@ -71,7 +173,11 @@ export function ExerciseList({
         }
         const on = selectedIds.includes(e.id);
         return (
-          <li key={e.id} className={`flex ${on ? "bg-accent/15" : ""}`}>
+          <li
+            key={item.key}
+            {...common}
+            className={`absolute top-0 flex ${border} ${on ? "bg-accent/15" : ""}`}
+          >
             <button
               type="button"
               aria-pressed={on}

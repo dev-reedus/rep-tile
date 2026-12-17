@@ -1,5 +1,6 @@
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { EquipmentSchema, type Equipment, type Muscle } from "@reptile/shared";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
@@ -17,9 +18,38 @@ export function ExercisesPage() {
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
   const { data } = useExercises();
   const [creating, setCreating] = useState(false);
-  const [query, setQuery] = useState("");
-  const [muscle, setMuscle] = useState<Muscle | null>(null);
-  const [equipment, setEquipment] = useState<Equipment | null>(null);
+  // Filters live in the URL: coming back from an exercise restores them
+  // (and ExerciseList the scroll position).
+  const search = useSearch({ from: "/exercises" });
+  const navigate = useNavigate({ from: "/exercises" });
+  const muscle = search.muscle ?? null;
+  const equipment = search.equipment ?? null;
+  const [query, setQueryState] = useState(search.q ?? "");
+  const setFilters = (next: {
+    q?: string;
+    muscle?: Muscle | null;
+    equipment?: Equipment | null;
+  }) => {
+    void navigate({
+      search: (s) => {
+        const merged = { ...s, ...next };
+        return {
+          ...s,
+          q: merged.q === "" ? undefined : merged.q,
+          muscle: merged.muscle ?? undefined,
+          equipment: merged.equipment ?? undefined,
+        };
+      },
+      replace: true,
+    });
+  };
+  const setQuery = (q: string) => {
+    setQueryState(q);
+    setFilters({ q });
+  };
+  const setMuscle = (m: Muscle | null) => {
+    setFilters({ muscle: m });
+  };
   const results = useMemo(
     () => filterExercises(data ?? [], { query, muscle, equipment }, lang),
     [data, query, muscle, equipment, lang],
@@ -55,9 +85,8 @@ export function ExercisesPage() {
               setCreating(false);
             }}
             onSaved={(exercise) => {
-              setMuscle(null);
-              setEquipment(null);
-              setQuery(exercise.name);
+              setQueryState(exercise.name);
+              setFilters({ q: exercise.name, muscle: null, equipment: null });
               setCreating(false);
             }}
           />
@@ -87,7 +116,7 @@ export function ExercisesPage() {
         labelOf={(q) => t(`equipment.${q}`)}
         selected={equipment === null ? [] : [equipment]}
         onToggle={(q) => {
-          setEquipment((cur) => (cur === q ? null : q));
+          setFilters({ equipment: equipment === q ? null : q });
         }}
       />
       {data !== undefined && results.length === 0 && (
@@ -98,6 +127,7 @@ export function ExercisesPage() {
           exercises={results}
           lang={lang}
           label={t("exercises.title")}
+          restoreKey="exercises"
         />
       </div>
     </div>

@@ -6,6 +6,7 @@ import {
   retainSearchParams,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { EquipmentSchema, MuscleSchema } from "@reptile/shared";
 import { z } from "zod";
 import { ExercisesPage } from "./features/exercises/ExercisesPage.tsx";
 import { ExerciseProgressPage } from "./features/progress/ExerciseProgressPage.tsx";
@@ -70,9 +71,15 @@ const workoutSummaryRoute = createRoute({
   path: "/history/$workoutId",
   component: WorkoutSummaryPage,
 });
+export const ExercisesSearchSchema = z.object({
+  q: z.string().max(200).optional().catch(undefined),
+  muscle: MuscleSchema.optional().catch(undefined),
+  equipment: EquipmentSchema.optional().catch(undefined),
+});
 const exercisesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/exercises",
+  validateSearch: ExercisesSearchSchema,
   component: ExercisesPage,
 });
 const exerciseProgressRoute = createRoute({

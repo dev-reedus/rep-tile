@@ -31,6 +31,7 @@
     "@reptile/exercise-data": "workspace:*",
     "@reptile/shared": "workspace:*",
     "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-virtual": "^3.15.1",
     "i18next": "^27.2.13",
     "jeep-sqlite": "2.8.0",
     "react": "^19.3.1",

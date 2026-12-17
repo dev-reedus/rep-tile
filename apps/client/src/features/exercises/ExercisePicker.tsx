@@ -1,4 +1,5 @@
 import { EmptyMessage } from "../../components/EmptyState.tsx";
+import { ScrollParentProvider } from "../../components/ScrollParent.tsx";
 import {
   EquipmentSchema,
   type Equipment,
@@ -34,6 +35,7 @@ export function ExercisePicker({
   const [selected, setSelected] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
   const [howTo, setHowTo] = useState<Exercise | null>(null);
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
   // Android Back: out of the custom form first, then the picker.
   useBackHandler(() => {
     if (creating) setCreating(false);
@@ -156,21 +158,23 @@ export function ExercisePicker({
               }}
             />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto">
-            {results.length === 0 && data !== undefined && (
-              <div className="px-4">
-                <EmptyMessage pose="search">
-                  {t("picker.noResults")}
-                </EmptyMessage>
-              </div>
-            )}
-            <ExerciseList
-              exercises={results}
-              lang={lang}
-              onSelect={toggle}
-              onInfo={setHowTo}
-              selectedIds={selected}
-            />
+          <div ref={setScroller} className="min-h-0 flex-1 overflow-y-auto">
+            <ScrollParentProvider value={scroller}>
+              {results.length === 0 && data !== undefined && (
+                <div className="px-4">
+                  <EmptyMessage pose="search">
+                    {t("picker.noResults")}
+                  </EmptyMessage>
+                </div>
+              )}
+              <ExerciseList
+                exercises={results}
+                lang={lang}
+                onSelect={toggle}
+                onInfo={setHowTo}
+                selectedIds={selected}
+              />
+            </ScrollParentProvider>
             {howTo !== null && (
               <HowToSheet
                 exercise={howTo}

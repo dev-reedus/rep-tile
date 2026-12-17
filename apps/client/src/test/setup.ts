@@ -17,3 +17,12 @@ if (typeof HTMLMediaElement !== "undefined") {
     value: () => undefined,
   });
 }
+
+// jsdom has no layout. Scrollers report a very tall viewport so virtualized
+// lists render every row; ExerciseList.test.tsx sets phone sizes itself.
+if (typeof HTMLElement !== "undefined") {
+  Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+    configurable: true,
+    get: () => 100_000,
+  });
+}

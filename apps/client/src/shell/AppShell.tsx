@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { ScrollParentProvider } from "../components/ScrollParent.tsx";
 import { Nav } from "./Nav.tsx";
 import { useLayoutMode } from "./useLayoutMode.ts";
 
@@ -20,14 +21,20 @@ export function AppShell({
   overlay?: ReactNode;
 }) {
   const mode = useLayoutMode();
+  const [scroller, setScroller] = useState<HTMLElement | null>(null);
   if (mode === "phone") {
     return (
       <div className="flex h-dvh flex-col">
-        <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
-          <div className="flex min-h-full flex-col">
-            <div className="page-content flex-1">{children}</div>
-            {overlay}
-          </div>
+        <main
+          ref={setScroller}
+          className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
+        >
+          <ScrollParentProvider value={scroller}>
+            <div className="flex min-h-full flex-col">
+              <div className="page-content flex-1">{children}</div>
+              {overlay}
+            </div>
+          </ScrollParentProvider>
         </main>
         {bar}
         <Nav placement="bottom" />
@@ -39,19 +46,24 @@ export function AppShell({
     <div className="flex h-dvh">
       <Nav placement="side" />
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
-          <div className="flex min-h-full flex-col">
-            <div
-              className={
-                mode === "desktop"
-                  ? "page-content @container/page mx-auto w-full max-w-6xl flex-1"
-                  : "page-content mx-auto w-full max-w-2xl flex-1"
-              }
-            >
-              {children}
+        <main
+          ref={setScroller}
+          className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
+        >
+          <ScrollParentProvider value={scroller}>
+            <div className="flex min-h-full flex-col">
+              <div
+                className={
+                  mode === "desktop"
+                    ? "page-content @container/page mx-auto w-full max-w-6xl flex-1"
+                    : "page-content mx-auto w-full max-w-2xl flex-1"
+                }
+              >
+                {children}
+              </div>
+              {overlay}
             </div>
-            {overlay}
-          </div>
+          </ScrollParentProvider>
         </main>
         {bar}
         {mode === "tablet" && surface}

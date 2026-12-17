@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { CATALOG } from "@reptile/exercise-data";
+import type { Exercise } from "@reptile/shared";
+import { act, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState, type ReactNode } from "react";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { ScrollParentProvider } from "../../components/ScrollParent.tsx";
+import { initI18n } from "../../i18n/i18n.ts";
+import { ExerciseList } from "./ExerciseList.tsx";
+
+const NOW = "2026-01-01T00:00:00.000Z";
+const rows: Exercise[] = CATALOG.slice(0, 1200).map((e) => ({
+  id: e.id,
+  created_at: NOW,
+  updated_at: NOW,
+  deleted_at: null,
+  user_id: null,
+  name: e.names.en,
+  aliases: [],
+  equipment: e.equipment,
+  primary_muscles: e.primary,
+  secondary_muscles: e.secondary,
+  is_custom: false,
+  default_rest_sec: e.defaultRestSec,
+  unit_override: null,
+  image_key: null,
+  source: "seed",
+  bar_weight_value: null,
+  bar_weight_unit: null,
+}));
+const ROW = 64;
+
+function Scroller({ children }: { children: ReactNode }) {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  return (
+    <div ref={setEl} data-testid="scroller">
+      <ScrollParentProvider value={el}>{children}</ScrollParentProvider>
+    </div>
+  );
+}
+
+beforeAll(async () => {
+  await initI18n("en");
+});
+beforeEach(() => {
+  // A phone-sized viewport with 64 px rows.
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+  vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(ROW);
+  // jsdom has no scrolling: scrollTo just moves scrollTop.
+  Object.defineProperty(Element.prototype, "scrollTo", {
+    configurable: true,
+    value: function (this: Element, o: ScrollToOptions) {
+      this.scrollTop = o.top ?? this.scrollTop;
+      this.dispatchEvent(new Event("scroll"));
+    },
+  });
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const scrollTo = (top: number) => {
+  const el = screen.getByTestId("scroller");
+  act(() => {
+    el.scrollTop = top;
+    el.dispatchEvent(new Event("scroll"));
+  });
+};
+
+describe("ExerciseList (virtualized)", () => {
+  it("renders only a window of a long list, with its position announced", () => {
+    render(
+      <Scroller>
+        <ExerciseList exercises={rows} lang="en" onSelect={vi.fn()} label="L" />
+      </Scroller>,
+    );
+    const items = within(screen.getByRole("list", { name: "L" })).getAllByRole(
+      "listitem",
+    );
+    expect(items.length).toBeGreaterThan(5);
+    expect(items.length).toBeLessThan(60);
+    expect(items[0]).toHaveAttribute("aria-posinset", "1");
+    expect(items[0]).toHaveAttribute("aria-setsize", "1200");
+  });
+
+  it("a row tapped after scrolling far selects that exercise", async () => {
+    const onSelect = vi.fn<(e: Exercise) => void>();
+    render(
+      <Scroller>
+        <ExerciseList
+          exercises={rows}
+          lang="en"
+          onSelect={onSelect}
+          label="L"
+        />
+      </Scroller>,
+    );
+    scrollTo(800 * ROW);
+    const target = rows[800] as Exercise;
+    const row = await screen.findByRole("button", { name: target.name });
+    expect(row.closest("li")).toHaveAttribute("aria-posinset", "801");
+    await userEvent.click(row);
+    expect(onSelect).toHaveBeenCalledWith(target);
+  });
+
+  it("a new result list starts at the top", async () => {
+    const { rerender } = render(
+      <Scroller>
+        <ExerciseList exercises={rows} lang="en" onSelect={vi.fn()} label="L" />
+      </Scroller>,
+    );
+    scrollTo(500 * ROW);
+    const fewer = rows.slice(0, 900);
+    rerender(
+      <Scroller>
+        <ExerciseList
+          exercises={fewer}
+          lang="en"
+          onSelect={vi.fn()}
+          label="L"
+        />
+      </Scroller>,
+    );
+    expect(screen.getByTestId("scroller").scrollTop).toBe(0);
+    expect(
+      await screen.findByRole("button", { name: (fewer[0] as Exercise).name }),
+    ).toBeTruthy();
+  });
+
+  it("with a restore key, a remount comes back to the same place", async () => {
+    const list = (
+      <Scroller>
+        <ExerciseList
+          exercises={rows}
+          lang="en"
+          onSelect={() => undefined}
+          label="L"
+          restoreKey="test"
+        />
+      </Scroller>
+    );
+    const first = render(list);
+    scrollTo(300 * ROW);
+    first.unmount();
+    render(list);
+    expect(screen.getByTestId("scroller").scrollTop).toBe(300 * ROW);
+    expect(
+      await screen.findByRole("button", { name: (rows[300] as Exercise).name }),
+    ).toBeTruthy();
+  });
+});
