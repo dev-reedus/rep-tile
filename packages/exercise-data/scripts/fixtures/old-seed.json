@@ -1,0 +1,674 @@
+[
+  {
+    "slug": "barbell-back-squat",
+    "twin": "qXTaZnJ",
+    "names": {
+      "en": "Barbell back squat",
+      "it": "Squat con bilanciere"
+    },
+    "aliases": {
+      "en": ["Back squat", "Squat"],
+      "it": ["Squat"]
+    }
+  },
+  {
+    "slug": "barbell-front-squat",
+    "twin": "zG0zs85",
+    "names": {
+      "en": "Front squat",
+      "it": "Front squat"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Squat frontale"]
+    }
+  },
+  {
+    "slug": "barbell-bench-press",
+    "twin": "EIeI8Vf",
+    "names": {
+      "en": "Barbell bench press",
+      "it": "Panca piana con bilanciere"
+    },
+    "aliases": {
+      "en": ["Bench press", "Flat bench"],
+      "it": ["Panca piana", "Distensioni su panca"]
+    }
+  },
+  {
+    "slug": "incline-barbell-bench-press",
+    "twin": "3TZduzM",
+    "names": {
+      "en": "Incline barbell bench press",
+      "it": "Panca inclinata con bilanciere"
+    },
+    "aliases": {
+      "en": ["Incline bench"],
+      "it": ["Panca inclinata"]
+    }
+  },
+  {
+    "slug": "close-grip-bench-press",
+    "twin": "J6Dx1Mu",
+    "names": {
+      "en": "Close-grip bench press",
+      "it": "Panca presa stretta"
+    },
+    "aliases": {
+      "en": ["CGBP"],
+      "it": []
+    }
+  },
+  {
+    "slug": "barbell-deadlift",
+    "twin": "ila4NZS",
+    "names": {
+      "en": "Deadlift",
+      "it": "Stacco da terra"
+    },
+    "aliases": {
+      "en": ["Conventional deadlift"],
+      "it": ["Stacco"]
+    }
+  },
+  {
+    "slug": "romanian-deadlift",
+    "twin": "wQ2c4XD",
+    "names": {
+      "en": "Romanian deadlift",
+      "it": "Stacco rumeno"
+    },
+    "aliases": {
+      "en": ["RDL"],
+      "it": ["RDL"]
+    }
+  },
+  {
+    "slug": "overhead-press",
+    "twin": "wdRZISl",
+    "names": {
+      "en": "Overhead press",
+      "it": "Lento avanti"
+    },
+    "aliases": {
+      "en": ["OHP", "Military press", "Shoulder press"],
+      "it": ["Military press", "Lento in piedi"]
+    }
+  },
+  {
+    "slug": "barbell-row",
+    "twin": "eZyBC3j",
+    "names": {
+      "en": "Barbell row",
+      "it": "Rematore con bilanciere"
+    },
+    "aliases": {
+      "en": ["Bent-over row"],
+      "it": ["Rematore"]
+    }
+  },
+  {
+    "slug": "barbell-curl",
+    "twin": "25GPyDY",
+    "names": {
+      "en": "Barbell curl",
+      "it": "Curl con bilanciere"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "skull-crusher",
+    "twin": "h8LFzo9",
+    "names": {
+      "en": "Skull crusher",
+      "it": "French press con bilanciere"
+    },
+    "aliases": {
+      "en": ["Lying triceps extension"],
+      "it": ["French press"]
+    }
+  },
+  {
+    "slug": "hip-thrust",
+    "twin": null,
+    "names": {
+      "en": "Hip thrust",
+      "it": "Hip thrust"
+    },
+    "aliases": {
+      "en": ["Barbell hip thrust"],
+      "it": ["Ponte per glutei con bilanciere"]
+    }
+  },
+  {
+    "slug": "dumbbell-bench-press",
+    "twin": "SpYC0Kp",
+    "names": {
+      "en": "Dumbbell bench press",
+      "it": "Panca piana con manubri"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Distensioni con manubri"]
+    }
+  },
+  {
+    "slug": "incline-dumbbell-press",
+    "twin": "ns0SIbU",
+    "names": {
+      "en": "Incline dumbbell press",
+      "it": "Panca inclinata con manubri"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "dumbbell-fly",
+    "twin": "yz9nUhF",
+    "names": {
+      "en": "Dumbbell fly",
+      "it": "Croci con manubri"
+    },
+    "aliases": {
+      "en": ["Chest fly"],
+      "it": ["Croci su panca"]
+    }
+  },
+  {
+    "slug": "dumbbell-shoulder-press",
+    "twin": "znQUdHY",
+    "names": {
+      "en": "Dumbbell shoulder press",
+      "it": "Shoulder press con manubri"
+    },
+    "aliases": {
+      "en": ["Seated dumbbell press"],
+      "it": ["Lento con manubri"]
+    }
+  },
+  {
+    "slug": "dumbbell-lateral-raise",
+    "twin": "DsgkuIt",
+    "names": {
+      "en": "Lateral raise",
+      "it": "Alzate laterali"
+    },
+    "aliases": {
+      "en": ["Dumbbell lateral raise", "Side raise"],
+      "it": ["Alzate laterali con manubri"]
+    }
+  },
+  {
+    "slug": "rear-delt-fly",
+    "twin": "8DiFDVA",
+    "names": {
+      "en": "Rear delt fly",
+      "it": "Alzate posteriori"
+    },
+    "aliases": {
+      "en": ["Reverse fly"],
+      "it": ["Croci inverse"]
+    }
+  },
+  {
+    "slug": "dumbbell-row",
+    "twin": "C0MA9bC",
+    "names": {
+      "en": "One-arm dumbbell row",
+      "it": "Rematore con manubrio"
+    },
+    "aliases": {
+      "en": ["Dumbbell row"],
+      "it": ["Rematore a un braccio"]
+    }
+  },
+  {
+    "slug": "dumbbell-curl",
+    "twin": "NbVPDMW",
+    "names": {
+      "en": "Dumbbell curl",
+      "it": "Curl con manubri"
+    },
+    "aliases": {
+      "en": ["Biceps curl"],
+      "it": []
+    }
+  },
+  {
+    "slug": "hammer-curl",
+    "twin": "slDvUAU",
+    "names": {
+      "en": "Hammer curl",
+      "it": "Curl a martello"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Hammer curl"]
+    }
+  },
+  {
+    "slug": "overhead-triceps-extension",
+    "twin": "PdmaD0N",
+    "names": {
+      "en": "Overhead triceps extension",
+      "it": "Estensioni tricipiti sopra la testa"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["French press con manubrio"]
+    }
+  },
+  {
+    "slug": "goblet-squat",
+    "twin": "yn8yg1r",
+    "names": {
+      "en": "Goblet squat",
+      "it": "Goblet squat"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Squat con manubrio"]
+    }
+  },
+  {
+    "slug": "dumbbell-lunge",
+    "twin": "RRWFUcw",
+    "names": {
+      "en": "Dumbbell lunge",
+      "it": "Affondi con manubri"
+    },
+    "aliases": {
+      "en": ["Lunges"],
+      "it": ["Affondi"]
+    }
+  },
+  {
+    "slug": "bulgarian-split-squat",
+    "twin": "qx4fgX7",
+    "names": {
+      "en": "Bulgarian split squat",
+      "it": "Squat bulgaro"
+    },
+    "aliases": {
+      "en": ["Split squat"],
+      "it": ["Affondi bulgari"]
+    }
+  },
+  {
+    "slug": "dumbbell-romanian-deadlift",
+    "twin": "rR0LJzx",
+    "names": {
+      "en": "Dumbbell Romanian deadlift",
+      "it": "Stacco rumeno con manubri"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "dumbbell-shrug",
+    "twin": "NJzBsGJ",
+    "names": {
+      "en": "Dumbbell shrug",
+      "it": "Scrollate con manubri"
+    },
+    "aliases": {
+      "en": ["Shrugs"],
+      "it": ["Scrollate"]
+    }
+  },
+  {
+    "slug": "leg-press",
+    "twin": "10Z2DXU",
+    "names": {
+      "en": "Leg press",
+      "it": "Pressa"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Leg press", "Pressa 45°"]
+    }
+  },
+  {
+    "slug": "hack-squat",
+    "twin": "Qa55kX1",
+    "names": {
+      "en": "Hack squat",
+      "it": "Hack squat"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "leg-extension",
+    "twin": "my33uHU",
+    "names": {
+      "en": "Leg extension",
+      "it": "Leg extension"
+    },
+    "aliases": {
+      "en": ["Quad extension"],
+      "it": ["Estensioni gambe"]
+    }
+  },
+  {
+    "slug": "lying-leg-curl",
+    "twin": "17lJ1kr",
+    "names": {
+      "en": "Lying leg curl",
+      "it": "Leg curl sdraiato"
+    },
+    "aliases": {
+      "en": ["Leg curl"],
+      "it": ["Leg curl"]
+    }
+  },
+  {
+    "slug": "seated-leg-curl",
+    "twin": "Zg3XY7P",
+    "names": {
+      "en": "Seated leg curl",
+      "it": "Leg curl seduto"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "standing-calf-raise",
+    "twin": "ykUOVze",
+    "names": {
+      "en": "Standing calf raise",
+      "it": "Calf raise in piedi"
+    },
+    "aliases": {
+      "en": ["Calf raise"],
+      "it": ["Polpacci in piedi"]
+    }
+  },
+  {
+    "slug": "seated-calf-raise",
+    "twin": "bOOdeyc",
+    "names": {
+      "en": "Seated calf raise",
+      "it": "Calf raise seduto"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Polpacci seduto"]
+    }
+  },
+  {
+    "slug": "machine-chest-press",
+    "twin": "T0yTjgW",
+    "names": {
+      "en": "Machine chest press",
+      "it": "Chest press"
+    },
+    "aliases": {
+      "en": ["Chest press"],
+      "it": ["Chest press alla macchina"]
+    }
+  },
+  {
+    "slug": "pec-deck",
+    "twin": "v3xmPAR",
+    "names": {
+      "en": "Pec deck",
+      "it": "Pectoral machine"
+    },
+    "aliases": {
+      "en": ["Machine fly", "Butterfly"],
+      "it": ["Butterfly", "Croci alla macchina"]
+    }
+  },
+  {
+    "slug": "machine-shoulder-press",
+    "twin": "67n3r98",
+    "names": {
+      "en": "Machine shoulder press",
+      "it": "Shoulder press alla macchina"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "hip-adduction",
+    "twin": "oHsrypV",
+    "names": {
+      "en": "Hip adduction",
+      "it": "Adductor machine"
+    },
+    "aliases": {
+      "en": ["Adductor machine"],
+      "it": ["Adduttori alla macchina"]
+    }
+  },
+  {
+    "slug": "hip-abduction",
+    "twin": "CHpahtl",
+    "names": {
+      "en": "Hip abduction",
+      "it": "Abductor machine"
+    },
+    "aliases": {
+      "en": ["Abductor machine"],
+      "it": ["Abduttori alla macchina"]
+    }
+  },
+  {
+    "slug": "lat-pulldown",
+    "twin": "RVwzP10",
+    "names": {
+      "en": "Lat pulldown",
+      "it": "Lat machine"
+    },
+    "aliases": {
+      "en": ["Pulldown"],
+      "it": ["Lat machine avanti", "Lat pulldown"]
+    }
+  },
+  {
+    "slug": "seated-cable-row",
+    "twin": "fUBheHs",
+    "names": {
+      "en": "Seated cable row",
+      "it": "Pulley basso"
+    },
+    "aliases": {
+      "en": ["Cable row"],
+      "it": ["Rematore al cavo", "Pulley"]
+    }
+  },
+  {
+    "slug": "triceps-pushdown",
+    "twin": "3ZflifB",
+    "names": {
+      "en": "Triceps pushdown",
+      "it": "Push down ai cavi"
+    },
+    "aliases": {
+      "en": ["Cable pushdown", "Rope pushdown"],
+      "it": ["Pushdown", "Tricipiti al cavo"]
+    }
+  },
+  {
+    "slug": "cable-fly",
+    "twin": "Pr9Rhf4",
+    "names": {
+      "en": "Cable fly",
+      "it": "Croci ai cavi"
+    },
+    "aliases": {
+      "en": ["Cable crossover"],
+      "it": ["Croci al cavo alto"]
+    }
+  },
+  {
+    "slug": "face-pull",
+    "twin": "ZfyAGhK",
+    "names": {
+      "en": "Face pull",
+      "it": "Face pull"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Tirate al viso"]
+    }
+  },
+  {
+    "slug": "cable-crunch",
+    "twin": "WW95auq",
+    "names": {
+      "en": "Cable crunch",
+      "it": "Crunch al cavo"
+    },
+    "aliases": {
+      "en": ["Kneeling cable crunch"],
+      "it": ["Crunch ai cavi"]
+    }
+  },
+  {
+    "slug": "cable-lateral-raise",
+    "twin": "goJ6ezq",
+    "names": {
+      "en": "Cable lateral raise",
+      "it": "Alzate laterali al cavo"
+    },
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  {
+    "slug": "cable-curl",
+    "twin": "G08RZcQ",
+    "names": {
+      "en": "Cable curl",
+      "it": "Curl al cavo"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Curl ai cavi"]
+    }
+  },
+  {
+    "slug": "pull-up",
+    "twin": "lBDjFxJ",
+    "names": {
+      "en": "Pull-up",
+      "it": "Trazioni"
+    },
+    "aliases": {
+      "en": ["Pullup"],
+      "it": ["Trazioni presa prona", "Pull up"]
+    }
+  },
+  {
+    "slug": "chin-up",
+    "twin": "T2mxWqc",
+    "names": {
+      "en": "Chin-up",
+      "it": "Trazioni presa supina"
+    },
+    "aliases": {
+      "en": ["Chinup"],
+      "it": ["Chin up"]
+    }
+  },
+  {
+    "slug": "dip",
+    "twin": "9WTm7dq",
+    "names": {
+      "en": "Dip",
+      "it": "Dip alle parallele"
+    },
+    "aliases": {
+      "en": ["Parallel bar dip", "Chest dip"],
+      "it": ["Dip", "Parallele"]
+    }
+  },
+  {
+    "slug": "push-up",
+    "twin": "I4hDWkc",
+    "names": {
+      "en": "Push-up",
+      "it": "Piegamenti"
+    },
+    "aliases": {
+      "en": ["Pushup", "Press-up"],
+      "it": ["Flessioni", "Push up"]
+    }
+  },
+  {
+    "slug": "inverted-row",
+    "twin": "bZGHsAZ",
+    "names": {
+      "en": "Inverted row",
+      "it": "Rematore inverso"
+    },
+    "aliases": {
+      "en": ["Australian pull-up"],
+      "it": ["Australian pull up"]
+    }
+  },
+  {
+    "slug": "hanging-leg-raise",
+    "twin": "I3tsCnC",
+    "names": {
+      "en": "Hanging leg raise",
+      "it": "Sollevamento gambe alla sbarra"
+    },
+    "aliases": {
+      "en": ["Leg raise"],
+      "it": ["Leg raise"]
+    }
+  },
+  {
+    "slug": "crunch",
+    "twin": "TFqbd8t",
+    "names": {
+      "en": "Crunch",
+      "it": "Crunch"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Addominali"]
+    }
+  },
+  {
+    "slug": "back-extension",
+    "twin": "zhMwOwE",
+    "names": {
+      "en": "Back extension",
+      "it": "Hyperextension"
+    },
+    "aliases": {
+      "en": ["Hyperextension"],
+      "it": ["Iperestensioni"]
+    }
+  },
+  {
+    "slug": "kettlebell-swing",
+    "twin": "UHJlbu3",
+    "names": {
+      "en": "Kettlebell swing",
+      "it": "Swing con kettlebell"
+    },
+    "aliases": {
+      "en": [],
+      "it": ["Kettlebell swing"]
+    }
+  }
+]

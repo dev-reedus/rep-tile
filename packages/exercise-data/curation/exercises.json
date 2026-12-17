@@ -1,0 +1,5650 @@
+{
+  "01qpYSe": {
+    "en": "Upward facing dog",
+    "it": "Cane a testa in su"
+  },
+  "03lzqwk": {
+    "en": "Assisted hanging knee raise",
+    "it": "Sollevamento ginocchia in sospensione assistito"
+  },
+  "05Cf2v8": {
+    "en": "Impossible dips",
+    "it": "Dip impossibili"
+  },
+  "0CXGHya": {
+    "en": "Cable cross-over variation",
+    "it": "Croci ai cavi incrociati (variante)"
+  },
+  "0IgNjSM": {
+    "en": "Dumbbell standing reverse curl",
+    "it": "Curl inverso in piedi con manubri"
+  },
+  "0JtKWum": {
+    "en": "Dumbbell burpee",
+    "it": "Burpee con manubri"
+  },
+  "0L2KwtI": {
+    "en": "Roller hip lat stretch",
+    "it": "Allungamento anca e dorsali con rullo"
+  },
+  "0S75mYG": {
+    "en": "Smith seated one leg calf raise",
+    "it": "Calf raise a una gamba seduto al multipower"
+  },
+  "0V2YQjW": {
+    "en": "Pull-up (neutral grip)",
+    "it": "Trazioni (presa neutra)"
+  },
+  "0Yz8WdV": {
+    "en": "Bear crawl",
+    "it": "Camminata dell'orso"
+  },
+  "0br45wL": {
+    "en": "Push-up inside leg kick",
+    "it": "Piegamenti con calcio interno"
+  },
+  "0dCyly0": {
+    "en": "Barbell seated bradford rocky press",
+    "it": "Bradford press (Rocky) seduto con bilanciere"
+  },
+  "0jp9Rlz": {
+    "en": "One leg floor calf raise",
+    "it": "Calf raise a una gamba da terra"
+  },
+  "0lQnxMZ": {
+    "en": "Weighted sissy squat",
+    "it": "Sissy squat zavorrato"
+  },
+  "0mB6wHO": {
+    "en": "Runners stretch",
+    "it": "Allungamento del corridore"
+  },
+  "0rHfvy9": {
+    "en": "Inverse leg curl (on pull-up cable machine)",
+    "it": "Leg curl inverso (alla macchina per trazioni)"
+  },
+  "0xDpB4L": {
+    "en": "Resistance band seated hip abduction",
+    "it": "Abduzione dell'anca seduto con elastico"
+  },
+  "10Z2DXU": {
+    "en": "Leg press",
+    "it": "Pressa",
+    "slug": "leg-press",
+    "aliases": {
+      "en": [],
+      "it": ["Leg press", "Pressa 45°"]
+    }
+  },
+  "11wrviz": {
+    "en": "Isometric wipers",
+    "it": "Tergicristalli isometrici"
+  },
+  "13TpY4H": {
+    "en": "Raise single arm push-up",
+    "it": "Piegamenti con sollevamento di un braccio"
+  },
+  "13VW2VO": {
+    "en": "Weighted stretch lunge",
+    "it": "Affondo in allungamento zavorrato"
+  },
+  "17bqEXD": {
+    "en": "Seated calf stretch",
+    "it": "Allungamento polpacci seduto"
+  },
+  "17lJ1kr": {
+    "en": "Lying leg curl",
+    "it": "Leg curl sdraiato",
+    "slug": "lying-leg-curl",
+    "aliases": {
+      "en": ["Leg curl"],
+      "it": ["Leg curl"]
+    }
+  },
+  "196HJGw": {
+    "en": "Hip raise (bent knee)",
+    "it": "Sollevamento dell'anca (ginocchia piegate)"
+  },
+  "1DN3iz4": {
+    "en": "Smith upright row",
+    "it": "Tirate al mento al multipower"
+  },
+  "1GPHRyK": {
+    "en": "Janda sit-up",
+    "it": "Sit-up di Janda"
+  },
+  "1IG6gVF": {
+    "en": "Prone twist on stability ball",
+    "it": "Torsione prona su fitball"
+  },
+  "1LVFcEn": {
+    "en": "Calf stretch with rope",
+    "it": "Allungamento polpacci con corda"
+  },
+  "1PK5Uo3": {
+    "en": "Cable incline pushdown",
+    "it": "Pushdown su panca inclinata ai cavi"
+  },
+  "1PLE8e9": {
+    "en": "Dumbbell incline twisted flyes",
+    "it": "Croci con torsione su panca inclinata con manubri"
+  },
+  "1TkiAFK": {
+    "en": "Dumbbell one arm shoulder press",
+    "it": "",
+    "mergeInto": "84RyJf8"
+  },
+  "1V1gj1u": {
+    "en": "Barbell seated close-grip concentration curl",
+    "it": "Curl di concentrazione presa stretta seduto con bilanciere"
+  },
+  "1VpF8db": {
+    "en": "Dumbbell bicep curl lunge with bowling motion",
+    "it": "Affondo con curl bicipiti e movimento da bowling con manubri"
+  },
+  "1YB40kg": {
+    "en": "Incline close-grip push-up",
+    "it": "Piegamenti inclinati presa stretta"
+  },
+  "1ZFqTDN": {
+    "en": "Air bike",
+    "it": "Air bike"
+  },
+  "1bQkKZK": {
+    "en": "Smith bent knee good morning",
+    "it": "Good morning a ginocchia piegate al multipower"
+  },
+  "1cTf2Ux": {
+    "en": "EZ bar standing french press",
+    "it": "French press in piedi con bilanciere EZ"
+  },
+  "1g5bPpA": {
+    "en": "Jack jump",
+    "it": "Jumping jack"
+  },
+  "1gFNTZV": {
+    "en": "Barbell jump squat",
+    "it": "Jump squat con bilanciere"
+  },
+  "1jXLYEw": {
+    "en": "Standing lateral stretch",
+    "it": "Allungamento laterale in piedi"
+  },
+  "1kB3Wmk": {
+    "en": "Dumbbell single leg calf raise",
+    "it": "Calf raise a una gamba con manubrio"
+  },
+  "1qrWgZ2": {
+    "en": "Dumbbell decline hammer press",
+    "it": "Distensioni presa neutra su panca declinata con manubri"
+  },
+  "1xHyxys": {
+    "en": "Cable high pulley overhead tricep extension",
+    "it": "Estensioni tricipiti sopra la testa al cavo alto"
+  },
+  "225x2Vd": {
+    "en": "Band kneeling twisting crunch",
+    "it": "Crunch con torsione in ginocchio con elastico"
+  },
+  "25GPyDY": {
+    "en": "Barbell curl",
+    "it": "Curl con bilanciere",
+    "slug": "barbell-curl",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "27NNGFr": {
+    "en": "Cable incline fly (on stability ball)",
+    "it": "Croci su panca inclinata ai cavi (su fitball)"
+  },
+  "2Dk4xQV": {
+    "en": "Rocking frog stretch",
+    "it": "Allungamento della rana oscillante"
+  },
+  "2DxtqHL": {
+    "en": "Barbell one arm side deadlift",
+    "it": "Stacco laterale a un braccio con bilanciere"
+  },
+  "2IHEa2T": {
+    "en": "Barbell floor calf raise",
+    "it": "Calf raise da terra con bilanciere"
+  },
+  "2IxROQ1": {
+    "en": "Cable overhead triceps extension (rope attachment)",
+    "it": "Estensioni tricipiti sopra la testa ai cavi (con corda)"
+  },
+  "2JCuFTU": {
+    "en": "Dumbbell kneeling bicep curl exercise ball",
+    "it": "Curl bicipiti in ginocchio su fitball con manubri"
+  },
+  "2KGnL6M": {
+    "en": "Lever one arm shoulder press",
+    "it": "Shoulder press a un braccio alla macchina"
+  },
+  "2LQkNPW": {
+    "en": "Exercise ball hip flexor stretch",
+    "it": "Allungamento flessori dell'anca su fitball"
+  },
+  "2NImIAG": {
+    "en": "Dumbbell bicep curl on exercise ball with leg raised",
+    "it": "Curl bicipiti su fitball con gamba sollevata con manubri"
+  },
+  "2NpxjC1": {
+    "en": "Dumbbell hammer curl",
+    "it": "",
+    "mergeInto": "slDvUAU"
+  },
+  "2ORFMoR": {
+    "en": "Hack calf raise",
+    "it": "Hack calf raise"
+  },
+  "2Pya1cP": {
+    "en": "Cable decline press",
+    "it": "Distensioni su panca declinata ai cavi"
+  },
+  "2Qh2J1e": {
+    "en": "Sled 45° leg press",
+    "it": "",
+    "mergeInto": "10Z2DXU"
+  },
+  "2Ryn564": {
+    "en": "Assisted prone rectus femoris stretch",
+    "it": "Allungamento retto femorale prono assistito"
+  },
+  "2dImyQ8": {
+    "en": "Dumbbell seated palms up wrist curl",
+    "it": "Curl per polsi palmi in su seduto con manubri"
+  },
+  "2gPfomN": {
+    "en": "3/4 sit-up",
+    "it": "Sit-up a 3/4"
+  },
+  "2jl9K55": {
+    "en": "Spine twist",
+    "it": "Torsione della colonna"
+  },
+  "2kattbR": {
+    "en": "EZ barbell spider curl",
+    "it": "",
+    "mergeInto": "Ye5Qxb0"
+  },
+  "2kr2lWy": {
+    "en": "Push-up (bosu ball)",
+    "it": "Piegamenti (bosu)"
+  },
+  "2qTvJAZ": {
+    "en": "Barbell standing back wrist curl",
+    "it": "Curl per polsi dietro la schiena in piedi con bilanciere"
+  },
+  "2sQGZ5b": {
+    "en": "Dumbbell one arm standing hammer curl",
+    "it": "Hammer curl a un braccio in piedi con manubrio"
+  },
+  "2zNKRUB": {
+    "en": "Wrist circles",
+    "it": "Circonduzioni dei polsi"
+  },
+  "33AzZeV": {
+    "en": "Barbell front raise and pullover",
+    "it": "Alzate frontali e pullover con bilanciere"
+  },
+  "3T12T87": {
+    "en": "Dumbbell standing bent over two arm triceps extension",
+    "it": "Estensioni tricipiti a due braccia a busto flesso in piedi con manubri"
+  },
+  "3TZduzM": {
+    "en": "Incline barbell bench press",
+    "it": "Panca inclinata con bilanciere",
+    "slug": "incline-barbell-bench-press",
+    "aliases": {
+      "en": ["Incline bench"],
+      "it": ["Panca inclinata"]
+    }
+  },
+  "3XFdb1Z": {
+    "en": "Cable squatting curl",
+    "it": "Curl in accosciata ai cavi"
+  },
+  "3ZflifB": {
+    "en": "Triceps pushdown",
+    "it": "Push down ai cavi",
+    "slug": "triceps-pushdown",
+    "aliases": {
+      "en": ["Cable pushdown", "Rope pushdown"],
+      "it": ["Pushdown", "Tricipiti al cavo"]
+    }
+  },
+  "3d7wHyd": {
+    "en": "Dumbbell bench seated press",
+    "it": "Distensioni sedute su panca con manubri"
+  },
+  "3eGE2JC": {
+    "en": "Dumbbell front raise",
+    "it": "Alzate frontali con manubri"
+  },
+  "3omWx6P": {
+    "en": "Band alternating biceps curl",
+    "it": "Curl bicipiti alternato con elastico"
+  },
+  "3s4NnTh": {
+    "en": "Dumbbell standing biceps curl",
+    "it": "Curl bicipiti in piedi con manubri"
+  },
+  "3tAXPQ6": {
+    "en": "Dumbbell over bench reverse wrist curl",
+    "it": "Curl inverso per polsi sulla panca con manubri"
+  },
+  "3uj0Ozg": {
+    "en": "Dynamic chest stretch",
+    "it": "Allungamento dinamico del petto"
+  },
+  "3xK09Sk": {
+    "en": "Bodyweight squatting row",
+    "it": "Rematore in accosciata a corpo libero"
+  },
+  "4CBIBOM": {
+    "en": "Barbell seated close grip behind neck triceps extension",
+    "it": "Estensioni tricipiti dietro la nuca presa stretta seduto con bilanciere"
+  },
+  "4GqRrAk": {
+    "en": "Superman push-up",
+    "it": "Piegamenti superman"
+  },
+  "4IKbhHV": {
+    "en": "Alternate lateral pulldown",
+    "it": "Lat pulldown alternato"
+  },
+  "4Jc36XM": {
+    "en": "Dumbbell over bench one arm reverse wrist curl",
+    "it": "Curl inverso per polsi a un braccio sulla panca con manubrio"
+  },
+  "4Jt8QsQ": {
+    "en": "Push-up on lower arms",
+    "it": "Piegamenti sugli avambracci"
+  },
+  "4KJEpzb": {
+    "en": "Kettlebell bottoms up clean from the hang position",
+    "it": "Clean bottoms-up dalla posizione hang con kettlebell"
+  },
+  "4LIG9xr": {
+    "en": "Barbell reverse preacher curl",
+    "it": "Curl inverso su panca Scott con bilanciere"
+  },
+  "4Leypho": {
+    "en": "Barbell skier",
+    "it": "Skier con bilanciere",
+    "delt": "front_delts"
+  },
+  "4LoWllp": {
+    "en": "Band fixed back close grip pulldown",
+    "it": "Pulldown presa stretta con elastico fissato dietro"
+  },
+  "4Ml7QFO": {
+    "en": "Hanging straight leg raise",
+    "it": "Sollevamento gambe tese in sospensione"
+  },
+  "4OaumBr": {
+    "en": "Suspended row",
+    "it": "Rematore in sospensione"
+  },
+  "4U7iLb5": {
+    "en": "Lever pullover",
+    "it": "Pullover alla macchina"
+  },
+  "4c9BhzB": {
+    "en": "Cable lateral pulldown with V-bar",
+    "it": "Lat pulldown ai cavi con triangolo"
+  },
+  "4cWjYEN": {
+    "en": "Narrow push-up on exercise ball",
+    "it": "Piegamenti stretti su fitball"
+  },
+  "4dF3maG": {
+    "en": "Dumbbell one arm hammer preacher curl",
+    "it": "Hammer curl a un braccio su panca Scott con manubrio"
+  },
+  "4dUn2iv": {
+    "en": "Barbell standing close grip curl",
+    "it": "Curl presa stretta in piedi con bilanciere"
+  },
+  "4f8RXP8": {
+    "en": "Cable standing row (v-bar)",
+    "it": "Rematore in piedi ai cavi (triangolo)"
+  },
+  "4hATdoB": {
+    "en": "Cable rope one arm hammer preacher curl",
+    "it": "Hammer curl su panca Scott a un braccio ai cavi con corda"
+  },
+  "4ievMJ9": {
+    "en": "Dumbbell seated bent over triceps extension",
+    "it": "Estensioni tricipiti a busto flesso seduto con manubri"
+  },
+  "4x5Okof": {
+    "en": "Resistance band seated chest press",
+    "it": "Chest press seduto con elastico"
+  },
+  "50BETrz": {
+    "en": "Biceps narrow pull-ups",
+    "it": "Trazioni presa stretta per bicipiti"
+  },
+  "53Ttlck": {
+    "en": "Dumbbell lying rear lateral raise",
+    "it": "Alzate posteriori sdraiato con manubri"
+  },
+  "5BZHW9s": {
+    "en": "Squat to overhead reach with twist",
+    "it": "Squat con allungamento sopra la testa e torsione"
+  },
+  "5KLbZWx": {
+    "en": "Kettlebell alternating press",
+    "it": "Distensioni alternate con kettlebell"
+  },
+  "5MRH8H2": {
+    "en": "Ski step",
+    "it": "Passo dello sciatore"
+  },
+  "5VCj6iH": {
+    "en": "Barbell hack squat",
+    "it": "Hack squat con bilanciere"
+  },
+  "5VXmnV5": {
+    "en": "Bodyweight incline side plank",
+    "it": "Plank laterale inclinato a corpo libero"
+  },
+  "5WiFcYk": {
+    "en": "Weighted lunge with swing",
+    "it": "Affondo con slancio zavorrato"
+  },
+  "5bpPTHv": {
+    "en": "Kettlebell pistol squat",
+    "it": "Pistol squat con kettlebell"
+  },
+  "5eLRITT": {
+    "en": "Dumbbell stiff leg deadlift",
+    "it": "Stacco a gambe tese con manubri"
+  },
+  "5fKX7wi": {
+    "en": "Dumbbell seated reverse grip one arm overhead tricep extension",
+    "it": "Estensioni tricipiti sopra la testa a un braccio presa inversa seduto con manubrio"
+  },
+  "5uFK1xr": {
+    "en": "Barbell seated overhead triceps extension",
+    "it": "Estensioni tricipiti sopra la testa seduto con bilanciere"
+  },
+  "5v7KYld": {
+    "en": "Smith incline bench press",
+    "it": "Panca inclinata al multipower"
+  },
+  "5vfAI0I": {
+    "en": "Dumbbell scott press",
+    "it": "Scott press con manubri"
+  },
+  "61GrD55": {
+    "en": "Cable lying close-grip curl",
+    "it": "Curl presa stretta sdraiato ai cavi"
+  },
+  "62Nw60O": {
+    "en": "Barbell rear lunge",
+    "it": "",
+    "mergeInto": "VaP75jl"
+  },
+  "641mIfk": {
+    "en": "Barbell incline reverse-grip press",
+    "it": "Distensioni presa inversa su panca inclinata con bilanciere"
+  },
+  "67n3r98": {
+    "en": "Machine shoulder press",
+    "it": "Shoulder press alla macchina",
+    "slug": "machine-shoulder-press",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "6CKUx7o": {
+    "en": "EZ bar lying close grip triceps extension behind head",
+    "it": "Estensioni tricipiti dietro la testa presa stretta sdraiato con bilanciere EZ"
+  },
+  "6FMU51h": {
+    "en": "Semi squat jump",
+    "it": "Salto in mezzo squat"
+  },
+  "6HiHHe0": {
+    "en": "Barbell standing rocking leg calf raise",
+    "it": "Calf raise oscillante a una gamba in piedi con bilanciere"
+  },
+  "6HmFgmx": {
+    "en": "Standing calf raise (on a staircase)",
+    "it": "Calf raise in piedi (sul gradino)"
+  },
+  "6MaEjVA": {
+    "en": "Smith standing leg calf raise",
+    "it": "Calf raise a una gamba in piedi al multipower"
+  },
+  "6MfS53i": {
+    "en": "Dumbbell lying single extension",
+    "it": "Estensione singola sdraiato con manubrio"
+  },
+  "6TG6x2w": {
+    "en": "EZ barbell curl",
+    "it": "Curl con bilanciere EZ"
+  },
+  "6YUfHPL": {
+    "en": "Quads",
+    "it": "Quadricipiti"
+  },
+  "6ZCiYWQ": {
+    "en": "Sit-up with arms on chest",
+    "it": "Sit-up a braccia sul petto"
+  },
+  "6bOA1Oi": {
+    "en": "Weighted side bend (on stability ball)",
+    "it": "Piegamento laterale zavorrato (su fitball)"
+  },
+  "6cKQC5E": {
+    "en": "Dumbbell one arm upright row",
+    "it": "Tirate al mento a un braccio con manubrio"
+  },
+  "6e2DcYX": {
+    "en": "Dumbbell incline shoulder raise",
+    "it": "Alzate spalle su panca inclinata con manubri"
+  },
+  "6em2Dxj": {
+    "en": "Dumbbell alternate seated hammer curl",
+    "it": "Hammer curl alternato seduto con manubri"
+  },
+  "6kSxYnw": {
+    "en": "Barbell wrist curl",
+    "it": "",
+    "mergeInto": "82LxxkW"
+  },
+  "6pTkI99": {
+    "en": "Dumbbell one arm snatch",
+    "it": "Strappo a un braccio con manubrio"
+  },
+  "6sMAmNv": {
+    "en": "Dumbbell reverse spider curl",
+    "it": "Spider curl inverso con manubri"
+  },
+  "6sYyrRX": {
+    "en": "Bent knee lying twist",
+    "it": "Torsioni a ginocchia piegate sdraiato"
+  },
+  "6t00BsF": {
+    "en": "Cable one arm incline press on exercise ball",
+    "it": "Distensioni a un braccio inclinate su fitball ai cavi"
+  },
+  "72BC5Za": {
+    "en": "Archer pull-up",
+    "it": "Trazioni arciere"
+  },
+  "75Bgtjy": {
+    "en": "Potty squat",
+    "it": "Squat accosciato"
+  },
+  "76vfTdU": {
+    "en": "Dumbbell step up single leg balance with bicep curl",
+    "it": "Step-up con equilibrio su una gamba e curl bicipiti con manubri"
+  },
+  "78VqWQK": {
+    "en": "Smith incline reverse-grip press",
+    "it": "Distensioni presa inversa su panca inclinata al multipower"
+  },
+  "7B4F5nZ": {
+    "en": "Lever calf press",
+    "it": "Calf press alla macchina"
+  },
+  "7Ba7bQ2": {
+    "en": "Kettlebell two arm clean",
+    "it": "Girata a due braccia con kettlebell",
+    "delt": "front_delts"
+  },
+  "7D5bgLT": {
+    "en": "Dumbbell seated preacher curl",
+    "it": "Curl su panca Scott seduto con manubri"
+  },
+  "7E06s6d": {
+    "en": "Chest tap push-up",
+    "it": "Piegamenti con tocco del petto"
+  },
+  "7F1DVzn": {
+    "en": "Lever front pulldown",
+    "it": "Lat pulldown frontale alla macchina"
+  },
+  "7HcfMBP": {
+    "en": "Assisted standing triceps extension (with towel)",
+    "it": "Estensioni tricipiti in piedi assistite (con asciugamano)"
+  },
+  "7Hg55JG": {
+    "en": "Dumbbell clean",
+    "it": "Girata con manubri"
+  },
+  "7I6LNUG": {
+    "en": "Lever seated row",
+    "it": "Rematore seduto alla macchina"
+  },
+  "7M66AVi": {
+    "en": "Barbell rollerout",
+    "it": "Rollout con bilanciere"
+  },
+  "7OeHptV": {
+    "en": "Assisted standing chin-up",
+    "it": "Trazioni supine in piedi assistite"
+  },
+  "7RWNjiB": {
+    "en": "Dumbbell lying pronation on floor",
+    "it": "Pronazione sdraiato a terra con manubrio"
+  },
+  "7WaDzyL": {
+    "en": "Side hip abduction",
+    "it": "Abduzione laterale dell'anca"
+  },
+  "7aVz15j": {
+    "en": "Triceps dips floor",
+    "it": "Dip ai tricipiti a terra"
+  },
+  "7aolH9D": {
+    "en": "Medicine ball chest push multiple response",
+    "it": "Spinta al petto con palla medica a risposta multipla"
+  },
+  "7ePTw4B": {
+    "en": "Exercise ball seated triceps stretch",
+    "it": "Allungamento tricipiti seduto su fitball"
+  },
+  "7f2jsqP": {
+    "en": "Dumbbell seated one arm rotate",
+    "it": "Rotazione a un braccio seduto con manubrio"
+  },
+  "7gdLIXa": {
+    "en": "Dumbbell lying hammer press",
+    "it": "Distensioni presa neutra sdraiato con manubri"
+  },
+  "7inpWch": {
+    "en": "Dumbbell standing concentration curl",
+    "it": "Curl di concentrazione in piedi con manubrio"
+  },
+  "7jGOBF3": {
+    "en": "Dumbbell close grip press",
+    "it": "Distensioni presa stretta con manubri"
+  },
+  "7saC5zz": {
+    "en": "Cable decline fly",
+    "it": "Croci su panca declinata ai cavi"
+  },
+  "7uFJuXp": {
+    "en": "Weighted kneeling step with swing",
+    "it": "Passo in ginocchio con slancio zavorrato",
+    "delt": "front_delts"
+  },
+  "7vG5o25": {
+    "en": "Dumbbell incline row",
+    "it": "Rematore su panca inclinata con manubri"
+  },
+  "7w6i0vE": {
+    "en": "Kettlebell alternating press on floor",
+    "it": "Distensioni alternate a terra con kettlebell"
+  },
+  "7xI5MXA": {
+    "en": "Cable bench press",
+    "it": "Panca piana ai cavi"
+  },
+  "7xeukSt": {
+    "en": "Scapula dips",
+    "it": "Dip scapolari"
+  },
+  "7zdxRTl": {
+    "en": "Smith leg press",
+    "it": "Leg press al multipower"
+  },
+  "82LxxkW": {
+    "en": "Barbell wrist curl",
+    "it": "Curl per polsi con bilanciere"
+  },
+  "83HoW9X": {
+    "en": "Barbell upright row",
+    "it": "",
+    "mergeInto": "UDlhcO8"
+  },
+  "84RyJf8": {
+    "en": "Dumbbell one arm shoulder press",
+    "it": "Shoulder press a un braccio con manubrio"
+  },
+  "84sESNy": {
+    "en": "Dumbbell seated one arm bicep curl on exercise ball with leg raised",
+    "it": "Curl bicipiti a un braccio seduto su fitball con gamba sollevata con manubrio"
+  },
+  "8ARQ9Hw": {
+    "en": "Kettlebell sumo high pull",
+    "it": "Tirata alta sumo con kettlebell"
+  },
+  "8DiFDVA": {
+    "en": "Rear delt fly",
+    "it": "Alzate posteriori",
+    "slug": "rear-delt-fly",
+    "aliases": {
+      "en": ["Reverse fly"],
+      "it": ["Croci inverse"]
+    },
+    "delt": "rear_delts"
+  },
+  "8K0w2yA": {
+    "en": "Assisted hanging knee raise with throw down",
+    "it": "Sollevamento ginocchia in sospensione assistito con spinta"
+  },
+  "8K7m2SS": {
+    "en": "Medicine ball close grip push-up",
+    "it": "Piegamenti presa stretta su palla medica"
+  },
+  "8coXSYU": {
+    "en": "Roller seated shoulder flexor depressor retractor",
+    "it": "Flessione, depressione e retrazione della spalla seduto con rullo"
+  },
+  "8d8qJQI": {
+    "en": "Barbell reverse grip incline bench row",
+    "it": "Rematore su panca inclinata presa inversa con bilanciere"
+  },
+  "8eqjhOl": {
+    "en": "Dumbbell palms in incline bench press",
+    "it": "Panca inclinata presa neutra con manubri"
+  },
+  "8fgqP5a": {
+    "en": "Dumbbell standing one arm concentration curl",
+    "it": "Curl di concentrazione a un braccio in piedi con manubrio"
+  },
+  "8oYqOt9": {
+    "en": "Cable seated curl",
+    "it": "Curl seduto ai cavi"
+  },
+  "8ozhUIZ": {
+    "en": "Barbell standing calf raise",
+    "it": "Calf raise in piedi con bilanciere"
+  },
+  "8urJS9b": {
+    "en": "Weighted hyperextension (on stability ball)",
+    "it": "Hyperextension zavorrata (su fitball)"
+  },
+  "8xUv4J7": {
+    "en": "Cable seated crunch",
+    "it": "Crunch seduto ai cavi"
+  },
+  "903mzG8": {
+    "en": "Smith shoulder press",
+    "it": "Shoulder press al multipower"
+  },
+  "945zpRg": {
+    "en": "Barbell wide reverse grip bench press",
+    "it": "Panca presa larga inversa con bilanciere"
+  },
+  "99rWm7w": {
+    "en": "Hamstring stretch",
+    "it": "Allungamento femorali"
+  },
+  "9Ap7miY": {
+    "en": "Decline crunch",
+    "it": "Crunch su panca declinata"
+  },
+  "9E25EOx": {
+    "en": "Split squats",
+    "it": "Split squat"
+  },
+  "9GXrTE6": {
+    "en": "Smith one leg floor calf raise",
+    "it": "Calf raise a una gamba da terra al multipower"
+  },
+  "9IxJdtC": {
+    "en": "Lying leg-hip raise",
+    "it": "Sollevamento gambe e anca sdraiato"
+  },
+  "9JprnPh": {
+    "en": "Band single leg calf raise",
+    "it": "Calf raise a una gamba con elastico"
+  },
+  "9KU9TYF": {
+    "en": "Lever horizontal one leg press",
+    "it": "Leg press orizzontale a una gamba alla macchina"
+  },
+  "9RT8oQW": {
+    "en": "Bench dip on floor",
+    "it": "Dip su panca a terra"
+  },
+  "9Tkqa9O": {
+    "en": "Kettlebell windmill",
+    "it": "Windmill con kettlebell"
+  },
+  "9WTm7dq": {
+    "en": "Dip",
+    "it": "Dip alle parallele",
+    "slug": "dip",
+    "aliases": {
+      "en": ["Parallel bar dip", "Chest dip"],
+      "it": ["Dip", "Parallele"]
+    }
+  },
+  "9XjtHvS": {
+    "en": "Dumbbell pullover",
+    "it": "Pullover con manubrio"
+  },
+  "9ZGZuOD": {
+    "en": "Incline twisting sit-up",
+    "it": "Sit-up con torsione su panca inclinata"
+  },
+  "9c6T1YX": {
+    "en": "Bridge - mountain climber (cross body)",
+    "it": "Ponte con mountain climber (incrociato)"
+  },
+  "9gbyYKk": {
+    "en": "Band seated hip internal rotation",
+    "it": "Rotazione interna dell'anca seduto con elastico"
+  },
+  "9n2149Z": {
+    "en": "Sled lying squat",
+    "it": "Squat sdraiato alla slitta"
+  },
+  "9pQSkH8": {
+    "en": "Dumbbell reverse grip incline bench two arm row",
+    "it": "Rematore a due braccia presa inversa su panca inclinata con manubri"
+  },
+  "9pa4H5m": {
+    "en": "Band horizontal pallof press",
+    "it": "Pallof press orizzontale con elastico"
+  },
+  "9sgNE2O": {
+    "en": "Barbell decline pullover",
+    "it": "Pullover su panca declinata con bilanciere"
+  },
+  "A2upspL": {
+    "en": "One leg donkey calf raise",
+    "it": "Donkey calf raise a una gamba"
+  },
+  "A6wtbuL": {
+    "en": "Dumbbell standing overhead press",
+    "it": "Lento avanti in piedi con manubri"
+  },
+  "A9qxk2F": {
+    "en": "Archer push-up",
+    "it": "Piegamenti arciere"
+  },
+  "ANbbry2": {
+    "en": "Lower back curl",
+    "it": "Curl lombare"
+  },
+  "AQ0mC4Y": {
+    "en": "Dumbbell full can lateral raise",
+    "it": "Alzate laterali full can con manubri"
+  },
+  "AQIhRjM": {
+    "en": "Lying elbow to knee",
+    "it": "Gomito al ginocchio sdraiato"
+  },
+  "AR0ig3o": {
+    "en": "Flexion leg sit-up (bent knee)",
+    "it": "Sit-up a ginocchia flesse"
+  },
+  "AX1kB0o": {
+    "en": "Twist hip lift",
+    "it": "Sollevamento dell'anca con torsione"
+  },
+  "Af0EW2I": {
+    "en": "Muscle-up (on vertical bar)",
+    "it": "Muscle-up (alla sbarra verticale)"
+  },
+  "Al3tP0D": {
+    "en": "Medicine ball supine chest throw",
+    "it": "Lancio al petto da supino con palla medica"
+  },
+  "Am02iPd": {
+    "en": "Dumbbell one arm fly on exercise ball",
+    "it": "Croci a un braccio su fitball con manubrio"
+  },
+  "AxFoqAD": {
+    "en": "Hack one leg calf raise",
+    "it": "Hack calf raise a una gamba"
+  },
+  "B1EVP9F": {
+    "en": "Incline push-up",
+    "it": "Piegamenti inclinati"
+  },
+  "B3Rxp6L": {
+    "en": "Dumbbell incline breeding",
+    "it": "Croci-alzate su panca inclinata con manubri"
+  },
+  "B5xca8s": {
+    "en": "Hands clasped circular toe touch",
+    "it": "Tocchi delle punte circolari a mani unite"
+  },
+  "B6dAO1t": {
+    "en": "Smith seated wrist curl",
+    "it": "Curl per polsi seduto al multipower"
+  },
+  "BCGQ6J5": {
+    "en": "Cable close grip curl",
+    "it": "Curl presa stretta ai cavi"
+  },
+  "BCUR88E": {
+    "en": "Dumbbell standing one arm extension",
+    "it": "Estensione a un braccio in piedi con manubrio"
+  },
+  "BCs0G2F": {
+    "en": "Barbell seated alternate leg raise",
+    "it": "",
+    "mergeInto": "G7xoEzr"
+  },
+  "BIb1tGo": {
+    "en": "Dumbbell standing one arm curl (over incline bench)",
+    "it": "Curl a un braccio in piedi su panca inclinata con manubrio"
+  },
+  "BJ0Hz5L": {
+    "en": "Dumbbell bent over row",
+    "it": "Rematore a busto flesso con manubri"
+  },
+  "BKa8dmT": {
+    "en": "Dumbbell over bench neutral wrist curl",
+    "it": "Curl per polsi presa neutra sulla panca con manubri"
+  },
+  "BL3GHeY": {
+    "en": "Straddle planche",
+    "it": "Planche a gambe divaricate"
+  },
+  "BLCvwr2": {
+    "en": "Dumbbell reverse wrist curl",
+    "it": "Curl inverso per polsi con manubri"
+  },
+  "BMMolZ3": {
+    "en": "Tuck crunch",
+    "it": "Crunch raccolto"
+  },
+  "BRImeP8": {
+    "en": "Lever seated dip",
+    "it": "Dip seduto alla macchina"
+  },
+  "BReCuOn": {
+    "en": "Bodyweight squatting row (with towel)",
+    "it": "Rematore in accosciata a corpo libero (con asciugamano)"
+  },
+  "BU15nH4": {
+    "en": "Dumbbell alternate biceps curl",
+    "it": "Curl bicipiti alternato con manubri"
+  },
+  "BWnJR72": {
+    "en": "Lying (side) quads stretch",
+    "it": "Allungamento quadricipiti sdraiato (sul fianco)"
+  },
+  "BaE7O6U": {
+    "en": "Hanging oblique knee raise",
+    "it": "Sollevamento ginocchia obliquo in sospensione"
+  },
+  "BbfB8Gb": {
+    "en": "Basic toe touch",
+    "it": "Tocco delle punte"
+  },
+  "Bg5JKSH": {
+    "en": "Dumbbell incline one arm press on exercise ball",
+    "it": "Distensioni a un braccio inclinate su fitball con manubri"
+  },
+  "BgljGjd": {
+    "en": "Lever reverse T-bar row",
+    "it": "Rematore T-bar inverso alla macchina"
+  },
+  "BkxB8LW": {
+    "en": "Kettlebell seated press",
+    "it": "Distensioni seduto con kettlebell"
+  },
+  "BmrwWzo": {
+    "en": "Dumbbell sumo pull through",
+    "it": "Pull through sumo con manubrio"
+  },
+  "Bn6TXyO": {
+    "en": "Sit-up",
+    "it": "Sit-up"
+  },
+  "Bpkf41o": {
+    "en": "Dumbbell one arm chest fly on exercise ball",
+    "it": "Croci petto a un braccio su fitball con manubrio"
+  },
+  "BqgCRif": {
+    "en": "Dumbbell cuban press",
+    "it": "",
+    "mergeInto": "QfAKy1G"
+  },
+  "BwSNDGt": {
+    "en": "Dumbbell one arm reverse wrist curl",
+    "it": "Curl inverso per polsi a un braccio con manubrio"
+  },
+  "ByX0WxV": {
+    "en": "Dumbbell incline hammer curl",
+    "it": "Hammer curl su panca inclinata con manubri"
+  },
+  "C0MA9bC": {
+    "en": "One-arm dumbbell row",
+    "it": "Rematore con manubrio",
+    "slug": "dumbbell-row",
+    "aliases": {
+      "en": ["Dumbbell row"],
+      "it": ["Rematore a un braccio"]
+    }
+  },
+  "C0eCeEt": {
+    "en": "Twisted leg raise",
+    "it": "Sollevamento gambe con torsione"
+  },
+  "C31LMnP": {
+    "en": "One leg squat",
+    "it": "Squat a una gamba"
+  },
+  "C5jncD2": {
+    "en": "Standing single leg curl",
+    "it": "Leg curl a una gamba in piedi"
+  },
+  "C9LuR4A": {
+    "en": "Lever donkey calf raise",
+    "it": "Donkey calf raise alla macchina"
+  },
+  "CB8WET1": {
+    "en": "Incline push-up depth jump",
+    "it": "Depth jump con piegamenti inclinati"
+  },
+  "CFN9P8G": {
+    "en": "EZ bar french press on exercise ball",
+    "it": "French press su fitball con bilanciere EZ"
+  },
+  "CHpahtl": {
+    "en": "Hip abduction",
+    "it": "Abductor machine",
+    "slug": "hip-abduction",
+    "aliases": {
+      "en": ["Abductor machine"],
+      "it": ["Abduttori alla macchina"]
+    }
+  },
+  "CI6baTY": {
+    "en": "Bottoms-up",
+    "it": "Bottoms-up"
+  },
+  "CJwa0vD": {
+    "en": "Dumbbell standing bent over one arm triceps extension",
+    "it": "Estensioni tricipiti a un braccio a busto flesso in piedi con manubrio"
+  },
+  "CMAxnsG": {
+    "en": "Clock push-up",
+    "it": "Piegamenti a orologio"
+  },
+  "CQHoDm0": {
+    "en": "EZ barbell decline triceps extension",
+    "it": "Estensioni tricipiti su panca declinata con bilanciere EZ"
+  },
+  "Ca76jUE": {
+    "en": "Kettlebell alternating row",
+    "it": "Rematore alternato con kettlebell"
+  },
+  "CbFSYC1": {
+    "en": "Rear pull-up",
+    "it": "Trazioni dietro"
+  },
+  "CcWEoWV": {
+    "en": "Short stride run",
+    "it": "Corsa a passi corti"
+  },
+  "CfKsRbG": {
+    "en": "Dumbbell alternate biceps curl (with arm blaster)",
+    "it": "Curl bicipiti alternato con manubri (con arm blaster)"
+  },
+  "CggQhII": {
+    "en": "Lever military press",
+    "it": "Military press alla macchina"
+  },
+  "CjETvlw": {
+    "en": "Roller seated single leg shoulder flexor depressor retractor",
+    "it": "Flessione, depressione e retrazione della spalla seduto su una gamba con rullo"
+  },
+  "CmEr4pM": {
+    "en": "Cable wide grip rear pulldown behind neck",
+    "it": "Lat pulldown dietro la nuca presa larga ai cavi"
+  },
+  "CosupLu": {
+    "en": "Front plank with twist",
+    "it": "Plank frontale con torsione"
+  },
+  "CqhoytW": {
+    "en": "Smith hip raise",
+    "it": "Sollevamento dell'anca al multipower"
+  },
+  "CuaWCmC": {
+    "en": "Cable lateral pulldown (with rope attachment)",
+    "it": "Lat pulldown ai cavi (con corda)"
+  },
+  "CvPn9WV": {
+    "en": "Cable standing pulldown (with rope)",
+    "it": "Pulldown in piedi ai cavi (con corda)"
+  },
+  "D1xYJAU": {
+    "en": "Dumbbell over bench wrist curl",
+    "it": "Curl per polsi sulla panca con manubri"
+  },
+  "D5yqP2p": {
+    "en": "Lever overhand triceps dip",
+    "it": "Dip tricipiti presa prona alla macchina"
+  },
+  "D9qe7CM": {
+    "en": "Pelvic tilt into bridge",
+    "it": "Retroversione del bacino con ponte"
+  },
+  "DB0n8AG": {
+    "en": "Kettlebell front squat",
+    "it": "Front squat con kettlebell"
+  },
+  "DEEqoI2": {
+    "en": "Posterior tibialis stretch",
+    "it": "Allungamento tibiale posteriore"
+  },
+  "DFGXwZr": {
+    "en": "World's greatest stretch",
+    "it": "Il miglior allungamento del mondo"
+  },
+  "DIVyqrU": {
+    "en": "Sphinx",
+    "it": "Sfinge"
+  },
+  "DKBwJrL": {
+    "en": "Band one arm twisting seated row",
+    "it": "Rematore seduto con torsione a un braccio con elastico"
+  },
+  "DOoWcnA": {
+    "en": "Lever chest press",
+    "it": "",
+    "mergeInto": "T0yTjgW"
+  },
+  "DQ0cqkT": {
+    "en": "Three bench dip",
+    "it": "Dip su tre panche"
+  },
+  "DT14T9T": {
+    "en": "Cable straight arm pulldown (with rope)",
+    "it": "Pulldown a braccia tese ai cavi (con corda)"
+  },
+  "DU5Kkj2": {
+    "en": "Dumbbell standing one arm reverse curl",
+    "it": "Curl inverso a un braccio in piedi con manubrio"
+  },
+  "DU7I633": {
+    "en": "Barbell reverse grip incline bench press",
+    "it": "Panca inclinata presa inversa con bilanciere"
+  },
+  "Db7eEgw": {
+    "en": "Cable concentration extension (on knee)",
+    "it": "Estensioni di concentrazione ai cavi (sul ginocchio)"
+  },
+  "DeDThfG": {
+    "en": "Seated glute stretch",
+    "it": "Allungamento glutei seduto"
+  },
+  "DgZQ11d": {
+    "en": "EZ barbell decline close grip face press",
+    "it": "Distensioni presa stretta verso il viso su panca declinata con bilanciere EZ"
+  },
+  "DhMl549": {
+    "en": "Barbell full squat",
+    "it": "",
+    "mergeInto": "qXTaZnJ"
+  },
+  "DotAgEF": {
+    "en": "Barbell reverse grip decline bench press",
+    "it": "Panca declinata presa inversa con bilanciere"
+  },
+  "DpWMFP5": {
+    "en": "Cable seated overhead curl",
+    "it": "Curl sopra la testa seduto ai cavi"
+  },
+  "DptumMx": {
+    "en": "Band close-grip pulldown",
+    "it": "Pulldown presa stretta con elastico"
+  },
+  "Dsfz0Id": {
+    "en": "EZ bar seated close grip concentration curl",
+    "it": "Curl di concentrazione presa stretta seduto con bilanciere EZ"
+  },
+  "DsgkuIt": {
+    "en": "Lateral raise",
+    "it": "Alzate laterali",
+    "slug": "dumbbell-lateral-raise",
+    "aliases": {
+      "en": ["Dumbbell lateral raise", "Side raise"],
+      "it": ["Alzate laterali con manubri"]
+    }
+  },
+  "DwhEmmE": {
+    "en": "Dumbbell decline bench press",
+    "it": "Panca declinata con manubri"
+  },
+  "E4PwJqI": {
+    "en": "Self assisted inverse leg curl (on floor)",
+    "it": "Leg curl inverso autoassistito (a terra)"
+  },
+  "E4R8Hz1": {
+    "en": "Band hip lift",
+    "it": "Sollevamento dell'anca con elastico"
+  },
+  "EAs3xL9": {
+    "en": "Dumbbell reverse fly",
+    "it": "Croci inverse con manubri"
+  },
+  "EIeI8Vf": {
+    "en": "Barbell bench press",
+    "it": "Panca piana con bilanciere",
+    "slug": "barbell-bench-press",
+    "aliases": {
+      "en": ["Bench press", "Flat bench"],
+      "it": ["Panca piana", "Distensioni su panca"]
+    }
+  },
+  "EIsE3u8": {
+    "en": "Cable one arm bent over row",
+    "it": "Rematore a busto flesso a un braccio ai cavi"
+  },
+  "EKXOMEh": {
+    "en": "Dumbbell rear delt row",
+    "it": "Rematore deltoidi posteriori con manubri"
+  },
+  "EMpUwRI": {
+    "en": "Barbell lying extension",
+    "it": "Estensioni sdraiato con bilanciere"
+  },
+  "ESOd5Pl": {
+    "en": "Dumbbell incline fly",
+    "it": "Croci su panca inclinata con manubri"
+  },
+  "ETZfAbZ": {
+    "en": "Smith decline bench press",
+    "it": "Panca declinata al multipower"
+  },
+  "EZeDVzO": {
+    "en": "Weighted decline sit-up",
+    "it": "Sit-up su panca declinata zavorrato"
+  },
+  "EcaV7aL": {
+    "en": "Barbell lying close-grip press",
+    "it": "Distensioni presa stretta sdraiato con bilanciere"
+  },
+  "Eg98Ft9": {
+    "en": "Cable shrug",
+    "it": "Scrollate ai cavi"
+  },
+  "Eh2v5Iu": {
+    "en": "Scissor jumps",
+    "it": "Salti a forbice"
+  },
+  "EmlJR2y": {
+    "en": "Dumbbell standing one arm curl (over incline bench)",
+    "it": "Curl a un braccio in piedi sopra la panca inclinata con manubrio",
+    "mergeInto": "BIb1tGo"
+  },
+  "ErqK3UL": {
+    "en": "Posterior step to overhead reach",
+    "it": "Passo indietro con allungamento sopra la testa"
+  },
+  "EyLrNC2": {
+    "en": "Exercise ball alternating arm ups",
+    "it": "Sollevamento alternato delle braccia su fitball"
+  },
+  "Ezpnw9d": {
+    "en": "Band reverse wrist curl",
+    "it": "Curl inverso per polsi con elastico"
+  },
+  "F1KxjBa": {
+    "en": "Dumbbell preacher hammer curl",
+    "it": "Hammer curl su panca Scott con manubrio"
+  },
+  "F3xgbjF": {
+    "en": "Dumbbell incline biceps curl",
+    "it": "Curl bicipiti su panca inclinata con manubri"
+  },
+  "F7vjXqT": {
+    "en": "Incline push-up (on box)",
+    "it": "Piegamenti inclinati (sul box)"
+  },
+  "FAoIFMw": {
+    "en": "One arm dip",
+    "it": "Dip a un braccio"
+  },
+  "FFRP97T": {
+    "en": "Frog crunch",
+    "it": "Crunch a rana"
+  },
+  "FQXdXzY": {
+    "en": "Dumbbells seated triceps extension",
+    "it": "Estensioni tricipiti seduto con due manubri"
+  },
+  "FS63wTN": {
+    "en": "Dumbbell push press",
+    "it": "Push press con manubri"
+  },
+  "FSD6PGL": {
+    "en": "Dumbbell pullover on exercise ball",
+    "it": "Pullover su fitball con manubrio"
+  },
+  "FVM1AUZ": {
+    "en": "Lever T-bar reverse grip row",
+    "it": "Rematore T-bar presa inversa alla macchina"
+  },
+  "FVmZVhk": {
+    "en": "Cable low fly",
+    "it": "Croci dal basso ai cavi"
+  },
+  "FWdVhcW": {
+    "en": "Cable standing shoulder external rotation",
+    "it": "Rotazione esterna della spalla in piedi ai cavi",
+    "delt": "rear_delts"
+  },
+  "FY3UdNT": {
+    "en": "Exercise ball on the wall calf raise (tennis ball between ankles)",
+    "it": "Calf raise con fitball al muro (pallina tra le caviglie)"
+  },
+  "Ff18ItA": {
+    "en": "Weighted straight bar dip",
+    "it": "Dip alla sbarra dritta zavorrati"
+  },
+  "Fhdtwf3": {
+    "en": "Lever one arm bent over row",
+    "it": "Rematore a busto flesso a un braccio alla macchina"
+  },
+  "FkBIE6a": {
+    "en": "Dumbbell lying leg curl",
+    "it": "Leg curl sdraiato con manubrio"
+  },
+  "FxhcxUW": {
+    "en": "Dumbbell seated one leg calf raise - hammer grip",
+    "it": "Calf raise a una gamba seduto con manubrio (presa neutra)"
+  },
+  "G08RZcQ": {
+    "en": "Cable curl",
+    "it": "Curl al cavo",
+    "slug": "cable-curl",
+    "aliases": {
+      "en": [],
+      "it": ["Curl ai cavi"]
+    }
+  },
+  "G61cXLk": {
+    "en": "Cable kneeling rear delt row (with rope)",
+    "it": "Rematore deltoidi posteriori in ginocchio ai cavi (con corda)"
+  },
+  "G70mEAJ": {
+    "en": "Chin-ups (narrow parallel grip)",
+    "it": "Trazioni supine (presa parallela stretta)"
+  },
+  "G7PXMlT": {
+    "en": "Band vertical pallof press",
+    "it": "Pallof press verticale con elastico"
+  },
+  "G7xoEzr": {
+    "en": "Barbell seated alternate leg raise",
+    "it": "Sollevamento gambe alternato seduto con bilanciere"
+  },
+  "G8dXpNG": {
+    "en": "EZ bar reverse grip bent over row",
+    "it": "Rematore a busto flesso presa inversa con bilanciere EZ"
+  },
+  "GKEH6jj": {
+    "en": "Cable one arm incline press",
+    "it": "Distensioni a un braccio su panca inclinata ai cavi"
+  },
+  "GNhAeJ0": {
+    "en": "Dumbbell hammer curls (with arm blaster)",
+    "it": "Hammer curl con manubri (con arm blaster)"
+  },
+  "GOJKFfO": {
+    "en": "Exercise ball one legged diagonal kick hamstring curl",
+    "it": "Leg curl con calcio diagonale su una gamba su fitball"
+  },
+  "GSDioYu": {
+    "en": "Upper back stretch",
+    "it": "Allungamento parte alta della schiena"
+  },
+  "GUT8I22": {
+    "en": "Lever deadlift",
+    "it": "Stacco alla macchina"
+  },
+  "GWoKnIm": {
+    "en": "Weighted cossack squats",
+    "it": "Cossack squat zavorrato"
+  },
+  "GXoaSgn": {
+    "en": "Barbell guillotine bench press",
+    "it": "Panca ghigliottina con bilanciere"
+  },
+  "GaSzzuh": {
+    "en": "Back lever",
+    "it": "Back lever"
+  },
+  "Gchi5Tr": {
+    "en": "Cable alternate triceps extension",
+    "it": "Estensioni tricipiti alternate ai cavi"
+  },
+  "GdMa1ET": {
+    "en": "Incline scapula push-up",
+    "it": "Piegamenti scapolari inclinati"
+  },
+  "Gi2BXfK": {
+    "en": "Dumbbell standing alternating tricep kickback",
+    "it": "Kickback tricipiti alternato in piedi con manubri"
+  },
+  "GibBPPg": {
+    "en": "Glute bridge march",
+    "it": "Ponte glutei con marcia"
+  },
+  "Gk1r408": {
+    "en": "Weighted close grip chin-up on dip cage",
+    "it": "Trazioni supine presa stretta zavorrate alla stazione dip"
+  },
+  "Gm2Uv1z": {
+    "en": "Exercise ball supine triceps extension",
+    "it": "Estensioni tricipiti supino su fitball"
+  },
+  "Gn5FwYT": {
+    "en": "Stability ball crunch (full range hands behind head)",
+    "it": "Crunch su fitball (escursione completa, mani dietro la testa)"
+  },
+  "Gnfo4FM": {
+    "en": "Barbell high bar squat",
+    "it": "Squat high bar con bilanciere"
+  },
+  "Gpn4ADc": {
+    "en": "Smith behind neck press",
+    "it": "Lento dietro al multipower"
+  },
+  "GrO65fd": {
+    "en": "Barbell decline bench press",
+    "it": "Panca declinata con bilanciere"
+  },
+  "Gu2rNJd": {
+    "en": "Smith chair squat",
+    "it": "Squat alla sedia al multipower"
+  },
+  "Gw2HFvW": {
+    "en": "Dumbbell incline one arm fly",
+    "it": "Croci a un braccio su panca inclinata con manubri"
+  },
+  "GwYwElT": {
+    "en": "Self assisted inverse leg curl",
+    "it": "Leg curl inverso autoassistito"
+  },
+  "GxDwDX0": {
+    "en": "Assisted lying calves stretch",
+    "it": "Allungamento polpacci sdraiato assistito"
+  },
+  "Gxg9lDc": {
+    "en": "Barbell rollerout from bench",
+    "it": "Rollout con bilanciere dalla panca"
+  },
+  "H1PESYI": {
+    "en": "Stationary bike run",
+    "it": "Corsa sulla cyclette"
+  },
+  "H1XAdpk": {
+    "en": "Dumbbell biceps curl v sit on bosu ball",
+    "it": "Curl bicipiti in V-sit sul bosu con manubri"
+  },
+  "H6ETwO9": {
+    "en": "Band V-up",
+    "it": "V-up con elastico"
+  },
+  "H6ybluc": {
+    "en": "Dumbbell single leg squat",
+    "it": "Squat a una gamba con manubri"
+  },
+  "H9y3Dkr": {
+    "en": "Cable two arm curl on incline bench",
+    "it": "Curl a due braccia su panca inclinata ai cavi"
+  },
+  "HBYyX94": {
+    "en": "Barbell split squat",
+    "it": "Split squat con bilanciere"
+  },
+  "HDYiZcY": {
+    "en": "Dumbbell cross body hammer curl",
+    "it": "",
+    "mergeInto": "Qyk5J3p"
+  },
+  "HEJ6DIX": {
+    "en": "Cable kickback",
+    "it": "Kickback ai cavi"
+  },
+  "HIgYKAB": {
+    "en": "Seated wide angle pose sequence",
+    "it": "Sequenza della posizione ad angolo largo seduto"
+  },
+  "HJ63mSO": {
+    "en": "Barbell lying close-grip triceps extension",
+    "it": "Estensioni tricipiti presa stretta sdraiato con bilanciere"
+  },
+  "HMzLjXx": {
+    "en": "Weighted pull-up",
+    "it": "Trazioni zavorrate"
+  },
+  "HPlPoQA": {
+    "en": "Cable hammer curl (with rope)",
+    "it": "Hammer curl ai cavi (con corda)"
+  },
+  "HUEqZ1y": {
+    "en": "Barbell side split squat",
+    "it": "",
+    "mergeInto": "W31mMjd"
+  },
+  "HYe1ZqR": {
+    "en": "Dumbbell incline fly on exercise ball",
+    "it": "Croci inclinate su fitball con manubri"
+  },
+  "Ha7SZ3y": {
+    "en": "Kettlebell turkish get up (squat style)",
+    "it": "Turkish get-up con kettlebell (stile squat)"
+  },
+  "HbSG1Pw": {
+    "en": "Isometric chest squeeze",
+    "it": "Contrazione isometrica del petto"
+  },
+  "HfqciZF": {
+    "en": "Straddle maltese",
+    "it": "Maltese a gambe divaricate"
+  },
+  "Hgs6Nl1": {
+    "en": "Seated leg raise",
+    "it": "Sollevamento gambe seduto"
+  },
+  "Hj4FOCd": {
+    "en": "Barbell decline wide-grip pullover",
+    "it": "Pullover presa larga su panca declinata con bilanciere"
+  },
+  "HjdqmZa": {
+    "en": "One arm chin-up",
+    "it": "Trazioni supine a un braccio"
+  },
+  "HsjbB1z": {
+    "en": "Smith sprint lunge",
+    "it": "Affondo sprint al multipower"
+  },
+  "HsvHqgf": {
+    "en": "Dumbbell squat",
+    "it": "Squat con manubri"
+  },
+  "HtfCpfi": {
+    "en": "Star jump",
+    "it": "Salto a stella"
+  },
+  "Hx1WC8I": {
+    "en": "Cable incline triceps extension",
+    "it": "Estensioni tricipiti su panca inclinata ai cavi"
+  },
+  "Hy9D21L": {
+    "en": "45° side bend",
+    "it": "Piegamento laterale a 45°"
+  },
+  "I1OBLnn": {
+    "en": "Weighted svend press",
+    "it": "Svend press con disco"
+  },
+  "I3tsCnC": {
+    "en": "Hanging leg raise",
+    "it": "Sollevamento gambe alla sbarra",
+    "slug": "hanging-leg-raise",
+    "aliases": {
+      "en": ["Leg raise"],
+      "it": ["Leg raise"]
+    }
+  },
+  "I4KkPdl": {
+    "en": "Kettlebell double push press",
+    "it": "Push press doppio con kettlebell"
+  },
+  "I4hDWkc": {
+    "en": "Push-up",
+    "it": "Piegamenti",
+    "slug": "push-up",
+    "aliases": {
+      "en": ["Pushup", "Press-up"],
+      "it": ["Flessioni", "Push up"]
+    }
+  },
+  "I4tibZG": {
+    "en": "Kettlebell alternating hang clean",
+    "it": "Hang clean alternato con kettlebell"
+  },
+  "IENzBdA": {
+    "en": "Barbell drag curl",
+    "it": "Drag curl con bilanciere"
+  },
+  "IGjKj1v": {
+    "en": "Lever narrow grip seated row",
+    "it": "Rematore seduto presa stretta alla macchina"
+  },
+  "IGtBdNT": {
+    "en": "Dumbbell seated hammer curl",
+    "it": "Hammer curl seduto con manubri"
+  },
+  "IL0JUxR": {
+    "en": "Gironda sternum chin",
+    "it": "Trazioni Gironda allo sterno"
+  },
+  "IMRsOCn": {
+    "en": "Squat jerk",
+    "it": "Squat jerk"
+  },
+  "IZVHb27": {
+    "en": "Walking lunge",
+    "it": "Affondi camminati"
+  },
+  "Ia7tumC": {
+    "en": "Dumbbell seated one leg calf raise",
+    "it": "Calf raise a una gamba seduto con manubrio"
+  },
+  "IaGQCrC": {
+    "en": "Suspended push-up",
+    "it": "Piegamenti in sospensione"
+  },
+  "Ie9UGty": {
+    "en": "Lever seated calf press",
+    "it": "Calf press seduto alla macchina"
+  },
+  "IeDEXTe": {
+    "en": "Lever seated squat calf raise on leg press machine",
+    "it": "Calf raise in accosciata seduto alla leg press"
+  },
+  "IeTIEqg": {
+    "en": "Barbell front chest squat",
+    "it": "Front squat al petto con bilanciere"
+  },
+  "Ion0XWz": {
+    "en": "Dumbbell lying on floor rear delt raise",
+    "it": "Alzate deltoidi posteriori sdraiato a terra con manubri"
+  },
+  "IpONWYv": {
+    "en": "Dumbbell side bend",
+    "it": "Piegamento laterale con manubrio"
+  },
+  "Iptlv6x": {
+    "en": "Dumbbell upright row",
+    "it": "",
+    "mergeInto": "ainizkb"
+  },
+  "IvV6C9M": {
+    "en": "Dumbbell over bench one arm neutral wrist curl",
+    "it": "Curl per polsi presa neutra a un braccio sulla panca con manubrio"
+  },
+  "IwX5NqK": {
+    "en": "Cable reverse preacher curl",
+    "it": "Curl inverso su panca Scott ai cavi"
+  },
+  "J60bN17": {
+    "en": "Assisted triceps dip (kneeling)",
+    "it": "Dip ai tricipiti assistiti (in ginocchio)"
+  },
+  "J6Dx1Mu": {
+    "en": "Close-grip bench press",
+    "it": "Panca presa stretta",
+    "slug": "close-grip-bench-press",
+    "aliases": {
+      "en": ["CGBP"],
+      "it": []
+    }
+  },
+  "J74XlNf": {
+    "en": "Dumbbell alternating seated bicep curl on exercise ball",
+    "it": "Curl bicipiti alternato seduto su fitball con manubri"
+  },
+  "J9zIWig": {
+    "en": "Walking high knees lunge",
+    "it": "Affondi camminati con ginocchia alte"
+  },
+  "JF8AkMX": {
+    "en": "Standing archer",
+    "it": "Arciere in piedi"
+  },
+  "JGKowMS": {
+    "en": "Smith narrow row",
+    "it": "Rematore presa stretta al multipower"
+  },
+  "JOZhu2h": {
+    "en": "Cable standing twist row (v-bar)",
+    "it": "Rematore con torsione in piedi ai cavi (triangolo)"
+  },
+  "JWjujiY": {
+    "en": "Dumbbell one arm prone curl",
+    "it": "Curl prono a un braccio con manubrio"
+  },
+  "JZuApnB": {
+    "en": "Weighted squat",
+    "it": "Squat zavorrato"
+  },
+  "JbC2iaV": {
+    "en": "Spine stretch",
+    "it": "Allungamento della colonna"
+  },
+  "JhYSVwT": {
+    "en": "Dumbbell seated bench extension",
+    "it": "Estensioni seduto su panca con manubrio"
+  },
+  "JmMVpR3": {
+    "en": "Wide hand push-up",
+    "it": "Piegamenti a mani larghe"
+  },
+  "JrOHAZc": {
+    "en": "Barbell stiff leg good morning",
+    "it": "Good morning a gambe tese con bilanciere"
+  },
+  "JsKq9so": {
+    "en": "Barbell wide bench press",
+    "it": "Panca presa larga con bilanciere"
+  },
+  "JsOV1SU": {
+    "en": "Weighted muscle up",
+    "it": "Muscle-up zavorrato"
+  },
+  "Jsgsc27": {
+    "en": "Barbell one arm bent over row",
+    "it": "Rematore a busto flesso a un braccio con bilanciere"
+  },
+  "JymLInS": {
+    "en": "Dumbbell incline shrug",
+    "it": "Scrollate su panca inclinata con manubri"
+  },
+  "JzQbv7J": {
+    "en": "Dumbbell seated bent arm lateral raise",
+    "it": "Alzate laterali a braccia piegate seduto con manubri"
+  },
+  "K1vlode": {
+    "en": "Weighted triceps dip on high parallel bars",
+    "it": "Dip ai tricipiti alle parallele alte zavorrati"
+  },
+  "K3dIO25": {
+    "en": "Dumbbell lying one arm press",
+    "it": "",
+    "mergeInto": "zGSIWQi"
+  },
+  "K5xgdvI": {
+    "en": "Reclining big toe pose with rope",
+    "it": "Posizione dell'alluce reclinata con corda"
+  },
+  "K9VL0Jq": {
+    "en": "Lunge with twist",
+    "it": "Affondo con torsione"
+  },
+  "KCBKjma": {
+    "en": "Band jack knife sit-up",
+    "it": "Sit-up a coltello con elastico"
+  },
+  "KHGNa16": {
+    "en": "Cable decline one arm press",
+    "it": "Distensioni a un braccio su panca declinata ai cavi"
+  },
+  "KHPZL0b": {
+    "en": "Cable alternate shoulder press",
+    "it": "Shoulder press alternato ai cavi"
+  },
+  "KI1DjNN": {
+    "en": "Dumbbell over bench one arm wrist curl",
+    "it": "Curl per polsi a un braccio sulla panca con manubrio"
+  },
+  "KOpzGBL": {
+    "en": "Dumbbell waiter biceps curl",
+    "it": "Curl bicipiti del cameriere con manubrio"
+  },
+  "KUaZst7": {
+    "en": "Dumbbell lying supine curl",
+    "it": "Curl supino sdraiato con manubri"
+  },
+  "KUaoUV8": {
+    "en": "Band straight leg deadlift",
+    "it": "Stacco a gambe dritte con elastico"
+  },
+  "KWdF2JI": {
+    "en": "Cable kneeling triceps extension",
+    "it": "Estensioni tricipiti in ginocchio ai cavi"
+  },
+  "KXyoEtA": {
+    "en": "Dumbbell seated inner biceps curl",
+    "it": "Curl bicipiti interno seduto con manubri"
+  },
+  "KZXAtKQ": {
+    "en": "Push-up close-grip off dumbbell",
+    "it": "Piegamenti presa stretta sui manubri"
+  },
+  "KZn52RC": {
+    "en": "Flexion leg sit-up (straight arm)",
+    "it": "Sit-up a braccia tese"
+  },
+  "Kal9cQQ": {
+    "en": "Kettlebell advanced windmill",
+    "it": "Windmill avanzato con kettlebell"
+  },
+  "KgI0tqW": {
+    "en": "Barbell sumo deadlift",
+    "it": "Stacco sumo con bilanciere"
+  },
+  "KhHJ338": {
+    "en": "Push-up to side plank",
+    "it": "Piegamenti con plank laterale"
+  },
+  "Kpajagk": {
+    "en": "Cable standing hip extension",
+    "it": "Estensione dell'anca in piedi ai cavi"
+  },
+  "Krmb3cB": {
+    "en": "Lever reverse hyperextension",
+    "it": "Reverse hyperextension alla macchina"
+  },
+  "KtRomty": {
+    "en": "Standing wheel rollerout",
+    "it": "Rollout con ruota in piedi"
+  },
+  "KwFGiEP": {
+    "en": "Dumbbell lying one arm rear lateral raise",
+    "it": "Alzate posteriori a un braccio sdraiato con manubrio"
+  },
+  "Kxquu2E": {
+    "en": "Barbell step-up",
+    "it": "Step-up con bilanciere"
+  },
+  "KyLtiLT": {
+    "en": "EZ barbell incline triceps extension",
+    "it": "Estensioni tricipiti su panca inclinata con bilanciere EZ"
+  },
+  "Kyd9Rz5": {
+    "en": "Barbell standing wide military press",
+    "it": "Military press presa larga in piedi con bilanciere"
+  },
+  "Kzg30R7": {
+    "en": "Band standing crunch",
+    "it": "Crunch in piedi con elastico"
+  },
+  "L2V5Nan": {
+    "en": "Dumbbell lying extension (across face)",
+    "it": "Estensioni sdraiato verso il viso con manubri"
+  },
+  "L4ay0PW": {
+    "en": "Kettlebell figure 8",
+    "it": "Figura a 8 con kettlebell"
+  },
+  "LCtQPn8": {
+    "en": "Dumbbell incline inner biceps curl",
+    "it": "Curl bicipiti interno su panca inclinata con manubri"
+  },
+  "LEH9jxP": {
+    "en": "Push-up (wall)",
+    "it": "Piegamenti (al muro)"
+  },
+  "LEprlgG": {
+    "en": "Cable lat pulldown full range of motion",
+    "it": "Lat pulldown ai cavi (escursione completa)"
+  },
+  "LHWF7us": {
+    "en": "Kettlebell hang clean",
+    "it": "Hang clean con kettlebell"
+  },
+  "LIGZSTA": {
+    "en": "Dumbbell one arm prone hammer curl",
+    "it": "Hammer curl prono a un braccio con manubrio"
+  },
+  "LIlE5Tn": {
+    "en": "Jump squat",
+    "it": "Jump squat"
+  },
+  "LL1UiTX": {
+    "en": "Dumbbell incline one arm hammer press",
+    "it": "Distensioni presa neutra a un braccio su panca inclinata con manubri"
+  },
+  "LLNh6q5": {
+    "en": "Dumbbell incline one arm fly on exercise ball",
+    "it": "Croci a un braccio inclinate su fitball con manubri"
+  },
+  "LMGXZn8": {
+    "en": "Barbell decline close grip to skull press",
+    "it": "Distensioni presa stretta verso la fronte su panca declinata con bilanciere"
+  },
+  "LNE3wfo": {
+    "en": "Single leg platform slide",
+    "it": "Scivolamento su una gamba sulla pedana"
+  },
+  "LQFOrMn": {
+    "en": "Chest dip on straight bar",
+    "it": "Dip al petto alla sbarra dritta"
+  },
+  "LSTChY9": {
+    "en": "Barbell zercher squat",
+    "it": "Zercher squat con bilanciere"
+  },
+  "LWuA3aZ": {
+    "en": "Barbell standing reverse grip curl",
+    "it": "Curl presa inversa in piedi con bilanciere"
+  },
+  "LYJodFS": {
+    "en": "Lean planche",
+    "it": "Lean planche"
+  },
+  "LeaZOIz": {
+    "en": "Dumbbell standing alternate hammer curl and press",
+    "it": "Hammer curl con distensione alternati in piedi con manubri"
+  },
+  "LkoAWAE": {
+    "en": "Elbow dips",
+    "it": "Dip sui gomiti"
+  },
+  "LmaFNZS": {
+    "en": "Weighted donkey calf raise",
+    "it": "Donkey calf raise zavorrato"
+  },
+  "Ln9iTbU": {
+    "en": "Barbell rear delt raise",
+    "it": "Alzate deltoidi posteriori con bilanciere"
+  },
+  "LrV4s90": {
+    "en": "Cable wrist curl",
+    "it": "Curl per polsi ai cavi"
+  },
+  "LsZkfU6": {
+    "en": "Barbell reverse wrist curl",
+    "it": "Curl inverso per polsi con bilanciere"
+  },
+  "Lsqrgh4": {
+    "en": "Smith reverse calf raises",
+    "it": "",
+    "mergeInto": "ywaNfuh"
+  },
+  "Lt3iWnf": {
+    "en": "Dumbbell fly on exercise ball",
+    "it": "Croci su fitball con manubri"
+  },
+  "LuBEORI": {
+    "en": "Lever bent-over row with V-bar",
+    "it": "Rematore a busto flesso alla macchina con triangolo"
+  },
+  "M2Pm3zj": {
+    "en": "Dumbbell lying supination",
+    "it": "Supinazione sdraiato con manubrio"
+  },
+  "M5Y7GPg": {
+    "en": "Weighted standing curl",
+    "it": "Curl in piedi zavorrato"
+  },
+  "M72BExt": {
+    "en": "Exercise ball one leg prone lower body rotation",
+    "it": "Rotazione della parte inferiore del corpo prono su una gamba su fitball"
+  },
+  "M74kdvm": {
+    "en": "Kettlebell double snatch",
+    "it": "Strappo doppio con kettlebell",
+    "delt": "front_delts"
+  },
+  "MCUhf1F": {
+    "en": "Crunch (on stability ball)",
+    "it": "Crunch (su fitball)"
+  },
+  "MCkqdKE": {
+    "en": "Weighted muscle up (on bar)",
+    "it": "Muscle-up zavorrato (alla sbarra)"
+  },
+  "MKIelrR": {
+    "en": "Cable one arm press on exercise ball",
+    "it": "Distensioni a un braccio su fitball ai cavi"
+  },
+  "MSfvriJ": {
+    "en": "Skin the cat",
+    "it": "Skin the cat"
+  },
+  "MU9HnE7": {
+    "en": "Weighted bench dip",
+    "it": "Dip su panca zavorrati"
+  },
+  "MUic5zN": {
+    "en": "Single arm push-up",
+    "it": "Piegamenti a un braccio"
+  },
+  "MY9P1WA": {
+    "en": "Smith decline reverse-grip press",
+    "it": "Distensioni presa inversa su panca declinata al multipower"
+  },
+  "MaMuGH6": {
+    "en": "Lever assisted chin-up",
+    "it": "Trazioni supine assistite alla macchina"
+  },
+  "MgKwAAo": {
+    "en": "Cable rope extension incline bench row",
+    "it": "Rematore su panca inclinata con corda ai cavi"
+  },
+  "MrgP9L6": {
+    "en": "Lever rotary calf",
+    "it": "Calf rotativo alla macchina"
+  },
+  "MvQPqVW": {
+    "en": "Cable judo flip",
+    "it": "Judo flip ai cavi"
+  },
+  "Mxa7Cr8": {
+    "en": "Inverted row on bench",
+    "it": "Rematore inverso su panca"
+  },
+  "Mz6lLcW": {
+    "en": "Dumbbell lunge with bicep curl",
+    "it": "Affondi con curl bicipiti con manubri"
+  },
+  "MzNnwx9": {
+    "en": "Smith back shrug",
+    "it": "Scrollate dietro al multipower"
+  },
+  "NAgVB3t": {
+    "en": "Wheel rollerout",
+    "it": "Rollout con ruota"
+  },
+  "NAkmgdx": {
+    "en": "Arms overhead full sit-up",
+    "it": "Sit-up completo a braccia sopra la testa"
+  },
+  "NCmbLCw": {
+    "en": "Push-up (wall)",
+    "it": "",
+    "mergeInto": "LEH9jxP"
+  },
+  "NJzBsGJ": {
+    "en": "Dumbbell shrug",
+    "it": "Scrollate con manubri",
+    "slug": "dumbbell-shrug",
+    "aliases": {
+      "en": ["Shrugs"],
+      "it": ["Scrollate"]
+    }
+  },
+  "NKJ8o6x": {
+    "en": "Pelvic tilt",
+    "it": "Retroversione del bacino"
+  },
+  "NL6YBwN": {
+    "en": "Dumbbell decline one arm fly",
+    "it": "Croci a un braccio su panca declinata con manubri"
+  },
+  "NN8nSNT": {
+    "en": "Cable rope high pulley overhead tricep extension",
+    "it": "Estensioni tricipiti sopra la testa al cavo alto con corda"
+  },
+  "NNoHCEA": {
+    "en": "Smith full squat",
+    "it": "Squat completo al multipower"
+  },
+  "NZ5Qqkz": {
+    "en": "Reverse dip",
+    "it": "Dip inverso"
+  },
+  "NbVPDMW": {
+    "en": "Dumbbell curl",
+    "it": "Curl con manubri",
+    "slug": "dumbbell-curl",
+    "aliases": {
+      "en": ["Biceps curl"],
+      "it": []
+    }
+  },
+  "NdIb5Z1": {
+    "en": "Barbell standing wide-grip curl",
+    "it": "Curl presa larga in piedi con bilanciere"
+  },
+  "NfP83rA": {
+    "en": "Dumbbell lying alternate extension",
+    "it": "Estensioni alternate sdraiato con manubri"
+  },
+  "Nh3mvOO": {
+    "en": "Dumbbell reverse grip row",
+    "it": "Rematore presa inversa con manubri"
+  },
+  "NlfIbzq": {
+    "en": "Dumbbell alternate preacher curl",
+    "it": "Curl alternato su panca Scott con manubri"
+  },
+  "Nu7jqFE": {
+    "en": "Resistance band seated straight back row",
+    "it": "Rematore seduto schiena dritta con elastico"
+  },
+  "NvfE43H": {
+    "en": "Cable concentration curl",
+    "it": "Curl di concentrazione ai cavi"
+  },
+  "O2K9Vb5": {
+    "en": "Wide-grip chest dip on high parallel bars",
+    "it": "Dip al petto presa larga alle parallele alte"
+  },
+  "O4oIqQD": {
+    "en": "Bodyweight standing one arm row (with towel)",
+    "it": "Rematore a un braccio in piedi a corpo libero (con asciugamano)"
+  },
+  "O8Aq69u": {
+    "en": "Dumbbell reverse preacher curl",
+    "it": "Curl inverso su panca Scott con manubri"
+  },
+  "O8o7q4d": {
+    "en": "Dumbbell press on exercise ball",
+    "it": "Distensioni su fitball con manubri"
+  },
+  "O95afRA": {
+    "en": "Monster walk",
+    "it": "Monster walk"
+  },
+  "OAguZoG": {
+    "en": "Lever hammer grip preacher curl",
+    "it": "Curl su panca Scott presa neutra alla macchina"
+  },
+  "OIFMAp1": {
+    "en": "Lever one arm lateral high row",
+    "it": "Rematore alto laterale a un braccio alla macchina"
+  },
+  "OM46QHm": {
+    "en": "Cable pull through (with rope)",
+    "it": "Pull through ai cavi (con corda)"
+  },
+  "OPqShYN": {
+    "en": "Lever hip extension",
+    "it": "Estensione dell'anca alla macchina"
+  },
+  "OQ1otBN": {
+    "en": "Cable cross-over lateral pulldown",
+    "it": "Lat pulldown ai cavi incrociati"
+  },
+  "OTgkHwR": {
+    "en": "Dumbbell decline triceps extension",
+    "it": "Estensioni tricipiti su panca declinata con manubri"
+  },
+  "OUQ0ZyW": {
+    "en": "Smith shrug",
+    "it": "Scrollate al multipower"
+  },
+  "OVIKwsd": {
+    "en": "Dumbbell incline triceps extension",
+    "it": "Estensioni tricipiti su panca inclinata con manubri"
+  },
+  "OVLmUuL": {
+    "en": "Dumbbell incline palm-in press",
+    "it": "Distensioni presa neutra su panca inclinata con manubri (palmi interni)"
+  },
+  "OVTZ65k": {
+    "en": "EZ barbell standing wide grip biceps curl",
+    "it": "Curl bicipiti presa larga in piedi con bilanciere EZ"
+  },
+  "OYFhXVD": {
+    "en": "Wide grip rear pull-up",
+    "it": "Trazioni dietro presa larga"
+  },
+  "OaE7CpD": {
+    "en": "Kettlebell double windmill",
+    "it": "Windmill doppio con kettlebell"
+  },
+  "OeL23VY": {
+    "en": "Dumbbell seated biceps curl to shoulder press",
+    "it": "Curl bicipiti con shoulder press seduto con manubri"
+  },
+  "OmQ8w0p": {
+    "en": "Cable palm rotational row",
+    "it": "Rematore con rotazione dei palmi ai cavi"
+  },
+  "OrETs32": {
+    "en": "Reverse hyper on flat bench",
+    "it": "Reverse hyper su panca piana"
+  },
+  "OxJk1fg": {
+    "en": "Cable triceps pushdown (v-bar) (with arm blaster)",
+    "it": "Pushdown tricipiti ai cavi (triangolo) (con arm blaster)"
+  },
+  "OyoZ3Pu": {
+    "en": "Leg pull in flat bench",
+    "it": "Ritorni delle gambe su panca piana"
+  },
+  "P14Dz9D": {
+    "en": "Cable one arm incline fly on exercise ball",
+    "it": "Croci a un braccio inclinate su fitball ai cavi"
+  },
+  "P2lNrGL": {
+    "en": "Cable preacher curl",
+    "it": "Curl su panca Scott ai cavi"
+  },
+  "P2nRiUa": {
+    "en": "Dumbbell standing zottman preacher curl",
+    "it": "Zottman curl su panca Scott in piedi con manubrio"
+  },
+  "P5p0j8B": {
+    "en": "Cable standing cross-over high reverse fly",
+    "it": "Croci inverse alte ai cavi incrociati in piedi"
+  },
+  "P9GFBME": {
+    "en": "Spider crawl push-up",
+    "it": "Piegamenti camminata del ragno"
+  },
+  "P9ZRyLT": {
+    "en": "Hyght dumbbell fly",
+    "it": "Croci Hyght con manubri"
+  },
+  "PAgTVaK": {
+    "en": "Assisted chest dip (kneeling)",
+    "it": "Dip al petto assistito (in ginocchio)"
+  },
+  "PDaMuyV": {
+    "en": "Dumbbell one arm incline chest press",
+    "it": "Chest press a un braccio su panca inclinata con manubrio"
+  },
+  "PERjVm8": {
+    "en": "Exercise ball back extension with arms extended",
+    "it": "Hyperextension su fitball a braccia tese"
+  },
+  "PG1kcIb": {
+    "en": "Dumbbell incline hammer press",
+    "it": "Distensioni presa neutra su panca inclinata con manubri"
+  },
+  "PM1PZjg": {
+    "en": "Lunge with jump",
+    "it": "Affondo con salto"
+  },
+  "PNtsX17": {
+    "en": "Cable reverse-grip straight back seated high row",
+    "it": "Rematore alto seduto presa inversa schiena dritta ai cavi"
+  },
+  "PQ2AtC3": {
+    "en": "Lever seated leg raise crunch",
+    "it": "Crunch con sollevamento gambe seduto alla macchina"
+  },
+  "PQStVXH": {
+    "en": "Cable upper row",
+    "it": "Rematore alto ai cavi"
+  },
+  "PQcUlDi": {
+    "en": "Cable supine reverse fly",
+    "it": "Croci inverse supine ai cavi"
+  },
+  "PSlvNMs": {
+    "en": "Weighted drop push-up",
+    "it": "Piegamenti con caduta zavorrati"
+  },
+  "PXTIwgu": {
+    "en": "Arm slingers hanging straight legs",
+    "it": "Oscillazioni in sospensione a gambe tese"
+  },
+  "PbzNu7c": {
+    "en": "Dumbbell incline y-raise",
+    "it": "Alzate a Y su panca inclinata con manubri"
+  },
+  "PcPe0P5": {
+    "en": "Cable rope hammer preacher curl",
+    "it": "Hammer curl su panca Scott ai cavi con corda"
+  },
+  "PdmaD0N": {
+    "en": "Overhead triceps extension",
+    "it": "Estensioni tricipiti sopra la testa",
+    "slug": "overhead-triceps-extension",
+    "aliases": {
+      "en": [],
+      "it": ["French press con manubrio"]
+    }
+  },
+  "Pjbc0Kt": {
+    "en": "Resistance band hip thrusts on knees",
+    "it": "Hip thrust in ginocchio con elastico"
+  },
+  "PkCN2lv": {
+    "en": "Front lever",
+    "it": "Front lever"
+  },
+  "PnZJIrk": {
+    "en": "Assisted wide-grip chest dip (kneeling)",
+    "it": "Dip al petto assistiti presa larga (in ginocchio)"
+  },
+  "Pr9Rhf4": {
+    "en": "Cable fly",
+    "it": "Croci ai cavi",
+    "slug": "cable-fly",
+    "aliases": {
+      "en": ["Cable crossover"],
+      "it": ["Croci al cavo alto"]
+    }
+  },
+  "PrQbjvB": {
+    "en": "Push to run",
+    "it": "Da spinta a corsa"
+  },
+  "PsVS1QP": {
+    "en": "Medicine ball catch and overhead throw",
+    "it": "Presa e lancio sopra la testa con palla medica"
+  },
+  "PskORrA": {
+    "en": "Cable pushdown (straight arm)",
+    "it": "Pushdown a braccia tese ai cavi"
+  },
+  "PzNxakt": {
+    "en": "Calf push stretch with hands against wall",
+    "it": "Allungamento polpacci in spinta con mani al muro"
+  },
+  "PzQanLE": {
+    "en": "Cable shoulder press",
+    "it": "Shoulder press ai cavi"
+  },
+  "Q2Eu1Ax": {
+    "en": "Cable lying extension pullover (with rope attachment)",
+    "it": "Pullover con estensione sdraiato ai cavi (con corda)"
+  },
+  "Q497lAE": {
+    "en": "Drop push-up",
+    "it": "Piegamenti con caduta"
+  },
+  "Q4DSJPC": {
+    "en": "Smith one arm row",
+    "it": "Rematore a un braccio al multipower"
+  },
+  "Q6bvyen": {
+    "en": "Hanging straight twisting leg hip raise",
+    "it": "Sollevamento gambe tese e anca con torsione in sospensione"
+  },
+  "QChZi3x": {
+    "en": "Squat to overhead reach",
+    "it": "Squat con allungamento sopra la testa"
+  },
+  "QFmz6ch": {
+    "en": "Seated lower back stretch",
+    "it": "Allungamento lombare seduto"
+  },
+  "QLL2gdc": {
+    "en": "Decline sit-up",
+    "it": "Sit-up su panca declinata"
+  },
+  "QLRmNeT": {
+    "en": "Dumbbell seated alternate hammer curl on exercise ball",
+    "it": "Hammer curl alternato seduto su fitball con manubri"
+  },
+  "QOA0FD0": {
+    "en": "Weighted hanging leg-hip raise",
+    "it": "Sollevamento gambe e anca in sospensione zavorrato"
+  },
+  "QT5Q0nK": {
+    "en": "Dumbbell seated alternate press",
+    "it": "Distensioni alternate seduto con manubri"
+  },
+  "QTXKWPh": {
+    "en": "Cable pulldown bicep curl",
+    "it": "Lat pulldown con curl bicipiti ai cavi"
+  },
+  "QUDd8WS": {
+    "en": "Oblique crunches floor",
+    "it": "Crunch obliqui a terra"
+  },
+  "QY39eBr": {
+    "en": "Seated piriformis stretch",
+    "it": "Allungamento piriforme seduto"
+  },
+  "QYysSLV": {
+    "en": "Landmine 180",
+    "it": "Landmine 180"
+  },
+  "QZFv5ui": {
+    "en": "Dumbbell one arm press on exercise ball",
+    "it": "Distensioni a un braccio su fitball con manubrio"
+  },
+  "Qa55kX1": {
+    "en": "Hack squat",
+    "it": "Hack squat",
+    "slug": "hack-squat",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "QfAKy1G": {
+    "en": "Dumbbell cuban press",
+    "it": "Cuban press con manubri"
+  },
+  "QjE2DcA": {
+    "en": "Dumbbell step-up split squat",
+    "it": "Split squat con step-up con manubri"
+  },
+  "QoHIhPl": {
+    "en": "Behind head chest stretch",
+    "it": "Allungamento petto dietro la testa"
+  },
+  "Qoujh3Q": {
+    "en": "Wind sprints",
+    "it": "Scatti"
+  },
+  "QpXqiq8": {
+    "en": "Suspended split squat",
+    "it": "Split squat in sospensione"
+  },
+  "Qqi7bko": {
+    "en": "Wide grip pull-up",
+    "it": "Trazioni presa larga"
+  },
+  "QsSQWbf": {
+    "en": "Band single leg reverse calf raise",
+    "it": "Calf raise inverso a una gamba con elastico"
+  },
+  "QyO6Uma": {
+    "en": "Smith machine reverse decline close grip bench press",
+    "it": "Panca declinata presa stretta inversa al multipower"
+  },
+  "Qyk5J3p": {
+    "en": "Dumbbell cross body hammer curl",
+    "it": "Hammer curl incrociato con manubri"
+  },
+  "R1WYG5D": {
+    "en": "Suspended reverse crunch",
+    "it": "Crunch inverso in sospensione"
+  },
+  "R5swFnc": {
+    "en": "Cambered bar lying row",
+    "it": "Rematore sdraiato con bilanciere cambered"
+  },
+  "REGM1dE": {
+    "en": "Dumbbell one arm decline chest press",
+    "it": "Chest press a un braccio su panca declinata con manubrio"
+  },
+  "REXmfVC": {
+    "en": "Sledge hammer",
+    "it": "Colpi di mazza"
+  },
+  "RGLscZM": {
+    "en": "Smith low bar squat",
+    "it": "Squat low bar al multipower"
+  },
+  "RJa4tCo": {
+    "en": "Battling ropes",
+    "it": "Battle rope",
+    "delt": "front_delts"
+  },
+  "RJgzwny": {
+    "en": "Mountain climber",
+    "it": "Mountain climber"
+  },
+  "RKjH6Lt": {
+    "en": "Side bridge",
+    "it": "Ponte laterale"
+  },
+  "RQNVT10": {
+    "en": "Assisted lying gluteus and piriformis stretch",
+    "it": "Allungamento glutei e piriforme sdraiato assistito"
+  },
+  "RRWFUcw": {
+    "en": "Dumbbell lunge",
+    "it": "Affondi con manubri",
+    "slug": "dumbbell-lunge",
+    "aliases": {
+      "en": ["Lunges"],
+      "it": ["Affondi"]
+    }
+  },
+  "RSOsp5d": {
+    "en": "Dumbbell standing around world",
+    "it": "Giro attorno alla testa in piedi con manubrio",
+    "delt": "front_delts"
+  },
+  "RVwzP10": {
+    "en": "Lat pulldown",
+    "it": "Lat machine",
+    "slug": "lat-pulldown",
+    "aliases": {
+      "en": ["Pulldown"],
+      "it": ["Lat machine avanti", "Lat pulldown"]
+    }
+  },
+  "RYcV1kH": {
+    "en": "Barbell squat jump step rear lunge",
+    "it": "Jump squat e affondo indietro con bilanciere"
+  },
+  "RaflbWD": {
+    "en": "Dumbbell incline curl",
+    "it": "",
+    "mergeInto": "ae9UoXQ"
+  },
+  "RgJDRR1": {
+    "en": "Barbell wide-grip upright row",
+    "it": "Tirate al mento presa larga con bilanciere"
+  },
+  "RoV1Rfa": {
+    "en": "Assisted seated pectoralis major stretch with stability ball",
+    "it": "Allungamento gran pettorale seduto con fitball assistito"
+  },
+  "RqOtqD7": {
+    "en": "Cable reverse crunch",
+    "it": "Crunch inverso ai cavi"
+  },
+  "Rr7S3yg": {
+    "en": "Dumbbell front raise",
+    "it": "",
+    "mergeInto": "3eGE2JC"
+  },
+  "RrLske5": {
+    "en": "Bench dip (knees bent)",
+    "it": "Dip su panca (ginocchia piegate)"
+  },
+  "RtyAsy1": {
+    "en": "Arms apart circular toe touch",
+    "it": "Tocchi delle punte circolari a braccia aperte"
+  },
+  "RxayqAZ": {
+    "en": "Dumbbell close grip press",
+    "it": "Distensioni presa stretta con manubri (variante)",
+    "mergeInto": "7jGOBF3"
+  },
+  "S1JXDAG": {
+    "en": "Band seated twist",
+    "it": "Torsioni da seduto con elastico"
+  },
+  "S37C94C": {
+    "en": "Kettlebell one arm jerk",
+    "it": "Slancio a un braccio con kettlebell",
+    "delt": "front_delts"
+  },
+  "S4pwGlc": {
+    "en": "Dumbbell plyo squat",
+    "it": "Plyo squat con manubrio"
+  },
+  "S8mo30S": {
+    "en": "Barbell standing front raise over head",
+    "it": "Alzate frontali sopra la testa in piedi con bilanciere"
+  },
+  "S93zLTG": {
+    "en": "Resistance band seated shoulder press",
+    "it": "Shoulder press seduto con elastico"
+  },
+  "S9zHIvU": {
+    "en": "Barbell rear delt row",
+    "it": "Rematore deltoidi posteriori con bilanciere"
+  },
+  "SGY8Zui": {
+    "en": "Barbell clean and press",
+    "it": "Girata e slancio con bilanciere"
+  },
+  "SHUMp5H": {
+    "en": "Dumbbell decline one arm hammer press",
+    "it": "Distensioni presa neutra a un braccio su panca declinata con manubri"
+  },
+  "SJAA2IQ": {
+    "en": "Barbell palms up wrist curl over a bench",
+    "it": "Curl per polsi palmi in su su panca con bilanciere"
+  },
+  "SJqRxOt": {
+    "en": "Cable rope seated row",
+    "it": "Rematore seduto ai cavi con corda"
+  },
+  "SKXQAx3": {
+    "en": "Roller reverse crunch",
+    "it": "Crunch inverso con rullo"
+  },
+  "SLKj2pX": {
+    "en": "Cocoons",
+    "it": "Cocoon"
+  },
+  "SNFfUff": {
+    "en": "Barbell lying lifting (on hip)",
+    "it": "Sollevamento dell'anca sdraiato con bilanciere"
+  },
+  "SP3hUez": {
+    "en": "Swimmer kicks",
+    "it": "Calci del nuotatore"
+  },
+  "SSsBDwB": {
+    "en": "Dumbbell rear lunge",
+    "it": "Affondi indietro con manubri"
+  },
+  "SYJ4Bkt": {
+    "en": "Barbell lying preacher curl",
+    "it": "Curl su panca Scott sdraiato con bilanciere"
+  },
+  "SaDOwk7": {
+    "en": "Backward jump",
+    "it": "Salto all'indietro"
+  },
+  "Ser9eQp": {
+    "en": "Lever triceps extension",
+    "it": "Estensioni tricipiti alla macchina"
+  },
+  "SiWCcTN": {
+    "en": "Power clean",
+    "it": "Power clean"
+  },
+  "Sn8wxAI": {
+    "en": "Crunch (on stability ball, arms straight)",
+    "it": "Crunch (su fitball, braccia tese)"
+  },
+  "Snj1wSv": {
+    "en": "Plyo push-up",
+    "it": "Piegamenti pliometrici"
+  },
+  "SpYC0Kp": {
+    "en": "Dumbbell bench press",
+    "it": "Panca piana con manubri",
+    "slug": "dumbbell-bench-press",
+    "aliases": {
+      "en": [],
+      "it": ["Distensioni con manubri"]
+    }
+  },
+  "SpsOSXk": {
+    "en": "Cable rear pulldown",
+    "it": "Lat pulldown dietro ai cavi"
+  },
+  "SxHteRW": {
+    "en": "Dumbbell standing alternate raise",
+    "it": "Alzate alternate in piedi con manubri",
+    "delt": "front_delts"
+  },
+  "SzX3uzM": {
+    "en": "Barbell reverse grip bent over row",
+    "it": "Rematore a busto flesso presa inversa con bilanciere"
+  },
+  "T0yTjgW": {
+    "en": "Machine chest press",
+    "it": "Chest press",
+    "slug": "machine-chest-press",
+    "aliases": {
+      "en": ["Chest press"],
+      "it": ["Chest press alla macchina"]
+    }
+  },
+  "T2fA5Ir": {
+    "en": "Squat on bosu ball",
+    "it": "Squat sul bosu"
+  },
+  "T2mxWqc": {
+    "en": "Chin-up",
+    "it": "Trazioni presa supina",
+    "slug": "chin-up",
+    "aliases": {
+      "en": ["Chinup"],
+      "it": ["Chin up"]
+    }
+  },
+  "T8UpLkb": {
+    "en": "Mixed grip chin-up",
+    "it": "Trazioni a presa mista"
+  },
+  "TDYiji6": {
+    "en": "Jump squat",
+    "it": "",
+    "mergeInto": "LIlE5Tn"
+  },
+  "TFA88iB": {
+    "en": "Band front raise",
+    "it": "Alzate frontali con elastico"
+  },
+  "TFqbd8t": {
+    "en": "Crunch",
+    "it": "Crunch",
+    "slug": "crunch",
+    "aliases": {
+      "en": [],
+      "it": ["Addominali"]
+    }
+  },
+  "TUZLh71": {
+    "en": "Band squat",
+    "it": "Squat con elastico"
+  },
+  "TV87DNB": {
+    "en": "Inchworm",
+    "it": "",
+    "mergeInto": "ZgsNQ6d"
+  },
+  "TVdivgY": {
+    "en": "Dumbbell incline alternate press",
+    "it": "Distensioni alternate su panca inclinata con manubri"
+  },
+  "TXtXc84": {
+    "en": "Cable tuck reverse crunch",
+    "it": "Crunch inverso raccolto ai cavi"
+  },
+  "ThKP69G": {
+    "en": "Cable reverse grip triceps pushdown (sz-bar) (with arm blaster)",
+    "it": "Pushdown tricipiti presa inversa ai cavi (barra SZ) (con arm blaster)"
+  },
+  "TiaZTxx": {
+    "en": "Dumbbell seated curl",
+    "it": "Curl seduto con manubri"
+  },
+  "Tq6gbK6": {
+    "en": "Cable straight back seated row",
+    "it": "Rematore seduto schiena dritta ai cavi"
+  },
+  "U3ffHlY": {
+    "en": "Cable rope lying on floor tricep extension",
+    "it": "Estensioni tricipiti sdraiato a terra ai cavi con corda"
+  },
+  "U5INZY6": {
+    "en": "Cable one arm pulldown",
+    "it": "Pulldown a un braccio ai cavi"
+  },
+  "U6G2gk9": {
+    "en": "Body-up",
+    "it": "Body-up"
+  },
+  "U7D9Fx3": {
+    "en": "Dumbbell incline two arm extension",
+    "it": "Estensioni a due braccia su panca inclinata con manubri"
+  },
+  "UDlhcO8": {
+    "en": "Barbell upright row",
+    "it": "Tirate al mento con bilanciere"
+  },
+  "UDm6cGl": {
+    "en": "Kettlebell seesaw press",
+    "it": "Distensioni alternate a altalena con kettlebell"
+  },
+  "UEjSrKI": {
+    "en": "Cable seated twist",
+    "it": "Torsioni da seduto ai cavi"
+  },
+  "UFGF6gk": {
+    "en": "Cable rope crossover seated row",
+    "it": "Rematore seduto ai cavi incrociati con corda"
+  },
+  "UGhRD1A": {
+    "en": "Assisted lying leg raise with lateral throw down",
+    "it": "Sollevamento gambe sdraiato assistito con spinta laterale"
+  },
+  "UHJlbu3": {
+    "en": "Kettlebell swing",
+    "it": "Swing con kettlebell",
+    "slug": "kettlebell-swing",
+    "aliases": {
+      "en": [],
+      "it": ["Kettlebell swing"]
+    }
+  },
+  "UIbGx6H": {
+    "en": "Dumbbell reverse bench press",
+    "it": "Panca piana presa inversa con manubri"
+  },
+  "UKWTJWR": {
+    "en": "Cable standing up straight crossovers",
+    "it": "Croci ai cavi incrociati in piedi busto eretto"
+  },
+  "UM8mgyG": {
+    "en": "Kettlebell arnold press",
+    "it": "Arnold press con kettlebell"
+  },
+  "UNAB8ak": {
+    "en": "Band one arm overhead biceps curl",
+    "it": "Curl bicipiti sopra la testa a un braccio con elastico"
+  },
+  "UQr48Oi": {
+    "en": "Pull-in (on stability ball)",
+    "it": "Pull-in (su fitball)"
+  },
+  "UVL20oz": {
+    "en": "Otis up",
+    "it": "Otis-up"
+  },
+  "UVo2Qs2": {
+    "en": "Flutter kicks",
+    "it": "Flutter kick"
+  },
+  "UXpKJoq": {
+    "en": "Lever lying two-one leg curl",
+    "it": "Leg curl sdraiato due-una gamba alla macchina"
+  },
+  "UfePqpx": {
+    "en": "Smith deadlift",
+    "it": "Stacco al multipower"
+  },
+  "UgDm3oy": {
+    "en": "Kneeling jump squat",
+    "it": "Jump squat in ginocchio"
+  },
+  "UilDHSs": {
+    "en": "Dumbbell standing palms in press",
+    "it": "Distensioni presa neutra in piedi con manubri"
+  },
+  "UmpPAAe": {
+    "en": "Dumbbell standing kickback",
+    "it": "Kickback in piedi con manubri"
+  },
+  "UpAlold": {
+    "en": "Rear decline bridge",
+    "it": "Ponte posteriore declinato"
+  },
+  "UpWmA5E": {
+    "en": "L-sit on floor",
+    "it": "L-sit a terra"
+  },
+  "UtmIqcI": {
+    "en": "Side wrist pull stretch",
+    "it": "Allungamento laterale del polso"
+  },
+  "Uto7l43": {
+    "en": "Chest and front of shoulder stretch",
+    "it": "Allungamento petto e spalla anteriore"
+  },
+  "UzkLrem": {
+    "en": "Dumbbell rear lateral raise (support head)",
+    "it": "Alzate posteriori con manubri (testa in appoggio)"
+  },
+  "V07qpXy": {
+    "en": "Lever alternate leg press",
+    "it": "Leg press alternata alla macchina"
+  },
+  "V4ryaZa": {
+    "en": "EZ barbell close-grip curl",
+    "it": "Curl presa stretta con bilanciere EZ"
+  },
+  "VBAWRPG": {
+    "en": "Weighted front plank",
+    "it": "Plank frontale zavorrato"
+  },
+  "VEcJRo2": {
+    "en": "Hanging leg hip raise",
+    "it": "Sollevamento gambe e anca in sospensione"
+  },
+  "VLYXo8S": {
+    "en": "Weighted round arm",
+    "it": "Rotazione delle braccia zavorrata",
+    "delt": "side_delts"
+  },
+  "VO2qeJg": {
+    "en": "Side plank hip adduction",
+    "it": "Plank laterale con adduzione dell'anca"
+  },
+  "VPPtusI": {
+    "en": "Inverted row bent knees",
+    "it": "Rematore inverso a ginocchia piegate"
+  },
+  "VQ3sNCn": {
+    "en": "Dumbbell seated one arm kickback",
+    "it": "Kickback a un braccio seduto con manubrio"
+  },
+  "VW88JNd": {
+    "en": "Dumbbell seated one leg calf raise - palm up",
+    "it": "Calf raise a una gamba seduto con manubrio (palmo in su)"
+  },
+  "VX5YKR5": {
+    "en": "Assisted lying leg raise with throw down",
+    "it": "Sollevamento gambe sdraiato assistito con spinta"
+  },
+  "VYmYxK5": {
+    "en": "Dumbbell one arm hammer press on exercise ball",
+    "it": "Distensioni presa neutra a un braccio su fitball con manubrio"
+  },
+  "VaP75jl": {
+    "en": "Barbell rear lunge",
+    "it": "Affondi indietro con bilanciere"
+  },
+  "VdLZ3nB": {
+    "en": "Dumbbell one arm reverse spider curl",
+    "it": "Spider curl inverso a un braccio con manubrio"
+  },
+  "VedGSby": {
+    "en": "Assisted prone hamstring stretch",
+    "it": "Allungamento femorali prono assistito",
+    "tracking": "duration"
+  },
+  "Vh0GsK4": {
+    "en": "Cable incline bench press",
+    "it": "Panca inclinata ai cavi"
+  },
+  "VhX2JdE": {
+    "en": "Cable standing back wrist curl",
+    "it": "Curl per polsi dietro la schiena in piedi ai cavi"
+  },
+  "VjYliFZ": {
+    "en": "Cable reverse-grip pushdown",
+    "it": "Pushdown presa inversa ai cavi"
+  },
+  "VnfUNW7": {
+    "en": "Close grip chin-up",
+    "it": "Trazioni supine presa stretta"
+  },
+  "VtTbiP3": {
+    "en": "Band pull through",
+    "it": "Pull through con elastico"
+  },
+  "VuoerH0": {
+    "en": "Triceps dip (bench leg)",
+    "it": "Dip ai tricipiti (su panca)"
+  },
+  "Vvwjz6N": {
+    "en": "Glute-ham raise",
+    "it": "Glute-ham raise"
+  },
+  "W31mMjd": {
+    "en": "Barbell side split squat",
+    "it": "Split squat laterale con bilanciere"
+  },
+  "W6PxUkg": {
+    "en": "Dumbbell kickback",
+    "it": "Kickback con manubri"
+  },
+  "W8KAlkI": {
+    "en": "Push-up medicine ball",
+    "it": "Piegamenti su palla medica"
+  },
+  "W9pFVv1": {
+    "en": "Barbell bench squat",
+    "it": "Squat su panca con bilanciere"
+  },
+  "WCAvOfC": {
+    "en": "Side-to-side toe touch",
+    "it": "Tocco delle punte da lato a lato"
+  },
+  "WKMQzCD": {
+    "en": "Kettlebell lunge pass through",
+    "it": "Affondo con passaggio con kettlebell"
+  },
+  "WL4EmxJ": {
+    "en": "Side bridge hip abduction",
+    "it": "Ponte laterale con abduzione dell'anca"
+  },
+  "WLvTAv5": {
+    "en": "Barbell prone incline curl",
+    "it": "Curl prono su panca inclinata con bilanciere"
+  },
+  "WME869U": {
+    "en": "Exercise ball back extension with knees off ground",
+    "it": "Hyperextension su fitball con ginocchia sollevate"
+  },
+  "WU9BLIs": {
+    "en": "Weighted russian twist (legs up)",
+    "it": "Russian twist zavorrato (gambe sollevate)"
+  },
+  "WVD66ff": {
+    "en": "Exercise ball back extension with rotation",
+    "it": "Hyperextension su fitball con rotazione"
+  },
+  "WW95auq": {
+    "en": "Cable crunch",
+    "it": "Crunch al cavo",
+    "slug": "cable-crunch",
+    "aliases": {
+      "en": ["Kneeling cable crunch"],
+      "it": ["Crunch ai cavi"]
+    }
+  },
+  "WWD6FzI": {
+    "en": "Sled 45 degrees one leg press",
+    "it": "Leg press 45° a una gamba"
+  },
+  "WbNq5Xu": {
+    "en": "Lever standing chest press",
+    "it": "Chest press in piedi alla macchina"
+  },
+  "WcHl7ru": {
+    "en": "Smith close-grip bench press",
+    "it": "Panca presa stretta al multipower"
+  },
+  "WgJnBH5": {
+    "en": "Dumbbell seated biceps curl (on stability ball)",
+    "it": "Curl bicipiti seduto con manubri (su fitball)"
+  },
+  "Wgaz7pm": {
+    "en": "Lever seated crunch",
+    "it": "Crunch seduto alla macchina"
+  },
+  "Wgbn9qo": {
+    "en": "Triceps dip (between benches)",
+    "it": "Dip ai tricipiti (tra due panche)"
+  },
+  "WhuFnR7": {
+    "en": "Lying leg raise flat bench",
+    "it": "Sollevamento gambe sdraiato su panca piana"
+  },
+  "WrYPP2g": {
+    "en": "Cable one arm straight back high row (kneeling)",
+    "it": "Rematore alto a un braccio schiena dritta ai cavi (in ginocchio)"
+  },
+  "X3TCNEU": {
+    "en": "Suspended abdominal fallout",
+    "it": "Fallout addominale in sospensione"
+  },
+  "X3cqyXz": {
+    "en": "Lever bent over row",
+    "it": "Rematore a busto flesso alla macchina"
+  },
+  "X6C6i5Y": {
+    "en": "Triceps dip",
+    "it": "Dip ai tricipiti"
+  },
+  "X6ytgYZ": {
+    "en": "Dumbbell side plank with rear fly",
+    "it": "Plank laterale con croci posteriori con manubrio"
+  },
+  "X7jbxra": {
+    "en": "Circles knee stretch",
+    "it": "Circonduzioni delle ginocchia"
+  },
+  "XDOiFns": {
+    "en": "Sled forward angled calf raise",
+    "it": "Calf raise angolato in avanti alla slitta"
+  },
+  "XFc3vpY": {
+    "en": "Resistance band seated biceps curl",
+    "it": "Curl bicipiti seduto con elastico"
+  },
+  "XIHEoCG": {
+    "en": "Standing calves",
+    "it": "Polpacci in piedi"
+  },
+  "XPUDTt7": {
+    "en": "Pike-to-cobra push-up",
+    "it": "Piegamenti da pike a cobra"
+  },
+  "XSCHmiI": {
+    "en": "Cycle cross trainer",
+    "it": "Cross trainer"
+  },
+  "XU3ePuv": {
+    "en": "Cable standing crunch (with rope attachment)",
+    "it": "Crunch in piedi ai cavi (con corda)"
+  },
+  "XUUD0Fs": {
+    "en": "Dumbbell lying rear delt row",
+    "it": "Rematore deltoidi posteriori sdraiato con manubri"
+  },
+  "XVDdcoj": {
+    "en": "Russian twist",
+    "it": "Russian twist"
+  },
+  "XVzF3iZ": {
+    "en": "Dumbbell lying supine biceps curl",
+    "it": "Curl bicipiti supino sdraiato con manubri"
+  },
+  "XaaRnRn": {
+    "en": "Incline reverse grip push-up",
+    "it": "Piegamenti inclinati presa inversa"
+  },
+  "XalXcvM": {
+    "en": "Dumbbell forward lunge triceps extension",
+    "it": "Affondo in avanti con estensioni tricipiti con manubri"
+  },
+  "XeMvLgE": {
+    "en": "Roller body saw",
+    "it": "Body saw con rullo"
+  },
+  "XgWyAiA": {
+    "en": "Chest dip (on dip-pull-up cage)",
+    "it": "Dip al petto (alla stazione dip-trazioni)"
+  },
+  "XhfS1DZ": {
+    "en": "Peroneals stretch",
+    "it": "Allungamento peronieri"
+  },
+  "XlZ4lAC": {
+    "en": "Barbell good morning",
+    "it": "Good morning con bilanciere"
+  },
+  "XooAdhl": {
+    "en": "Handstand",
+    "it": "Verticale"
+  },
+  "XsCcxCC": {
+    "en": "Lever seated good morning",
+    "it": "Good morning seduto alla macchina"
+  },
+  "Xy4jlWA": {
+    "en": "Dumbbell arnold press",
+    "it": "Arnold press con manubri"
+  },
+  "Y1MsI1l": {
+    "en": "Resistance band leg extension",
+    "it": "Leg extension con elastico"
+  },
+  "Y4BRNQF": {
+    "en": "Push-up (on stability ball)",
+    "it": "Piegamenti (su fitball)"
+  },
+  "Y4QlY8z": {
+    "en": "Smith toe raise",
+    "it": "Sollevamento delle punte al multipower"
+  },
+  "Y5X65IB": {
+    "en": "EZ barbell reverse grip curl",
+    "it": "Curl presa inversa con bilanciere EZ"
+  },
+  "Y7YcmIJ": {
+    "en": "Barbell bench front squat",
+    "it": "Front squat su panca con bilanciere"
+  },
+  "Y9hNPcN": {
+    "en": "Seated side crunch (wall)",
+    "it": "Crunch laterale seduto (al muro)"
+  },
+  "YAk5dIw": {
+    "en": "Reverse grip pull-up",
+    "it": "Trazioni presa inversa"
+  },
+  "YIUAtYf": {
+    "en": "Weighted russian twist",
+    "it": "",
+    "mergeInto": "fZFZ704"
+  },
+  "YPoVrBi": {
+    "en": "Cable seated shoulder internal rotation",
+    "it": "Rotazione interna della spalla seduto ai cavi",
+    "delt": "front_delts"
+  },
+  "YRaCa5Y": {
+    "en": "Full maltese",
+    "it": "Maltese completo"
+  },
+  "YTur5nR": {
+    "en": "Cable one arm curl",
+    "it": "Curl a un braccio ai cavi"
+  },
+  "YUYAMEj": {
+    "en": "Assisted prone lying quads stretch",
+    "it": "Allungamento quadricipiti prono assistito"
+  },
+  "YZ4961r": {
+    "en": "Full planche",
+    "it": "Planche completa"
+  },
+  "Ye5Qxb0": {
+    "en": "EZ barbell spider curl",
+    "it": "Spider curl con bilanciere EZ"
+  },
+  "Yg7MJAT": {
+    "en": "Dumbbell one arm lateral raise with support",
+    "it": "Alzate laterali a un braccio con appoggio con manubrio"
+  },
+  "YqJw82s": {
+    "en": "Barbell reverse close-grip bench press",
+    "it": "Panca presa stretta inversa con bilanciere"
+  },
+  "Ys97II0": {
+    "en": "Dumbbell seated front raise",
+    "it": "Alzate frontali seduto con manubri"
+  },
+  "YtaCTYl": {
+    "en": "Dumbbell one arm seated neutral wrist curl",
+    "it": "Curl per polsi presa neutra a un braccio seduto con manubrio"
+  },
+  "YtgD7Xq": {
+    "en": "Shoulder grip pull-up",
+    "it": "Trazioni presa alle spalle"
+  },
+  "YwnI4ja": {
+    "en": "Cable standing inner curl",
+    "it": "Curl interno in piedi ai cavi"
+  },
+  "Yza7XrQ": {
+    "en": "Barbell alternate biceps curl",
+    "it": "Curl bicipiti alternato con bilanciere"
+  },
+  "Z5YStHW": {
+    "en": "Overhead triceps stretch",
+    "it": "Allungamento tricipiti sopra la testa"
+  },
+  "ZA8b5hc": {
+    "en": "Kettlebell goblet squat",
+    "it": "Goblet squat con kettlebell"
+  },
+  "ZEkjZDi": {
+    "en": "Kettlebell seated two arm military press",
+    "it": "Military press a due braccia seduto con kettlebell"
+  },
+  "ZH68exZ": {
+    "en": "Band fixed back underhand pulldown",
+    "it": "Pulldown presa inversa con elastico fissato dietro"
+  },
+  "ZIViNh1": {
+    "en": "Dumbbell reverse grip incline bench one arm row",
+    "it": "Rematore a un braccio presa inversa su panca inclinata con manubrio"
+  },
+  "ZNgOYQU": {
+    "en": "Vertical leg raise (on parallel bars)",
+    "it": "Sollevamento gambe verticale (alle parallele)"
+  },
+  "ZOuKWir": {
+    "en": "Kneeling push-up",
+    "it": "Piegamenti sulle ginocchia"
+  },
+  "ZSJNetl": {
+    "en": "Cable high row (kneeling)",
+    "it": "Rematore alto ai cavi (in ginocchio)"
+  },
+  "ZSY3MsL": {
+    "en": "Self assisted inverse leg curl",
+    "it": "",
+    "mergeInto": "GwYwElT"
+  },
+  "ZX9UZmj": {
+    "en": "Smith bent over row",
+    "it": "Rematore a busto flesso al multipower"
+  },
+  "ZXnjcOQ": {
+    "en": "Cable one arm reverse preacher curl",
+    "it": "Curl inverso su panca Scott a un braccio ai cavi"
+  },
+  "ZZKbeMw": {
+    "en": "Lever shrug",
+    "it": "Scrollate alla macchina"
+  },
+  "ZZTGMKh": {
+    "en": "One arm against wall",
+    "it": "Un braccio contro il muro"
+  },
+  "Ze7MoIb": {
+    "en": "Dumbbell one arm reverse grip press",
+    "it": "Distensioni presa inversa a un braccio con manubrio"
+  },
+  "ZfyAGhK": {
+    "en": "Face pull",
+    "it": "Face pull",
+    "slug": "face-pull",
+    "aliases": {
+      "en": [],
+      "it": ["Tirate al viso"]
+    }
+  },
+  "Zg3XY7P": {
+    "en": "Seated leg curl",
+    "it": "Leg curl seduto",
+    "slug": "seated-leg-curl",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "ZgsNQ6d": {
+    "en": "Inchworm",
+    "it": "Inchworm"
+  },
+  "ZgwWBoC": {
+    "en": "Cable thibaudeau kayak row",
+    "it": "Kayak row Thibaudeau ai cavi"
+  },
+  "ZnJHhMk": {
+    "en": "Lever seated crunch (chest pad)",
+    "it": "Crunch seduto alla macchina (con appoggio al petto)"
+  },
+  "ZqNOWQ6": {
+    "en": "Lever reverse grip vertical row",
+    "it": "Rematore verticale presa inversa alla macchina"
+  },
+  "ZsiqXYa": {
+    "en": "Barbell JM bench press",
+    "it": "Panca JM con bilanciere"
+  },
+  "ZuPXtCK": {
+    "en": "Smith hack squat",
+    "it": "Hack squat al multipower"
+  },
+  "ZuXu4Eq": {
+    "en": "V-sit on floor",
+    "it": "V-sit a terra"
+  },
+  "ZujAdR9": {
+    "en": "Cable rope incline tricep extension",
+    "it": "Estensioni tricipiti su panca inclinata ai cavi con corda"
+  },
+  "Zwiw7XR": {
+    "en": "Dumbbell alternating bicep curl with leg raised on exercise ball",
+    "it": "Curl bicipiti alternato con gamba sollevata su fitball con manubri"
+  },
+  "a4F9Oyc": {
+    "en": "Kettlebell double alternating hang clean",
+    "it": "Hang clean doppio alternato con kettlebell"
+  },
+  "a8VDgLw": {
+    "en": "Stationary bike walk",
+    "it": "Pedalata lenta sulla cyclette"
+  },
+  "aDoFKrE": {
+    "en": "Medicine ball chest pass",
+    "it": "Passaggio al petto con palla medica"
+  },
+  "aHDy5O5": {
+    "en": "Band y-raise",
+    "it": "Alzate a Y con elastico",
+    "delt": "rear_delts"
+  },
+  "aTNKZiC": {
+    "en": "Dumbbell incline one arm lateral raise",
+    "it": "Alzate laterali a un braccio su panca inclinata con manubri"
+  },
+  "aVs3BR3": {
+    "en": "Cable twist",
+    "it": "Torsioni ai cavi"
+  },
+  "aWedzZX": {
+    "en": "Glute bridge two legs on bench",
+    "it": "Ponte glutei con piedi su panca"
+  },
+  "aXcUyKb": {
+    "en": "Kettlebell one arm snatch",
+    "it": "Strappo a un braccio con kettlebell",
+    "delt": "front_delts"
+  },
+  "aXtJhlg": {
+    "en": "Dumbbell step-up",
+    "it": "Step-up con manubri"
+  },
+  "aaXr7ld": {
+    "en": "Lever T-bar row",
+    "it": "Rematore T-bar alla macchina"
+  },
+  "aaxA3cm": {
+    "en": "Smith reverse grip bent over row",
+    "it": "Rematore a busto flesso presa inversa al multipower"
+  },
+  "ae9UoXQ": {
+    "en": "Dumbbell incline curl",
+    "it": "Curl su panca inclinata con manubri"
+  },
+  "aee2Fcj": {
+    "en": "Barbell biceps curl (with arm blaster)",
+    "it": "Curl bicipiti con bilanciere (con arm blaster)"
+  },
+  "ainizkb": {
+    "en": "Dumbbell upright row",
+    "it": "Tirate al mento con manubri"
+  },
+  "aqvSOQE": {
+    "en": "Cable cross-over reverse fly",
+    "it": "Croci inverse ai cavi incrociati",
+    "delt": "rear_delts"
+  },
+  "arsYEd3": {
+    "en": "Band one arm single leg split squat",
+    "it": "Split squat a una gamba e un braccio con elastico"
+  },
+  "arvaszz": {
+    "en": "Modified push-up to lower arms",
+    "it": "Piegamenti modificati sugli avambracci"
+  },
+  "aumB2IV": {
+    "en": "Assisted sit-up",
+    "it": "Sit-up assistito"
+  },
+  "awG04cF": {
+    "en": "Finger curls",
+    "it": "Curl delle dita"
+  },
+  "ayAHcEm": {
+    "en": "Smith incline shoulder raises",
+    "it": "Alzate spalle su panca inclinata al multipower"
+  },
+  "b2Uoz54": {
+    "en": "Barbell front raise",
+    "it": "Alzate frontali con bilanciere"
+  },
+  "b4b6afT": {
+    "en": "Weighted seated bicep curl (on stability ball)",
+    "it": "Curl bicipiti seduto zavorrato (su fitball)"
+  },
+  "b63ZzGe": {
+    "en": "Potty squat with support",
+    "it": "Squat accosciato con appoggio"
+  },
+  "b6hQYMb": {
+    "en": "Lever preacher curl",
+    "it": "Curl su panca Scott alla macchina"
+  },
+  "b9kqlBy": {
+    "en": "Kettlebell alternating renegade row",
+    "it": "Renegade row alternato con kettlebell"
+  },
+  "bBi35y3": {
+    "en": "Dumbbell standing alternate overhead press",
+    "it": "Lento avanti alternato in piedi con manubri"
+  },
+  "bJYHBIN": {
+    "en": "Bodyweight standing calf raise",
+    "it": "Calf raise in piedi a corpo libero"
+  },
+  "bKWbrTA": {
+    "en": "One arm towel row",
+    "it": "Rematore a un braccio con asciugamano"
+  },
+  "bLyQokI": {
+    "en": "London bridge",
+    "it": "London bridge"
+  },
+  "bOOdeyc": {
+    "en": "Seated calf raise",
+    "it": "Calf raise seduto",
+    "slug": "seated-calf-raise",
+    "aliases": {
+      "en": [],
+      "it": ["Polpacci seduto"]
+    }
+  },
+  "bQHPBU3": {
+    "en": "Dumbbell one arm pullover on exercise ball",
+    "it": "Pullover a un braccio su fitball con manubrio"
+  },
+  "bQy2Eni": {
+    "en": "Dumbbell one arm kickback",
+    "it": "Kickback a un braccio con manubrio"
+  },
+  "bRlbdjK": {
+    "en": "Dumbbell decline shrug",
+    "it": "",
+    "mergeInto": "cwsAI4G"
+  },
+  "bTpEUcm": {
+    "en": "Barbell low bar squat",
+    "it": "Squat low bar con bilanciere"
+  },
+  "bWlZvXh": {
+    "en": "Butterfly yoga pose",
+    "it": "Posizione della farfalla (yoga)"
+  },
+  "bWxq4op": {
+    "en": "Dumbbell one arm reverse preacher curl",
+    "it": "Curl inverso su panca Scott a un braccio con manubrio"
+  },
+  "bZGHsAZ": {
+    "en": "Inverted row",
+    "it": "Rematore inverso",
+    "slug": "inverted-row",
+    "aliases": {
+      "en": ["Australian pull-up"],
+      "it": ["Australian pull up"]
+    }
+  },
+  "bZq4bwK": {
+    "en": "Weighted tricep dips",
+    "it": "Dip ai tricipiti zavorrati"
+  },
+  "bbLR7fB": {
+    "en": "Band lying straight leg raise",
+    "it": "Sollevamento gamba tesa sdraiato con elastico"
+  },
+  "bd5b860": {
+    "en": "Wrist roller",
+    "it": "Arrotolatore per polsi"
+  },
+  "bdWcbaU": {
+    "en": "Frankenstein squat",
+    "it": "Frankenstein squat"
+  },
+  "bfiHMpI": {
+    "en": "Dumbbell incline press on exercise ball",
+    "it": "Distensioni inclinate su fitball con manubri"
+  },
+  "bjqbauy": {
+    "en": "Weighted standing hand squeeze",
+    "it": "Stretta della mano in piedi zavorrata"
+  },
+  "blBXysN": {
+    "en": "Kettlebell two arm military press",
+    "it": "Military press a due braccia con kettlebell"
+  },
+  "bmBf7LN": {
+    "en": "Dumbbell lying external shoulder rotation",
+    "it": "Rotazione esterna della spalla sdraiato con manubri",
+    "delt": "rear_delts"
+  },
+  "bmwlYvD": {
+    "en": "Gorilla chin",
+    "it": "Trazioni gorilla"
+  },
+  "bndCa3Q": {
+    "en": "Barbell pin presses",
+    "it": "Pin press con bilanciere"
+  },
+  "bpJL2Qs": {
+    "en": "Dumbbell pronate-grip triceps extension",
+    "it": "Estensioni tricipiti presa prona con manubri"
+  },
+  "c16nYGA": {
+    "en": "Band one arm twisting chest press",
+    "it": "Chest press con torsione a un braccio con elastico"
+  },
+  "c3Pfhti": {
+    "en": "Roller side lat stretch",
+    "it": "Allungamento dorsali laterale con rullo"
+  },
+  "c3QQLPi": {
+    "en": "Cable rear drive",
+    "it": "Rear drive ai cavi"
+  },
+  "c8f5cSY": {
+    "en": "Side lying hip adduction",
+    "it": "Adduzione dell'anca sul fianco"
+  },
+  "c8oybX6": {
+    "en": "Cable rope elevated seated row",
+    "it": "Rematore seduto rialzato ai cavi con corda"
+  },
+  "c9MnDRp": {
+    "en": "Dumbbell raise",
+    "it": "Alzate con manubri",
+    "delt": "rear_delts"
+  },
+  "cA9FuWG": {
+    "en": "Barbell bent arm pullover",
+    "it": "Pullover a braccia piegate con bilanciere"
+  },
+  "cALKspW": {
+    "en": "Cable upright row",
+    "it": "Tirate al mento ai cavi"
+  },
+  "cALkHHX": {
+    "en": "Dumbbell iron cross",
+    "it": "Croce di ferro con manubri",
+    "delt": "side_delts"
+  },
+  "cAvTaSg": {
+    "en": "Dumbbell kickbacks on exercise ball",
+    "it": "Kickback su fitball con manubri"
+  },
+  "cJgSTmh": {
+    "en": "Oblique crunch",
+    "it": "Crunch obliquo"
+  },
+  "cQ19bBP": {
+    "en": "Rocky pull-up pulldown",
+    "it": "Trazioni-pulldown Rocky"
+  },
+  "cWemPG8": {
+    "en": "Dumbbell prone incline hammer curl",
+    "it": "Hammer curl prono su panca inclinata con manubri"
+  },
+  "cbuFJrn": {
+    "en": "Lever gripless shrug",
+    "it": "",
+    "mergeInto": "f91FwXG"
+  },
+  "chfnQnM": {
+    "en": "Back pec stretch",
+    "it": "Allungamento pettorali dietro la schiena"
+  },
+  "cuKYxhu": {
+    "en": "Standing pelvic tilt",
+    "it": "Retroversione del bacino in piedi"
+  },
+  "cwsAI4G": {
+    "en": "Dumbbell decline shrug",
+    "it": "Scrollate su panca declinata con manubri"
+  },
+  "d1GgzTU": {
+    "en": "L-pull-up",
+    "it": "Trazioni a L"
+  },
+  "d5bTEPV": {
+    "en": "Band step-up",
+    "it": "Step-up con elastico"
+  },
+  "d7z1Y7V": {
+    "en": "Exercise ball hug",
+    "it": "Abbraccio della fitball"
+  },
+  "d960PgE": {
+    "en": "Barbell seated good morning",
+    "it": "Good morning seduto con bilanciere"
+  },
+  "d9Xaxq6": {
+    "en": "Cable russian twists (on stability ball)",
+    "it": "Russian twist ai cavi (su fitball)"
+  },
+  "dB07vDu": {
+    "en": "Cable one arm lateral bent-over",
+    "it": "Alzate laterali a busto flesso a un braccio ai cavi"
+  },
+  "dCJnuVq": {
+    "en": "Medicine ball chest push from 3 point stance",
+    "it": "Spinta al petto da posizione a 3 appoggi con palla medica"
+  },
+  "dCPESfR": {
+    "en": "Barbell standing bradford press",
+    "it": "Bradford press in piedi con bilanciere"
+  },
+  "dFSNDOA": {
+    "en": "Barbell seated twist",
+    "it": "Torsioni da seduto con bilanciere"
+  },
+  "dG5Smob": {
+    "en": "Snatch pull",
+    "it": "Tirata da strappo"
+  },
+  "dG7tG5y": {
+    "en": "Barbell shrug",
+    "it": "Scrollate con bilanciere"
+  },
+  "dK9394r": {
+    "en": "Burpee",
+    "it": "Burpee"
+  },
+  "dNFYIU1": {
+    "en": "Lever shoulder press",
+    "it": "",
+    "mergeInto": "67n3r98"
+  },
+  "dPmaUaU": {
+    "en": "Dumbbell standing calf raise",
+    "it": "Calf raise in piedi con manubri"
+  },
+  "dRTfGZT": {
+    "en": "Lever lateral raise",
+    "it": "Alzate laterali alla macchina"
+  },
+  "dTg95eZ": {
+    "en": "Knee touch crunch",
+    "it": "Crunch con tocco delle ginocchia"
+  },
+  "dU605di": {
+    "en": "Cable pushdown (with rope attachment)",
+    "it": "Pushdown ai cavi (con corda)"
+  },
+  "dXz8zjF": {
+    "en": "Cable drag curl",
+    "it": "Drag curl ai cavi"
+  },
+  "dZl9Q27": {
+    "en": "Barbell standing overhead triceps extension",
+    "it": "Estensioni tricipiti sopra la testa in piedi con bilanciere"
+  },
+  "da4cXST": {
+    "en": "EZ-bar close-grip bench press",
+    "it": "Panca presa stretta con bilanciere EZ"
+  },
+  "daBmy1Y": {
+    "en": "Dumbbell single leg deadlift with stepbox support",
+    "it": "Stacco a una gamba con appoggio sullo step con manubri"
+  },
+  "dmgMp3n": {
+    "en": "Barbell incline row",
+    "it": "Rematore su panca inclinata con bilanciere"
+  },
+  "dzz6BiV": {
+    "en": "Smith sumo squat",
+    "it": "Squat sumo al multipower"
+  },
+  "e1e76I2": {
+    "en": "Jump rope",
+    "it": "Salto con la corda"
+  },
+  "e25F58f": {
+    "en": "Dumbbell one arm reverse fly (with support)",
+    "it": "Croci inverse a un braccio con manubrio (con appoggio)"
+  },
+  "e4aFmFY": {
+    "en": "Weighted front raise",
+    "it": "Alzate frontali con disco"
+  },
+  "e4ojVhP": {
+    "en": "Dumbbell reverse grip biceps curl",
+    "it": "Curl bicipiti presa inversa con manubri"
+  },
+  "eGDudUV": {
+    "en": "Cable deadlift",
+    "it": "Stacco ai cavi"
+  },
+  "eHBlPsa": {
+    "en": "Cable one arm preacher curl",
+    "it": "Curl su panca Scott a un braccio ai cavi"
+  },
+  "eOCOwIR": {
+    "en": "Dumbbell lying elbow press",
+    "it": "Distensioni dei gomiti sdraiato con manubri"
+  },
+  "eOG0r6v": {
+    "en": "Cable reverse curl",
+    "it": "Curl inverso ai cavi"
+  },
+  "eOrFCnx": {
+    "en": "Dumbbell arnold press",
+    "it": "",
+    "mergeInto": "Xy4jlWA"
+  },
+  "eVxAzgz": {
+    "en": "Incline leg hip raise (leg straight)",
+    "it": "Sollevamento gambe e anca su panca inclinata (gambe tese)"
+  },
+  "eXFXCY0": {
+    "en": "Lever seated crunch",
+    "it": "",
+    "mergeInto": "Wgaz7pm"
+  },
+  "eXMFHww": {
+    "en": "Landmine lateral raise",
+    "it": "Alzate laterali al landmine"
+  },
+  "eYmsEPR": {
+    "en": "Cable reverse wrist curl",
+    "it": "Curl inverso per polsi ai cavi"
+  },
+  "eYnzaCm": {
+    "en": "Cable bar lateral pulldown",
+    "it": "Lat pulldown con barra ai cavi"
+  },
+  "eZyBC3j": {
+    "en": "Barbell row",
+    "it": "Rematore con bilanciere",
+    "slug": "barbell-row",
+    "aliases": {
+      "en": ["Bent-over row"],
+      "it": ["Rematore"]
+    }
+  },
+  "ealLwvX": {
+    "en": "High knee against wall",
+    "it": "Ginocchia alte al muro"
+  },
+  "ecl28tP": {
+    "en": "Dumbbell contralateral forward lunge",
+    "it": "Affondo in avanti controlaterale con manubri"
+  },
+  "ecpY0rH": {
+    "en": "Reverse grip machine lat pulldown",
+    "it": "Lat pulldown presa inversa alla macchina"
+  },
+  "elhhVgj": {
+    "en": "Barbell narrow stance squat",
+    "it": "Squat a gambe strette con bilanciere"
+  },
+  "en550rk": {
+    "en": "Dumbbell seated kickback",
+    "it": "Kickback seduto con manubri"
+  },
+  "enxnJcM": {
+    "en": "Quarter sit-up",
+    "it": "Sit-up a un quarto"
+  },
+  "epOSYUZ": {
+    "en": "Modified hindu push-up",
+    "it": "Piegamenti hindu modificati"
+  },
+  "euI1BwR": {
+    "en": "Barbell speed squat",
+    "it": "Speed squat con bilanciere"
+  },
+  "euq4pwp": {
+    "en": "Band standing twisting crunch",
+    "it": "Crunch con torsione in piedi con elastico"
+  },
+  "ezTvXcr": {
+    "en": "Ring dips",
+    "it": "Dip agli anelli"
+  },
+  "f1jf47L": {
+    "en": "Dumbbell seated shoulder press (parallel grip)",
+    "it": "Shoulder press seduto con manubri (presa parallela)"
+  },
+  "f38OEuO": {
+    "en": "Kneeling lat stretch",
+    "it": "Allungamento dorsali in ginocchio"
+  },
+  "f4xtKBj": {
+    "en": "Assisted standing pull-up",
+    "it": "Trazioni in piedi assistite"
+  },
+  "f7Y9eDZ": {
+    "en": "Barbell thruster",
+    "it": "Thruster con bilanciere",
+    "delt": "front_delts"
+  },
+  "f7fnAIB": {
+    "en": "Cable squat row (with rope attachment)",
+    "it": "Squat con rematore ai cavi (con corda)"
+  },
+  "f91FwXG": {
+    "en": "Lever gripless shrug",
+    "it": "Scrollate senza presa alla macchina"
+  },
+  "f9lVSSI": {
+    "en": "Astride jumps",
+    "it": "Salti a gambe divaricate"
+  },
+  "fI18Rbc": {
+    "en": "Barbell upright row",
+    "it": "",
+    "mergeInto": "UDlhcO8"
+  },
+  "fKZgDEO": {
+    "en": "Single leg calf raise (on a dumbbell)",
+    "it": "Calf raise a una gamba (su un manubrio)"
+  },
+  "fNGumX0": {
+    "en": "Back and forth step",
+    "it": "Passi avanti e indietro"
+  },
+  "fSrPP6B": {
+    "en": "Triceps press",
+    "it": "Triceps press"
+  },
+  "fTlkJop": {
+    "en": "Dumbbell side lying one hand raise",
+    "it": "Alzata a una mano sul fianco con manubrio",
+    "delt": "rear_delts"
+  },
+  "fUBheHs": {
+    "en": "Seated cable row",
+    "it": "Pulley basso",
+    "slug": "seated-cable-row",
+    "aliases": {
+      "en": ["Cable row"],
+      "it": ["Rematore al cavo", "Pulley"]
+    }
+  },
+  "fXfqg1E": {
+    "en": "Weighted one hand pull-up",
+    "it": "Trazioni a una mano zavorrate"
+  },
+  "fY68AyX": {
+    "en": "Dumbbell hammer curl on exercise ball",
+    "it": "Hammer curl su fitball con manubri"
+  },
+  "fZFZ704": {
+    "en": "Weighted russian twist",
+    "it": "Russian twist zavorrato"
+  },
+  "faHKVkK": {
+    "en": "Barbell standing wide grip biceps curl",
+    "it": "Curl bicipiti presa larga in piedi con bilanciere"
+  },
+  "ffQsyBj": {
+    "en": "Dumbbell one arm standing curl",
+    "it": "Curl a un braccio in piedi con manubrio"
+  },
+  "fgc9Xdl": {
+    "en": "Cable standing one leg calf raise",
+    "it": "Calf raise a una gamba in piedi ai cavi"
+  },
+  "fhZQPlV": {
+    "en": "Cable twist (up-down)",
+    "it": "Torsioni ai cavi (dal basso in alto)"
+  },
+  "fprd84i": {
+    "en": "EZ barbell anti gravity press",
+    "it": "Anti-gravity press con bilanciere EZ"
+  },
+  "fy7Tgy4": {
+    "en": "Dumbbell alternate hammer preacher curl",
+    "it": "Hammer curl alternato su panca Scott con manubri"
+  },
+  "g2oKspu": {
+    "en": "Curl-up",
+    "it": "Curl-up"
+  },
+  "g376LuL": {
+    "en": "Sled lying calf press",
+    "it": "Calf press sdraiato alla slitta"
+  },
+  "g9AsZ8P": {
+    "en": "Kettlebell one arm row",
+    "it": "Rematore a un braccio con kettlebell"
+  },
+  "gAwDzB3": {
+    "en": "Cable triceps pushdown (v-bar)",
+    "it": "Pushdown tricipiti ai cavi (triangolo)"
+  },
+  "gEyURal": {
+    "en": "Barbell single leg deadlift",
+    "it": "Stacco a una gamba con bilanciere"
+  },
+  "gFyFj9z": {
+    "en": "Dumbbell step-up lunge",
+    "it": "Step-up con affondo con manubri"
+  },
+  "gGNQmVt": {
+    "en": "Barbell single leg split squat",
+    "it": "Split squat a una gamba con bilanciere"
+  },
+  "gH5fRsC": {
+    "en": "Dumbbell seated alternate front raise",
+    "it": "Alzate frontali alternate seduto con manubri"
+  },
+  "gKozT8X": {
+    "en": "Dumbbell single leg deadlift",
+    "it": "Stacco a una gamba con manubri"
+  },
+  "gSw59a4": {
+    "en": "Dumbbell lying one arm deltoid rear",
+    "it": "Alzate deltoidi posteriori a un braccio sdraiato con manubrio",
+    "delt": "rear_delts"
+  },
+  "gUjqdei": {
+    "en": "Curtsey squat",
+    "it": "Squat a inchino"
+  },
+  "gVlnLIJ": {
+    "en": "Cable reverse one arm curl",
+    "it": "Curl inverso a un braccio ai cavi"
+  },
+  "gf3ZjB9": {
+    "en": "Sled closer hack squat",
+    "it": "Hack squat stretto alla slitta"
+  },
+  "gfk9kD4": {
+    "en": "Barbell overhead squat",
+    "it": "Overhead squat con bilanciere"
+  },
+  "goJ6ezq": {
+    "en": "Cable lateral raise",
+    "it": "Alzate laterali al cavo",
+    "slug": "cable-lateral-raise",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "gscGLOU": {
+    "en": "Bodyweight side lying biceps curl",
+    "it": "Curl bicipiti sul fianco a corpo libero"
+  },
+  "gtO1ErP": {
+    "en": "Weighted three bench dips",
+    "it": "Dip su tre panche zavorrati"
+  },
+  "guT8YnS": {
+    "en": "Biceps pull-up",
+    "it": "Trazioni per bicipiti"
+  },
+  "gvsWLQw": {
+    "en": "Dumbbell concentration curl",
+    "it": "Curl di concentrazione con manubri"
+  },
+  "gw9PqGk": {
+    "en": "Full planche push-up",
+    "it": "Piegamenti in planche completa"
+  },
+  "gx7s7uF": {
+    "en": "Barbell incline close grip bench press",
+    "it": "Panca inclinata presa stretta con bilanciere"
+  },
+  "h1ezqSu": {
+    "en": "Kneeling plank tap shoulder",
+    "it": "Plank in ginocchio con tocco delle spalle"
+  },
+  "h8LFzo9": {
+    "en": "Skull crusher",
+    "it": "French press con bilanciere",
+    "slug": "skull-crusher",
+    "aliases": {
+      "en": ["Lying triceps extension"],
+      "it": ["French press"]
+    }
+  },
+  "hBGWILP": {
+    "en": "Cable hip adduction",
+    "it": "Adduzione dell'anca ai cavi"
+  },
+  "hC6oYY5": {
+    "en": "Assisted side lying adductor stretch",
+    "it": "Allungamento adduttori sul fianco assistito"
+  },
+  "hCjGsRQ": {
+    "en": "Power point plank",
+    "it": "Plank power point"
+  },
+  "hHy8tQG": {
+    "en": "Cable one arm fly on exercise ball",
+    "it": "Croci a un braccio su fitball ai cavi"
+  },
+  "hMEptv0": {
+    "en": "Barbell decline bent arm pullover",
+    "it": "Pullover a braccia piegate su panca declinata con bilanciere"
+  },
+  "hacCyUv": {
+    "en": "EZ barbell close grip preacher curl",
+    "it": "Curl su panca Scott presa stretta con bilanciere EZ"
+  },
+  "hbY9wqG": {
+    "en": "Front lever reps",
+    "it": "Ripetizioni di front lever"
+  },
+  "hfmQ0Tz": {
+    "en": "Smith standing back wrist curl",
+    "it": "Curl per polsi dietro la schiena in piedi al multipower"
+  },
+  "hl8DUh8": {
+    "en": "Barbell decline wide-grip press",
+    "it": "Distensioni presa larga su panca declinata con bilanciere"
+  },
+  "hnOYgH3": {
+    "en": "EZ barbell JM bench press",
+    "it": "Panca JM con bilanciere EZ"
+  },
+  "hoXt6wv": {
+    "en": "Boxing left hook",
+    "it": "Gancio sinistro (boxe)",
+    "delt": "front_delts"
+  },
+  "hq2hyDH": {
+    "en": "Dumbbell standing preacher curl",
+    "it": "Curl su panca Scott in piedi con manubrio"
+  },
+  "hrVQWvE": {
+    "en": "Barbell straight leg deadlift",
+    "it": "Stacco a gambe dritte con bilanciere"
+  },
+  "hrrS0Ed": {
+    "en": "Dumbbell seated lateral raise",
+    "it": "",
+    "mergeInto": "hxyTtWj"
+  },
+  "ht8xDrP": {
+    "en": "Smith standing behind head military press",
+    "it": "Military press dietro la testa in piedi al multipower"
+  },
+  "hvHhCv8": {
+    "en": "Cable forward raise",
+    "it": "Alzate in avanti ai cavi",
+    "delt": "front_delts"
+  },
+  "hvV79Si": {
+    "en": "Cable low seated row",
+    "it": "Rematore basso seduto ai cavi"
+  },
+  "hwygydB": {
+    "en": "Dumbbell preacher curl over exercise ball",
+    "it": "Curl su fitball tipo Scott con manubrio"
+  },
+  "hxyTtWj": {
+    "en": "Dumbbell seated lateral raise",
+    "it": "Alzate laterali seduto con manubri"
+  },
+  "i11JWU7": {
+    "en": "Cable standing reverse grip one arm overhead tricep extension",
+    "it": "Estensioni tricipiti sopra la testa a un braccio presa inversa in piedi ai cavi"
+  },
+  "i4JkUaL": {
+    "en": "Barbell side bend",
+    "it": "Piegamento laterale con bilanciere"
+  },
+  "i5cEhka": {
+    "en": "Decline push-up",
+    "it": "Piegamenti declinati"
+  },
+  "i6LWjok": {
+    "en": "Barbell pullover",
+    "it": "Pullover con bilanciere"
+  },
+  "i8BdLTK": {
+    "en": "Dumbbell straight arm pullover",
+    "it": "Pullover a braccia tese con manubrio"
+  },
+  "iK59oEA": {
+    "en": "Dumbbell lying pullover on exercise ball",
+    "it": "Pullover sdraiato su fitball con manubrio"
+  },
+  "iPm26QU": {
+    "en": "Box jump down with one leg stabilization",
+    "it": "Salto dal box con stabilizzazione su una gamba"
+  },
+  "iQ241UP": {
+    "en": "Half sit-up",
+    "it": "Mezzo sit-up"
+  },
+  "iYzB0Cz": {
+    "en": "Barbell full squat",
+    "it": "",
+    "mergeInto": "qXTaZnJ"
+  },
+  "iZop9xO": {
+    "en": "Barbell lying triceps extension",
+    "it": "Estensioni tricipiti sdraiato con bilanciere"
+  },
+  "ia6kIIl": {
+    "en": "Half knee bends",
+    "it": "Mezze accosciate"
+  },
+  "iaapw0g": {
+    "en": "EZ barbell seated triceps extension",
+    "it": "Estensioni tricipiti seduto con bilanciere EZ"
+  },
+  "ila4NZS": {
+    "en": "Deadlift",
+    "it": "Stacco da terra",
+    "slug": "barbell-deadlift",
+    "aliases": {
+      "en": ["Conventional deadlift"],
+      "it": ["Stacco"]
+    }
+  },
+  "iny3m5y": {
+    "en": "Dead bug",
+    "it": "Dead bug"
+  },
+  "ioTf098": {
+    "en": "Cable overhead curl on exercise ball",
+    "it": "Curl sopra la testa su fitball ai cavi"
+  },
+  "ipvgBnC": {
+    "en": "Barbell seated calf raise",
+    "it": "",
+    "mergeInto": "ktsFQAZ"
+  },
+  "isAAZWA": {
+    "en": "Side-to-side chin",
+    "it": "Mento da lato a lato"
+  },
+  "isofgzg": {
+    "en": "Roller back stretch",
+    "it": "Allungamento schiena con rullo"
+  },
+  "izMnLqz": {
+    "en": "Dumbbell alternate side press",
+    "it": "Distensioni laterali alternate con manubri"
+  },
+  "j74M6Zn": {
+    "en": "Exercise ball on the wall calf raise (tennis ball between knees)",
+    "it": "Calf raise con fitball al muro (pallina tra le ginocchia)"
+  },
+  "j7XMAyn": {
+    "en": "Cable upper chest crossovers",
+    "it": "Croci ai cavi per petto alto"
+  },
+  "j9Q5crt": {
+    "en": "Walking on stepmill",
+    "it": "Camminata allo stepmill"
+  },
+  "jCrtE9b": {
+    "en": "One arm slam (with medicine ball)",
+    "it": "Slam a un braccio (con palla medica)"
+  },
+  "jDOKRM5": {
+    "en": "Side lying floor stretch",
+    "it": "Allungamento sul fianco a terra"
+  },
+  "jDnrkar": {
+    "en": "Dumbbell incline one arm hammer press on exercise ball",
+    "it": "Distensioni presa neutra a un braccio inclinate su fitball con manubri"
+  },
+  "jFtipLl": {
+    "en": "Smith squat",
+    "it": "Squat al multipower"
+  },
+  "jHAnWmT": {
+    "en": "Lever incline chest press",
+    "it": "Chest press inclinata alla macchina"
+  },
+  "jK2hZ6n": {
+    "en": "Dumbbell one arm seated hammer curl",
+    "it": "Hammer curl a un braccio seduto con manubrio"
+  },
+  "jNU1gFQ": {
+    "en": "Outside leg kick push-up",
+    "it": "Piegamenti con calcio laterale esterno"
+  },
+  "jQGwmxN": {
+    "en": "Trap bar deadlift",
+    "it": "Stacco con trap bar"
+  },
+  "jTkSc6o": {
+    "en": "Side hip (on parallel bars)",
+    "it": "Anca laterale (alle parallele)"
+  },
+  "jV65tKx": {
+    "en": "Scapula push-up",
+    "it": "Piegamenti scapolari"
+  },
+  "jdiExfW": {
+    "en": "Inverted row with straps",
+    "it": "Rematore inverso con cinghie"
+  },
+  "jeHtrlO": {
+    "en": "Medicine ball chest push single response",
+    "it": "Spinta al petto con palla medica a risposta singola"
+  },
+  "jgbvVJ0": {
+    "en": "Dumbbell incline t-raise",
+    "it": "Alzate a T su panca inclinata con manubri",
+    "delt": "rear_delts"
+  },
+  "jivWf8n": {
+    "en": "Dumbbell preacher curl",
+    "it": "Curl su panca Scott con manubrio"
+  },
+  "jjUPrze": {
+    "en": "Smith standing military press",
+    "it": "Military press in piedi al multipower"
+  },
+  "jl6uxZV": {
+    "en": "Band two-leg calf raise (band under both feet)",
+    "it": "Calf raise a due gambe con elastico (elastico sotto entrambi i piedi)"
+  },
+  "jpgqxiS": {
+    "en": "Cable standing crunch",
+    "it": "Crunch in piedi ai cavi"
+  },
+  "jtFKbt5": {
+    "en": "EZ barbell seated curls",
+    "it": "Curl seduto con bilanciere EZ"
+  },
+  "jvp6DiD": {
+    "en": "Elbow-to-knee",
+    "it": "Gomito al ginocchio"
+  },
+  "k5IpyHg": {
+    "en": "Dumbbell one arm concentration curl (on stability ball)",
+    "it": "Curl di concentrazione a un braccio con manubrio (su fitball)"
+  },
+  "k6tUeqS": {
+    "en": "Band underhand pulldown",
+    "it": "Pulldown presa inversa con elastico"
+  },
+  "kMzUs9Y": {
+    "en": "Forward lunge",
+    "it": "Affondo in avanti"
+  },
+  "kTbSH9h": {
+    "en": "Barbell seated overhead press",
+    "it": "Lento avanti seduto con bilanciere"
+  },
+  "kXaIn5A": {
+    "en": "Dumbbell zottman curl",
+    "it": "Zottman curl con manubri"
+  },
+  "kesXOpB": {
+    "en": "Cable decline seated wide-grip row",
+    "it": "Rematore presa larga seduto su panca declinata ai cavi"
+  },
+  "khlHMqs": {
+    "en": "Band bench press",
+    "it": "Panca piana con elastico"
+  },
+  "kiJ4Z2K": {
+    "en": "Assisted pull-up",
+    "it": "Trazioni assistite"
+  },
+  "kj3hy6W": {
+    "en": "Lever reverse grip preacher curl",
+    "it": "Curl su panca Scott presa inversa alla macchina"
+  },
+  "kjE55n5": {
+    "en": "Kettlebell bent press",
+    "it": "Bent press con kettlebell"
+  },
+  "kjJ3VoQ": {
+    "en": "Crunch (hands overhead)",
+    "it": "Crunch (mani sopra la testa)"
+  },
+  "km0sQC0": {
+    "en": "Band one arm standing low row",
+    "it": "Rematore basso in piedi a un braccio con elastico"
+  },
+  "km2Ljzj": {
+    "en": "Wheel run",
+    "it": "Corsa sulla ruota"
+  },
+  "kmVVAfu": {
+    "en": "Band concentration curl",
+    "it": "Curl di concentrazione con elastico"
+  },
+  "kont8Ut": {
+    "en": "Dumbbell seated triceps extension",
+    "it": "Estensioni tricipiti seduto con manubrio"
+  },
+  "kprile3": {
+    "en": "Exercise ball dip",
+    "it": "Dip su fitball"
+  },
+  "ktf3nvW": {
+    "en": "Kettlebell plyo push-up",
+    "it": "Piegamenti pliometrici con kettlebell"
+  },
+  "ktsFQAZ": {
+    "en": "Barbell seated calf raise",
+    "it": "Calf raise seduto con bilanciere"
+  },
+  "kuMiR2T": {
+    "en": "Band stiff leg deadlift",
+    "it": "Stacco a gambe tese con elastico"
+  },
+  "kuXhl0o": {
+    "en": "Kettlebell pirate ships",
+    "it": "Pirate ships con kettlebell",
+    "delt": "side_delts"
+  },
+  "ky8FLU8": {
+    "en": "Lever reverse grip lateral pulldown",
+    "it": "Pulldown laterale presa inversa alla macchina"
+  },
+  "lBDjFxJ": {
+    "en": "Pull-up",
+    "it": "Trazioni",
+    "slug": "pull-up",
+    "aliases": {
+      "en": ["Pullup"],
+      "it": ["Trazioni presa prona", "Pull up"]
+    }
+  },
+  "lCKm4Rs": {
+    "en": "Exercise ball prone leg raise",
+    "it": "Sollevamento gambe prono su fitball"
+  },
+  "lFhb2Rw": {
+    "en": "Smith front squat (clean grip)",
+    "it": "Front squat al multipower (presa da girata)"
+  },
+  "lHeUULr": {
+    "en": "Band straight back stiff leg deadlift",
+    "it": "Stacco a gambe tese schiena dritta con elastico"
+  },
+  "lI7easp": {
+    "en": "Dumbbell pullover hip extension on exercise ball",
+    "it": "Pullover con estensione dell'anca su fitball con manubrio"
+  },
+  "lJJ7Yq8": {
+    "en": "Cable lying fly",
+    "it": "Croci sdraiato ai cavi"
+  },
+  "laVRfDf": {
+    "en": "Dumbbell standing front raise above head",
+    "it": "Alzate frontali sopra la testa in piedi con manubri"
+  },
+  "lyKCLmK": {
+    "en": "Dumbbell seated reverse grip concentration curl",
+    "it": "Curl di concentrazione presa inversa seduto con manubrio"
+  },
+  "m0tCHqc": {
+    "en": "Calf stretch with hands against wall",
+    "it": "Allungamento polpacci con mani al muro"
+  },
+  "mExgrF9": {
+    "en": "Bench pull-ups",
+    "it": "Trazioni alla panca"
+  },
+  "mKwcrHn": {
+    "en": "Lever gripper hands",
+    "it": "Gripper per le mani alla macchina"
+  },
+  "mQ1tBXn": {
+    "en": "Straight leg outer hip abductor",
+    "it": "Abduttore esterno dell'anca a gamba tesa"
+  },
+  "mTT3KLn": {
+    "en": "Cable front shoulder raise",
+    "it": "Alzate frontali spalle ai cavi",
+    "delt": "front_delts"
+  },
+  "mWBtgmb": {
+    "en": "Dumbbell single arm overhead carry",
+    "it": "Camminata con manubrio sopra la testa a un braccio",
+    "delt": "front_delts"
+  },
+  "mWppALS": {
+    "en": "Groin crunch",
+    "it": "Crunch inguinale"
+  },
+  "mbkgB44": {
+    "en": "Jackknife sit-up",
+    "it": "Sit-up a coltello"
+  },
+  "mgejmGP": {
+    "en": "Prisoner half sit-up",
+    "it": "Mezzo sit-up a mani dietro la testa"
+  },
+  "mnzcrIB": {
+    "en": "Dumbbell bench squat",
+    "it": "Squat su panca con manubri"
+  },
+  "mpKZGWz": {
+    "en": "Dumbbell lying triceps extension",
+    "it": "Estensioni tricipiti sdraiato con manubri"
+  },
+  "mr7pkqP": {
+    "en": "Jack burpee",
+    "it": "Jack burpee"
+  },
+  "ms7tjSG": {
+    "en": "Inverse leg curl (bench support)",
+    "it": "Leg curl inverso (appoggio su panca)"
+  },
+  "mtXengz": {
+    "en": "Dumbbell finger curls",
+    "it": "Curl delle dita con manubri"
+  },
+  "mu5Guxt": {
+    "en": "Dumbbell rear delt raise",
+    "it": "Alzate deltoidi posteriori con manubri"
+  },
+  "mweqJin": {
+    "en": "Quick feet",
+    "it": "Piedi veloci"
+  },
+  "mwpPcr1": {
+    "en": "Dumbbell prone incline curl",
+    "it": "Curl prono su panca inclinata con manubri"
+  },
+  "my33uHU": {
+    "en": "Leg extension",
+    "it": "Leg extension",
+    "slug": "leg-extension",
+    "aliases": {
+      "en": ["Quad extension"],
+      "it": ["Estensioni gambe"]
+    }
+  },
+  "myfUsKf": {
+    "en": "Lever seated reverse fly",
+    "it": "Croci inverse seduto alla macchina"
+  },
+  "mym4hJo": {
+    "en": "Dumbbell lying pronation",
+    "it": "Pronazione sdraiato con manubrio"
+  },
+  "n5cWCsI": {
+    "en": "Dumbbell one arm lateral raise",
+    "it": "Alzate laterali a un braccio con manubrio"
+  },
+  "nAuHPcD": {
+    "en": "Dumbbell one arm triceps extension (on bench)",
+    "it": "Estensioni tricipiti a un braccio con manubrio (su panca)"
+  },
+  "nCU1Ekp": {
+    "en": "Reverse crunch",
+    "it": "Crunch inverso"
+  },
+  "nDK1HJ0": {
+    "en": "EZ bar lying bent arms pullover",
+    "it": "Pullover a braccia piegate sdraiato con bilanciere EZ"
+  },
+  "nFUwqG6": {
+    "en": "Smith rear delt row",
+    "it": "Rematore deltoidi posteriori al multipower"
+  },
+  "nFc4FyV": {
+    "en": "Dumbbell biceps curl reverse",
+    "it": "Curl bicipiti inverso con manubri"
+  },
+  "nIR4Rwl": {
+    "en": "Cable seated chest press",
+    "it": "Chest press seduto ai cavi"
+  },
+  "nUwVh7b": {
+    "en": "Dumbbell deadlift",
+    "it": "Stacco con manubri"
+  },
+  "nZZZy9m": {
+    "en": "Lever high row",
+    "it": "Rematore alto alla macchina"
+  },
+  "neonEDL": {
+    "en": "Floor fly (with barbell)",
+    "it": "Croci a terra (con bilanciere)"
+  },
+  "ngPpyRS": {
+    "en": "Barbell seated behind head military press",
+    "it": "Lento dietro seduto con bilanciere"
+  },
+  "niXESDw": {
+    "en": "Dumbbell biceps curl squat",
+    "it": "Squat con curl bicipiti con manubri"
+  },
+  "nlJsbkW": {
+    "en": "Dumbbell biceps curl (with arm blaster)",
+    "it": "Curl bicipiti con manubri (con arm blaster)"
+  },
+  "nnmCTLN": {
+    "en": "Lever kneeling leg curl",
+    "it": "Leg curl in ginocchio alla macchina"
+  },
+  "nqs5HGV": {
+    "en": "Single leg squat (pistol)",
+    "it": "Pistol squat"
+  },
+  "ns0SIbU": {
+    "en": "Incline dumbbell press",
+    "it": "Panca inclinata con manubri",
+    "slug": "incline-dumbbell-press",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "nuBF9MO": {
+    "en": "Hanging pike",
+    "it": "Pike in sospensione"
+  },
+  "nxW6BkN": {
+    "en": "Dumbbell incline raise",
+    "it": "Alzate su panca inclinata con manubri",
+    "delt": "rear_delts"
+  },
+  "o17Jfkt": {
+    "en": "Lever incline chest press",
+    "it": "",
+    "mergeInto": "jHAnWmT"
+  },
+  "o1HGDSq": {
+    "en": "Exercise ball back extension with hands behind head",
+    "it": "Hyperextension su fitball con mani dietro la testa"
+  },
+  "o1ntciW": {
+    "en": "Olympic barbell hammer curl",
+    "it": "Hammer curl con bilanciere olimpico"
+  },
+  "o5Jsk92": {
+    "en": "Dumbbell one arm bench fly",
+    "it": "Croci a un braccio su panca con manubrio"
+  },
+  "o8aOcrz": {
+    "en": "Smith machine incline tricep extension",
+    "it": "Estensioni tricipiti su panca inclinata al multipower"
+  },
+  "oHg8eop": {
+    "en": "Medicine ball overhead slam",
+    "it": "Slam sopra la testa con palla medica"
+  },
+  "oHsrypV": {
+    "en": "Hip adduction",
+    "it": "Adductor machine",
+    "slug": "hip-adduction",
+    "aliases": {
+      "en": ["Adductor machine"],
+      "it": ["Adduttori alla macchina"]
+    }
+  },
+  "oLrKqDH": {
+    "en": "Run",
+    "it": "Corsa"
+  },
+  "oMypNrz": {
+    "en": "Roller hip stretch",
+    "it": "Allungamento anca con rullo"
+  },
+  "oQRJYkC": {
+    "en": "Side push neck stretch",
+    "it": "Allungamento del collo con spinta laterale"
+  },
+  "oR7O9LW": {
+    "en": "Barbell squat (on knees)",
+    "it": "Squat in ginocchio con bilanciere"
+  },
+  "oROuvrX": {
+    "en": "Lever unilateral row",
+    "it": "Rematore unilaterale alla macchina"
+  },
+  "oZjMu1t": {
+    "en": "Tire flip",
+    "it": "Ribaltamento dello pneumatico"
+  },
+  "obe5LMq": {
+    "en": "Band side triceps extension",
+    "it": "Estensioni tricipiti laterali con elastico"
+  },
+  "ocYc6Db": {
+    "en": "Dumbbell standing one arm palm in press",
+    "it": "Distensioni presa neutra a un braccio in piedi con manubrio"
+  },
+  "oom75KC": {
+    "en": "Dumbbell straight leg deadlift",
+    "it": "Stacco a gambe dritte con manubri"
+  },
+  "osdXT3K": {
+    "en": "Kettlebell one arm push press",
+    "it": "Push press a un braccio con kettlebell"
+  },
+  "otqIxU4": {
+    "en": "Cable lying bicep curl",
+    "it": "Curl bicipiti sdraiato ai cavi"
+  },
+  "p195zsJ": {
+    "en": "Two toe touch",
+    "it": "Tocco delle punte a due mani"
+  },
+  "p9cCe2r": {
+    "en": "Spell caster",
+    "it": "Spell caster"
+  },
+  "pAIWRGu": {
+    "en": "Hands bike",
+    "it": "Bici per le mani"
+  },
+  "pH2x2jj": {
+    "en": "Dumbbell one leg fly on exercise ball",
+    "it": "Croci su una gamba su fitball con manubri"
+  },
+  "pM07UxU": {
+    "en": "Kipping muscle up",
+    "it": "Muscle-up kipping"
+  },
+  "pP8wP2P": {
+    "en": "Dumbbell neutral grip bench press",
+    "it": "Panca piana presa neutra con manubri"
+  },
+  "pQ0Mx1Z": {
+    "en": "Flag",
+    "it": "Bandiera"
+  },
+  "pX9Elbe": {
+    "en": "Medicine ball chest push with run release",
+    "it": "Spinta al petto con palla medica e scatto in corsa"
+  },
+  "pZwUsKB": {
+    "en": "Iron cross stretch",
+    "it": "Allungamento croce di ferro"
+  },
+  "peAeMR3": {
+    "en": "Band shoulder press",
+    "it": "Shoulder press con elastico"
+  },
+  "pj0X0tF": {
+    "en": "Hanging straight leg hip raise",
+    "it": "Sollevamento gambe tese e anca in sospensione"
+  },
+  "pkSoCW9": {
+    "en": "Barbell jefferson squat",
+    "it": "Jefferson squat con bilanciere"
+  },
+  "pmnrOp0": {
+    "en": "Band kneeling one arm pulldown",
+    "it": "Pulldown a un braccio in ginocchio con elastico"
+  },
+  "prbWx1D": {
+    "en": "Dumbbell rotation reverse fly",
+    "it": "Croci inverse con rotazione con manubri"
+  },
+  "pvBMLHA": {
+    "en": "Push-up plus",
+    "it": "Push-up plus"
+  },
+  "pwt0pnM": {
+    "en": "Cable seated high row (v-bar)",
+    "it": "Rematore alto seduto ai cavi (triangolo)"
+  },
+  "py1HSzx": {
+    "en": "Barbell lateral lunge",
+    "it": "Affondi laterali con bilanciere"
+  },
+  "q2ADGqV": {
+    "en": "Cable side crunch",
+    "it": "Crunch laterale ai cavi"
+  },
+  "q6y3OhV": {
+    "en": "Lever bicep curl",
+    "it": "Curl bicipiti alla macchina"
+  },
+  "q7qkONO": {
+    "en": "Dumbbell seated alternate shoulder",
+    "it": "Shoulder press alternato seduto con manubri",
+    "delt": "front_delts"
+  },
+  "q8aHNoF": {
+    "en": "Dumbbell one arm wrist curl",
+    "it": "Curl per polsi a un braccio con manubrio"
+  },
+  "qAmNMJY": {
+    "en": "Dumbbell high curl",
+    "it": "Curl alto con manubri"
+  },
+  "qBcKorM": {
+    "en": "All fours quad stretch",
+    "it": "Allungamento quadricipiti a quattro zampe"
+  },
+  "qCNVnaU": {
+    "en": "Sled 45° calf press",
+    "it": "Calf press 45° alla slitta"
+  },
+  "qDnGfDb": {
+    "en": "Barbell reverse wrist curl",
+    "it": "",
+    "mergeInto": "LsZkfU6"
+  },
+  "qEse6fe": {
+    "en": "Shoulder tap push-up",
+    "it": "Piegamenti con tocco delle spalle"
+  },
+  "qFpAkpP": {
+    "en": "Cable standing lift",
+    "it": "Sollevamento in piedi ai cavi"
+  },
+  "qKBpF7I": {
+    "en": "Barbell glute bridge",
+    "it": "Ponte glutei con bilanciere"
+  },
+  "qLpO4vV": {
+    "en": "Back extension on exercise ball",
+    "it": "Hyperextension su fitball"
+  },
+  "qOKcgVP": {
+    "en": "Standing calves calf stretch",
+    "it": "Allungamento polpacci in piedi"
+  },
+  "qOgPVf6": {
+    "en": "Barbell preacher curl",
+    "it": "Curl su panca Scott con bilanciere"
+  },
+  "qPEzJjA": {
+    "en": "Farmers walk",
+    "it": "Camminata del contadino"
+  },
+  "qRZ5S1N": {
+    "en": "Cable one arm tricep pushdown",
+    "it": "Pushdown tricipiti a un braccio ai cavi"
+  },
+  "qXTaZnJ": {
+    "en": "Barbell back squat",
+    "it": "Squat con bilanciere",
+    "slug": "barbell-back-squat",
+    "aliases": {
+      "en": ["Back squat", "Squat"],
+      "it": ["Squat"]
+    }
+  },
+  "qaZVsGk": {
+    "en": "Alternate heel touchers",
+    "it": "Tocchi dei talloni alternati"
+  },
+  "qatbkEd": {
+    "en": "Cable side bend crunch (bosu ball)",
+    "it": "Crunch laterale ai cavi (bosu)"
+  },
+  "qcNN2FN": {
+    "en": "Butt-ups",
+    "it": "Butt-up"
+  },
+  "qcY50ZD": {
+    "en": "Cable seated wide-grip row",
+    "it": "Rematore presa larga seduto ai cavi"
+  },
+  "qdRxqCj": {
+    "en": "Cable pulldown (pro lat bar)",
+    "it": "Lat pulldown ai cavi (barra pro lat)"
+  },
+  "qg2PGl6": {
+    "en": "Barbell glute bridge two legs on bench",
+    "it": "Ponte glutei con piedi su panca con bilanciere"
+  },
+  "qi996YS": {
+    "en": "Barbell clean-grip front squat",
+    "it": "Front squat presa da girata con bilanciere"
+  },
+  "qm9veZw": {
+    "en": "Dumbbell lying wide curl",
+    "it": "Curl largo sdraiato con manubri"
+  },
+  "qx4fgX7": {
+    "en": "Bulgarian split squat",
+    "it": "Squat bulgaro",
+    "slug": "bulgarian-split-squat",
+    "aliases": {
+      "en": ["Split squat"],
+      "it": ["Affondi bulgari"]
+    }
+  },
+  "r0z6xzQ": {
+    "en": "Barbell pendlay row",
+    "it": "Rematore Pendlay con bilanciere"
+  },
+  "r1XNRYB": {
+    "en": "Band assisted pull-up",
+    "it": "Trazioni assistite con elastico"
+  },
+  "r29jP7S": {
+    "en": "Dumbbell seated calf raise",
+    "it": "Calf raise seduto con manubri"
+  },
+  "r5DgrW9": {
+    "en": "Dumbbell supported squat",
+    "it": "Squat con appoggio con manubrio"
+  },
+  "r7cT9YD": {
+    "en": "Assisted motion russian twist",
+    "it": "Russian twist assistito"
+  },
+  "rDAiRf9": {
+    "en": "Dumbbell incline one arm press",
+    "it": "Distensioni a un braccio su panca inclinata con manubri"
+  },
+  "rEhi2o5": {
+    "en": "Dumbbell lying supination on floor",
+    "it": "Supinazione sdraiato a terra con manubrio"
+  },
+  "rGwhJ5o": {
+    "en": "Barbell standing leg calf raise",
+    "it": "Calf raise a una gamba in piedi con bilanciere"
+  },
+  "rQhGcin": {
+    "en": "Frog planche",
+    "it": "Planche a rana"
+  },
+  "rQxwMxO": {
+    "en": "Handstand push-up",
+    "it": "Piegamenti in verticale"
+  },
+  "rR0LJzx": {
+    "en": "Dumbbell Romanian deadlift",
+    "it": "Stacco rumeno con manubri",
+    "slug": "dumbbell-romanian-deadlift",
+    "aliases": {
+      "en": [],
+      "it": []
+    }
+  },
+  "rTbyBYV": {
+    "en": "Exercise ball lying side lat stretch",
+    "it": "Allungamento dorsali sul fianco su fitball"
+  },
+  "rUXfn3R": {
+    "en": "Lever back extension",
+    "it": "Hyperextension alla macchina"
+  },
+  "rWoBmi5": {
+    "en": "Korean dips",
+    "it": "Dip coreani"
+  },
+  "rZ80Gbp": {
+    "en": "Cable seated one arm concentration curl",
+    "it": "Curl di concentrazione a un braccio seduto ai cavi"
+  },
+  "rbu5UUb": {
+    "en": "Cross body crunch",
+    "it": "Crunch incrociato"
+  },
+  "reFHapa": {
+    "en": "Dumbbell decline twist fly",
+    "it": "Croci con torsione su panca declinata con manubri"
+  },
+  "rg59QCH": {
+    "en": "Kettlebell one arm floor press",
+    "it": "Floor press a un braccio con kettlebell"
+  },
+  "rjiM4L3": {
+    "en": "Walking on incline treadmill",
+    "it": "Camminata sul tapis roulant inclinato"
+  },
+  "rjtuP6X": {
+    "en": "Walk elliptical cross trainer",
+    "it": "Camminata sull'ellittica"
+  },
+  "rkg41Fb": {
+    "en": "Twin handle parallel grip lat pulldown",
+    "it": "Lat pulldown presa parallela con doppia maniglia"
+  },
+  "rmEukuS": {
+    "en": "Single leg bridge with outstretched leg",
+    "it": "Ponte a una gamba con gamba tesa"
+  },
+  "rseLfH3": {
+    "en": "Kettlebell extended range one arm press on floor",
+    "it": "Distensioni a terra a un braccio con escursione estesa con kettlebell"
+  },
+  "s0HKO2I": {
+    "en": "Bodyweight kneeling triceps extension",
+    "it": "Estensioni tricipiti in ginocchio a corpo libero"
+  },
+  "s34Y4LR": {
+    "en": "Weighted seated twist (on stability ball)",
+    "it": "Torsioni da seduto zavorrate (su fitball)"
+  },
+  "s5PdDyY": {
+    "en": "Dumbbell tate press",
+    "it": "Tate press con manubri"
+  },
+  "s7HX1BY": {
+    "en": "Barbell wide squat",
+    "it": "Squat a gambe larghe con bilanciere"
+  },
+  "s8nrDXF": {
+    "en": "Weighted crunch",
+    "it": "Crunch zavorrato"
+  },
+  "s999Hdo": {
+    "en": "Dumbbell one arm seated bicep curl on exercise ball",
+    "it": "Curl bicipiti a un braccio seduto su fitball con manubrio"
+  },
+  "sJFIDIp": {
+    "en": "Biceps leg concentration curl",
+    "it": "Curl di concentrazione sulla gamba"
+  },
+  "sM84pE4": {
+    "en": "Exercise ball lat stretch",
+    "it": "Allungamento dorsali su fitball"
+  },
+  "sTfvVsG": {
+    "en": "Band reverse fly",
+    "it": "Croci inverse con elastico"
+  },
+  "sTg7iys": {
+    "en": "Band front lateral raise",
+    "it": "Alzate frontali-laterali con elastico"
+  },
+  "sU5BrfP": {
+    "en": "Leg up hamstring stretch",
+    "it": "Allungamento femorali a gamba sollevata"
+  },
+  "sVQCCeG": {
+    "en": "March sit (wall)",
+    "it": "Sedia al muro"
+  },
+  "sVvXT5J": {
+    "en": "Exercise ball pike push-up",
+    "it": "Piegamenti pike su fitball"
+  },
+  "sYCcnon": {
+    "en": "Cable standing one arm triceps extension",
+    "it": "Estensioni tricipiti a un braccio in piedi ai cavi"
+  },
+  "sZOR9EV": {
+    "en": "Lever kneeling twist",
+    "it": "Torsioni in ginocchio alla macchina"
+  },
+  "slDvUAU": {
+    "en": "Hammer curl",
+    "it": "Curl a martello",
+    "slug": "hammer-curl",
+    "aliases": {
+      "en": [],
+      "it": ["Hammer curl"]
+    }
+  },
+  "soIB2rj": {
+    "en": "Diamond push-up",
+    "it": "Piegamenti a diamante"
+  },
+  "sxY5Biu": {
+    "en": "Dumbbell one arm zottman preacher curl",
+    "it": "Zottman curl su panca Scott a un braccio con manubrio"
+  },
+  "szIn2UK": {
+    "en": "Negative crunch",
+    "it": "Crunch negativo"
+  },
+  "t8iSghb": {
+    "en": "Barbell lunge",
+    "it": "Affondi con bilanciere"
+  },
+  "tBWXbIT": {
+    "en": "Cable incline fly",
+    "it": "Croci su panca inclinata ai cavi"
+  },
+  "tFGKm99": {
+    "en": "Intermediate hip flexor and quad stretch",
+    "it": "Allungamento flessori dell'anca e quadricipiti intermedio"
+  },
+  "tFToB7l": {
+    "en": "Reverse plank with leg lift",
+    "it": "Plank inverso con sollevamento della gamba"
+  },
+  "tJ5nYqo": {
+    "en": "EZ-bar biceps curl (with arm blaster)",
+    "it": "Curl bicipiti con bilanciere EZ (con arm blaster)"
+  },
+  "tTuZSDT": {
+    "en": "Lever one arm lateral wide pulldown",
+    "it": "Lat pulldown largo laterale a un braccio alla macchina"
+  },
+  "tZkGYZ9": {
+    "en": "Band bicycle crunch",
+    "it": "Bicycle crunch con elastico"
+  },
+  "tc5dYrf": {
+    "en": "Band standing rear delt row",
+    "it": "Rematore deltoidi posteriori in piedi con elastico"
+  },
+  "tgryw5Y": {
+    "en": "Push-up (on stability ball)",
+    "it": "",
+    "mergeInto": "Y4BRNQF"
+  },
+  "tig3PXb": {
+    "en": "Bodyweight standing close-grip row",
+    "it": "Rematore presa stretta in piedi a corpo libero"
+  },
+  "tj41Nu6": {
+    "en": "Sled 45° leg wide press",
+    "it": "Leg press 45° a gambe larghe"
+  },
+  "tnaj0mT": {
+    "en": "Swing 360",
+    "it": "Swing 360"
+  },
+  "trmte8s": {
+    "en": "Band shrug",
+    "it": "Scrollate con elastico"
+  },
+  "trqKQv2": {
+    "en": "Smith bench press",
+    "it": "Panca piana al multipower"
+  },
+  "tznL2Ad": {
+    "en": "Kettlebell double jerk",
+    "it": "Slancio doppio con kettlebell",
+    "delt": "front_delts"
+  },
+  "u0cNiij": {
+    "en": "Low glute bridge on floor",
+    "it": "Ponte glutei basso a terra"
+  },
+  "u0pLNgz": {
+    "en": "Sled one leg calf press on leg press",
+    "it": "Calf press a una gamba alla leg press"
+  },
+  "u27Kcdz": {
+    "en": "Bench hip extension",
+    "it": "Estensione dell'anca su panca"
+  },
+  "u2X71Np": {
+    "en": "Cable front raise",
+    "it": "Alzate frontali ai cavi"
+  },
+  "u4bAmKp": {
+    "en": "Band twisting overhead press",
+    "it": "Lento avanti con torsione con elastico"
+  },
+  "u5ESqzH": {
+    "en": "Donkey calf raise",
+    "it": "Donkey calf raise"
+  },
+  "uJmK7Z1": {
+    "en": "Dumbbell seated neutral wrist curl",
+    "it": "Curl per polsi presa neutra seduto con manubri"
+  },
+  "uKyN64F": {
+    "en": "Barbell one leg squat",
+    "it": "Squat a una gamba con bilanciere"
+  },
+  "uL9CsKm": {
+    "en": "Ankle circles",
+    "it": "Circonduzioni delle caviglie"
+  },
+  "uOV3Itw": {
+    "en": "Triceps stretch",
+    "it": "Allungamento tricipiti"
+  },
+  "uSkDMYl": {
+    "en": "Dumbbell bicep curl with stork stance",
+    "it": "Curl bicipiti su una gamba con manubri"
+  },
+  "uTBt1HV": {
+    "en": "Scapular pull-up",
+    "it": "Trazioni scapolari"
+  },
+  "uTv34oq": {
+    "en": "Bodyweight standing row (with towel)",
+    "it": "Rematore in piedi a corpo libero (con asciugamano)"
+  },
+  "uWpxD4v": {
+    "en": "Arm slingers hanging bent knee legs",
+    "it": "Oscillazioni in sospensione a gambe piegate"
+  },
+  "uX3sUBz": {
+    "en": "Inverted row",
+    "it": "",
+    "mergeInto": "bZGHsAZ"
+  },
+  "uZKq7lo": {
+    "en": "Forward jump",
+    "it": "Salto in avanti"
+  },
+  "ufaxB52": {
+    "en": "Band close-grip push-up",
+    "it": "Piegamenti presa stretta con elastico"
+  },
+  "uxJcFUU": {
+    "en": "Cable lying triceps extension",
+    "it": "Estensioni tricipiti sdraiato ai cavi"
+  },
+  "v1qBec9": {
+    "en": "Dumbbell rear lateral raise",
+    "it": "Alzate posteriori con manubri"
+  },
+  "v2DfH14": {
+    "en": "Bodyweight standing close-grip one arm row",
+    "it": "Rematore a un braccio presa stretta in piedi a corpo libero"
+  },
+  "v3vLFW0": {
+    "en": "Close-grip push-up (on knees)",
+    "it": "Piegamenti presa stretta (sulle ginocchia)"
+  },
+  "v3xmPAR": {
+    "en": "Pec deck",
+    "it": "Pectoral machine",
+    "slug": "pec-deck",
+    "aliases": {
+      "en": ["Machine fly", "Butterfly"],
+      "it": ["Butterfly", "Croci alla macchina"]
+    }
+  },
+  "v7p5bYl": {
+    "en": "Kick out sit",
+    "it": "Kick out da seduto"
+  },
+  "vAwm6rK": {
+    "en": "Cable press on exercise ball",
+    "it": "Distensioni su fitball ai cavi"
+  },
+  "vBNyir7": {
+    "en": "EZ barbell reverse grip preacher curl",
+    "it": "Curl su panca Scott presa inversa con bilanciere EZ"
+  },
+  "vIICElP": {
+    "en": "Band lying hip internal rotation",
+    "it": "Rotazione interna dell'anca sdraiato con elastico"
+  },
+  "vKilzz3": {
+    "en": "Dumbbell standing inner biceps curl",
+    "it": "Curl bicipiti interno in piedi con manubri"
+  },
+  "vM5YS2g": {
+    "en": "Reverse hyper extension (on stability ball)",
+    "it": "Reverse hyperextension (su fitball)"
+  },
+  "vR1vold": {
+    "en": "Barbell full zercher squat",
+    "it": "Zercher squat completo con bilanciere"
+  },
+  "vUTfFHw": {
+    "en": "Band wrist curl",
+    "it": "Curl per polsi con elastico"
+  },
+  "vYk8lqw": {
+    "en": "Dumbbell incline rear lateral raise",
+    "it": "Alzate posteriori su panca inclinata con manubri"
+  },
+  "veXwo0D": {
+    "en": "Cable floor seated wide-grip row",
+    "it": "Rematore presa larga seduto a terra ai cavi"
+  },
+  "vi8EhoE": {
+    "en": "Dumbbell around pullover",
+    "it": "Pullover circolare con manubri"
+  },
+  "vmwLyCg": {
+    "en": "Dumbbell W-press",
+    "it": "W-press con manubri"
+  },
+  "vpQaQkH": {
+    "en": "Ski ergometer",
+    "it": "Ski ergometer"
+  },
+  "vpp9Ku2": {
+    "en": "Cable seated one arm alternate row",
+    "it": "Rematore alternato a un braccio seduto ai cavi"
+  },
+  "vptOQ4N": {
+    "en": "Deep push-up",
+    "it": "Piegamenti profondi"
+  },
+  "vqsbmL0": {
+    "en": "Lever shoulder press",
+    "it": "",
+    "mergeInto": "67n3r98"
+  },
+  "vrhHa6D": {
+    "en": "Assisted parallel close grip pull-up",
+    "it": "Trazioni assistite presa stretta parallela"
+  },
+  "vsMcDi9": {
+    "en": "Barbell standing concentration curl",
+    "it": "Curl di concentrazione in piedi con bilanciere"
+  },
+  "vsVoPHt": {
+    "en": "Lever decline chest press",
+    "it": "Chest press declinata alla macchina"
+  },
+  "vtusOWT": {
+    "en": "Barbell one arm floor press",
+    "it": "Floor press a un braccio con bilanciere"
+  },
+  "vvNjDJS": {
+    "en": "Cable two arm tricep kickback",
+    "it": "Kickback tricipiti a due braccia ai cavi"
+  },
+  "vzAxBtt": {
+    "en": "Kettlebell one arm clean and jerk",
+    "it": "Girata e slancio a un braccio con kettlebell",
+    "delt": "front_delts"
+  },
+  "w1NOByi": {
+    "en": "Band squat row",
+    "it": "Squat con rematore con elastico"
+  },
+  "w2oRpuH": {
+    "en": "Lever alternating narrow grip seated row",
+    "it": "Rematore seduto presa stretta alternato alla macchina"
+  },
+  "w4dLzSx": {
+    "en": "Cable one arm decline chest fly",
+    "it": "Croci a un braccio su panca declinata ai cavi"
+  },
+  "wDN97Ca": {
+    "en": "Machine inner chest press",
+    "it": "Chest press interna alla macchina"
+  },
+  "wDUqY2u": {
+    "en": "Cable overhead curl",
+    "it": "Curl sopra la testa ai cavi"
+  },
+  "wEulIzp": {
+    "en": "Cable one arm lateral raise",
+    "it": "Alzate laterali a un braccio ai cavi"
+  },
+  "wOLmCXc": {
+    "en": "Dumbbell tricep kickback with stork stance",
+    "it": "Kickback tricipiti su una gamba con manubrio"
+  },
+  "wPypxFY": {
+    "en": "Cable side bend",
+    "it": "Piegamento laterale ai cavi"
+  },
+  "wQ2c4XD": {
+    "en": "Romanian deadlift",
+    "it": "Stacco rumeno",
+    "slug": "romanian-deadlift",
+    "aliases": {
+      "en": ["RDL"],
+      "it": ["RDL"]
+    }
+  },
+  "wSScovH": {
+    "en": "Band bent-over hip extension",
+    "it": "Estensione dell'anca a busto flesso con elastico"
+  },
+  "wVompEp": {
+    "en": "Push-up on bosu ball",
+    "it": "Piegamenti sul bosu"
+  },
+  "wWFspEi": {
+    "en": "Smith single leg split squat",
+    "it": "Split squat a una gamba al multipower"
+  },
+  "wXvUZC8": {
+    "en": "Push and pull bodyweight",
+    "it": "Spinta e tirata a corpo libero"
+  },
+  "wbUYILZ": {
+    "en": "Elbow lift - reverse push-up",
+    "it": "Sollevamento sui gomiti (push-up inverso)"
+  },
+  "wd4ds3s": {
+    "en": "Bodyweight standing row",
+    "it": "Rematore in piedi a corpo libero"
+  },
+  "wdRZISl": {
+    "en": "Overhead press",
+    "it": "Lento avanti",
+    "slug": "overhead-press",
+    "aliases": {
+      "en": ["OHP", "Military press", "Shoulder press"],
+      "it": ["Military press", "Lento in piedi"]
+    }
+  },
+  "weoDEpH": {
+    "en": "Captains chair straight leg raise",
+    "it": "Sollevamento gambe tese alla sedia romana"
+  },
+  "wf24o8S": {
+    "en": "Kettlebell two arm row",
+    "it": "Rematore a due braccia con kettlebell"
+  },
+  "wfotm7S": {
+    "en": "Bodyweight drop jump squat",
+    "it": "Drop jump squat a corpo libero"
+  },
+  "wi2H9QX": {
+    "en": "Smith wide grip decline bench press",
+    "it": "Panca declinata presa larga al multipower"
+  },
+  "wigSg76": {
+    "en": "Clap push-up",
+    "it": "Piegamenti con battuta di mani"
+  },
+  "wkgnGfb": {
+    "en": "Dumbbell incline hammer press on exercise ball",
+    "it": "Distensioni presa neutra inclinate su fitball con manubri"
+  },
+  "wnEscH8": {
+    "en": "Barbell press sit-up",
+    "it": "Sit-up con distensione con bilanciere"
+  },
+  "wpbD28t": {
+    "en": "Side push-up",
+    "it": "Piegamenti laterali"
+  },
+  "wqNPGCg": {
+    "en": "Cable rear delt row (with rope)",
+    "it": "Rematore deltoidi posteriori ai cavi (con corda)"
+  },
+  "wt6rwjk": {
+    "en": "Dumbbell palm rotational bent over row",
+    "it": "Rematore a busto flesso con rotazione dei palmi con manubri"
+  },
+  "wu5LXwz": {
+    "en": "Olympic barbell triceps extension",
+    "it": "Estensioni tricipiti con bilanciere olimpico"
+  },
+  "wyaqzOS": {
+    "en": "Dumbbell lying one arm pronated triceps extension",
+    "it": "Estensioni tricipiti pronate a un braccio sdraiato con manubrio"
+  },
+  "x0lwvfq": {
+    "en": "Dumbbell seated bent over alternate kickback",
+    "it": "Kickback alternato a busto flesso seduto con manubri"
+  },
+  "x2chWLO": {
+    "en": "Neck side stretch",
+    "it": "Allungamento laterale del collo"
+  },
+  "x306lCW": {
+    "en": "Dumbbell upright shoulder external rotation",
+    "it": "Rotazione esterna della spalla in piedi con manubrio",
+    "delt": "rear_delts"
+  },
+  "x69MAlq": {
+    "en": "Cable straight arm pulldown",
+    "it": "Pulldown a braccia tese ai cavi"
+  },
+  "x6KpKpq": {
+    "en": "Close-grip push-up",
+    "it": "Piegamenti presa stretta"
+  },
+  "x825CZm": {
+    "en": "Cable seated rear lateral raise",
+    "it": "Alzate posteriori seduto ai cavi"
+  },
+  "xAySMB0": {
+    "en": "Balance board",
+    "it": "Tavoletta propriocettiva"
+  },
+  "xBYcQHj": {
+    "en": "Cable underhand pulldown",
+    "it": "Pulldown presa inversa ai cavi"
+  },
+  "xDh0lJr": {
+    "en": "Standing behind neck press",
+    "it": "Lento dietro in piedi"
+  },
+  "xGgAGPm": {
+    "en": "Chair leg extended stretch",
+    "it": "Allungamento con gamba tesa sulla sedia"
+  },
+  "xHKN2s8": {
+    "en": "Barbell one arm snatch",
+    "it": "Strappo a un braccio con bilanciere",
+    "delt": "front_delts"
+  },
+  "xLYSdtg": {
+    "en": "Cable middle fly",
+    "it": "Croci a media altezza ai cavi"
+  },
+  "xMjBKwn": {
+    "en": "Dumbbell lateral to front raise",
+    "it": "Alzate laterali e frontali con manubri"
+  },
+  "xNrS20v": {
+    "en": "Barbell reverse curl",
+    "it": "Curl inverso con bilanciere"
+  },
+  "xTjr103": {
+    "en": "Standing hamstring and calf stretch with strap",
+    "it": "Allungamento femorali e polpacci in piedi con cinghia"
+  },
+  "xUwnBMT": {
+    "en": "Smith seated shoulder press",
+    "it": "Shoulder press seduto al multipower"
+  },
+  "xXm4nYq": {
+    "en": "Dumbbell decline fly",
+    "it": "Croci su panca declinata con manubri"
+  },
+  "xbkPfaw": {
+    "en": "Bodyweight standing one arm row",
+    "it": "Rematore a un braccio in piedi a corpo libero"
+  },
+  "xdYPUtE": {
+    "en": "Sissy squat",
+    "it": "Sissy squat"
+  },
+  "xgsGFVM": {
+    "en": "Crab twist toe touch",
+    "it": "Torsione a granchio con tocco delle punte"
+  },
+  "xi0yckC": {
+    "en": "Barbell incline shoulder raise",
+    "it": "Alzate spalle su panca inclinata con bilanciere"
+  },
+  "xiA6lRr": {
+    "en": "Dumbbell seated bicep curl",
+    "it": "Curl bicipiti seduto con manubri"
+  },
+  "xiHiJcA": {
+    "en": "Lever seated reverse fly (parallel grip)",
+    "it": "Croci inverse seduto alla macchina (presa parallela)"
+  },
+  "xifhB5W": {
+    "en": "Rear deltoid stretch",
+    "it": "Allungamento deltoidi posteriori"
+  },
+  "xmM75XG": {
+    "en": "Weighted overhead crunch (on stability ball)",
+    "it": "Crunch sopra la testa zavorrato (su fitball)"
+  },
+  "xnInPfE": {
+    "en": "Barbell standing ab rollerout",
+    "it": "Rollout in piedi con bilanciere"
+  },
+  "xo6sENf": {
+    "en": "Exercise ball on the wall calf raise",
+    "it": "Calf raise con fitball al muro"
+  },
+  "y5U5B9Y": {
+    "en": "Dumbbell zottman preacher curl",
+    "it": "Zottman curl su panca Scott con manubri"
+  },
+  "y5p0H8a": {
+    "en": "Run (treadmill)",
+    "it": "Corsa (al tapis roulant)"
+  },
+  "y8bYM8w": {
+    "en": "Band single leg split squat",
+    "it": "Split squat a una gamba con elastico"
+  },
+  "yB9SvIF": {
+    "en": "Smith machine decline close grip bench press",
+    "it": "Panca declinata presa stretta al multipower"
+  },
+  "yCvYdi7": {
+    "en": "Kettlebell one arm military press to the side",
+    "it": "Military press laterale a un braccio con kettlebell"
+  },
+  "yJUHKTn": {
+    "en": "Muscle up",
+    "it": "Muscle-up"
+  },
+  "yQe5HpE": {
+    "en": "Barbell standing twist",
+    "it": "Torsioni in piedi con bilanciere"
+  },
+  "yRLPCLu": {
+    "en": "Barbell reverse grip skullcrusher",
+    "it": "Skull crusher presa inversa con bilanciere"
+  },
+  "yRYyfdA": {
+    "en": "Exercise ball seated hamstring stretch",
+    "it": "Allungamento femorali seduto su fitball"
+  },
+  "yRpV5TC": {
+    "en": "Shoulder tap",
+    "it": "Tocco delle spalle"
+  },
+  "yT9tk17": {
+    "en": "Twisted leg raise",
+    "it": "",
+    "mergeInto": "C0eCeEt"
+  },
+  "yU7w7CA": {
+    "en": "Exercise ball lower back stretch (pyramid)",
+    "it": "Allungamento zona lombare su fitball (piramide)"
+  },
+  "yUdIGNs": {
+    "en": "Cable rear delt row (stirrups)",
+    "it": "Rematore deltoidi posteriori ai cavi (con maniglie)"
+  },
+  "yWxMvB5": {
+    "en": "Kettlebell thruster",
+    "it": "Thruster con kettlebell",
+    "delt": "front_delts"
+  },
+  "yaAxcQr": {
+    "en": "Rope climb",
+    "it": "Arrampicata alla fune"
+  },
+  "yaMIo4D": {
+    "en": "Cable incline bench row",
+    "it": "Rematore su panca inclinata ai cavi"
+  },
+  "ye84CTU": {
+    "en": "Lever preacher curl",
+    "it": "",
+    "mergeInto": "b6hQYMb"
+  },
+  "yg8Totb": {
+    "en": "Barbell lying back of the head tricep extension",
+    "it": "Estensioni tricipiti dietro la testa sdraiato con bilanciere"
+  },
+  "ykA5tU7": {
+    "en": "Chest stretch with exercise ball",
+    "it": "Allungamento petto con fitball"
+  },
+  "ykHcWme": {
+    "en": "Sled calf press on leg press",
+    "it": "Calf press alla leg press"
+  },
+  "ykUOVze": {
+    "en": "Standing calf raise",
+    "it": "Calf raise in piedi",
+    "slug": "standing-calf-raise",
+    "aliases": {
+      "en": ["Calf raise"],
+      "it": ["Polpacci in piedi"]
+    }
+  },
+  "yl2IYyy": {
+    "en": "Cable standing calf raise",
+    "it": "Calf raise in piedi ai cavi"
+  },
+  "yn0LjwL": {
+    "en": "Assisted lying glutes stretch",
+    "it": "Allungamento glutei sdraiato assistito"
+  },
+  "yn2lLSI": {
+    "en": "Sled 45° leg press",
+    "it": "",
+    "mergeInto": "10Z2DXU"
+  },
+  "yn8yg1r": {
+    "en": "Goblet squat",
+    "it": "Goblet squat",
+    "slug": "goblet-squat",
+    "aliases": {
+      "en": [],
+      "it": ["Squat con manubrio"]
+    }
+  },
+  "yq3GAJX": {
+    "en": "Hands reversed clasped circular toe touch",
+    "it": "Tocchi delle punte circolari a mani unite inverse"
+  },
+  "ywaNfuh": {
+    "en": "Smith reverse calf raises",
+    "it": "Calf raise inverso al multipower"
+  },
+  "yz9nUhF": {
+    "en": "Dumbbell fly",
+    "it": "Croci con manubri",
+    "slug": "dumbbell-fly",
+    "aliases": {
+      "en": ["Chest fly"],
+      "it": ["Croci su panca"]
+    }
+  },
+  "yzYH9pI": {
+    "en": "Barbell palms down wrist curl over a bench",
+    "it": "Curl per polsi palmi in giù su panca con bilanciere"
+  },
+  "z6TAHoT": {
+    "en": "Dumbbell twisting bench press",
+    "it": "Panca piana con torsione con manubri"
+  },
+  "zCgxPbV": {
+    "en": "Cable twisting pull",
+    "it": "Tirata con torsione ai cavi"
+  },
+  "zFzbBfL": {
+    "en": "Band push sit-up",
+    "it": "Sit-up con spinta con elastico"
+  },
+  "zG0zs85": {
+    "en": "Front squat",
+    "it": "Front squat",
+    "slug": "barbell-front-squat",
+    "aliases": {
+      "en": [],
+      "it": ["Squat frontale"]
+    }
+  },
+  "zGSIWQi": {
+    "en": "Dumbbell lying one arm press",
+    "it": "Distensioni a un braccio sdraiato con manubrio"
+  },
+  "zHEpuuc": {
+    "en": "Cable assisted inverse leg curl",
+    "it": "Leg curl inverso assistito ai cavi"
+  },
+  "zILLZ98": {
+    "en": "Smith machine bicep curl",
+    "it": "Curl bicipiti al multipower"
+  },
+  "zK8Fu1W": {
+    "en": "Smith reverse-grip press",
+    "it": "Distensioni presa inversa al multipower"
+  },
+  "zYmNaoY": {
+    "en": "Elevator",
+    "it": "Elevator"
+  },
+  "zZlORz6": {
+    "en": "Dumbbell lying one arm supinated triceps extension",
+    "it": "Estensioni tricipiti supinate a un braccio sdraiato con manubrio"
+  },
+  "za9Ni4z": {
+    "en": "Barbell rack pull",
+    "it": "Rack pull con bilanciere"
+  },
+  "zd4P4B2": {
+    "en": "Stalder press",
+    "it": "Stalder press"
+  },
+  "zfNHMN9": {
+    "en": "Skater hops",
+    "it": "Salti del pattinatore"
+  },
+  "zhF9lW4": {
+    "en": "Band assisted wheel rollerout",
+    "it": "Rollout con ruota assistito con elastico"
+  },
+  "zhMwOwE": {
+    "en": "Back extension",
+    "it": "Hyperextension",
+    "slug": "back-extension",
+    "aliases": {
+      "en": ["Hyperextension"],
+      "it": ["Iperestensioni"]
+    }
+  },
+  "ziFKQXP": {
+    "en": "Dumbbell one arm french press on exercise ball",
+    "it": "French press a un braccio su fitball con manubrio"
+  },
+  "zkgRrbK": {
+    "en": "Hyperextension (on bench)",
+    "it": "Hyperextension (su panca)"
+  },
+  "znLogoF": {
+    "en": "Barbell pullover to press",
+    "it": "Pullover e distensione con bilanciere"
+  },
+  "znP9SIh": {
+    "en": "Hug knees to chest",
+    "it": "Ginocchia al petto"
+  },
+  "znQUdHY": {
+    "en": "Dumbbell shoulder press",
+    "it": "Shoulder press con manubri",
+    "slug": "dumbbell-shoulder-press",
+    "aliases": {
+      "en": ["Seated dumbbell press"],
+      "it": ["Lento con manubri"]
+    }
+  },
+  "zoOvPcx": {
+    "en": "Smith wide grip bench press",
+    "it": "Panca presa larga al multipower"
+  },
+  "ztAa1RK": {
+    "en": "Band alternating V-up",
+    "it": "V-up alternato con elastico"
+  }
+}
