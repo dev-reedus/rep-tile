@@ -1,14 +1,16 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
-import { isLanguage } from "../../i18n/language.ts";
 import { buildCredits } from "./credits.ts";
 
-/** Image credits, generated from the seed data. */
+/** Credits for the bundled images, animations, exercise data and muscle map. */
 export function CreditsSheet({ onClose }: { onClose: () => void }) {
-  const { t, i18n } = useTranslation();
-  const lang = isLanguage(i18n.language) ? i18n.language : "en";
-  const credits = buildCredits(SEED_EXERCISES, lang, t("credits.mapWork"));
+  const { t } = useTranslation();
+  const credits = buildCredits({
+    map: t("credits.mapWork"),
+    media: t("credits.mediaWork"),
+    data: t("credits.dataWork"),
+    permission: t("credits.permission"),
+  });
   return (
     <Popup label={t("credits.open")} onClose={onClose}>
       <div className="flex flex-col gap-3 p-2">
@@ -21,6 +23,9 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
               <span className="block text-muted">
                 {c.author} · {t("credits.license", { license: c.license })}
               </span>
+              {c.notice !== undefined && (
+                <span className="mt-1 block text-muted">{c.notice}</span>
+              )}
               <a
                 href={c.sourceUrl}
                 target="_blank"
@@ -33,8 +38,6 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
             </li>
           ))}
         </ul>
-        {/* Placeholder until the exercise images' license is settled. */}
-        <p className="text-sm text-muted">{t("about.imagesPending")}</p>
         <button
           type="button"
           onClick={onClose}

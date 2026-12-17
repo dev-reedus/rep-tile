@@ -1,4 +1,4 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { listOutbox } from "../../db/outbox.ts";
@@ -9,7 +9,7 @@ import {
   softDeleteRow,
   updateRow,
 } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { getSetting, setSetting } from "../../db/settings.ts";
 import {
   addExercise,
@@ -24,12 +24,12 @@ import { buildExport } from "./exportJson.ts";
 import { FORMAT_VERSION, type ExportFile } from "./format.ts";
 import { hasUserData, importExport, readExport } from "./importJson.ts";
 
-const BENCH = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 
 async function seeded() {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   return ctx;
 }
 
@@ -400,7 +400,7 @@ describe("importExport — replace", () => {
     await setSetting(a, "weight_unit", "lb");
     const file = structuredClone(await buildExport(a));
     // An older backup: one library exercise missing, no plates unit.
-    const missing = SEED_EXERCISES[0]?.id as string;
+    const missing = CATALOG[0]?.id as string;
     file.data.exercises = file.data.exercises.filter((e) => e.id !== missing);
 
     const b = await seeded();

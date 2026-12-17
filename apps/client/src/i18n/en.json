@@ -586,7 +586,10 @@
     "mapWork": "Muscle map shapes",
     "license": "License: {{license}}",
     "close": "Close",
-    "external": "(opens in browser)"
+    "external": "(opens in browser)",
+    "mediaWork": "Exercise images and animations",
+    "dataWork": "Exercise data (names, muscles, instructions)",
+    "permission": "used with permission"
   },
   "about": {
     "title": "About",
@@ -595,7 +598,6 @@
     "noText": "License text not included in the package.",
     "homepage": "Homepage",
     "back": "Back to the list",
-    "imagesPending": "Exercise illustrations: coming soon. Their credits will appear here.",
     "privacy": "Privacy policy",
     "updated": "Last updated: {{date}}"
   },

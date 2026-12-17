@@ -2854,17 +2854,17 @@
     },
     "equipment": "barbell",
     "primary": [
+      "quads",
       "glutes"
     ],
     "secondary": [
-      "quads",
+      "adductors",
       "hamstrings",
-      "calves",
-      "abs"
+      "lower_back"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 180,
     "media": {
       "provider": "gymvisual",
       "mediaId": "qXTaZnJ",
@@ -2924,12 +2924,12 @@
       "chest"
     ],
     "secondary": [
-      "triceps",
-      "front_delts"
+      "front_delts",
+      "triceps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 180,
     "media": {
       "provider": "gymvisual",
       "mediaId": "EIeI8Vf",
@@ -5049,15 +5049,17 @@
     },
     "equipment": "barbell",
     "primary": [
-      "upper_back"
+      "upper_back",
+      "lats"
     ],
     "secondary": [
+      "rear_delts",
       "biceps",
-      "forearms"
+      "lower_back"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "eZyBC3j",
@@ -7323,16 +7325,16 @@
     },
     "equipment": "dumbbell",
     "primary": [
-      "quads"
+      "quads",
+      "glutes"
     ],
     "secondary": [
-      "glutes",
       "hamstrings",
-      "calves"
+      "adductors"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "qx4fgX7",
@@ -8032,8 +8034,7 @@
       "chest"
     ],
     "secondary": [
-      "front_delts",
-      "triceps"
+      "front_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
@@ -8637,10 +8638,7 @@
     "primary": [
       "side_delts"
     ],
-    "secondary": [
-      "traps",
-      "triceps"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -12103,15 +12101,15 @@
     },
     "equipment": "bodyweight",
     "primary": [
-      "lats"
+      "lats",
+      "biceps"
     ],
     "secondary": [
-      "biceps",
-      "forearms"
+      "upper_back"
     ],
     "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "T2mxWqc",
@@ -12288,7 +12286,7 @@
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "J6Dx1Mu",
@@ -12691,15 +12689,19 @@
     },
     "equipment": "barbell",
     "primary": [
-      "glutes"
+      "hamstrings",
+      "glutes",
+      "lower_back"
     ],
     "secondary": [
-      "hamstrings",
-      "lower_back"
+      "quads",
+      "traps",
+      "forearms",
+      "upper_back"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 180,
     "media": {
       "provider": "gymvisual",
       "mediaId": "ila4NZS",
@@ -12871,15 +12873,15 @@
     },
     "equipment": "bodyweight",
     "primary": [
+      "triceps",
       "chest"
     ],
     "secondary": [
-      "triceps",
       "front_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "9WTm7dq",
@@ -13247,12 +13249,12 @@
       "chest"
     ],
     "secondary": [
-      "triceps",
-      "front_delts"
+      "front_delts",
+      "triceps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "SpYC0Kp",
@@ -15290,16 +15292,16 @@
     },
     "equipment": "dumbbell",
     "primary": [
+      "quads",
       "glutes"
     ],
     "secondary": [
-      "quads",
       "hamstrings",
-      "calves"
+      "adductors"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "RRWFUcw",
@@ -18007,15 +18009,15 @@
     },
     "equipment": "dumbbell",
     "primary": [
+      "hamstrings",
       "glutes"
     ],
     "secondary": [
-      "hamstrings",
       "lower_back"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "rR0LJzx",
@@ -18984,12 +18986,12 @@
       "front_delts"
     ],
     "secondary": [
-      "triceps",
-      "upper_back"
+      "side_delts",
+      "triceps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "znQUdHY",
@@ -19017,7 +19019,7 @@
       "traps"
     ],
     "secondary": [
-      "front_delts"
+      "forearms"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
@@ -21889,13 +21891,12 @@
       "rear_delts"
     ],
     "secondary": [
-      "traps",
       "upper_back",
-      "biceps"
+      "traps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 90,
     "media": {
       "provider": "gymvisual",
       "mediaId": "ZfyAGhK",
@@ -22356,17 +22357,16 @@
     },
     "equipment": "barbell",
     "primary": [
-      "glutes"
+      "quads"
     ],
     "secondary": [
-      "quads",
-      "hamstrings",
-      "calves",
-      "abs"
+      "glutes",
+      "abs",
+      "upper_back"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 180,
     "media": {
       "provider": "gymvisual",
       "mediaId": "zG0zs85",
@@ -22595,16 +22595,15 @@
     },
     "equipment": "dumbbell",
     "primary": [
-      "quads"
+      "quads",
+      "glutes"
     ],
     "secondary": [
-      "glutes",
-      "hamstrings",
-      "calves"
+      "adductors"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "yn8yg1r",
@@ -22742,16 +22741,14 @@
     },
     "equipment": "machine",
     "primary": [
-      "glutes"
+      "quads"
     ],
     "secondary": [
-      "quads",
-      "hamstrings",
-      "calves"
+      "glutes"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "Qa55kX1",
@@ -22832,11 +22829,10 @@
     },
     "equipment": "dumbbell",
     "primary": [
-      "biceps"
-    ],
-    "secondary": [
+      "biceps",
       "forearms"
     ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -23072,7 +23068,9 @@
     "primary": [
       "abs"
     ],
-    "secondary": [],
+    "secondary": [
+      "obliques"
+    ],
     "unmappedMuscles": [
       "hip flexors"
     ],
@@ -23280,8 +23278,7 @@
       "abductors"
     ],
     "secondary": [
-      "glutes",
-      "hamstrings"
+      "glutes"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
@@ -23312,10 +23309,7 @@
     "primary": [
       "adductors"
     ],
-    "secondary": [
-      "hamstrings",
-      "glutes"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -23524,7 +23518,7 @@
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "3TZduzM",
@@ -23582,7 +23576,7 @@
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "ns0SIbU",
@@ -23896,15 +23890,15 @@
     },
     "equipment": "bodyweight",
     "primary": [
-      "upper_back"
+      "upper_back",
+      "lats"
     ],
     "secondary": [
-      "biceps",
-      "forearms"
+      "biceps"
     ],
     "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 90,
     "media": {
       "provider": "gymvisual",
       "mediaId": "bZGHsAZ",
@@ -25280,15 +25274,16 @@
     },
     "equipment": "kettlebell",
     "primary": [
-      "glutes"
+      "glutes",
+      "hamstrings"
     ],
     "secondary": [
-      "hamstrings",
-      "abs"
+      "lower_back",
+      "front_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 90,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "UHJlbu3",
@@ -25843,11 +25838,12 @@
     ],
     "secondary": [
       "biceps",
-      "forearms"
+      "upper_back",
+      "rear_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 90,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "RVwzP10",
@@ -25937,9 +25933,7 @@
     "primary": [
       "quads"
     ],
-    "secondary": [
-      "hamstrings"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -25966,16 +25960,16 @@
     },
     "equipment": "machine",
     "primary": [
+      "quads",
       "glutes"
     ],
     "secondary": [
-      "quads",
-      "hamstrings",
-      "calves"
+      "adductors",
+      "hamstrings"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "10Z2DXU",
@@ -27911,12 +27905,12 @@
       "chest"
     ],
     "secondary": [
-      "triceps",
-      "front_delts"
+      "front_delts",
+      "triceps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "T0yTjgW",
@@ -27969,12 +27963,12 @@
       "front_delts"
     ],
     "secondary": [
-      "triceps",
-      "chest"
+      "side_delts",
+      "triceps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "67n3r98",
@@ -28930,15 +28924,16 @@
     },
     "equipment": "dumbbell",
     "primary": [
+      "lats",
       "upper_back"
     ],
     "secondary": [
       "biceps",
-      "forearms"
+      "rear_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "C0MA9bC",
@@ -29029,12 +29024,13 @@
       "front_delts"
     ],
     "secondary": [
+      "side_delts",
       "triceps",
-      "upper_back"
+      "traps"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 180,
     "media": {
       "provider": "gymvisual",
       "mediaId": "wdRZISl",
@@ -29059,9 +29055,7 @@
     "primary": [
       "triceps"
     ],
-    "secondary": [
-      "front_delts"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -29122,8 +29116,7 @@
       "chest"
     ],
     "secondary": [
-      "front_delts",
-      "traps"
+      "front_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
@@ -29567,11 +29560,12 @@
     ],
     "secondary": [
       "biceps",
-      "forearms"
+      "upper_back",
+      "rear_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "lBDjFxJ",
@@ -29690,8 +29684,7 @@
     ],
     "secondary": [
       "triceps",
-      "front_delts",
-      "abs"
+      "front_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "bodyweight_reps",
@@ -30165,7 +30158,6 @@
       "rear_delts"
     ],
     "secondary": [
-      "traps",
       "upper_back"
     ],
     "unmappedMuscles": [],
@@ -31004,15 +30996,15 @@
     },
     "equipment": "barbell",
     "primary": [
+      "hamstrings",
       "glutes"
     ],
     "secondary": [
-      "hamstrings",
       "lower_back"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "wQ2c4XD",
@@ -31303,15 +31295,16 @@
     },
     "equipment": "cable",
     "primary": [
-      "upper_back"
+      "upper_back",
+      "lats"
     ],
     "secondary": [
       "biceps",
-      "forearms"
+      "rear_delts"
     ],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
-    "defaultRestSec": 150,
+    "defaultRestSec": 120,
     "media": {
       "provider": "gymvisual",
       "mediaId": "fUBheHs",
@@ -31420,9 +31413,7 @@
     "primary": [
       "hamstrings"
     ],
-    "secondary": [
-      "calves"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -32498,9 +32489,7 @@
     "primary": [
       "triceps"
     ],
-    "secondary": [
-      "front_delts"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,
@@ -35543,9 +35532,7 @@
     "primary": [
       "triceps"
     ],
-    "secondary": [
-      "forearms"
-    ],
+    "secondary": [],
     "unmappedMuscles": [],
     "tracking": "weight_reps",
     "defaultRestSec": 90,

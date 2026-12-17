@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { howToFor, SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG, loadInstructions } from "@reptile/exercise-data";
 import {
   act,
   fireEvent,
@@ -12,7 +12,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout } from "../../db/queries.ts";
 import { listRows } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { setSetting } from "../../db/settings.ts";
 import {
   addSet,
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 const seedId = (slug: string) => {
-  const e = SEED_EXERCISES.find((x) => x.slug === slug);
+  const e = CATALOG.find((x) => x.slug === slug);
   if (e === undefined) throw new Error(slug);
   return e.id;
 };
@@ -40,7 +40,7 @@ const BENCH = "Barbell bench press";
 
 async function seeded(): Promise<DbContext> {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   return ctx;
 }
 
@@ -373,8 +373,9 @@ describe("logging sets", () => {
       screen.getByRole("menuitem", { name: en.howTo.menu }),
     );
     const sheet = screen.getByRole("dialog", { name: BENCH });
-    const cue = howToFor(seedId("barbell-bench-press"))?.cues.en[0] ?? "";
-    expect(within(sheet).getByText(cue)).toBeInTheDocument();
+    const step =
+      (await loadInstructions("en"))[seedId("barbell-bench-press")]?.[0] ?? "";
+    expect(await within(sheet).findByText(step)).toBeInTheDocument();
     await userEvent.click(
       within(sheet).getByRole("button", { name: en.howTo.close }),
     );

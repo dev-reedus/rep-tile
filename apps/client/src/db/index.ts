@@ -36,4 +36,4 @@ export {
   getWorkoutDetail,
   type WorkoutDetail,
 } from "./queries.ts";
-export { seedExercises } from "./seed.ts";
+export { syncCatalog } from "./catalogSync.ts";

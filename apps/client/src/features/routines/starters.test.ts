@@ -1,10 +1,8 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG_BY_SLUG, isLoggable } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
 import itLocale from "../../i18n/it.json";
 import { STARTERS } from "./starters.ts";
-
-const slugs = new Set(SEED_EXERCISES.map((e) => e.slug));
 
 describe("STARTERS", () => {
   it("keeps the original splits and offers strength and hypertrophy templates", () => {
@@ -47,12 +45,14 @@ describe("STARTERS", () => {
     }
   });
 
-  it("uses only seed exercises, with sets and reps in bounds", () => {
+  it("uses only visible library exercises, with sets and reps in bounds", () => {
     for (const plan of Object.values(STARTERS)) {
       for (const routine of plan) {
         expect(routine.items.length).toBeGreaterThan(0);
         for (const item of routine.items) {
-          expect(slugs.has(item.slug), item.slug).toBe(true);
+          const e = CATALOG_BY_SLUG.get(item.slug);
+          expect(e, item.slug).toBeDefined();
+          expect(e && isLoggable(e.tracking), item.slug).toBe(true);
           expect(item.sets).toBeGreaterThanOrEqual(1);
           expect(item.sets).toBeLessThanOrEqual(10);
           expect(item.reps).toBeGreaterThanOrEqual(1);

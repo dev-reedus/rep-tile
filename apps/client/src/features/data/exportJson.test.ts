@@ -1,7 +1,7 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import { insertRow, softDeleteRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { setSetting } from "../../db/settings.ts";
 import {
   addExercise,
@@ -21,10 +21,10 @@ import {
 
 async function seeded() {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   return ctx;
 }
-const BENCH = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 
 describe("JSON export", () => {
@@ -54,7 +54,7 @@ describe("JSON export", () => {
     expect(file.data.routines.find((x) => x.id === r.id)?.deleted_at).not.toBe(
       null,
     );
-    expect(file.data.exercises).toHaveLength(SEED_EXERCISES.length);
+    expect(file.data.exercises).toHaveLength(CATALOG.length);
     expect(file.data.workouts).toHaveLength(1);
     expect(file.data.sets).toHaveLength(1);
     expect(() => ExportFileSchema.parse(file)).not.toThrow();

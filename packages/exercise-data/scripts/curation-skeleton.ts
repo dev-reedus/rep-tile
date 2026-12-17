@@ -3,6 +3,7 @@
 // Cleans English names, detects merges, applies the old-seed twins and keeps
 // any Italian names already written (in the existing file or the TSV).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import type { Muscle } from "@reptile/shared";
 import {
   slugify,
   type Curation,
@@ -15,6 +16,9 @@ type OldSeed = {
   twin: string | null;
   names: { en: string; it: string };
   aliases: { en: string[]; it: string[] };
+  primary: Muscle[];
+  secondary: Muscle[];
+  rest: number;
 };
 
 const ACRONYMS: Record<string, string> = {
@@ -110,6 +114,10 @@ function main(): void {
             it: twin.names.it,
             slug: twin.slug,
             aliases: twin.aliases,
+            // Hand-curated before the dataset; finer than its muscle data.
+            primary: twin.primary,
+            secondary: twin.secondary,
+            rest: twin.rest,
           }
         : {
             en:
@@ -118,13 +126,14 @@ function main(): void {
           };
       // Keep hand edits other than the name fields (twins own slug and aliases).
       const keep = twin
-        ? (["primary", "secondary", "delt", "equipment", "tracking"] as const)
+        ? (["delt", "equipment", "tracking"] as const)
         : ([
             "primary",
             "secondary",
             "delt",
             "equipment",
             "tracking",
+            "rest",
             "aliases",
             "slug",
           ] as const);

@@ -29,6 +29,8 @@ export type CurationEntry = {
   delt?: Delt;
   equipment?: Equipment;
   tracking?: TrackingType;
+  /** Default rest in seconds, overriding the rule. */
+  rest?: number;
   aliases?: { en: string[]; it: string[] };
 };
 export type Curation = Record<string, CurationEntry>;
@@ -292,7 +294,7 @@ export function buildCatalog(
       secondary,
       unmappedMuscles: mapped.unmapped,
       tracking,
-      defaultRestSec: restFor(tracking, equipment, s.name, primary),
+      defaultRestSec: c.rest ?? restFor(tracking, equipment, s.name, primary),
       media: { provider: "gymvisual", mediaId: s.media_id },
       steps: s.instruction_steps,
     });

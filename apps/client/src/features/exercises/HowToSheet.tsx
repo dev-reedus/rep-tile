@@ -1,14 +1,14 @@
-import { howToFor } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { Popup } from "../../components/Popup.tsx";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
+import { useInstructions } from "./useInstructions.ts";
 
 /**
- * How to do an exercise: description and cues (library exercises only) and
- * the muscle map. Images join it once they are licensed (AGENT.md §7).
+ * How to do an exercise: numbered steps (library exercises only, loaded on
+ * demand) and the muscle map.
  */
 export function HowToSheet({
   exercise,
@@ -24,7 +24,7 @@ export function HowToSheet({
 }) {
   const { t } = useTranslation();
   const name = exerciseDisplayName(exercise, lang);
-  const howTo = howToFor(exercise.id);
+  const steps = useInstructions(exercise.id, lang);
   return (
     <Popup label={name} onClose={onClose}>
       <div className="flex flex-col gap-3 p-2">
@@ -37,19 +37,16 @@ export function HowToSheet({
         >
           {name}
         </h2>
-        {howTo !== undefined && (
-          <>
-            <p className="text-muted">{howTo.description[lang]}</p>
-            <ol
-              aria-label={t("howTo.cues")}
-              className="flex list-decimal flex-col gap-1 pl-6"
-            >
-              {howTo.cues[lang].map((cue, i) => (
-                // A fixed list: the index is a stable key.
-                <li key={i}>{cue}</li>
-              ))}
-            </ol>
-          </>
+        {steps !== undefined && steps.length > 0 && (
+          <ol
+            aria-label={t("howTo.cues")}
+            className="flex list-decimal flex-col gap-1 pl-6"
+          >
+            {steps.map((step, i) => (
+              // A fixed list: the index is a stable key.
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
         )}
         <MuscleMap
           primary={exercise.primary_muscles}

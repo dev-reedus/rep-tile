@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { howToFor, SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG, loadInstructions } from "@reptile/exercise-data";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -8,7 +8,7 @@ import { initI18n } from "../../i18n/i18n.ts";
 import type { Language } from "../../i18n/language.ts";
 import { HowToSheet } from "./HowToSheet.tsx";
 
-const bench = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press");
+const bench = CATALOG.find((e) => e.slug === "barbell-bench-press");
 if (bench === undefined) throw new Error("no bench seed");
 const benchRow = {
   id: bench.id,
@@ -16,8 +16,10 @@ const benchRow = {
   primary_muscles: bench.primary,
   secondary_muscles: bench.secondary,
 };
-const benchHowTo = howToFor(bench.id);
-if (benchHowTo === undefined) throw new Error("no bench how-to");
+const steps = {
+  en: (await loadInstructions("en"))[bench.id] ?? [],
+  it: (await loadInstructions("it"))[bench.id] ?? [],
+};
 
 beforeAll(async () => {
   await initI18n("en");
@@ -34,23 +36,23 @@ function setup(exercise: typeof benchRow = benchRow, lang: Language = "en") {
 }
 
 describe("HowToSheet", () => {
-  it("shows the description, numbered cues and the map for a library exercise", () => {
+  it("shows the numbered steps and the map for a library exercise", async () => {
     setup();
     const sheet = screen.getByRole("dialog", { name: "Barbell bench press" });
-    expect(within(sheet).getByText(benchHowTo.description.en)).toBeTruthy();
-    const items = within(
-      within(sheet).getByRole("list", { name: en.howTo.cues }),
-    ).getAllByRole("listitem");
-    expect(items.map((li) => li.textContent)).toEqual(benchHowTo.cues.en);
+    const list = await within(sheet).findByRole("list", {
+      name: en.howTo.cues,
+    });
+    const items = within(list).getAllByRole("listitem");
+    expect(steps.en.length).toBeGreaterThan(0);
+    expect(items.map((li) => li.textContent)).toEqual(steps.en);
     expect(within(sheet).getByRole("img")).toBeTruthy();
   });
 
-  it("shows Italian text in Italian", async () => {
+  it("shows Italian steps in Italian", async () => {
     await initI18n("it");
     setup(benchRow, "it");
     const sheet = screen.getByRole("dialog", { name: bench.names.it });
-    expect(within(sheet).getByText(benchHowTo.description.it)).toBeTruthy();
-    expect(within(sheet).getByText(benchHowTo.cues.it[0] ?? "")).toBeTruthy();
+    expect(await within(sheet).findByText(steps.it[0] ?? "")).toBeTruthy();
   });
 
   it("custom exercise: name and map only", () => {

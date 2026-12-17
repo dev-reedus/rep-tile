@@ -1,4 +1,4 @@
-import { SEED_BY_ID } from "@reptile/exercise-data";
+import { CATALOG_BY_ID } from "@reptile/exercise-data";
 import type { Equipment, Exercise, Muscle } from "@reptile/shared";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
@@ -19,21 +19,44 @@ export function normalizeForSearch(s: string): string {
     .trim();
 }
 
-function searchText(e: Exercise): string {
-  const seed = SEED_BY_ID.get(e.id);
+// Normalized names and aliases in both languages, computed once per row
+// contents (a renamed custom exercise gets a fresh entry).
+const cache = new Map<string, { key: string; terms: readonly string[] }>();
+
+function searchTerms(e: Exercise): readonly string[] {
+  const key = `${e.name}\u0000${e.aliases.join("\u0000")}`;
+  const hit = cache.get(e.id);
+  if (hit?.key === key) return hit.terms;
+  const lib = CATALOG_BY_ID.get(e.id);
   const parts = [e.name, ...e.aliases];
-  if (seed !== undefined) {
+  if (lib !== undefined)
     parts.push(
-      seed.names.en,
-      seed.names.it,
-      ...seed.aliases.en,
-      ...seed.aliases.it,
+      lib.names.en,
+      lib.names.it,
+      ...lib.aliases.en,
+      ...lib.aliases.it,
     );
-  }
-  return normalizeForSearch(parts.join(" | "));
+  const terms = [...new Set(parts.map(normalizeForSearch))];
+  cache.set(e.id, { key, terms });
+  return terms;
 }
 
-/** Search both languages and aliases; filter by muscle (primary or secondary) and equipment; sort by display name. */
+/** 0 exact, 1 prefix, 2 substring, null no match, over every name and alias. */
+function rank(terms: readonly string[], q: string): number | null {
+  let best: number | null = null;
+  for (const t of terms) {
+    const r = t === q ? 0 : t.startsWith(q) ? 1 : t.includes(q) ? 2 : null;
+    if (r !== null && (best === null || r < best)) best = r;
+    if (best === 0) break;
+  }
+  return best;
+}
+
+/**
+ * Search both languages and aliases; filter by muscle (primary or secondary)
+ * and equipment. With a query: exact matches, then prefixes, then the rest,
+ * each by display name. Without: by display name.
+ */
 export function filterExercises(
   list: readonly Exercise[],
   filter: ExerciseFilter,
@@ -41,16 +64,20 @@ export function filterExercises(
 ): Exercise[] {
   const q = normalizeForSearch(filter.query);
   const collator = new Intl.Collator(lang, { sensitivity: "base" });
-  return list
-    .filter(
-      (e) =>
-        (filter.equipment === null || e.equipment === filter.equipment) &&
-        (filter.muscle === null ||
-          e.primary_muscles.includes(filter.muscle) ||
-          e.secondary_muscles.includes(filter.muscle)) &&
-        (q === "" || searchText(e).includes(q)),
+  const hits: { e: Exercise; tier: number; name: string }[] = [];
+  for (const e of list) {
+    if (filter.equipment !== null && e.equipment !== filter.equipment) continue;
+    if (
+      filter.muscle !== null &&
+      !e.primary_muscles.includes(filter.muscle) &&
+      !e.secondary_muscles.includes(filter.muscle)
     )
-    .map((e) => ({ e, name: exerciseDisplayName(e, lang) }))
-    .sort((a, b) => collator.compare(a.name, b.name))
+      continue;
+    const tier = q === "" ? 0 : rank(searchTerms(e), q);
+    if (tier === null) continue;
+    hits.push({ e, tier, name: exerciseDisplayName(e, lang) });
+  }
+  return hits
+    .sort((a, b) => a.tier - b.tier || collator.compare(a.name, b.name))
     .map(({ e }) => e);
 }

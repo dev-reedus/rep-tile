@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it } from "vitest";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import {
   addSet,
   addWorkout,
@@ -18,13 +18,13 @@ beforeAll(async () => {
   await initI18n("en");
 });
 
-const BENCH_ID = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH_ID = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 
 describe("Progress from the live workout", () => {
   it("minimizes the workout, opens progress; Back reopens the workout", async () => {
     const ctx = await testContext();
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     const w = await addWorkout(ctx, {
       started_at: "2026-01-01T00:00:00.000Z",
       ended_at: null,

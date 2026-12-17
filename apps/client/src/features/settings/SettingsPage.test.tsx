@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { ATTRIBUTION } from "@reptile/exercise-data";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -48,13 +49,30 @@ describe("SettingsPage", () => {
     ).toHaveAttribute("href", "https://github.com/GV79/react-body-highlighter");
   });
 
-  it("Image credits says exercise illustrations are coming", async () => {
+  it("Image credits carries the Gym visual notice and the dataset credit", async () => {
     await renderApp("/settings");
     await userEvent.click(
       await screen.findByRole("button", { name: en.credits.open }),
     );
     const sheet = screen.getByRole("dialog", { name: en.credits.open });
-    expect(within(sheet).getByText(en.about.imagesPending)).toBeInTheDocument();
+    expect(within(sheet).getByText(ATTRIBUTION)).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("link", {
+        name: `gymvisual.com/ ${en.credits.external}`,
+      }),
+    ).toHaveAttribute("href", "https://gymvisual.com/");
+    expect(
+      within(sheet).getByText("Hasan Emir Yıldırım · License: MIT"),
+    ).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("link", {
+        name: `github.com/hasaneyldrm/exercises-dataset ${en.credits.external}`,
+      }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/hasaneyldrm/exercises-dataset",
+    );
+    expect(within(sheet).queryByText(/coming soon/i)).toBeNull();
   });
 
   it("About opens the open-source licenses", async () => {

@@ -2,8 +2,8 @@ import type { DbContext } from "../db/context.ts";
 import type { RawConnection } from "../db/driver.ts";
 import { NewerSchemaError } from "../db/errors.ts";
 import { openDatabase } from "../db/open.ts";
-import { seedExercises } from "../db/seed.ts";
-import { SEED_EXERCISES, type SeedExercise } from "@reptile/exercise-data";
+import { syncCatalog } from "../db/catalogSync.ts";
+import type { CatalogExercise } from "@reptile/exercise-data";
 
 export type BootState =
   | { status: "opening" }
@@ -18,15 +18,15 @@ export type BootDeps = {
   connect: () => Promise<RawConnection>;
   persist: () => Promise<boolean>;
   /** The bundled exercise library; defaults to @reptile/exercise-data. */
-  seed?: readonly SeedExercise[];
+  catalog?: { exercises: readonly CatalogExercise[]; version: number };
 };
 
-/** Takes the tab lock, opens and migrates the DB, seeds the library, asks for durable storage. */
+/** Takes the tab lock, opens and migrates the DB, syncs the exercise library, asks for durable storage. */
 export async function boot(deps: BootDeps): Promise<BootState> {
   try {
     if (!(await deps.lock())) return { status: "locked" };
     const ctx = await openDatabase(await deps.connect());
-    await seedExercises(ctx, deps.seed ?? SEED_EXERCISES);
+    await syncCatalog(ctx, deps.catalog?.exercises, deps.catalog?.version);
     const storagePersisted = await deps.persist();
     return { status: "ready", ctx, storagePersisted };
   } catch (error) {

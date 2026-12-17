@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout } from "../../db/queries.ts";
 import { listRows } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
@@ -21,14 +21,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const BENCH = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
-const OHP = SEED_EXERCISES.find((e) => e.slug === "overhead-press")
-  ?.id as string;
+const OHP = CATALOG.find((e) => e.slug === "overhead-press")?.id as string;
 
 async function seeded(): Promise<DbContext> {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   return ctx;
 }
 

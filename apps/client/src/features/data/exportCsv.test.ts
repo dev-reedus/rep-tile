@@ -1,8 +1,8 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { softDeleteRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import {
   addSet,
   addWorkout,
@@ -11,15 +11,14 @@ import {
 } from "../../db/test/helpers.ts";
 import { buildCsv } from "./exportCsv.ts";
 
-const id = (slug: string) =>
-  SEED_EXERCISES.find((e) => e.slug === slug)?.id as string;
+const id = (slug: string) => CATALOG.find((e) => e.slug === slug)?.id as string;
 const DONE = "2026-12-01T10:30:00.000Z";
 const HEADER =
   "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note";
 
 async function seeded() {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   return ctx;
 }
 

@@ -1,47 +1,36 @@
-import { SEED_EXERCISES, type SeedExercise } from "@reptile/exercise-data";
+import { ATTRIBUTION } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import { buildCredits } from "./credits.ts";
 
-const MAP = {
-  work: "Muscle map shapes",
-  author: "GV79",
-  license: "MIT",
-  sourceUrl: "https://github.com/GV79/react-body-highlighter",
+const labels = {
+  map: "Muscle map shapes",
+  media: "Exercise images and animations",
+  data: "Exercise data",
+  permission: "used with permission",
 };
 
-function seed(slug: string, image?: SeedExercise["image"]): SeedExercise {
-  return {
-    id: slug,
-    slug,
-    names: { en: `${slug} en`, it: `${slug} it` },
-    aliases: { en: [], it: [] },
-    equipment: "barbell",
-    primary: ["chest"],
-    secondary: [],
-    defaultRestSec: 90,
-    ...(image === undefined ? {} : { image }),
-  };
-}
-
 describe("buildCredits", () => {
-  it("lists only the muscle map today", () => {
-    expect(buildCredits(SEED_EXERCISES, "en", MAP.work)).toEqual([MAP]);
-  });
-
-  it("adds seeds with an image in order, named in the language", () => {
-    const image = {
-      author: "Jane",
-      license: "CC BY 4.0",
-      sourceUrl: "https://example.org/a",
-    };
-    const credits = buildCredits([seed("a"), seed("b", image)], "it", "Forme");
-    expect(credits).toEqual([
-      { ...MAP, work: "Forme" },
-      { work: "b it", ...image },
+  it("credits the muscle map, the Gym visual media and the dataset", () => {
+    expect(buildCredits(labels)).toEqual([
+      {
+        work: "Exercise images and animations",
+        author: "Gym visual",
+        license: "used with permission",
+        sourceUrl: "https://gymvisual.com/",
+        notice: ATTRIBUTION,
+      },
+      {
+        work: "Exercise data",
+        author: "Hasan Emir Yıldırım",
+        license: "MIT",
+        sourceUrl: "https://github.com/hasaneyldrm/exercises-dataset",
+      },
+      {
+        work: "Muscle map shapes",
+        author: "GV79",
+        license: "MIT",
+        sourceUrl: "https://github.com/GV79/react-body-highlighter",
+      },
     ]);
-  });
-
-  it("skips seeds without an image", () => {
-    expect(buildCredits([seed("a")], "en", MAP.work)).toHaveLength(1);
   });
 });

@@ -1,5 +1,5 @@
 import type { Exercise } from "@reptile/shared";
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import { exerciseDisplayName } from "./names.ts";
 import {
@@ -9,7 +9,7 @@ import {
 } from "./search.ts";
 
 const NOW = "2026-01-01T00:00:00.000Z";
-const rows: Exercise[] = SEED_EXERCISES.map((e) => ({
+const rows: Exercise[] = CATALOG.map((e) => ({
   id: e.id,
   created_at: NOW,
   updated_at: NOW,
@@ -57,7 +57,46 @@ describe("normalizeForSearch", () => {
   });
 });
 
+const customNamed = (name: string, n: number): Exercise => ({
+  ...custom,
+  id: `01a279ae-5bdd-79a7-b40b-00000000010${String(n)}`,
+  name,
+  aliases: [],
+});
+
 describe("filterExercises", () => {
+  it("finds an exercise by its abbreviation", () => {
+    expect(names(filterExercises(all, f({ query: "rdl" }), "en"))).toContain(
+      "Romanian deadlift",
+    );
+  });
+  it("finds Italian aliases and ignores accents", () => {
+    expect(
+      names(filterExercises(all, f({ query: "àlzate laterali" }), "it"), "it"),
+    ).toContain("Alzate laterali");
+  });
+  it("ranks exact matches, then prefixes, then the rest, each by name", () => {
+    const list = [
+      customNamed("Wide bench press", 1),
+      customNamed("Bench press with chains", 2),
+      customNamed("Alpha wide bench press", 3),
+      customNamed("Bench press", 4),
+    ];
+    expect(
+      names(filterExercises(list, f({ query: "bench press" }), "en")),
+    ).toEqual([
+      "Bench press",
+      "Bench press with chains",
+      "Alpha wide bench press",
+      "Wide bench press",
+    ]);
+  });
+  it("puts the exact alias first in the library", () => {
+    expect(
+      names(filterExercises(all, f({ query: "bench press" }), "en"))[0],
+    ).toBe("Barbell bench press");
+  });
+
   it("finds Italian names from an English UI", () => {
     expect(
       names(filterExercises(all, f({ query: "panca piana" }), "en")),
@@ -99,21 +138,21 @@ describe("filterExercises", () => {
     expect(hits).not.toContain("Barbell curl");
   });
   it("combines equipment and query", () => {
-    expect(
-      names(
-        filterExercises(
-          all,
-          f({ query: "press", equipment: "dumbbell" }),
-          "en",
-        ),
-      ),
-    ).toEqual([
-      "Dumbbell bench press",
-      "Dumbbell shoulder press",
-      "Incline dumbbell press",
-      // Its Italian alias is "French press con manubrio".
-      "Overhead triceps extension",
-    ]);
+    const hits = filterExercises(
+      all,
+      f({ query: "press", equipment: "dumbbell" }),
+      "en",
+    );
+    expect(hits.length).toBeGreaterThan(10);
+    expect(hits.every((e) => e.equipment === "dumbbell")).toBe(true);
+    // Its Italian alias is "French press con manubrio".
+    expect(names(hits)).toEqual(
+      expect.arrayContaining([
+        "Dumbbell bench press",
+        "Incline dumbbell press",
+        "Overhead triceps extension",
+      ]),
+    );
   });
   it("an empty filter returns everything sorted in the UI language", () => {
     const it_ = names(filterExercises(all, f({}), "it"), "it");

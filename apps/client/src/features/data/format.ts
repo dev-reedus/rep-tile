@@ -31,6 +31,7 @@ export const EXPORT_TABLES = [
 export const LOCAL_SETTINGS: readonly string[] = [
   "last_backup_at",
   "backup_reminder_dismissed_at",
+  "catalog_version",
 ];
 
 export const ExportFileSchema = z.object({

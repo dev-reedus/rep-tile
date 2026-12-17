@@ -139,6 +139,13 @@ describe("buildCatalog", () => {
     expect(exercises.map((e) => e.media.mediaId)).toEqual(["A"]);
     expect(merged).toEqual(["B"]);
   });
+  it("lets curation set the rest time", () => {
+    const { exercises } = buildCatalog([a, b], {
+      ...base,
+      A: { ...curlA, rest: 75 },
+    });
+    expect(exercises[0]?.defaultRestSec).toBe(75);
+  });
   it("throws on a missing or extra curation key", () => {
     expect(() => buildCatalog([a, b], { A: curlA })).toThrow(/B/);
     expect(() =>

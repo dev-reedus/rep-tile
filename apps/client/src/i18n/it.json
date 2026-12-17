@@ -586,7 +586,10 @@
     "mapWork": "Forme della mappa muscolare",
     "license": "Licenza: {{license}}",
     "close": "Chiudi",
-    "external": "(si apre nel browser)"
+    "external": "(si apre nel browser)",
+    "mediaWork": "Immagini e animazioni degli esercizi",
+    "dataWork": "Dati degli esercizi (nomi, muscoli, istruzioni)",
+    "permission": "uso autorizzato"
   },
   "about": {
     "title": "Informazioni",
@@ -595,7 +598,6 @@
     "noText": "Testo della licenza non incluso nel pacchetto.",
     "homepage": "Sito",
     "back": "Torna all'elenco",
-    "imagesPending": "Illustrazioni degli esercizi: in arrivo. I loro crediti appariranno qui.",
     "privacy": "Informativa sulla privacy",
     "updated": "Ultimo aggiornamento: {{date}}"
   },

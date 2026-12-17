@@ -1,4 +1,4 @@
-import { SEED_BY_ID } from "@reptile/exercise-data";
+import { CATALOG_BY_ID } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import type { Language } from "../../i18n/language.ts";
 
@@ -7,5 +7,5 @@ export function exerciseDisplayName(
   exercise: Pick<Exercise, "id" | "name">,
   lang: Language,
 ): string {
-  return SEED_BY_ID.get(exercise.id)?.names[lang] ?? exercise.name;
+  return CATALOG_BY_ID.get(exercise.id)?.names[lang] ?? exercise.name;
 }

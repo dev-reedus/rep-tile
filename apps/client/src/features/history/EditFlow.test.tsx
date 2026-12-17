@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getRow, listRows, updateRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import {
   addSet,
   addWorkout,
@@ -25,12 +25,12 @@ afterEach(() => {
 
 const BENCH = "Barbell bench press";
 const BENCH_ID =
-  SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")?.id ?? "";
+  CATALOG.find((e) => e.slug === "barbell-bench-press")?.id ?? "";
 
 /** Three finished bench workouts on 1, 3, 5 Nov 2025 (Europe/Rome). */
 async function setup(weights: [number, number, number] = [100, 100, 100]) {
   const ctx: DbContext = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   const ws = [];
   for (const [i, weight] of weights.entries()) {
     const d = String(1 + 2 * i).padStart(2, "0");

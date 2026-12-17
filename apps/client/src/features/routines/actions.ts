@@ -1,4 +1,4 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import type { Routine } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { NotFoundError } from "../../db/errors.ts";
@@ -156,7 +156,7 @@ export function moveRoutineExercise(
   });
 }
 
-const SEED_ID_BY_SLUG = new Map(SEED_EXERCISES.map((e) => [e.slug, e.id]));
+const SEED_ID_BY_SLUG = new Map(CATALOG.map((e) => [e.slug, e.id]));
 
 /** Creates the plan's routines (names in the current language), in one go. */
 export function createFromStarter(

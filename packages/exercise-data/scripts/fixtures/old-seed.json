@@ -9,7 +9,10 @@
     "aliases": {
       "en": ["Back squat", "Squat"],
       "it": ["Squat"]
-    }
+    },
+    "primary": ["quads", "glutes"],
+    "secondary": ["adductors", "hamstrings", "lower_back"],
+    "rest": 180
   },
   {
     "slug": "barbell-front-squat",
@@ -21,7 +24,10 @@
     "aliases": {
       "en": [],
       "it": ["Squat frontale"]
-    }
+    },
+    "primary": ["quads"],
+    "secondary": ["glutes", "abs", "upper_back"],
+    "rest": 180
   },
   {
     "slug": "barbell-bench-press",
@@ -33,7 +39,10 @@
     "aliases": {
       "en": ["Bench press", "Flat bench"],
       "it": ["Panca piana", "Distensioni su panca"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts", "triceps"],
+    "rest": 180
   },
   {
     "slug": "incline-barbell-bench-press",
@@ -45,7 +54,10 @@
     "aliases": {
       "en": ["Incline bench"],
       "it": ["Panca inclinata"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts", "triceps"],
+    "rest": 120
   },
   {
     "slug": "close-grip-bench-press",
@@ -57,7 +69,10 @@
     "aliases": {
       "en": ["CGBP"],
       "it": []
-    }
+    },
+    "primary": ["triceps"],
+    "secondary": ["chest", "front_delts"],
+    "rest": 120
   },
   {
     "slug": "barbell-deadlift",
@@ -69,7 +84,10 @@
     "aliases": {
       "en": ["Conventional deadlift"],
       "it": ["Stacco"]
-    }
+    },
+    "primary": ["hamstrings", "glutes", "lower_back"],
+    "secondary": ["quads", "traps", "forearms", "upper_back"],
+    "rest": 180
   },
   {
     "slug": "romanian-deadlift",
@@ -81,7 +99,10 @@
     "aliases": {
       "en": ["RDL"],
       "it": ["RDL"]
-    }
+    },
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back"],
+    "rest": 120
   },
   {
     "slug": "overhead-press",
@@ -93,7 +114,10 @@
     "aliases": {
       "en": ["OHP", "Military press", "Shoulder press"],
       "it": ["Military press", "Lento in piedi"]
-    }
+    },
+    "primary": ["front_delts"],
+    "secondary": ["side_delts", "triceps", "traps"],
+    "rest": 180
   },
   {
     "slug": "barbell-row",
@@ -105,7 +129,10 @@
     "aliases": {
       "en": ["Bent-over row"],
       "it": ["Rematore"]
-    }
+    },
+    "primary": ["upper_back", "lats"],
+    "secondary": ["rear_delts", "biceps", "lower_back"],
+    "rest": 120
   },
   {
     "slug": "barbell-curl",
@@ -117,7 +144,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "rest": 90
   },
   {
     "slug": "skull-crusher",
@@ -129,7 +159,10 @@
     "aliases": {
       "en": ["Lying triceps extension"],
       "it": ["French press"]
-    }
+    },
+    "primary": ["triceps"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "hip-thrust",
@@ -141,7 +174,10 @@
     "aliases": {
       "en": ["Barbell hip thrust"],
       "it": ["Ponte per glutei con bilanciere"]
-    }
+    },
+    "primary": ["glutes"],
+    "secondary": ["hamstrings"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-bench-press",
@@ -153,7 +189,10 @@
     "aliases": {
       "en": [],
       "it": ["Distensioni con manubri"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts", "triceps"],
+    "rest": 120
   },
   {
     "slug": "incline-dumbbell-press",
@@ -165,7 +204,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts", "triceps"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-fly",
@@ -177,7 +219,10 @@
     "aliases": {
       "en": ["Chest fly"],
       "it": ["Croci su panca"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts"],
+    "rest": 90
   },
   {
     "slug": "dumbbell-shoulder-press",
@@ -189,7 +234,10 @@
     "aliases": {
       "en": ["Seated dumbbell press"],
       "it": ["Lento con manubri"]
-    }
+    },
+    "primary": ["front_delts"],
+    "secondary": ["side_delts", "triceps"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-lateral-raise",
@@ -201,7 +249,10 @@
     "aliases": {
       "en": ["Dumbbell lateral raise", "Side raise"],
       "it": ["Alzate laterali con manubri"]
-    }
+    },
+    "primary": ["side_delts"],
+    "secondary": ["traps"],
+    "rest": 90
   },
   {
     "slug": "rear-delt-fly",
@@ -213,7 +264,10 @@
     "aliases": {
       "en": ["Reverse fly"],
       "it": ["Croci inverse"]
-    }
+    },
+    "primary": ["rear_delts"],
+    "secondary": ["upper_back"],
+    "rest": 90
   },
   {
     "slug": "dumbbell-row",
@@ -225,7 +279,10 @@
     "aliases": {
       "en": ["Dumbbell row"],
       "it": ["Rematore a un braccio"]
-    }
+    },
+    "primary": ["lats", "upper_back"],
+    "secondary": ["biceps", "rear_delts"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-curl",
@@ -237,7 +294,10 @@
     "aliases": {
       "en": ["Biceps curl"],
       "it": []
-    }
+    },
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "rest": 90
   },
   {
     "slug": "hammer-curl",
@@ -249,7 +309,10 @@
     "aliases": {
       "en": [],
       "it": ["Hammer curl"]
-    }
+    },
+    "primary": ["biceps", "forearms"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "overhead-triceps-extension",
@@ -261,7 +324,10 @@
     "aliases": {
       "en": [],
       "it": ["French press con manubrio"]
-    }
+    },
+    "primary": ["triceps"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "goblet-squat",
@@ -273,7 +339,10 @@
     "aliases": {
       "en": [],
       "it": ["Squat con manubrio"]
-    }
+    },
+    "primary": ["quads", "glutes"],
+    "secondary": ["adductors"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-lunge",
@@ -285,7 +354,10 @@
     "aliases": {
       "en": ["Lunges"],
       "it": ["Affondi"]
-    }
+    },
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings", "adductors"],
+    "rest": 120
   },
   {
     "slug": "bulgarian-split-squat",
@@ -297,7 +369,10 @@
     "aliases": {
       "en": ["Split squat"],
       "it": ["Affondi bulgari"]
-    }
+    },
+    "primary": ["quads", "glutes"],
+    "secondary": ["hamstrings", "adductors"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-romanian-deadlift",
@@ -309,7 +384,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back"],
+    "rest": 120
   },
   {
     "slug": "dumbbell-shrug",
@@ -321,7 +399,10 @@
     "aliases": {
       "en": ["Shrugs"],
       "it": ["Scrollate"]
-    }
+    },
+    "primary": ["traps"],
+    "secondary": ["forearms"],
+    "rest": 90
   },
   {
     "slug": "leg-press",
@@ -333,7 +414,10 @@
     "aliases": {
       "en": [],
       "it": ["Leg press", "Pressa 45°"]
-    }
+    },
+    "primary": ["quads", "glutes"],
+    "secondary": ["adductors", "hamstrings"],
+    "rest": 120
   },
   {
     "slug": "hack-squat",
@@ -345,7 +429,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["quads"],
+    "secondary": ["glutes"],
+    "rest": 120
   },
   {
     "slug": "leg-extension",
@@ -357,7 +444,10 @@
     "aliases": {
       "en": ["Quad extension"],
       "it": ["Estensioni gambe"]
-    }
+    },
+    "primary": ["quads"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "lying-leg-curl",
@@ -369,7 +459,10 @@
     "aliases": {
       "en": ["Leg curl"],
       "it": ["Leg curl"]
-    }
+    },
+    "primary": ["hamstrings"],
+    "secondary": ["calves"],
+    "rest": 90
   },
   {
     "slug": "seated-leg-curl",
@@ -381,7 +474,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["hamstrings"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "standing-calf-raise",
@@ -393,7 +489,10 @@
     "aliases": {
       "en": ["Calf raise"],
       "it": ["Polpacci in piedi"]
-    }
+    },
+    "primary": ["calves"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "seated-calf-raise",
@@ -405,7 +504,10 @@
     "aliases": {
       "en": [],
       "it": ["Polpacci seduto"]
-    }
+    },
+    "primary": ["calves"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "machine-chest-press",
@@ -417,7 +519,10 @@
     "aliases": {
       "en": ["Chest press"],
       "it": ["Chest press alla macchina"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts", "triceps"],
+    "rest": 120
   },
   {
     "slug": "pec-deck",
@@ -429,7 +534,10 @@
     "aliases": {
       "en": ["Machine fly", "Butterfly"],
       "it": ["Butterfly", "Croci alla macchina"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts"],
+    "rest": 90
   },
   {
     "slug": "machine-shoulder-press",
@@ -441,7 +549,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["front_delts"],
+    "secondary": ["side_delts", "triceps"],
+    "rest": 120
   },
   {
     "slug": "hip-adduction",
@@ -453,7 +564,10 @@
     "aliases": {
       "en": ["Adductor machine"],
       "it": ["Adduttori alla macchina"]
-    }
+    },
+    "primary": ["adductors"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "hip-abduction",
@@ -465,7 +579,10 @@
     "aliases": {
       "en": ["Abductor machine"],
       "it": ["Abduttori alla macchina"]
-    }
+    },
+    "primary": ["abductors"],
+    "secondary": ["glutes"],
+    "rest": 90
   },
   {
     "slug": "lat-pulldown",
@@ -477,7 +594,10 @@
     "aliases": {
       "en": ["Pulldown"],
       "it": ["Lat machine avanti", "Lat pulldown"]
-    }
+    },
+    "primary": ["lats"],
+    "secondary": ["biceps", "upper_back", "rear_delts"],
+    "rest": 120
   },
   {
     "slug": "seated-cable-row",
@@ -489,7 +609,10 @@
     "aliases": {
       "en": ["Cable row"],
       "it": ["Rematore al cavo", "Pulley"]
-    }
+    },
+    "primary": ["upper_back", "lats"],
+    "secondary": ["biceps", "rear_delts"],
+    "rest": 120
   },
   {
     "slug": "triceps-pushdown",
@@ -501,7 +624,10 @@
     "aliases": {
       "en": ["Cable pushdown", "Rope pushdown"],
       "it": ["Pushdown", "Tricipiti al cavo"]
-    }
+    },
+    "primary": ["triceps"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "cable-fly",
@@ -513,7 +639,10 @@
     "aliases": {
       "en": ["Cable crossover"],
       "it": ["Croci al cavo alto"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["front_delts"],
+    "rest": 90
   },
   {
     "slug": "face-pull",
@@ -525,7 +654,10 @@
     "aliases": {
       "en": [],
       "it": ["Tirate al viso"]
-    }
+    },
+    "primary": ["rear_delts"],
+    "secondary": ["upper_back", "traps"],
+    "rest": 90
   },
   {
     "slug": "cable-crunch",
@@ -537,7 +669,10 @@
     "aliases": {
       "en": ["Kneeling cable crunch"],
       "it": ["Crunch ai cavi"]
-    }
+    },
+    "primary": ["abs"],
+    "secondary": ["obliques"],
+    "rest": 90
   },
   {
     "slug": "cable-lateral-raise",
@@ -549,7 +684,10 @@
     "aliases": {
       "en": [],
       "it": []
-    }
+    },
+    "primary": ["side_delts"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "cable-curl",
@@ -561,7 +699,10 @@
     "aliases": {
       "en": [],
       "it": ["Curl ai cavi"]
-    }
+    },
+    "primary": ["biceps"],
+    "secondary": ["forearms"],
+    "rest": 90
   },
   {
     "slug": "pull-up",
@@ -573,7 +714,10 @@
     "aliases": {
       "en": ["Pullup"],
       "it": ["Trazioni presa prona", "Pull up"]
-    }
+    },
+    "primary": ["lats"],
+    "secondary": ["biceps", "upper_back", "rear_delts"],
+    "rest": 120
   },
   {
     "slug": "chin-up",
@@ -585,7 +729,10 @@
     "aliases": {
       "en": ["Chinup"],
       "it": ["Chin up"]
-    }
+    },
+    "primary": ["lats", "biceps"],
+    "secondary": ["upper_back"],
+    "rest": 120
   },
   {
     "slug": "dip",
@@ -597,7 +744,10 @@
     "aliases": {
       "en": ["Parallel bar dip", "Chest dip"],
       "it": ["Dip", "Parallele"]
-    }
+    },
+    "primary": ["triceps", "chest"],
+    "secondary": ["front_delts"],
+    "rest": 120
   },
   {
     "slug": "push-up",
@@ -609,7 +759,10 @@
     "aliases": {
       "en": ["Pushup", "Press-up"],
       "it": ["Flessioni", "Push up"]
-    }
+    },
+    "primary": ["chest"],
+    "secondary": ["triceps", "front_delts"],
+    "rest": 90
   },
   {
     "slug": "inverted-row",
@@ -621,7 +774,10 @@
     "aliases": {
       "en": ["Australian pull-up"],
       "it": ["Australian pull up"]
-    }
+    },
+    "primary": ["upper_back", "lats"],
+    "secondary": ["biceps"],
+    "rest": 90
   },
   {
     "slug": "hanging-leg-raise",
@@ -633,7 +789,10 @@
     "aliases": {
       "en": ["Leg raise"],
       "it": ["Leg raise"]
-    }
+    },
+    "primary": ["abs"],
+    "secondary": ["obliques"],
+    "rest": 90
   },
   {
     "slug": "crunch",
@@ -645,7 +804,10 @@
     "aliases": {
       "en": [],
       "it": ["Addominali"]
-    }
+    },
+    "primary": ["abs"],
+    "secondary": [],
+    "rest": 90
   },
   {
     "slug": "back-extension",
@@ -657,7 +819,10 @@
     "aliases": {
       "en": ["Hyperextension"],
       "it": ["Iperestensioni"]
-    }
+    },
+    "primary": ["lower_back"],
+    "secondary": ["glutes", "hamstrings"],
+    "rest": 90
   },
   {
     "slug": "kettlebell-swing",
@@ -669,6 +834,9 @@
     "aliases": {
       "en": [],
       "it": ["Kettlebell swing"]
-    }
+    },
+    "primary": ["glutes", "hamstrings"],
+    "secondary": ["lower_back", "front_delts"],
+    "rest": 120
   }
 ]

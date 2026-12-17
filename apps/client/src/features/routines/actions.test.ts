@@ -1,8 +1,7 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { listRows, softDeleteRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { addExercise, testContext } from "../../db/test/helpers.ts";
 import {
   addRoutineExercises,
@@ -130,7 +129,7 @@ describe("routine actions", () => {
 
   it("a starter creates the user's own routines from the plan", async () => {
     const ctx = await testContext();
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     const made = await createFromStarter(ctx, "pushPullLegs", t);
     expect(made.map((r) => r.name)).toEqual([
       "T:routines.starters.push",

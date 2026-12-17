@@ -1,0 +1,27 @@
+import { CATALOG_BY_ID, loadInstructions } from "@reptile/exercise-data";
+import { useEffect, useState } from "react";
+import type { Language } from "../../i18n/language.ts";
+
+/** A library exercise's steps in `lang`, once loaded; undefined for custom ones or while loading. */
+export function useInstructions(
+  id: string,
+  lang: Language,
+): readonly string[] | undefined {
+  const [steps, setSteps] = useState<{
+    key: string;
+    steps: readonly string[] | undefined;
+  }>();
+  const key = `${id}:${lang}`;
+  const library = CATALOG_BY_ID.has(id);
+  useEffect(() => {
+    if (!library) return;
+    let live = true;
+    void loadInstructions(lang).then((all) => {
+      if (live) setSteps({ key, steps: all[id] });
+    });
+    return () => {
+      live = false;
+    };
+  }, [id, lang, key, library]);
+  return steps?.key === key ? steps.steps : undefined;
+}

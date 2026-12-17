@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout, getWorkoutDetail } from "../../db/queries.ts";
 import { getRow, listRows } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
@@ -22,15 +22,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const id = (slug: string) =>
-  SEED_EXERCISES.find((e) => e.slug === slug)?.id as string;
+const id = (slug: string) => CATALOG.find((e) => e.slug === slug)?.id as string;
 const BENCH = id("barbell-bench-press");
 const OHP = id("overhead-press");
 const DIPS = id("dip");
 
 async function setup(exercises = [BENCH, OHP, DIPS]) {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   const r = await createRoutine(ctx, "Push");
   await addRoutineExercises(ctx, r.id, exercises);
   const app = await renderApp(`/workout/routines/${r.id}`, { ctx });
@@ -226,7 +225,7 @@ describe("routine editor", () => {
 
   it("no Start while another workout runs", async () => {
     const ctx = await testContext();
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     const r = await createRoutine(ctx, "Push");
     await startEmptyWorkout(ctx, new Date(), "Europe/Rome");
     await renderApp(`/workout/routines/${r.id}`, { ctx });

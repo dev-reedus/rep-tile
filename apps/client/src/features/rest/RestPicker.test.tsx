@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { getRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import {
   addSet,
   addWorkout,
@@ -15,7 +15,7 @@ import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 
-const BENCH_ID = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH_ID = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 const BENCH = "Barbell bench press";
 const REST = /^Rest\b/;
@@ -32,7 +32,7 @@ afterEach(() => {
 
 async function setup() {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   const w = await addWorkout(ctx, {
     started_at: new Date(Date.now() - 600_000).toISOString(),
     ended_at: null,

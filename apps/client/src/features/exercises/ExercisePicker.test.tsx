@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { DbProvider } from "../../db/react/DbProvider.tsx";
 import { getRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
@@ -18,11 +18,11 @@ beforeEach(async () => {
   await initI18n("en");
 });
 
-const id = (slug: string) => SEED_EXERCISES.find((e) => e.slug === slug)?.id;
+const id = (slug: string) => CATALOG.find((e) => e.slug === slug)?.id;
 
 async function open() {
   const ctx: DbContext = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   const onAdd = vi.fn<(ids: string[]) => void>();
   const onClose = vi.fn<() => void>();
   render(
@@ -168,7 +168,7 @@ describe("ExercisePicker", () => {
     await open();
     const chips = screen.getByRole("group", { name: en.picker.equipment });
     await userEvent.click(
-      within(chips).getByRole("button", { name: en.equipment.cable }),
+      within(chips).getByRole("button", { name: en.equipment.kettlebell }),
     );
     await userEvent.type(search(), "Deadlift");
     expect(screen.getByText(en.picker.noResults)).toBeInTheDocument();

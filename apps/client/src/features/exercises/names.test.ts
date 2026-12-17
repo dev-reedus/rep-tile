@@ -1,11 +1,11 @@
 import { EquipmentSchema, MuscleSchema } from "@reptile/shared";
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import en from "../../i18n/en.json";
 import it_ from "../../i18n/it.json";
 import { exerciseDisplayName } from "./names.ts";
 
-const bench = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press");
+const bench = CATALOG.find((e) => e.slug === "barbell-bench-press");
 
 describe("exerciseDisplayName", () => {
   it("uses the bundled name of a seed exercise in each language", () => {

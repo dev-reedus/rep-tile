@@ -1,7 +1,7 @@
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
 import { getRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import { setSetting } from "../../db/settings.ts";
 import {
@@ -17,7 +17,7 @@ import {
 } from "./plates.ts";
 
 const weights = (list: { weight: number }[]) => list.map((p) => p.weight);
-const BENCH = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 
 describe("plate lists", () => {
@@ -70,7 +70,7 @@ describe("plate lists", () => {
 describe("bar per exercise", () => {
   it("is saved on the exercise and survives reseeding", async () => {
     const ctx = await testContext();
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     const bench = async () => {
       const row = await getRow(ctx, "exercises", BENCH);
       if (row === null) throw new Error("no bench");
@@ -78,7 +78,7 @@ describe("bar per exercise", () => {
     };
     expect(exerciseBar(await bench())).toBeNull();
     await setExerciseBar(ctx, BENCH, { value: 15, unit: "kg" });
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     expect(exerciseBar(await bench())).toEqual({ value: 15, unit: "kg" });
     await setExerciseBar(ctx, BENCH, null);
     expect(exerciseBar(await bench())).toBeNull();

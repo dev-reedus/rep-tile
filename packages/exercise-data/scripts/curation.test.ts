@@ -9,6 +9,9 @@ type OldSeed = {
   twin: string | null;
   names: { en: string; it: string };
   aliases: { en: string[]; it: string[] };
+  primary: string[];
+  secondary: string[];
+  rest: number;
 };
 
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, "utf8"));
@@ -60,6 +63,10 @@ describe("curation", () => {
       expect(twin?.en).toBe(o.names.en);
       expect(twin?.it).toBe(o.names.it);
       expect(twin?.aliases).toEqual(o.aliases);
+      // Hand-curated muscles and rest beat the dataset's coarser ones.
+      expect(twin?.primary, o.slug).toEqual(o.primary);
+      expect(twin?.secondary, o.slug).toEqual(o.secondary);
+      expect(twin?.rest, o.slug).toBe(o.rest);
       expect(twin?.mergeInto).toBeUndefined();
     }
   });

@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG, isLoggable } from "@reptile/exercise-data";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import { waitFor } from "@testing-library/react";
 import en from "../../i18n/en.json";
@@ -20,7 +20,7 @@ afterEach(() => {
 
 async function open() {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   await renderApp("/exercises", { ctx });
   const list = await screen.findByRole("list", { name: en.exercises.title });
   await within(list).findByText("Deadlift");
@@ -36,7 +36,9 @@ describe("Exercises tab", () => {
   it("lists the whole library sorted by display name", async () => {
     const list = await open();
     const all = names(list);
-    expect(all).toHaveLength(SEED_EXERCISES.length);
+    expect(all).toHaveLength(
+      CATALOG.filter((e) => isLoggable(e.tracking)).length,
+    );
     expect(
       [...all].sort((a, b) => (a ?? "").localeCompare(b ?? "", "en")),
     ).toEqual(all);
@@ -48,11 +50,15 @@ describe("Exercises tab", () => {
       screen.getByRole("searchbox", { name: en.picker.search }),
       "stacco",
     );
-    expect(names(list)).toEqual([
-      "Deadlift",
-      "Dumbbell Romanian deadlift",
-      "Romanian deadlift",
-    ]);
+    const hits = names(list);
+    // "Stacco" is Deadlift's exact Italian alias, so it ranks first.
+    expect(hits[0]).toBe("Deadlift");
+    expect(hits).toEqual(
+      expect.arrayContaining([
+        "Romanian deadlift",
+        "Dumbbell Romanian deadlift",
+      ]),
+    );
   });
 
   it("muscles and equipment are not hidden from screen readers", async () => {
@@ -77,22 +83,22 @@ describe("Exercises tab", () => {
     await userEvent.click(
       within(chips).getByRole("button", { name: en.muscles.calves }),
     );
-    expect(names(list)).toEqual([
-      "Lying leg curl",
-      "Seated calf raise",
-      "Standing calf raise",
-    ]);
+    const hits = names(list);
+    expect(hits).toEqual(
+      expect.arrayContaining(["Seated calf raise", "Standing calf raise"]),
+    );
+    expect(hits).not.toContain("Barbell bench press");
   });
 
   it("a row opens the exercise's progress", async () => {
     const ctx = await testContext();
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     const { router } = await renderApp("/exercises", { ctx });
     const list = await screen.findByRole("list", { name: en.exercises.title });
     await userEvent.click(
       await within(list).findByRole("link", { name: /^Deadlift/ }),
     );
-    const id = SEED_EXERCISES.find((e) => e.slug === "barbell-deadlift")?.id;
+    const id = CATALOG.find((e) => e.slug === "barbell-deadlift")?.id;
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(`/exercises/${id ?? ""}`);
     });

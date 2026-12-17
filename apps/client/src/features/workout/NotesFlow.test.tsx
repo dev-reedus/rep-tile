@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout } from "../../db/queries.ts";
 import { getRow, updateRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import {
   addSet,
   addWorkout,
@@ -25,16 +25,16 @@ afterEach(() => {
 });
 
 const BENCH = "Barbell bench press";
-const BENCH_ID = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
+const BENCH_ID = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
-const DEADLIFT_ID = SEED_EXERCISES.find((e) => e.slug === "barbell-deadlift")
+const DEADLIFT_ID = CATALOG.find((e) => e.slug === "barbell-deadlift")
   ?.id as string;
 const DONE = "2026-01-01T00:10:00.000Z";
 
 /** An active workout with bench and one done set. */
 async function active(ctx?: DbContext) {
   const c = ctx ?? (await testContext());
-  if (ctx === undefined) await seedExercises(c, SEED_EXERCISES);
+  if (ctx === undefined) await syncCatalog(c);
   const w = await addWorkout(c, {
     started_at: "2026-01-01T00:00:00.000Z",
     ended_at: null,
@@ -204,7 +204,7 @@ describe("exercise notes in the workout", () => {
 
   it("a new workout's card shows no earlier note", async () => {
     const ctx = await testContext();
-    await seedExercises(ctx, SEED_EXERCISES);
+    await syncCatalog(ctx);
     const old = await addWorkout(ctx, {
       started_at: "2025-12-01T10:00:00.000Z",
       ended_at: "2025-12-01T11:00:00.000Z",

@@ -9,6 +9,8 @@
     "exactOptionalPropertyTypes": false,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
+    // Typed JSON via *.d.json.ts files (the catalog is too big to infer).
+    "allowArbitraryExtensions": true,
     "isolatedModules": true,
     "noEmit": true,
     "skipLibCheck": true,

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout } from "../../db/queries.ts";
 import { listRows } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
@@ -29,7 +29,7 @@ const cardNames = () =>
 
 async function setup(): Promise<DbContext> {
   const ctx = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   await renderApp("/workout", { ctx });
   await userEvent.click(
     await screen.findByRole("button", { name: en.workout.start }),
@@ -57,7 +57,7 @@ async function storedOrder(ctx: DbContext) {
   const wes = await listRows(ctx, "workout_exercises", {
     where: { workout_id: w?.id ?? "" },
   });
-  const byId = new Map(SEED_EXERCISES.map((e) => [e.id, e.names.en]));
+  const byId = new Map(CATALOG.map((e) => [e.id, e.names.en]));
   return wes.map((we) => byId.get(we.exercise_id));
 }
 

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-import { SEED_EXERCISES } from "@reptile/exercise-data";
+import { CATALOG } from "@reptile/exercise-data";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getActiveWorkout } from "../../db/queries.ts";
 import { getRow } from "../../db/repository.ts";
-import { seedExercises } from "../../db/seed.ts";
+import { syncCatalog } from "../../db/catalogSync.ts";
 import {
   addSet,
   addWorkout,
@@ -24,14 +24,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const seedId = (slug: string) =>
-  SEED_EXERCISES.find((e) => e.slug === slug)?.id ?? "";
+const seedId = (slug: string) => CATALOG.find((e) => e.slug === slug)?.id ?? "";
 const DONE = "2026-01-01T00:10:00.000Z";
 
 /** An active workout: bench with one done and one not-done set; deadlift with one not-done set. */
 async function active(opts: { allDone?: boolean; empty?: boolean } = {}) {
   const ctx: DbContext = await testContext();
-  await seedExercises(ctx, SEED_EXERCISES);
+  await syncCatalog(ctx);
   const w = await addWorkout(ctx, {
     started_at: "2026-01-01T00:00:00.000Z",
     ended_at: null,
