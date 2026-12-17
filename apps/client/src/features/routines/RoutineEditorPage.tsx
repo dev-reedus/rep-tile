@@ -1,4 +1,9 @@
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearch,
+} from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
@@ -109,6 +114,10 @@ function Counter({
 
 /** Edit one routine: its exercises (sets × reps, order), name; start or delete it. */
 export function RoutineEditorPage() {
+  const plan = useSearch({
+    from: "/workout/routines/$routineId",
+    select: (s) => s.plan,
+  });
   const { routineId } = useParams({ from: "/workout/routines/$routineId" });
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
@@ -140,6 +149,7 @@ export function RoutineEditorPage() {
         action={
           <Link
             to="/workout"
+            search={{ plan }}
             className="inline-flex min-h-11 items-center rounded-xl bg-accent px-5 font-semibold text-bg"
           >
             {t("nav.workout")}
@@ -212,6 +222,7 @@ export function RoutineEditorPage() {
       <header className="flex items-center gap-2">
         <Link
           to="/workout"
+          search={{ plan }}
           aria-label={t("nav.workout")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
         >
@@ -320,7 +331,7 @@ export function RoutineEditorPage() {
             action.run(
               (ctx) => deleteRoutine(ctx, routine.id),
               () => {
-                void navigate({ to: "/workout" });
+                void navigate({ to: "/workout", search: { plan } });
                 offerUndo(t("routines.deleted", { name: routine.name }), () => {
                   queue((ctx) => restoreRoutine(ctx, routine.id));
                 });

@@ -49,8 +49,8 @@ describe("JSON export", () => {
     const file = await buildExport(ctx);
     expect(file.app).toBe("reptile");
     expect(file.format_version).toBe(FORMAT_VERSION);
-    expect(FORMAT_VERSION).toBe(1);
-    expect(file.schema_version).toBe(4);
+    expect(FORMAT_VERSION).toBe(2);
+    expect(file.schema_version).toBe(5);
     expect(file.data.routines.find((x) => x.id === r.id)?.deleted_at).not.toBe(
       null,
     );
@@ -103,6 +103,8 @@ describe("JSON export", () => {
     expect(Object.keys(file.data).sort()).toEqual(
       [
         "exercises",
+        "plans",
+        "plan_routines",
         "routine_exercises",
         "routines",
         "sets",
@@ -121,7 +123,7 @@ describe("JSON export", () => {
     expect({
       schema: MIGRATIONS.at(-1)?.version,
       format: FORMAT_VERSION,
-    }).toEqual({ schema: 4, format: 1 });
+    }).toEqual({ schema: 5, format: 2 });
   });
 
   it("file names use the local date", () => {
@@ -144,6 +146,7 @@ describe("JSON export", () => {
     expect(contentCounts((await buildExport(ctx)).data)).toEqual({
       workouts: 1,
       routines: 1,
+      plans: 0,
       customExercises: 1,
     });
   });

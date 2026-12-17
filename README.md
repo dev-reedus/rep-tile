@@ -2,6 +2,14 @@
 
 Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Optional account sync is planned for M2.
 
+## Training plans
+
+In **Workout → New plan**, name the plan, add existing routines or create new ones, then arrange them in training order. Select a plan to start any routine. Open a routine to edit its exercises. Changes apply everywhere that routine is used. Deleting a plan keeps its routines and past workouts.
+
+Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets. Adjust weights and progression manually.
+
+JSON backups now use format 2. RepTile can still import format 1 backups. Use Merge to keep your plans when importing older files. Replace removes plans absent from the file.
+
 ## Backup and recovery
 
 Use **Settings → Your data → Back up now** and keep a copy on another device. Check that the JSON file exists before confirming a browser download. CSV is for spreadsheets. Only JSON can restore a diary.

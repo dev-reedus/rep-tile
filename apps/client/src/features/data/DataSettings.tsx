@@ -110,6 +110,7 @@ export function DataSettings() {
 
   const counts = (c: ContentCounts) => ({
     workouts: t("data.count.workouts", { count: c.workouts }),
+    plans: t("data.count.plans", { count: c.plans }),
     routines: t("data.count.routines", { count: c.routines }),
     exercises: t("data.count.exercises", { count: c.customExercises }),
   });

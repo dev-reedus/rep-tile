@@ -1,15 +1,23 @@
 import { SEED_EXERCISES } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
+import en from "../../i18n/en.json";
+import itLocale from "../../i18n/it.json";
 import { STARTERS } from "./starters.ts";
 
 const slugs = new Set(SEED_EXERCISES.map((e) => e.slug));
 
 describe("STARTERS", () => {
-  it("offers the three plans with 1, 2 and 3 routines", () => {
+  it("keeps the original splits and offers strength and hypertrophy templates", () => {
     expect(Object.keys(STARTERS)).toEqual([
       "fullBody",
       "upperLower",
       "pushPullLegs",
+      "fiveByFive",
+      "phul",
+      "phat",
+    ]);
+    expect(Object.values(STARTERS).map((plan) => plan.length)).toEqual([
+      1, 2, 3, 2, 4, 5,
     ]);
     expect(STARTERS.fullBody.map((r) => r.nameKey)).toEqual([
       "routines.starters.fullBody",
@@ -23,6 +31,20 @@ describe("STARTERS", () => {
       "routines.starters.pull",
       "routines.starters.legs",
     ]);
+  });
+
+  it("names every plan and routine in both languages", () => {
+    for (const locale of [en, itLocale]) {
+      for (const [id, routines] of Object.entries(STARTERS)) {
+        expect(locale).toHaveProperty(
+          `routines.starters.${id}`,
+          expect.any(String),
+        );
+        for (const routine of routines) {
+          expect(locale).toHaveProperty(routine.nameKey, expect.any(String));
+        }
+      }
+    }
   });
 
   it("uses only seed exercises, with sets and reps in bounds", () => {

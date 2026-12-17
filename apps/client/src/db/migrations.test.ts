@@ -22,10 +22,12 @@ const V1 = MIGRATIONS[0] as Migration;
 describe("migrate", () => {
   test("a fresh database reaches the latest version with all tables", async () => {
     const db = fresh();
-    expect(await migrate(db)).toBe(4);
+    expect(await migrate(db)).toBe(5);
     expect(await tables(db)).toEqual([
       "device",
       "exercises",
+      "plan_routines",
+      "plans",
       "purged_rows",
       "routine_exercises",
       "routines",
@@ -38,11 +40,24 @@ describe("migrate", () => {
     ]);
   });
 
+  test("upgrading v4 keeps standalone routines and leaves plans empty", async () => {
+    const db = fresh();
+    await migrate(db, MIGRATIONS.slice(0, 4));
+    await db.run(
+      "INSERT INTO routines (id,created_at,updated_at,name,position) VALUES ('r','t','t','Push',0)",
+    );
+    await migrate(db);
+    expect(await db.all("SELECT name FROM routines")).toEqual([
+      { name: "Push" },
+    ]);
+    expect(await db.all("SELECT * FROM plans")).toEqual([]);
+  });
+
   test("running again is a no-op", async () => {
     const db = fresh();
     await migrate(db);
-    expect(await migrate(db)).toBe(4);
-    expect(await version(db)).toBe(4);
+    expect(await migrate(db)).toBe(5);
+    expect(await version(db)).toBe(5);
   });
 
   test("v2 adds an empty workout title to existing workouts", async () => {
@@ -53,7 +68,7 @@ describe("migrate", () => {
          ended_at, local_date, timezone, routine_id, notes)
        VALUES ('w1', 't', 't', NULL, NULL, 't', 't', '2026-12-15', 'Europe/Rome', NULL, NULL)`,
     );
-    expect(await migrate(db)).toBe(4);
+    expect(await migrate(db)).toBe(5);
     expect(await db.all("SELECT id, title FROM workouts")).toEqual([
       { id: "w1", title: null },
     ]);
@@ -73,7 +88,7 @@ describe("migrate", () => {
        VALUES ('e1', 't', 't', NULL, NULL, 'Bench', '[]', 'barbell', '[]', '[]', 0, 120,
          NULL, NULL, 'seed')`,
     );
-    expect(await migrate(db)).toBe(4);
+    expect(await migrate(db)).toBe(5);
     expect(
       await db.all("SELECT bar_weight_value, bar_weight_unit FROM exercises"),
     ).toEqual([{ bar_weight_value: null, bar_weight_unit: null }]);
@@ -120,13 +135,13 @@ describe("migrate", () => {
 
   test("concurrent migrate calls on one connection both succeed", async () => {
     const db = fresh();
-    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([4, 4]);
-    expect(await version(db)).toBe(4);
+    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([5, 5]);
+    expect(await version(db)).toBe(5);
   });
 
   test("a database newer than the known migrations is refused", async () => {
     const db = fresh();
-    await db.run("PRAGMA user_version = 5");
+    await db.run("PRAGMA user_version = 6");
     await expect(migrate(db)).rejects.toThrow(/newer/i);
     await expect(migrate(db)).rejects.toBeInstanceOf(NewerSchemaError);
   });
@@ -141,6 +156,8 @@ describe("migrate", () => {
       indexes.some(
         (i) => i.tbl_name === table && i.sql.includes(`(${column})`),
       );
+    expect(has("plan_routines", "plan_id")).toBe(true);
+    expect(has("plan_routines", "routine_id")).toBe(true);
     expect(has("workouts", "routine_id")).toBe(true);
     expect(has("routine_exercises", "routine_id")).toBe(true);
     expect(has("routine_exercises", "exercise_id")).toBe(true);

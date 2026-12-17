@@ -36,14 +36,18 @@ const indexRoute = createRoute({
   component: () => <Navigate to="/workout" replace />,
 });
 
+// Keep the plan filter when opening a routine, returning, or reloading.
+const planSearch = z.object({ plan: z.uuid().optional().catch(undefined) });
 const workoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/workout",
+  validateSearch: planSearch,
   component: WorkoutPage,
 });
 const routineEditorRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/workout/routines/$routineId",
+  validateSearch: planSearch,
   component: RoutineEditorPage,
 });
 const copyWorkoutRoute = createRoute({

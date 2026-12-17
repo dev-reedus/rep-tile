@@ -1,5 +1,9 @@
 import {
   ExerciseSchema,
+  PlanSchema,
+  PlanRoutineSchema,
+  type Plan,
+  type PlanRoutine,
   RoutineExerciseBaseSchema,
   RoutineExerciseSchema,
   RoutineSchema,
@@ -17,6 +21,8 @@ import type { z } from "zod";
 
 export type RowTypes = {
   exercises: Exercise;
+  plans: Plan;
+  plan_routines: PlanRoutine;
   routines: Routine;
   routine_exercises: RoutineExercise;
   workouts: Workout;
@@ -55,6 +61,29 @@ export const TABLES: Record<TableName, TableSpec> = {
     parents: [],
     children: [],
   },
+  plans: {
+    name: "plans",
+    columns: columnsOf(PlanSchema),
+    schema: PlanSchema,
+    json: [],
+    bool: [],
+    timestamps: ["created_at", "updated_at", "deleted_at"],
+    parents: [],
+    children: [{ table: "plan_routines", column: "plan_id" }],
+  },
+  plan_routines: {
+    name: "plan_routines",
+    columns: columnsOf(PlanRoutineSchema),
+    schema: PlanRoutineSchema,
+    json: [],
+    bool: [],
+    timestamps: ["created_at", "updated_at", "deleted_at"],
+    parents: [
+      { column: "plan_id", table: "plans" },
+      { column: "routine_id", table: "routines" },
+    ],
+    children: [],
+  },
   routines: {
     name: "routines",
     columns: columnsOf(RoutineSchema),
@@ -63,7 +92,10 @@ export const TABLES: Record<TableName, TableSpec> = {
     bool: [],
     timestamps: ["created_at", "updated_at", "deleted_at"],
     parents: [],
-    children: [{ table: "routine_exercises", column: "routine_id" }],
+    children: [
+      { table: "routine_exercises", column: "routine_id" },
+      { table: "plan_routines", column: "routine_id" },
+    ],
   },
   routine_exercises: {
     name: "routine_exercises",

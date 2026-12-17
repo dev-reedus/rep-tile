@@ -80,6 +80,18 @@ export const ExerciseSchema = SyncColumns.extend({
 });
 export type Exercise = z.infer<typeof ExerciseSchema>;
 
+export const PlanSchema = SyncColumns.extend({
+  name: z.string().trim().min(1).max(60),
+});
+export type Plan = z.infer<typeof PlanSchema>;
+
+export const PlanRoutineSchema = SyncColumns.extend({
+  plan_id: z.uuid(),
+  routine_id: z.uuid(),
+  position: nonNegInt,
+});
+export type PlanRoutine = z.infer<typeof PlanRoutineSchema>;
+
 export const RoutineSchema = SyncColumns.extend({
   name: z.string().min(1),
   notes: z.string().nullable(),

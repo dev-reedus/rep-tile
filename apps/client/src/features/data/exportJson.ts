@@ -76,6 +76,8 @@ async function snapshot(ctx: DbContext): Promise<ExportFile> {
     schema_version: MIGRATIONS.at(-1)?.version ?? 0,
     data: {
       exercises: await all("exercises"),
+      plans: await all("plans"),
+      plan_routines: await all("plan_routines"),
       routines: (await all("routines")).map(redactDeletedNotes),
       routine_exercises: await all("routine_exercises"),
       workouts: (await all("workouts")).map(redactDeletedNotes),

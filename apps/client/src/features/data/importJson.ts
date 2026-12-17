@@ -26,12 +26,19 @@ export type ReadResult =
 
 /**
  * Upgrade steps from older format versions, keyed by the version they read:
- * `UPGRADES[n]` turns a version-n file into version n+1. None yet.
+ * `UPGRADES[n]` turns a version-n file into version n+1.
  */
 const UPGRADES: Record<
   number,
   (file: Record<string, unknown>) => Record<string, unknown>
-> = {};
+> = {
+  1: (file) => ({
+    ...file,
+    data: isRecord(file.data)
+      ? { ...file.data, plans: [], plan_routines: [] }
+      : file.data,
+  }),
+};
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -138,20 +145,21 @@ export function readExport(text: string): ReadResult {
   return { ok: true, file: parsed.data };
 }
 
-/** The phone's own live workouts, routines and custom exercises. */
+/** The phone's own live workouts, plans, routines and custom exercises. */
 async function phoneCounts(db: SqlDriver): Promise<ContentCounts> {
   const rows = await db.all<ContentCounts>(
     `SELECT (SELECT COUNT(*) FROM workouts WHERE deleted_at IS NULL) AS workouts,
+            (SELECT COUNT(*) FROM plans WHERE deleted_at IS NULL) AS plans,
             (SELECT COUNT(*) FROM routines WHERE deleted_at IS NULL) AS routines,
             (SELECT COUNT(*) FROM exercises WHERE deleted_at IS NULL AND is_custom = 1) AS customExercises`,
   );
-  return rows[0] ?? { workouts: 0, routines: 0, customExercises: 0 };
+  return rows[0] ?? { workouts: 0, plans: 0, routines: 0, customExercises: 0 };
 }
 
 /** Any live workout, routine or custom exercise (the library doesn't count). */
 export async function hasUserData(ctx: DbContext): Promise<boolean> {
   const c = await phoneCounts(ctx.db);
-  return c.workouts + c.routines + c.customExercises > 0;
+  return c.workouts + c.plans + c.routines + c.customExercises > 0;
 }
 
 /** An empty diary may still have cleared IDs that only Replace can restore. */
@@ -176,6 +184,8 @@ type Raw = Record<string, unknown> & { id: string; updated_at: string };
 const OWN_ROWS = {
   settings: "",
   exercises: "AND is_custom = 1",
+  plans: "",
+  plan_routines: "",
   routines: "",
   routine_exercises: "",
   workouts: "",

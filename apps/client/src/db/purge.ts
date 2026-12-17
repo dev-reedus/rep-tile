@@ -9,6 +9,8 @@ const clearFields: Record<TableName, string> = {
   exercises: `name = '—', aliases = '[]', equipment = 'other', primary_muscles = '[]',
     secondary_muscles = '[]', default_rest_sec = 0, unit_override = NULL,
     image_key = NULL, bar_weight_value = NULL, bar_weight_unit = NULL`,
+  plans: "name = '—'",
+  plan_routines: "position = 0",
   routines: "name = '—', notes = NULL, position = 0",
   routine_exercises: `position = 0, target_sets = 0, target_reps_min = 0, target_reps_max = 0,
     rest_sec = 0, group_id = NULL`,

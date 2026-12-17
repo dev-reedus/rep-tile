@@ -215,7 +215,7 @@ describe("Your data in Settings", () => {
     await choose(await backupFile());
     expect(
       await screen.findByText(
-        "Done. This phone now has 2 workouts, 1 routine, 0 custom exercises.",
+        "Done. This phone now has 2 workouts, 0 plans, 1 routine, 0 custom exercises.",
       ),
     ).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBe(null);
@@ -231,7 +231,7 @@ describe("Your data in Settings", () => {
     });
     expect(
       within(dialog).getByText(
-        "This backup has 2 workouts, 1 routine, 0 custom exercises.",
+        "This backup has 2 workouts, 0 plans, 1 routine, 0 custom exercises.",
       ),
     ).toBeTruthy();
     await userEvent.click(
@@ -409,7 +409,7 @@ describe("Your data in Settings", () => {
     expect(await screen.findByText(en.data.errors.notBackup)).toBeTruthy();
     const newer = JSON.stringify({
       ...(await buildExport(ctx)),
-      format_version: 2,
+      format_version: 3,
     });
     await choose(new File([newer], "new.json", { type: "application/json" }));
     expect(await screen.findByText(en.data.errors.newer)).toBeTruthy();

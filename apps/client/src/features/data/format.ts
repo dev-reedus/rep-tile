@@ -1,5 +1,7 @@
 import {
   ExerciseSchema,
+  PlanSchema,
+  PlanRoutineSchema,
   RoutineExerciseSchema,
   RoutineSchema,
   SetSchema,
@@ -11,12 +13,14 @@ import { z } from "zod";
 import type { TableName } from "../../db/tables.ts";
 
 /** Bump on every change to the file's shape, with an upgrade step in importJson. */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 /** Synced tables in the file, parents before children (import order). */
 export const EXPORT_TABLES = [
   "exercises",
   "routines",
+  "plans",
+  "plan_routines",
   "routine_exercises",
   "workouts",
   "workout_exercises",
@@ -37,6 +41,8 @@ export const ExportFileSchema = z.object({
   data: z.object({
     exercises: z.array(ExerciseSchema),
     routines: z.array(RoutineSchema),
+    plans: z.array(PlanSchema),
+    plan_routines: z.array(PlanRoutineSchema),
     routine_exercises: z.array(RoutineExerciseSchema),
     workouts: z.array(WorkoutSchema),
     workout_exercises: z.array(WorkoutExerciseSchema),
@@ -49,6 +55,7 @@ export type ExportData = ExportFile["data"];
 
 export type ContentCounts = {
   workouts: number;
+  plans: number;
   routines: number;
   customExercises: number;
 };
@@ -59,6 +66,7 @@ export function contentCounts(data: ExportData): ContentCounts {
     rows.filter((r) => r.deleted_at === null);
   return {
     workouts: live(data.workouts).length,
+    plans: live(data.plans).length,
     routines: live(data.routines).length,
     customExercises: live(data.exercises).filter((e) => e.is_custom).length,
   };

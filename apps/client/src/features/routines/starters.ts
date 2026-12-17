@@ -1,6 +1,3 @@
-/** Ready-made plans offered under "New routine"; each makes the user's own routines. */
-export type StarterId = "fullBody" | "upperLower" | "pushPullLegs";
-
 export type StarterItem = { slug: string; sets: number; reps: number };
 export type StarterRoutine = {
   nameKey: string;
@@ -13,7 +10,40 @@ const i = (slug: string, sets: number, reps: number): StarterItem => ({
   reps,
 });
 
-export const STARTERS: Record<StarterId, readonly StarterRoutine[]> = {
+const upperPower: StarterRoutine = {
+  nameKey: "routines.starters.upperPower",
+  items: [
+    i("barbell-bench-press", 3, 5),
+    i("barbell-row", 3, 5),
+    i("overhead-press", 3, 6),
+    i("lat-pulldown", 3, 8),
+    i("barbell-curl", 2, 8),
+    i("triceps-pushdown", 2, 8),
+  ],
+};
+const lowerPower: StarterRoutine = {
+  nameKey: "routines.starters.lowerPower",
+  items: [
+    i("barbell-back-squat", 3, 5),
+    i("barbell-deadlift", 2, 5),
+    i("leg-press", 3, 8),
+    i("lying-leg-curl", 3, 8),
+    i("standing-calf-raise", 3, 10),
+  ],
+};
+const lowerHypertrophy: StarterRoutine = {
+  nameKey: "routines.starters.lowerHypertrophy",
+  items: [
+    i("leg-press", 3, 12),
+    i("romanian-deadlift", 3, 10),
+    i("leg-extension", 3, 12),
+    i("seated-leg-curl", 3, 12),
+    i("seated-calf-raise", 3, 15),
+  ],
+};
+
+// Editable starting points with fixed targets. Progression is up to the lifter.
+export const STARTERS = {
   fullBody: [
     {
       nameKey: "routines.starters.fullBody",
@@ -85,4 +115,67 @@ export const STARTERS: Record<StarterId, readonly StarterRoutine[]> = {
       ],
     },
   ],
-};
+  fiveByFive: [
+    {
+      nameKey: "routines.starters.fiveA",
+      items: [
+        i("barbell-back-squat", 5, 5),
+        i("barbell-bench-press", 5, 5),
+        i("barbell-row", 5, 5),
+      ],
+    },
+    {
+      nameKey: "routines.starters.fiveB",
+      items: [
+        i("barbell-back-squat", 5, 5),
+        i("overhead-press", 5, 5),
+        i("barbell-deadlift", 1, 5),
+      ],
+    },
+  ],
+  phul: [
+    upperPower,
+    lowerPower,
+    {
+      nameKey: "routines.starters.upperHypertrophy",
+      items: [
+        i("incline-dumbbell-press", 3, 10),
+        i("seated-cable-row", 3, 10),
+        i("lat-pulldown", 3, 12),
+        i("dumbbell-lateral-raise", 3, 15),
+        i("dumbbell-curl", 3, 12),
+        i("overhead-triceps-extension", 3, 12),
+      ],
+    },
+    lowerHypertrophy,
+  ],
+  phat: [
+    upperPower,
+    lowerPower,
+    {
+      nameKey: "routines.starters.backShoulders",
+      items: [
+        i("barbell-row", 3, 8),
+        i("lat-pulldown", 3, 12),
+        i("seated-cable-row", 3, 12),
+        i("overhead-press", 3, 10),
+        i("dumbbell-lateral-raise", 3, 15),
+        i("face-pull", 3, 15),
+      ],
+    },
+    lowerHypertrophy,
+    {
+      nameKey: "routines.starters.chestArms",
+      items: [
+        i("barbell-bench-press", 3, 8),
+        i("incline-dumbbell-press", 3, 12),
+        i("barbell-curl", 3, 10),
+        i("triceps-pushdown", 3, 12),
+        i("hammer-curl", 2, 12),
+        i("overhead-triceps-extension", 2, 12),
+      ],
+    },
+  ],
+} satisfies Record<string, readonly StarterRoutine[]>;
+export type StarterId = keyof typeof STARTERS;
+export const STARTER_IDS = Object.keys(STARTERS) as StarterId[];

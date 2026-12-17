@@ -62,7 +62,7 @@ describe("Workout tab routines", () => {
     ).toBeInTheDocument();
   });
 
-  it("the sheet offers Blank and the three plans", async () => {
+  it("the sheet offers Blank and all starter plans", async () => {
     await renderApp("/workout", { ctx: await seeded() });
     await userEvent.click(
       within(await routinesRegion()).getByRole("button", {
@@ -80,6 +80,9 @@ describe("Workout tab routines", () => {
       "Full Body1 routine",
       "Upper / Lower2 routines",
       "Push / Pull / Legs3 routines",
+      "5×5 A/B2 routines",
+      "PHUL · Upper / Lower4 routines",
+      "PHAT · Power & Hypertrophy5 routines",
     ]);
   });
 
@@ -105,11 +108,19 @@ describe("Workout tab routines", () => {
       expect.stringMatching(/^Pull/),
       expect.stringMatching(/^Legs/),
     ]);
+    expect(
+      await within(region).findByRole("button", {
+        name: en.routines.starters.pushPullLegs,
+        pressed: true,
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByText("3 routines added")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /undo/i }));
     await waitFor(() => {
       expect(within(region).queryAllByRole("link")).toHaveLength(0);
     });
+    expect(await listRows(ctx, "plans")).toHaveLength(0);
+    expect(await listRows(ctx, "plan_routines")).toHaveLength(0);
     expect(await listRows(ctx, "routines")).toHaveLength(0);
   });
 

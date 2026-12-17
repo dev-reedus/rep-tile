@@ -251,7 +251,7 @@ describe("importExport — merge", () => {
     const r = await merge(b, await buildExport(a));
     expect(r).toEqual({
       ok: true,
-      counts: { workouts: 1, routines: 1, customExercises: 1 },
+      counts: { workouts: 1, routines: 1, plans: 0, customExercises: 1 },
     });
     expect(await content(b)).toEqual(await content(a));
     expect((await getRow(b, "exercises", mine.id))?.name).toBe("Mine");
@@ -356,7 +356,7 @@ describe("importExport — merge", () => {
     const b = await seeded();
     await logWorkout(b);
     const file = await buildExport(a);
-    const counts = { workouts: 2, routines: 0, customExercises: 0 };
+    const counts = { workouts: 2, routines: 0, plans: 0, customExercises: 0 };
     expect(await merge(b, file)).toEqual({ ok: true, counts });
     expect(await merge(b, file)).toEqual({ ok: true, counts });
   });
@@ -510,7 +510,7 @@ describe("large files", () => {
     const r = await importExport(b, roundTrip(file), "merge");
     expect(r).toEqual({
       ok: true,
-      counts: { workouts: 2000, routines: 0, customExercises: 0 },
+      counts: { workouts: 2000, routines: 0, plans: 0, customExercises: 0 },
     });
     expect((await content(b)).sets).toHaveLength(20000);
     expect(performance.now() - started).toBeLessThan(10000);

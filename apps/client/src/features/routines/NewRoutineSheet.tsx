@@ -1,35 +1,32 @@
-import type { Routine } from "@reptile/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
-import { createFromStarter, createRoutine } from "./actions.ts";
+import { createRoutine } from "./actions.ts";
 import { NameForm } from "./NameForm.tsx";
-import { STARTERS, type StarterId } from "./starters.ts";
-
-const PLANS: readonly { id: StarterId; nameKey: string }[] = [
-  { id: "fullBody", nameKey: "routines.starters.fullBody" },
-  { id: "upperLower", nameKey: "routines.starters.upperLower" },
-  { id: "pushPullLegs", nameKey: "routines.starters.pushPullLegs" },
-];
+import { STARTERS, STARTER_IDS } from "./starters.ts";
+import { addStarterPlan, type AddedPlan } from "./plans.ts";
 
 const option =
   "flex min-h-14 w-full flex-col items-start justify-center rounded-xl border border-border px-4 py-2 text-left";
 
 /** "New routine": a blank one (asks for a name) or one of the ready-made plans. */
 export function NewRoutineSheet({
+  startersOnly,
   onClose,
   onAdded,
 }: {
+  startersOnly: boolean;
   onClose: () => void;
-  onAdded: (routines: Routine[]) => void;
+  onAdded: (routines: AddedPlan) => void;
 }) {
   const { t } = useTranslation();
   const action = useDbAction();
   const navigate = useNavigate();
   const [naming, setNaming] = useState(false);
 
+  const title = t(startersOnly ? "plans.browse" : "routines.sheet.title");
   const createBlank = (name: string) => {
     action.run(
       (ctx) => createRoutine(ctx, name),
@@ -44,9 +41,9 @@ export function NewRoutineSheet({
   };
 
   return (
-    <Popup label={t("routines.sheet.title")} onClose={onClose}>
+    <Popup label={title} onClose={onClose}>
       <div className="flex flex-col gap-2 p-2">
-        <h2 className="font-semibold">{t("routines.sheet.title")}</h2>
+        <h2 className="font-semibold">{title}</h2>
         {naming ? (
           <NameForm
             initial={t("routines.defaultName")}
@@ -56,18 +53,20 @@ export function NewRoutineSheet({
           />
         ) : (
           <>
-            <button
-              type="button"
-              className={option}
-              onClick={() => {
-                setNaming(true);
-              }}
-            >
-              <span className="font-medium">{t("routines.sheet.blank")}</span>
-              <span className="text-sm text-muted">
-                {t("routines.sheet.blankHint")}
-              </span>
-            </button>
+            {!startersOnly && (
+              <button
+                type="button"
+                className={option}
+                onClick={() => {
+                  setNaming(true);
+                }}
+              >
+                <span className="font-medium">{t("routines.sheet.blank")}</span>
+                <span className="text-sm text-muted">
+                  {t("routines.sheet.blankHint")}
+                </span>
+              </button>
+            )}
             <StarterPlans
               onAdded={(made) => {
                 onClose();
@@ -86,15 +85,15 @@ export function StarterPlans({
   inline = false,
 }: {
   inline?: boolean;
-  onAdded: (made: Routine[]) => void;
+  onAdded: (made: AddedPlan) => void;
 }) {
   const { t } = useTranslation();
   const action = useDbAction();
   return (
     <>
-      {PLANS.map((plan) => (
+      {STARTER_IDS.map((id) => (
         <button
-          key={plan.id}
+          key={id}
           type="button"
           className={
             inline
@@ -103,18 +102,15 @@ export function StarterPlans({
           }
           aria-label={
             inline
-              ? t("routines.addPlan", { name: t(plan.nameKey) })
+              ? t("routines.addPlan", { name: t(`routines.starters.${id}`) })
               : undefined
           }
           disabled={action.pending}
           onClick={() => {
-            action.run(
-              (ctx) => createFromStarter(ctx, plan.id, (k) => t(k)),
-              onAdded,
-            );
+            action.run((ctx) => addStarterPlan(ctx, id, (k) => t(k)), onAdded);
           }}
         >
-          <span className="font-medium">{t(plan.nameKey)}</span>
+          <span className="font-medium">{t(`routines.starters.${id}`)}</span>
           {inline && (
             <span
               aria-hidden="true"
@@ -125,7 +121,7 @@ export function StarterPlans({
           )}
           <span className="text-sm text-muted">
             {t("routines.starters.hint", {
-              count: STARTERS[plan.id].length,
+              count: STARTERS[id].length,
             })}
           </span>
         </button>

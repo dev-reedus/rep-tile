@@ -170,3 +170,102 @@ test("the page undo message sits at the bottom of the content area", async ({
     12,
   );
 });
+
+test("build, reorder and reuse a custom plan, then start a single routine", async ({
+  page,
+}) => {
+  await addPushPullLegs(page);
+  const region = routines(page);
+  await region.getByRole("button", { name: en.plans.new }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel(en.plans.name).fill("Week A");
+  const save = sheet.getByRole("button", { name: en.common.save });
+  await expect(save).toBeDisabled();
+  const add = sheet.getByLabel(en.plans.addExisting);
+  await add.selectOption({ label: "Pull" });
+  await add.selectOption({ label: "Push" });
+  await sheet.getByRole("button", { name: "Move routine 2 up" }).click();
+  await sheet.getByRole("button", { name: /New routine/ }).click();
+  await sheet.getByLabel("Routine 3 name").fill("Mobility");
+  await save.click();
+  const selected = region.getByRole("button", { name: "Week A" });
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await expect(region.getByRole("link")).toHaveText([
+    /^Push/,
+    /^Pull/,
+    /^Mobility/,
+  ]);
+  await page.reload();
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await region.getByRole("link", { name: /Mobility/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: en.nav.workout })
+    .click();
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await region.getByRole("button", { name: en.plans.edit }).click();
+  await sheet.getByLabel(en.plans.name).fill("Week B");
+  await sheet
+    .getByRole("button", { name: "Remove routine 2 from plan" })
+    .click();
+  await save.click();
+  await expect(region.getByRole("button", { name: "Week B" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(region.getByRole("link")).toHaveText([/^Push/, /^Mobility/]);
+  await region.getByRole("button", { name: "Start Push" }).click();
+  await expect(
+    surface(page).getByRole("heading", { name: "Push", exact: true }),
+  ).toBeVisible();
+  await expect(card(page, BENCH)).toBeVisible();
+});
+
+test("deleting a plan keeps routines and a new plan fits large text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/workout");
+  await page.addStyleTag({ content: "html {font-size:200% !important}" });
+  const region = routines(page);
+  await region.getByRole("button", { name: en.plans.new }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByLabel(en.plans.name).fill("Home");
+  await sheet.getByRole("button", { name: /New routine/ }).click();
+  await sheet.getByLabel("Routine 1 name").fill("Core");
+  expect(await overflowsIn(page, '[role="dialog"]')).toBe(false);
+  await sheet.getByRole("button", { name: en.common.save }).click();
+  await region.getByRole("button", { name: en.plans.delete }).click();
+  await sheet.getByRole("button", { name: en.plans.delete }).click();
+  await expect(region.getByRole("button", { name: "Home" })).toHaveCount(0);
+  await expect(region.getByRole("link", { name: /Core/ })).toBeVisible();
+  expect(await overflowsIn(page, "main")).toBe(false);
+});
+
+test("starter plans stay available and each copy has its own routines", async ({
+  page,
+}) => {
+  await addPushPullLegs(page);
+  const region = routines(page);
+  for (const name of ["PHUL · Upper / Lower", "PHUL · Upper / Lower (2)"]) {
+    await region.getByRole("button", { name: en.plans.browse }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: /^PHUL/ })
+      .click();
+    await expect(
+      region.getByRole("button", { name, exact: true, pressed: true }),
+    ).toBeVisible();
+    await expect(region.getByRole("link")).toHaveCount(4);
+  }
+  await page.reload();
+  await region
+    .getByRole("button", {
+      name: en.routines.starters.pushPullLegs,
+      exact: true,
+    })
+    .click();
+  await expect(region.getByRole("link")).toHaveCount(3);
+  await region.getByRole("button", { name: en.plans.all }).click();
+  await expect(region.getByRole("link")).toHaveCount(11);
+});
