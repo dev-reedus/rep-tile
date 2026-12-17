@@ -1,0 +1,159 @@
+import { CATALOG_BY_ID } from "@reptile/exercise-data";
+import type { Exercise } from "@reptile/shared";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { usePrefersReducedMotion } from "../platform/usePrefersReducedMotion.ts";
+import { PauseIcon, PlayIcon } from "./icons.tsx";
+import { MuscleMap } from "./MuscleMap.tsx";
+
+type MediaExercise = Pick<
+  Exercise,
+  "id" | "primary_muscles" | "secondary_muscles"
+>;
+
+/** URL of a bundled media file (copied to /exercises/ at build time). */
+export function mediaUrl(file: string): string {
+  return `/exercises/${file}`;
+}
+
+// The drawings are dark on white: a white card in both themes, no filters.
+const CARD = "overflow-hidden rounded-xl bg-white";
+
+/**
+ * A 40×40 list thumbnail: the exercise's still, or the muscle map for custom
+ * exercises and when the still cannot load. Decorative: the row names it.
+ */
+export function ExerciseThumb({ exercise }: { exercise: MediaExercise }) {
+  const media = CATALOG_BY_ID.get(exercise.id)?.media;
+  const [failed, setFailed] = useState(false);
+  return (
+    <span
+      className={`flex h-10 w-10 shrink-0 items-center justify-center ${CARD}`}
+    >
+      {media !== undefined && !failed ? (
+        <img
+          src={mediaUrl(media.still)}
+          alt=""
+          width={40}
+          height={40}
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            setFailed(true);
+          }}
+          className="h-10 w-10"
+        />
+      ) : (
+        <MuscleMap
+          primary={exercise.primary_muscles}
+          secondary={exercise.secondary_muscles}
+          decorative
+          className="h-9 w-9"
+        />
+      )}
+    </span>
+  );
+}
+
+/**
+ * The looping demonstration of a library exercise; nothing for custom ones.
+ * Muted and inline; waits for Play under reduced motion; pauses off screen
+ * and while the app is hidden; falls back to the still if the video fails.
+ */
+export function ExerciseAnimation({
+  exercise,
+  name,
+}: {
+  exercise: MediaExercise;
+  name: string;
+}) {
+  const { t } = useTranslation();
+  const media = CATALOG_BY_ID.get(exercise.id)?.media;
+  const reduced = usePrefersReducedMotion();
+  const [wanted, setWanted] = useState(!reduced);
+  const [failed, setFailed] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  const onScreen = useRef(true);
+
+  const apply = useCallback((want: boolean) => {
+    const v = ref.current;
+    if (v === null) return;
+    if (want && onScreen.current && document.visibilityState !== "hidden")
+      // Autoplay can be refused (power saving); the toggle still works.
+      v.play().catch(() => undefined);
+    else v.pause();
+  }, []);
+
+  useEffect(() => {
+    const v = ref.current;
+    if (v === null) return;
+    const io =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver((entries) => {
+            onScreen.current = entries.some((e) => e.isIntersecting);
+            apply(wanted);
+          })
+        : undefined;
+    io?.observe(v);
+    const onVisibility = () => {
+      apply(wanted);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [apply, wanted]);
+
+  if (media === undefined) return null;
+  const label = t("media.demo", { name });
+  if (failed)
+    return (
+      <div className={`mx-auto w-full max-w-60 ${CARD}`}>
+        <img
+          src={mediaUrl(media.still)}
+          alt={label}
+          width={180}
+          height={180}
+          className="aspect-square w-full"
+        />
+      </div>
+    );
+  return (
+    <div className={`relative mx-auto w-full max-w-60 ${CARD}`}>
+      <video
+        ref={ref}
+        src={mediaUrl(media.video)}
+        poster={mediaUrl(media.still)}
+        aria-label={label}
+        width={180}
+        height={180}
+        muted
+        loop
+        playsInline
+        autoPlay={!reduced}
+        preload={reduced ? "none" : "auto"}
+        onError={() => {
+          setFailed(true);
+        }}
+        className="aspect-square w-full"
+      />
+      <button
+        type="button"
+        aria-label={wanted ? t("media.pause") : t("media.play")}
+        onClick={() => {
+          const next = !wanted;
+          setWanted(next);
+          apply(next);
+        }}
+        className="absolute right-1 bottom-1 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/50 text-white"
+      >
+        {wanted ? (
+          <PauseIcon className="h-5 w-5" />
+        ) : (
+          <PlayIcon className="h-5 w-5" />
+        )}
+      </button>
+    </div>
+  );
+}

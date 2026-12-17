@@ -52,3 +52,19 @@ export function InfoIcon({ className = "h-6 w-6" }: IconProps) {
     </svg>
   );
 }
+
+export function PlayIcon({ className = "h-6 w-6" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M7 4.5v15l12-7.5Z" />
+    </svg>
+  );
+}
+
+export function PauseIcon({ className = "h-6 w-6" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M8 5v14M16 5v14" />
+    </svg>
+  );
+}

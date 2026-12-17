@@ -48,6 +48,20 @@ describe("HowToSheet", () => {
     expect(within(sheet).getByRole("img")).toBeTruthy();
   });
 
+  it("shows the animation, then the steps, then the map", async () => {
+    setup();
+    const sheet = screen.getByRole("dialog", { name: "Barbell bench press" });
+    await within(sheet).findByRole("list", { name: en.howTo.cues });
+    const video = within(sheet).getByLabelText(
+      "Barbell bench press demonstration",
+    );
+    expect(video.tagName).toBe("VIDEO");
+    const order = [...sheet.querySelectorAll("video, ol, svg[role=img]")].map(
+      (el) => el.tagName.toLowerCase(),
+    );
+    expect(order).toEqual(["video", "ol", "svg"]);
+  });
+
   it("shows Italian steps in Italian", async () => {
     await initI18n("it");
     setup(benchRow, "it");
@@ -66,7 +80,7 @@ describe("HowToSheet", () => {
     expect(
       within(sheet).queryByRole("list", { name: en.howTo.cues }),
     ).toBeNull();
-    expect(sheet.querySelector("p, ol")).toBeNull();
+    expect(sheet.querySelector("p, ol, video, img")).toBeNull();
     expect(within(sheet).getByRole("img")).toBeTruthy();
   });
 

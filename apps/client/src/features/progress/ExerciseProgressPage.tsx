@@ -16,6 +16,7 @@ import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
 import { EmptyMessage, EmptyState } from "../../components/EmptyState.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { HowToSheet } from "../exercises/HowToSheet.tsx";
+import { ExerciseAnimation } from "../../components/ExerciseMedia.tsx";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { formatRecordValue } from "../history/format.ts";
 import { setLabels, setWeightText } from "../workout/setLabels.ts";
@@ -459,12 +460,20 @@ export function ExerciseProgressPage() {
           }}
         />
       )}
-      <MuscleMap
-        primary={data.exercise.primary_muscles}
-        secondary={data.exercise.secondary_muscles}
-        on="bg"
-        className="mx-auto w-[235px] max-w-full"
-      />
+      {/* Side by side: stacked, the two would push the history off a phone screen. */}
+      <div className="flex items-center justify-center gap-3">
+        {CATALOG_BY_ID.has(data.exercise.id) && (
+          <div className="min-w-0 flex-1 basis-1/2">
+            <ExerciseAnimation exercise={data.exercise} name={name} />
+          </div>
+        )}
+        <MuscleMap
+          primary={data.exercise.primary_muscles}
+          secondary={data.exercise.secondary_muscles}
+          on="bg"
+          className="w-[235px] max-w-[50%] min-w-0 shrink"
+        />
+      </div>
       {data.sessions.length === 0 ? (
         <EmptyMessage pose="progress">{t("progress.empty")}</EmptyMessage>
       ) : (

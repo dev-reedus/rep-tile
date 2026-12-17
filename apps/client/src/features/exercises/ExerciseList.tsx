@@ -2,6 +2,7 @@ import type { Exercise } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { ExerciseThumb } from "../../components/ExerciseMedia.tsx";
 import { InfoIcon } from "../../components/icons.tsx";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
@@ -62,6 +63,7 @@ export function ExerciseList({
                 params={{ exerciseId: e.id }}
                 className="flex min-h-11 items-center gap-3 px-4 py-2 @3xl/page:h-full @3xl/page:rounded-2xl @3xl/page:bg-surface @3xl/page:py-4 @3xl/page:hover:bg-accent/10"
               >
+                <ExerciseThumb exercise={e} />
                 <span className="min-w-0 flex-1">{body}</span>
               </Link>
             </li>
@@ -80,7 +82,8 @@ export function ExerciseList({
               }}
               className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left"
             >
-              <span className="flex-1">{body}</span>
+              <ExerciseThumb exercise={e} />
+              <span className="min-w-0 flex-1">{body}</span>
               {on && (
                 <span className="text-accent" aria-hidden="true">
                   ✓

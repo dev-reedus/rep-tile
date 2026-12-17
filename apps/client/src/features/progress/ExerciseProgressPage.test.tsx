@@ -122,6 +122,15 @@ describe("exercise progress page", () => {
     ).toBeTruthy();
   });
 
+  it("shows the library exercise's animation above its muscles", async () => {
+    const ctx = await seeded();
+    await renderApp(`/exercises/${BENCH}`, { ctx });
+    const video = await screen.findByLabelText(
+      "Barbell bench press demonstration",
+    );
+    expect(video.tagName).toBe("VIDEO");
+  });
+
   it("the info button opens the How to sheet", async () => {
     const ctx = await seeded();
     const user = userEvent.setup();

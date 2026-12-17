@@ -604,5 +604,10 @@
   "loadError": {
     "title": "Couldn't load this",
     "body": "Something went wrong while reading your data."
+  },
+  "media": {
+    "play": "Play",
+    "pause": "Pause",
+    "demo": "{{name}} demonstration"
   }
 }

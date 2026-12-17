@@ -68,6 +68,13 @@ describe("Exercises tab", () => {
     expect(li).toHaveTextContent(en.equipment.barbell);
   });
 
+  it("rows show a still, never an animation", async () => {
+    const list = await open();
+    const li = within(list).getByText("Deadlift").closest("li") as HTMLElement;
+    expect(li.querySelector("img")).not.toBeNull();
+    expect(list.querySelector("video")).toBeNull();
+  });
+
   it("shows no results text", async () => {
     await open();
     await userEvent.type(

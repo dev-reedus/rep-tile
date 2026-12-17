@@ -604,5 +604,10 @@
   "loadError": {
     "title": "Impossibile caricare",
     "body": "Qualcosa è andato storto durante la lettura dei tuoi dati."
+  },
+  "media": {
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "demo": "Dimostrazione: {{name}}"
   }
 }

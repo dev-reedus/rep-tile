@@ -1,5 +1,6 @@
 import type { Exercise } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
+import { ExerciseAnimation } from "../../components/ExerciseMedia.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { Popup } from "../../components/Popup.tsx";
 import type { Language } from "../../i18n/language.ts";
@@ -7,8 +8,8 @@ import { exerciseDisplayName } from "./names.ts";
 import { useInstructions } from "./useInstructions.ts";
 
 /**
- * How to do an exercise: numbered steps (library exercises only, loaded on
- * demand) and the muscle map.
+ * How to do an exercise: the animation and numbered steps (library
+ * exercises only; steps load on demand), then the muscle map.
  */
 export function HowToSheet({
   exercise,
@@ -37,6 +38,7 @@ export function HowToSheet({
         >
           {name}
         </h2>
+        <ExerciseAnimation exercise={exercise} name={name} />
         {steps !== undefined && steps.length > 0 && (
           <ol
             aria-label={t("howTo.cues")}
