@@ -1,9 +1,9 @@
 {
-  // Editor/ESLint project: src plus tests (tests run in Node via Vitest).
+  // Editor/ESLint project: src, scripts and tests (tests run in Node via Vitest).
   // Shipped code is checked without Node globals by tsconfig.lib.json.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "scripts"]
 }
