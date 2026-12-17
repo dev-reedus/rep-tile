@@ -87,6 +87,51 @@ screen, 14 ms from marking a prefilled set done to IndexedDB completion,
 same exercise. These local measurements include browser automation overhead
 and are not phone performance targets.
 
+## Self-hosting on a Raspberry Pi
+
+The web app is static: nginx serves it, and workouts stay in each browser.
+The Pi needs a 64-bit OS and Docker with the compose plugin
+(`curl -fsSL https://get.docker.com | sh`). Either way below runs the same
+container; pick one.
+
+**On the Pi**, from a checkout (builds there, a few minutes on a Pi 4):
+
+```sh
+git clone https://github.com/dev-reedus/rep-tile.git
+rep-tile/infra/web/run-on-pi.sh          # port 8092
+rep-tile/infra/web/run-on-pi.sh 3000     # another port, remembered
+```
+
+Rerun it to update: it pulls the latest commit, rebuilds and restarts
+(`--no-pull` builds what is checked out). Settings live in `infra/.env` in
+the checkout.
+
+**From another computer** with Docker, over SSH (builds there; Apple Silicon
+builds arm64 natively):
+
+```sh
+infra/web/deploy.sh pi@raspberrypi.local        # port 8092
+infra/web/deploy.sh pi@raspberrypi.local 3000   # another port
+```
+
+Or copy `infra/.env.example` to `infra/.env` (git-ignored), set the Pi's SSH
+login and the port there, and run `infra/web/deploy.sh` with no arguments.
+
+That script builds the image (`infra/web/Dockerfile`), copies it over SSH
+and starts `infra/docker-compose.yml` in `~/reptile` on the Pi. Rerun it to
+update.
+
+The container restarts with the Pi. `docker compose -p reptile logs` shows
+errors only (no access log is kept).
+
+Over plain `http://` on the network, the app works but browsers turn off
+what needs HTTPS: offline use and installing to the home screen (no service
+worker), and persistent storage (Safari may clear the diary after about 7
+days without a visit). Serve it over HTTPS for daily use, for example through
+a Cloudflare Tunnel (planned for the sync server). Workouts belong to the
+address the app was opened at: before moving to a new address, use
+**Settings → Back up now** and import the file there.
+
 ## License
 
 The code is MIT, see [LICENSE](LICENSE).
