@@ -43,6 +43,9 @@ test("delete a workout from its summary", async ({ page }) => {
   await dialog.getByRole("button", { name: en.history.delete.confirm }).click();
   await expect(page).toHaveURL(/\/history$/);
   await expect(page.getByText(en.history.empty.title)).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: en.nav.history, level: 1 }),
+  ).toBeVisible();
   await page.reload();
   await expect(page.getByText(en.history.empty.title)).toBeVisible();
 });

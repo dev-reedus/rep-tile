@@ -21,12 +21,12 @@ import { useWorkoutNav } from "./WorkoutNav.tsx";
 import { WorkoutTimer } from "./WorkoutTimer.tsx";
 
 const placement: Record<LayoutMode, string> = {
-  // Covers everything, tab bar included.
+  // Keep overlays opaque from the first frame as the page underneath switches to Resume.
   phone: "fixed inset-0 z-40",
   // Covers the content area; the sidebar stays.
   tablet: "absolute inset-0 z-30",
   // A column next to the content.
-  desktop: "relative h-dvh w-[480px] shrink-0 border-l border-border",
+  desktop: "panel-enter relative h-dvh w-[480px] shrink-0 border-l border-border",
 };
 
 export function WorkoutSurface({

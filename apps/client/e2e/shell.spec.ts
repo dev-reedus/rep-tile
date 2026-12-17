@@ -11,6 +11,19 @@ async function startWorkout(page: Page) {
   await expect(surface(page)).toBeVisible();
 }
 
+test("the workout overlay opens without fading through the resume page", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 393, height: 852 });
+  await startWorkout(page);
+  await expect(surface(page)).toHaveCSS("animation-name", "none");
+  await expect(surface(page)).toHaveCSS("opacity", "1");
+  await page.setViewportSize({ width: 820, height: 852 });
+  await expect(page.locator('nav[data-placement="side"]')).toBeVisible();
+  await expect(surface(page)).toHaveCSS("animation-name", "none");
+});
+
 test("a started workout survives a reload, its start time too", async ({
   page,
 }) => {
@@ -214,4 +227,28 @@ test("desktop shows starter plans beside the workout and adds a plan directly", 
   await expect(routines.getByRole("link")).toContainText(
     en.routines.starters.fullBody,
   );
+});
+
+test("navigation and dialogs respect the system motion preference", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/history");
+  const workout = page
+    .getByRole("navigation")
+    .getByRole("link", { name: en.nav.workout });
+  await workout.click();
+  const content = page.locator("main .page-content > :first-child");
+  await expect(content).toHaveCSS("animation-name", "content-enter");
+  await page
+    .getByRole("button", { name: en.routines.new, exact: true })
+    .click();
+  const sheet = page.getByRole("dialog", { name: en.routines.sheet.title });
+  await expect(sheet).toHaveCSS("animation-name", "sheet-enter");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(sheet).toHaveCSS("animation-name", "none");
+  await expect(content).toHaveCSS("animation-name", "none");
+  await expect(workout.locator("svg")).toHaveCSS("translate", "none");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
 });

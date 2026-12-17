@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDbQuery, useDbWrite } from "../../db/react/hooks.ts";
 import { backupDue, dismissReminder } from "./reminder.ts";
+import { BusyIndicator } from "./BusyIndicator.tsx";
 import { useBackup } from "./useBackup.ts";
 
 /** A dismissible line on the Workout start screen when a backup is due. */
@@ -12,20 +13,21 @@ export function BackupReminder() {
   const { backUp, confirmation } = useBackup();
   const due = useDbQuery((c) => backupDue(c, new Date(c.now())), []);
   const busyRef = useRef(false);
-  const [busy, setBusy] = useState(false);
+  const [job, setJob] = useState<"backup" | "dismiss" | null>(null);
+  const busy = job !== null;
   if (due.data !== true) return null;
 
-  const run = (fn: () => Promise<unknown>) => {
+  const run = (name: "backup" | "dismiss", fn: () => Promise<unknown>) => {
     if (busyRef.current) return;
     busyRef.current = true;
-    setBusy(true);
+    setJob(name);
     fn()
       .catch((e: unknown) => {
         console.warn("[data] reminder action failed", e);
       })
       .finally(() => {
         busyRef.current = false;
-        setBusy(false);
+        setJob(null);
       });
   };
 
@@ -41,17 +43,21 @@ export function BackupReminder() {
           disabled={busy}
           className="min-h-11 rounded-xl px-3 font-medium text-accent"
           onClick={() => {
-            run(backUp);
+            run("backup", backUp);
           }}
         >
-          {t("data.backup")}
+          {job === "backup" ? (
+            <BusyIndicator label={t("data.backingUp")} />
+          ) : (
+            t("data.backup")
+          )}
         </button>
         <button
           type="button"
           disabled={busy}
           className="min-h-11 rounded-xl px-3 text-muted"
           onClick={() => {
-            run(() => write(dismissReminder));
+            run("dismiss", () => write(dismissReminder));
           }}
         >
           {t("data.reminder.later")}

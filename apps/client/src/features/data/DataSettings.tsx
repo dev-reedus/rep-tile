@@ -28,11 +28,14 @@ import {
   type ImportMode,
 } from "./importJson.ts";
 import { backupDue } from "./reminder.ts";
+import { BusyIndicator } from "./BusyIndicator.tsx";
 import { useBackup } from "./useBackup.ts";
 
 // Parsing and validation hold several copies in memory. Keep large
 // device-generated backups recoverable with an explicit opt-in.
 const LARGE_BACKUP_MIB = 32;
+
+type Job = "backup" | "csv" | "import" | "purge";
 
 type Step =
   | { kind: "large"; file: File }
@@ -90,7 +93,8 @@ export function DataSettings() {
     (c) => backupDue(c, new Date(c.now()), { ignoreDismissed: true }),
     [],
   );
-  const [busy, setBusy] = useState(false);
+  const [job, setJob] = useState<Job | null>(null);
+  const busy = job !== null;
   const busyRef = useRef(false);
   // `n` remounts the text, so the same message is announced again.
   const [message, setMessageState] = useState({ text: "", n: 0 });
@@ -108,10 +112,10 @@ export function DataSettings() {
   });
 
   /** One job at a time; any failure leaves the data as it was. */
-  const task = (fn: () => Promise<void>) => {
+  const task = (name: Job, fn: () => Promise<void>) => {
     if (busyRef.current) return;
     busyRef.current = true;
-    setBusy(true);
+    setJob(name);
     setMessage("");
     fn()
       .catch((e: unknown) => {
@@ -120,7 +124,7 @@ export function DataSettings() {
       })
       .finally(() => {
         busyRef.current = false;
-        setBusy(false);
+        setJob(null);
       });
   };
 
@@ -145,7 +149,7 @@ export function DataSettings() {
   };
 
   const readFile = (picked: File) => {
-    task(async () => {
+    task("import", async () => {
       const read = readExport(await picked.text());
       if (!read.ok) {
         setMessage(
@@ -165,7 +169,7 @@ export function DataSettings() {
 
   const replace = (file: ExportFile) => {
     setStep({ kind: "idle" });
-    task(async () => {
+    task("import", async () => {
       const current = await buildExport(ctx);
       const name = safetyName(new Date(current.exported_at));
       let where: "documents" | "downloads";
@@ -218,12 +222,16 @@ export function DataSettings() {
             className={button}
             disabled={busy}
             onClick={() => {
-              task(async () => {
+              task("backup", async () => {
                 await backUp();
               });
             }}
           >
-            {t("data.backup")}
+            {job === "backup" ? (
+              <BusyIndicator label={t("data.backingUp")} />
+            ) : (
+              t("data.backup")
+            )}
           </button>
           <InfoButton
             label={t("data.aboutBackup")}
@@ -238,7 +246,7 @@ export function DataSettings() {
             className={button}
             disabled={busy}
             onClick={() => {
-              task(async () => {
+              task("csv", async () => {
                 const lang = isLanguage(i18n.language) ? i18n.language : "en";
                 await files.share({
                   name: exportFileName("csv", new Date(ctx.now())),
@@ -248,7 +256,11 @@ export function DataSettings() {
               });
             }}
           >
-            {t("data.csv")}
+            {job === "csv" ? (
+              <BusyIndicator label={t("data.exportingCsv")} />
+            ) : (
+              t("data.csv")
+            )}
           </button>
           <InfoButton
             label={t("data.aboutCsv")}
@@ -267,7 +279,11 @@ export function DataSettings() {
               else input.current?.click();
             }}
           >
-            {t("data.import")}
+            {job === "import" ? (
+              <BusyIndicator label={t("data.importing")} />
+            ) : (
+              t("data.import")
+            )}
           </button>
           {/* Keeps the rows' buttons the same width. */}
           <span aria-hidden="true" className="min-w-11 shrink-0" />
@@ -277,7 +293,7 @@ export function DataSettings() {
           className="min-h-11 rounded-xl px-4 text-left font-medium text-danger disabled:opacity-50"
           disabled={busy || active.loading || active.data != null}
           onClick={() => {
-            task(async () => {
+            task("purge", async () => {
               const rows = await previewPurge(ctx);
               if (rows.length === 0) setMessage(t("data.purge.empty"));
               else setStep({ kind: "purge", rows });
@@ -305,7 +321,7 @@ export function DataSettings() {
           }}
           onConfirm={() => {
             setStep({ kind: "idle" });
-            task(async () => {
+            task("purge", async () => {
               const done = await write((c) => purgeDeleted(c, step.rows));
               setMessage(t(done ? "data.purge.done" : "data.purge.changed"));
             });
@@ -386,7 +402,7 @@ export function DataSettings() {
               onClick={() => {
                 const { file } = step;
                 setStep({ kind: "idle" });
-                task(() => runImport(file, "merge"));
+                task("import", () => runImport(file, "merge"));
               }}
             >
               {t("data.merge")}
@@ -430,7 +446,7 @@ export function DataSettings() {
           onConfirm={() => {
             const { file } = step;
             setStep({ kind: "idle" });
-            task(() => runImport(file, "replace"));
+            task("import", () => runImport(file, "replace"));
           }}
           onCancel={() => {
             setStep({ kind: "idle" });

@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { HistoryRow } from "./HistoryRow.tsx";
 import { useHistoryList } from "./useHistoryList.ts";
@@ -29,6 +30,7 @@ export function HistoryPage() {
 
   // Remember where this entry was scrolled to when leaving it.
   useLayoutEffect(() => {
+    if (!loaded) return;
     const main = rootRef.current?.closest("main") ?? null;
     if (main === null) return;
     return () => {
@@ -45,14 +47,30 @@ export function HistoryPage() {
     if (saved !== undefined && main !== null) main.scrollTop = saved;
   }, [loaded, entry]);
 
-  if (data === undefined) return null;
-  if (data.rows.length === 0) {
-    return (
-      <div className="@3xl/page:p-8">
-        <h1 className="hidden @3xl/page:block text-2xl font-bold">
-          {t("nav.history")}
-        </h1>
-        <div className="@3xl/page:mt-6 @3xl/page:rounded-3xl @3xl/page:bg-surface">
+  return (
+    <div
+      ref={rootRef}
+      className="mx-auto flex max-w-2xl flex-col gap-3 p-4 @3xl/page:max-w-none @3xl/page:p-8 @3xl/page:gap-6"
+    >
+      <h1 className="text-2xl font-bold">{t("nav.history")}</h1>
+      {!loaded && (
+        <DelayedSkeleton>
+          <div className="grid gap-2 @3xl/page:grid-cols-2 @3xl/page:gap-4">
+            {[0, 1, 2, 3].map((id) => (
+              <div
+                key={id}
+                className="grid gap-2 rounded-2xl bg-surface p-3 @3xl/page:p-5"
+              >
+                <div className="h-4 w-1/4 rounded bg-muted/20" />
+                <div className="h-5 w-3/4 rounded bg-muted/25" />
+                <div className="h-4 w-1/2 rounded bg-muted/20" />
+              </div>
+            ))}
+          </div>
+        </DelayedSkeleton>
+      )}
+      {data?.rows.length === 0 && (
+        <div className="@3xl/page:rounded-3xl @3xl/page:bg-surface">
           <EmptyState
             pose="journal"
             title={t("history.empty.title")}
@@ -67,39 +85,35 @@ export function HistoryPage() {
             }
           />
         </div>
-      </div>
-    );
-  }
-  return (
-    <div
-      ref={rootRef}
-      className="mx-auto flex max-w-2xl flex-col gap-3 p-4 @3xl/page:max-w-none @3xl/page:p-8 @3xl/page:gap-6"
-    >
-      <h1 className="text-2xl font-bold">{t("nav.history")}</h1>
-      <ol
-        aria-label={t("history.listLabel")}
-        className="flex flex-col gap-2 @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:gap-4"
-      >
-        {data.rows.map((row) => (
-          <li key={row.workout.id}>
-            <HistoryRow row={row} unit={data.unit} now={now} />
-          </li>
-        ))}
-      </ol>
-      {data.hasMore && (
-        <button
-          type="button"
-          onClick={() => {
-            void navigate({
-              to: "/history",
-              search: (s) => ({ ...s, pages: pages + 1 }),
-              replace: true,
-            });
-          }}
-          className="min-h-11 rounded-xl border border-border font-medium text-accent"
-        >
-          {t("history.showMore")}
-        </button>
+      )}
+      {data !== undefined && data.rows.length > 0 && (
+        <>
+          <ol
+            aria-label={t("history.listLabel")}
+            className="flex flex-col gap-2 @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:gap-4"
+          >
+            {data.rows.map((row) => (
+              <li key={row.workout.id}>
+                <HistoryRow row={row} unit={data.unit} now={now} />
+              </li>
+            ))}
+          </ol>
+          {data.hasMore && (
+            <button
+              type="button"
+              onClick={() => {
+                void navigate({
+                  to: "/history",
+                  search: (s) => ({ ...s, pages: pages + 1 }),
+                  replace: true,
+                });
+              }}
+              className="min-h-11 rounded-xl border border-border font-medium text-accent"
+            >
+              {t("history.showMore")}
+            </button>
+          )}
+        </>
       )}
     </div>
   );

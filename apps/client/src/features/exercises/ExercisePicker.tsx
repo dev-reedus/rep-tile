@@ -77,7 +77,7 @@ export function ExercisePicker({
       aria-modal="true"
       aria-labelledby="picker-title"
       onKeyDown={onKeyDown}
-      className="absolute inset-0 z-50 flex flex-col bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+      className="panel-enter absolute inset-0 z-50 flex flex-col bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
     >
       <header className="flex items-center gap-2 border-b border-border px-2 py-1">
         <button

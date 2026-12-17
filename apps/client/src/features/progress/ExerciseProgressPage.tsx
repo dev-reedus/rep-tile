@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { howToFor } from "@reptile/exercise-data";
 import { InfoIcon } from "../../components/icons.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
+import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
 import { EmptyMessage, EmptyState } from "../../components/EmptyState.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { HowToSheet } from "../exercises/HowToSheet.tsx";
@@ -29,6 +30,23 @@ import {
 } from "./progressData.ts";
 import { useExerciseProgress } from "./queries.ts";
 import { defaultRange, inRange, type Range } from "./ranges.ts";
+
+function ChartSkeleton() {
+  return (
+    <div style={{ height: CHART_HEIGHT }}>
+      <DelayedSkeleton>
+        <div
+          className="flex flex-col justify-between rounded-2xl bg-surface p-5"
+          style={{ height: CHART_HEIGHT }}
+        >
+          {[0, 1, 2, 3, 4].map((id) => (
+            <div key={id} className="h-px bg-muted/25" />
+          ))}
+        </div>
+      </DelayedSkeleton>
+    </div>
+  );
+}
 
 const ProgressChart = lazy(() => import("./ProgressChart.tsx"));
 
@@ -261,7 +279,7 @@ function Body({
           {t("progress.noData")}
         </p>
       ) : (
-        <Suspense fallback={<div style={{ height: CHART_HEIGHT }} />}>
+        <Suspense fallback={<ChartSkeleton />}>
           <ProgressChart
             points={shown}
             metric={metric}
@@ -371,7 +389,12 @@ export function ExerciseProgressPage() {
   const [howTo, setHowTo] = useState(false);
   const { data } = useExerciseProgress(exerciseId);
 
-  if (data === undefined) return null;
+  if (data === undefined)
+    return (
+      <div className="mx-auto max-w-2xl p-4">
+        <ChartSkeleton />
+      </div>
+    );
   if (data === null) {
     return (
       <EmptyState

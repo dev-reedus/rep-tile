@@ -72,6 +72,53 @@ const liveWorkouts = async (ctx: DbContext) =>
   (await listRows(ctx, "workouts")).length;
 
 describe("Your data in Settings", () => {
+  it.each([
+    [en.data.backup, en.data.backingUp],
+    [en.data.csv, en.data.exportingCsv],
+  ])(
+    "shows progress for %s until the share sheet closes",
+    async (label, pending) => {
+      const { files } = fakeFiles();
+      let cancel!: () => void;
+      files.share = () =>
+        new Promise((resolve) => {
+          cancel = () => {
+            resolve("cancelled");
+          };
+        });
+      await renderApp("/settings", { files });
+      const group = within(await section());
+      await userEvent.click(group.getByRole("button", { name: label }));
+      expect(await group.findByText(pending)).toBeVisible();
+      expect(
+        group.getByRole("button", { name: en.data.import }),
+      ).toBeDisabled();
+      await waitFor(() => {
+        expect(cancel).toBeDefined();
+      });
+      cancel();
+      await waitFor(() => {
+        expect(group.getByRole("button", { name: label })).toBeEnabled();
+      });
+      expect(group.queryByText(pending)).toBeNull();
+    },
+  );
+
+  it("clears the import indicator when the file is invalid", async () => {
+    await renderApp("/settings");
+    const file = await backupFile();
+    let finish!: (text: string) => void;
+    const pending = new Promise<string>((resolve) => {
+      finish = resolve;
+    });
+    file.text = () => pending;
+    await choose(file);
+    expect(await screen.findByText(en.data.importing)).toBeVisible();
+    finish("invalid");
+    expect(await screen.findByText(en.data.errors.notBackup)).toBeVisible();
+    expect(screen.queryByText(en.data.importing)).toBeNull();
+  });
+
   it("back up now shares the JSON and records the time", async () => {
     const { files, shared } = fakeFiles();
     const { ctx } = await renderApp("/settings", { files });

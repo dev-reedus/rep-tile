@@ -16,7 +16,7 @@ export function MinimizedBar({ workout }: { workout: Workout }) {
       type="button"
       aria-label={t("workout.open")}
       onClick={nav.open}
-      className="flex min-h-12 w-full items-center gap-3 border-t border-border bg-surface px-4 text-left"
+      className="panel-enter flex min-h-12 w-full items-center gap-3 border-t border-border bg-surface px-4 text-left"
     >
       <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
       <span className="min-w-0 flex-1 truncate font-medium">

@@ -73,3 +73,56 @@ html {
 .settings-page > fieldset > legend + * {
   clear: both;
 }
+
+/* Only animate new content. Keep fixed overlays anchored and leave exits instant. */
+@media (prefers-reduced-motion: no-preference) {
+  .page-content > :first-child,
+  .panel-enter {
+    animation: content-enter 130ms ease-out;
+  }
+
+  nav[data-placement] a {
+    transition:
+      color 120ms ease-out,
+      background-color 120ms ease-out;
+  }
+
+  nav[data-placement] a > svg {
+    transition: translate 150ms ease-out;
+  }
+
+  nav[data-placement="bottom"] a[data-status="active"] > svg {
+    translate: 0 -2px;
+  }
+
+  nav[data-placement="side"] a[data-status="active"] > svg {
+    translate: 2px 0;
+  }
+
+  .sheet-backdrop {
+    animation: backdrop-enter 120ms ease-out;
+  }
+
+  .sheet-enter {
+    animation: sheet-enter 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes content-enter {
+  from {
+    opacity: 0.65;
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-enter {
+  from {
+    opacity: 0.5;
+    translate: 0 10px;
+  }
+}

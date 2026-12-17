@@ -432,6 +432,9 @@
     }
   },
   "data": {
+    "backingUp": "Backup in corso…",
+    "exportingCsv": "Esportazione CSV in corso…",
+    "importing": "Importazione in corso…",
     "title": "I tuoi dati",
     "lastBackup": "Ultimo backup: {{date}}",
     "noBackup": "Nessun backup",

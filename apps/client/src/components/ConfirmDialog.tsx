@@ -54,7 +54,7 @@ export function ConfirmDialog(p: Props) {
       <div
         data-testid="confirm-backdrop"
         aria-hidden="true"
-        className="absolute inset-0 bg-black/60"
+        className="sheet-backdrop absolute inset-0 bg-black/60"
         onClick={p.onCancel}
       />
       <div
@@ -63,7 +63,7 @@ export function ConfirmDialog(p: Props) {
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
         onKeyDown={onKeyDown}
-        className="relative max-h-full w-full max-w-sm overflow-y-auto [overflow-wrap:anywhere] rounded-2xl bg-surface p-5"
+        className="sheet-enter relative max-h-full w-full max-w-sm overflow-y-auto [overflow-wrap:anywhere] rounded-2xl bg-surface p-5"
       >
         <h2 id="confirm-title" className="text-lg font-semibold">
           {p.title}

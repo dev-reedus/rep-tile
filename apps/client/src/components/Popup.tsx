@@ -73,7 +73,7 @@ export function Popup({
       onKeyDown={onKeyDown}
     >
       <div
-        className="absolute inset-0 bg-black/50"
+        className="sheet-backdrop absolute inset-0 bg-black/50"
         aria-hidden="true"
         onClick={onClose}
       />
@@ -82,7 +82,7 @@ export function Popup({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="relative max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
+        className="sheet-enter relative max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-2xl bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl"
       >
         {children}
       </div>
