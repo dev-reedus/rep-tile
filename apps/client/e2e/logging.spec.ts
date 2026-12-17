@@ -48,6 +48,27 @@ test("search finds exercises in Italian", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("Italian decimal entry accepts a dot and displays a comma", async ({
+  page,
+}) => {
+  await startWith(page, [BENCH]);
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "Italiano" }).click();
+  await page.getByRole("link", { name: it.nav.workout }).click();
+  await page.getByRole("button", { name: it.workout.resume }).click();
+  await page
+    .getByRole("button", { name: /^Peso,/ })
+    .first()
+    .click();
+  const field = page.getByRole("textbox", { name: it.log.weight });
+  await expect(field).toHaveAttribute("inputmode", "decimal");
+  await field.fill("62.5");
+  await field.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Peso, 62,5 kg" }),
+  ).toBeVisible();
+});
+
 test("finish removes unticked sets after confirmation", async ({ page }) => {
   await startWith(page, [BENCH, "Pull-up"]);
   const row = firstSet(page, BENCH);
@@ -114,4 +135,40 @@ test("the exercise picker fills the workout panel", async ({ page }, info) => {
     // The panel is a column beside the content, not the whole window.
     expect(panel?.width ?? 0).toBeLessThan(page.viewportSize()?.width ?? 0);
   }
+});
+
+test("large set controls accept decimal commas and rapid taps with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await startWith(page, [BENCH]);
+  const row = firstSet(page, BENCH);
+  const controls = await row.getByRole("button").evaluateAll((buttons) =>
+    buttons.map((b) => {
+      const { height, width } = b.getBoundingClientRect();
+      return { height, width, label: b.getAttribute("aria-label") };
+    }),
+  );
+  expect(controls.length).toBeGreaterThanOrEqual(9);
+  for (const control of controls) {
+    expect(control.label).toBeTruthy();
+    expect(
+      Math.min(control.width, control.height),
+      control.label ?? "set button",
+    ).toBeGreaterThanOrEqual(44);
+  }
+  await row.getByRole("button", { name: /^Weight,/ }).click();
+  const input = row.getByRole("textbox", { name: en.log.weight });
+  await expect(input).toHaveAttribute("inputmode", "decimal");
+  await input.fill("62,5");
+  await input.press("Enter");
+  await expect(
+    row.getByRole("button", { name: "Weight, 62.5 kg" }),
+  ).toBeVisible();
+  await row
+    .getByRole("button", { name: en.log.repsUp })
+    .click({ clickCount: 5 });
+  await expect(row.getByRole("button", { name: "Reps, 5" })).toBeVisible();
+  await expect(row.getByRole("button", { name: en.log.done })).toBeEnabled();
 });

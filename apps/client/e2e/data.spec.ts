@@ -173,3 +173,45 @@ test("failed replacement reloads the durable diary after a quota error", async (
   const recovered = await download(page, en.data.csv);
   expect(recovered.text).toContain(",Barbell bench press,1,working,60,kg,8,");
 });
+
+test("clearing deleted data requires confirmation and leaves a readable marker", async ({
+  page,
+}) => {
+  await logWorkout(page);
+  await page
+    .getByRole("region", { name: en.history.summary.title })
+    .getByRole("button", { name: en.history.actions })
+    .click();
+  await page.getByRole("menuitem", { name: en.history.delete.action }).click();
+  await page
+    .getByRole("button", { name: en.history.delete.confirm, exact: true })
+    .click();
+  await expect(page.getByText(en.history.empty.title)).toBeVisible();
+  await openSettings(page);
+  await page.setViewportSize({ width: 360, height: 720 });
+  await page.addStyleTag({ content: "html {font-size:200% !important}" });
+  const clear = data(page).getByRole("button", { name: en.data.purge.open });
+  await clear.click();
+  const confirm = page.getByRole("dialog", { name: en.data.purge.title });
+  await expect(confirm).toContainText("1 workout");
+  await expect(
+    confirm.getByRole("button", { name: en.data.cancel }),
+  ).toBeFocused();
+  expect(await overflowsIn(page, '[role="dialog"]')).toBe(false);
+  await page.keyboard.press("Escape");
+  await clear.click();
+  await confirm.getByRole("button", { name: en.data.purge.confirm }).click();
+  await expect(data(page)).toContainText(en.data.purge.done);
+  await page.reload();
+  await clear.click();
+  await expect(data(page)).toContainText(en.data.purge.empty);
+  const { text } = await download(page, en.data.backup);
+  const backup = JSON.parse(text) as { data: { sets: unknown[] } };
+  expect(backup.data.sets).toContainEqual(
+    expect.objectContaining({
+      weight_value: null,
+      reps: null,
+      deleted_at: expect.any(String),
+    }),
+  );
+});

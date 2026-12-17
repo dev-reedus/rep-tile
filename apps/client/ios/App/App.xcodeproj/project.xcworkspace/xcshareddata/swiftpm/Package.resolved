@@ -2,6 +2,15 @@
   "originHash" : "f3fab3f7f23d026fdd1d04b33b84103648076a9d73157d49a2cc1f4991c6c1df",
   "pins" : [
     {
+      "identity" : "ion-ios-filesystem",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ionic-team/ion-ios-filesystem.git",
+      "state" : {
+        "revision" : "549c18ad9d9bb70d05df37cc3f6f7aa7f5d0ee52",
+        "version" : "2.0.1"
+      }
+    },
+    {
       "identity" : "sqlcipher.swift",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/sqlcipher/SQLCipher.swift.git",

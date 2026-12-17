@@ -72,11 +72,13 @@ describe("license list", () => {
     ).not.toThrow();
   }, 30_000);
 
-  it("lists the native libraries the SQLite plugin ships", () => {
+  it.each([
+    "@capacitor-community/sqlite",
+    "@capacitor/filesystem",
+    "@capacitor/share",
+  ])("lists the native libraries shipped by %s", (packageName) => {
     const require = createRequire(join(client, "package.json"));
-    const plugin = dirname(
-      require.resolve("@capacitor-community/sqlite/package.json"),
-    );
+    const plugin = dirname(require.resolve(packageName + "/package.json"));
     const gradle = readFileSync(join(plugin, "android/build.gradle"), "utf8");
     const swift = readFileSync(join(plugin, "Package.swift"), "utf8");
     const deps = [
@@ -90,15 +92,25 @@ describe("license list", () => {
     const native = JSON.parse(
       readFileSync(join(client, "scripts/native-licenses.json"), "utf8"),
     ) as { name: string; covers: string[] }[];
-    expect(deps.length).toBeGreaterThan(2);
-    for (const d of deps) {
-      const entry = native.find((n) => n.covers.some((c) => d.startsWith(c)));
+    expect(deps.length).toBeGreaterThan(0);
+    // Before cap sync, the plugin references Capacitor on GitHub. Sync
+    // rewrites it to a local package. Check both against the shipped iOS entry.
+    const capacitor = "github.com/ionic-team/capacitor";
+    const local = swift.includes('.package(name: "capacitor-ios", path:');
+    expect(local || deps.includes(capacitor)).toBe(true);
+    for (const d of new Set([...deps, capacitor])) {
+      const name =
+        d === capacitor
+          ? "@capacitor/ios"
+          : d === "com.capacitorjs:core"
+            ? "@capacitor/android"
+            : native.find((n) => n.covers.some((c) => d.startsWith(c)))?.name;
       expect(
-        entry,
+        name,
         `${d}: add it to scripts/native-licenses.json`,
       ).toBeDefined();
       expect(
-        entries.some((e) => e.name === entry?.name),
+        entries.some((e) => e.name === name),
         FIX,
       ).toBe(true);
     }

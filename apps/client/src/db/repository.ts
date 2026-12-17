@@ -233,6 +233,15 @@ async function restoreCascade(
   deletedAt: string,
   now: string,
 ): Promise<void> {
+  if (
+    (
+      await tx.all(
+        "SELECT 1 FROM purged_rows WHERE table_name = ? AND row_id = ?",
+        [spec.name, id],
+      )
+    ).length
+  )
+    return;
   await tx.run(
     `UPDATE ${spec.name} SET deleted_at = NULL, updated_at = ? WHERE id = ?`,
     [now, id],

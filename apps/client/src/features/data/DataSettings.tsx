@@ -3,6 +3,11 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { InfoIcon } from "../../components/icons.tsx";
 import { Popup } from "../../components/Popup.tsx";
+import {
+  previewPurge,
+  purgeDeleted,
+  type PurgePreview,
+} from "../../db/purge.ts";
 import { getActiveWorkout } from "../../db/queries.ts";
 import { useDb, useDbQuery, useDbWrite } from "../../db/react/hooks.ts";
 import { getSetting } from "../../db/settings.ts";
@@ -17,7 +22,7 @@ import {
   type ExportFile,
 } from "./format.ts";
 import {
-  hasUserData,
+  needsImportChoice,
   importExport,
   readExport,
   type ImportMode,
@@ -32,6 +37,7 @@ const LARGE_BACKUP_MIB = 32;
 type Step =
   | { kind: "large"; file: File }
   | { kind: "idle" }
+  | { kind: "purge"; rows: PurgePreview }
   | { kind: "choose"; file: ExportFile }
   | { kind: "confirmReplace"; file: ExportFile }
   // Web only: the download can't be confirmed, so the user checks it.
@@ -151,7 +157,8 @@ export function DataSettings() {
         );
         return;
       }
-      if (await hasUserData(ctx)) setStep({ kind: "choose", file: read.file });
+      if (await needsImportChoice(ctx))
+        setStep({ kind: "choose", file: read.file });
       else await runImport(read.file, "merge");
     });
   };
@@ -265,7 +272,46 @@ export function DataSettings() {
           {/* Keeps the rows' buttons the same width. */}
           <span aria-hidden="true" className="min-w-11 shrink-0" />
         </div>
+        <button
+          type="button"
+          className="min-h-11 rounded-xl px-4 text-left font-medium text-danger disabled:opacity-50"
+          disabled={busy || active.loading || active.data != null}
+          onClick={() => {
+            task(async () => {
+              const rows = await previewPurge(ctx);
+              if (rows.length === 0) setMessage(t("data.purge.empty"));
+              else setStep({ kind: "purge", rows });
+            });
+          }}
+        >
+          {t("data.purge.open")}
+        </button>
       </div>
+      {step.kind === "purge" && (
+        <ConfirmDialog
+          danger
+          title={t("data.purge.title")}
+          body={t("data.purge.body", {
+            summary: step.rows
+              .map(({ table, ids }) =>
+                t("data.purge." + table, { count: ids.length }),
+              )
+              .join(", "),
+          })}
+          confirmLabel={t("data.purge.confirm")}
+          cancelLabel={t("data.cancel")}
+          onCancel={() => {
+            setStep({ kind: "idle" });
+          }}
+          onConfirm={() => {
+            setStep({ kind: "idle" });
+            task(async () => {
+              const done = await write((c) => purgeDeleted(c, step.rows));
+              setMessage(t(done ? "data.purge.done" : "data.purge.changed"));
+            });
+          }}
+        />
+      )}
       <input
         ref={input}
         type="file"

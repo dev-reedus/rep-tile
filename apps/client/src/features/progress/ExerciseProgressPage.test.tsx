@@ -19,6 +19,8 @@ import { renderApp } from "../../test/renderApp.tsx";
 import { setDone } from "../workout/actions.ts";
 
 beforeAll(async () => {
+  // Load the lazy chart bundle outside Testing Library’s one-second DOM wait.
+  await import("./ProgressChart.tsx");
   await initI18n("en");
 });
 afterEach(() => {

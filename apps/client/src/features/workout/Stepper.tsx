@@ -22,7 +22,7 @@ type Props = {
 };
 
 const stepClass =
-  "flex h-11 w-8 shrink-0 items-center justify-center rounded-lg bg-bg text-xl text-muted active:bg-border";
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-bg text-xl text-muted active:bg-border";
 
 /** [−] value [+]; tapping the value turns it into an input. */
 export function Stepper(p: Props) {

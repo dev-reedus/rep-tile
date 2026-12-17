@@ -16,6 +16,9 @@ export async function startWith(page: Page, names: string[]) {
   }
   await picker.getByRole("button", { name: /^Add \(/ }).click();
   await expect(picker).toBeHidden();
+  // Closing the picker queues the write. Wait for the committed rows before
+  // a caller navigates away or reloads the document.
+  for (const name of names) await expect(card(page, name)).toBeVisible();
 }
 
 export const card = (page: Page, name: string) =>

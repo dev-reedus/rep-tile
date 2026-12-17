@@ -158,6 +158,14 @@ export async function hasUserData(ctx: DbContext): Promise<boolean> {
   return c.workouts + c.routines + c.customExercises > 0;
 }
 
+/** An empty diary may still have cleared IDs that only Replace can restore. */
+export async function needsImportChoice(ctx: DbContext): Promise<boolean> {
+  return (
+    (await hasUserData(ctx)) ||
+    (await ctx.db.all("SELECT 1 FROM purged_rows LIMIT 1")).length > 0
+  );
+}
+
 export type ImportMode = "merge" | "replace";
 export type ImportError = "missing_parent" | "workout_in_progress";
 export type ImportResult =
@@ -315,7 +323,27 @@ async function toWrite<R extends { id: string; updated_at: string }>(
   mode: ImportMode,
   now: string,
 ): Promise<R[]> {
-  if (mode === "replace") return rows.map((r) => ({ ...r, updated_at: now }));
+  // Only an explicit Replace may restore purged IDs. Even a backup from a
+  // device with a fast clock cannot bring them back through Merge.
+  const protectedIds = new Set(
+    (
+      await tx.all<{ row_id: string }>(
+        "SELECT row_id FROM purged_rows WHERE table_name = ?",
+        [table],
+      )
+    ).map((r) => r.row_id),
+  );
+  if (mode === "replace") {
+    const ids = rows.map((row) => row.id).filter((id) => protectedIds.has(id));
+    for (let i = 0; i < ids.length; i += 500) {
+      const chunk = ids.slice(i, i + 500);
+      await tx.run(
+        `DELETE FROM purged_rows WHERE table_name = ? AND row_id IN (${chunk.map(() => "?").join(",")})`,
+        [table, ...chunk],
+      );
+    }
+    return rows.map((r) => ({ ...r, updated_at: now }));
+  }
   const phone = new Map(
     (
       await tx.all<{ id: string; updated_at: string }>(
@@ -324,6 +352,7 @@ async function toWrite<R extends { id: string; updated_at: string }>(
     ).map((r) => [r.id, r.updated_at]),
   );
   return rows.filter((r) => {
+    if (protectedIds.has(r.id)) return false;
     const mine = phone.get(r.id);
     return mine === undefined || mine < r.updated_at;
   });

@@ -63,7 +63,7 @@ export function ConfirmDialog(p: Props) {
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
         onKeyDown={onKeyDown}
-        className="relative w-full max-w-sm rounded-2xl bg-surface p-5"
+        className="relative max-h-full w-full max-w-sm overflow-y-auto [overflow-wrap:anywhere] rounded-2xl bg-surface p-5"
       >
         <h2 id="confirm-title" className="text-lg font-semibold">
           {p.title}
@@ -71,7 +71,7 @@ export function ConfirmDialog(p: Props) {
         <p id="confirm-body" className="mt-2 text-muted">
           {p.body}
         </p>
-        <div className="mt-5 flex justify-end gap-3">
+        <div className="mt-5 flex flex-wrap justify-end gap-3">
           <button
             ref={cancelRef}
             type="button"

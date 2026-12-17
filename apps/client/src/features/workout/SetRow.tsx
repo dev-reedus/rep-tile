@@ -147,7 +147,7 @@ export function SetRow({
         onClick={() => {
           setMenu(true);
         }}
-        className="h-11 w-7 shrink-0 rounded-lg text-sm font-semibold text-muted"
+        className="h-11 w-11 shrink-0 rounded-lg text-sm font-semibold text-muted"
       >
         {label}
       </button>
@@ -190,7 +190,7 @@ export function SetRow({
         editText={shown.reps === null ? "" : String(shown.reps)}
         inputMode="numeric"
         parse={parseRepsInput}
-        valueWidth="w-7"
+        valueWidth="w-11"
         onStep={(dir) => {
           const reps = Math.max(0, (latest.current.reps ?? 0) + dir);
           edit({ reps });
@@ -200,7 +200,7 @@ export function SetRow({
         }}
       />
       {warmup ? (
-        <span className="w-8 shrink-0" />
+        <span className="w-11 shrink-0" />
       ) : (
         <button
           type="button"
@@ -212,7 +212,7 @@ export function SetRow({
           onClick={() => {
             setRirOpen(true);
           }}
-          className="flex h-11 w-8 shrink-0 flex-col items-center justify-center rounded-lg leading-tight"
+          className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg leading-tight"
         >
           <span className="text-[0.6rem] text-muted" aria-hidden="true">
             {t("log.rir")}
@@ -233,7 +233,7 @@ export function SetRow({
           write({ done: next }, (ctx) => setDone(ctx, set.id, next));
           onDoneChange?.(next, latest.current.set_type);
         }}
-        className={`ml-auto flex h-11 w-10 shrink-0 items-center justify-center rounded-lg text-lg disabled:opacity-30 ${
+        className={`ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-lg disabled:opacity-30 ${
           shown.done ? "bg-accent text-bg" : "border border-border text-muted"
         }`}
       >
