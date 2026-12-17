@@ -94,6 +94,24 @@ screen, 14 ms from marking a prefilled set done to IndexedDB completion,
 same exercise. These local measurements include browser automation overhead
 and are not phone performance targets.
 
+## Optional M2 API for local development
+
+The Fastify service in `apps/server` currently exposes only `GET /health`. It applies PostgreSQL migrations before listening. The client continues to store the diary locally and makes no requests to this service.
+
+To run the development stack separately from the web app, create `infra/server/.env` once from [the example](infra/server/.env.example). Set `REPTILE_DB_PASSWORD` to the output of `openssl rand -hex 32`. Keep the same password when reusing the database volume.
+
+```sh
+docker compose -f infra/server/compose.yml up --build --wait
+curl -fsS http://127.0.0.1:3001/health
+docker compose -f infra/server/compose.yml down
+```
+
+The API binds to loopback on the host. PostgreSQL stays on the Compose network. Stopping the stack retains the database volume. The health endpoint returns HTTP 200 when the database is ready and 503 when it is unavailable.
+
+For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database and run `pnpm dev:server`. The defaults are `HOST=127.0.0.1` and `PORT=3001`. Append new SQL migrations to the list in `apps/server/src/migrate.ts`. Previously applied files are checksum-verified on startup.
+
+Set `TEST_DATABASE_URL` to a separate disposable database to run the migration integration test with `pnpm test`. The test creates and removes its own schema. CI supplies PostgreSQL automatically.
+
 ## Self-hosting on a Raspberry Pi
 
 The web app is static: nginx serves it, and workouts stay in each browser.

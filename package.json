@@ -12,7 +12,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "bench": "REPTILE_BENCH=1 pnpm --filter @reptile/client e2e large-diary.spec.ts --project=chromium-desktop --workers=1 --repeat-each=3",
-    "e2e": "pnpm --filter @reptile/client e2e"
+    "e2e": "pnpm --filter @reptile/client e2e",
+    "dev:server": "pnpm --filter @reptile/server dev"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs}": [

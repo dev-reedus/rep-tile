@@ -1,0 +1,31 @@
+name: reptile-api
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: reptile
+      POSTGRES_USER: reptile
+      POSTGRES_PASSWORD: ${REPTILE_DB_PASSWORD:?Set a hex password in the environment}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "reptile", "-d", "reptile"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  server:
+    build:
+      context: ../..
+      dockerfile: infra/server/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD}@postgres:5432/reptile
+    ports:
+      - "127.0.0.1:${REPTILE_API_PORT:-3001}:3001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+volumes:
+  data:

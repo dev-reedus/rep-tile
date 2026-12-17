@@ -13,3 +13,6 @@ apps/client/android
 apps/client/ios
 infra
 !infra/web/nginx.conf
+
+**/.env
+**/.env.*
