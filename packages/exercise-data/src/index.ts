@@ -15,13 +15,21 @@ export const CATALOG_BY_SLUG: ReadonlyMap<string, CatalogExercise> = new Map(
   CATALOG.map((e) => [e.slug, e]),
 );
 
-/** Exercises the app can log today (weight × reps style). Timed and distance ones stay hidden. */
+export function timedMode(id: string) {
+  const tracking = CATALOG_BY_ID.get(id)?.tracking;
+  return tracking === "duration" || tracking === "distance_duration"
+    ? tracking
+    : null;
+}
+const supported: ReadonlySet<TrackingType> = new Set([
+  "weight_reps",
+  "bodyweight_reps",
+  "assisted_reps",
+  "duration",
+  "distance_duration",
+]);
 export function isLoggable(tracking: TrackingType): boolean {
-  return (
-    tracking === "weight_reps" ||
-    tracking === "bodyweight_reps" ||
-    tracking === "assisted_reps"
-  );
+  return supported.has(tracking);
 }
 
 export type Instructions = Readonly<Record<string, readonly string[]>>;

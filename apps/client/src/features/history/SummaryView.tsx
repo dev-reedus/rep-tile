@@ -1,3 +1,4 @@
+import { timedText } from "../workout/setLabels.ts";
 import { exerciseKindOf, type Exercise, type PrRecord } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -150,7 +151,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                 <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
                   {done.map((s, j) => {
                     const weight = setWeightText(s, unit, kind, locale);
-                    const text = `${labels[j] ?? ""} ${weight}×${String(s.reps ?? 0)}`;
+                    const text = `${labels[j] ?? ""} ${s.duration_sec != null ? timedText(s) : weight + "×" + String(s.reps ?? 0)}`;
                     const pr = summary.prSetIds.has(s.id);
                     return (
                       <li key={s.id} className="tabular-nums">

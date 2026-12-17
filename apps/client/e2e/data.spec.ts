@@ -58,7 +58,7 @@ test("back up, then merging the same backup changes nothing", async ({
     format_version: number;
     data: { workouts: unknown[]; sets: unknown[] };
   };
-  expect(backup.format_version).toBe(2);
+  expect(backup.format_version).toBe(3);
   expect(backup.data.workouts).toHaveLength(1);
   await expect(data(page)).toContainText("Last backup:");
 
@@ -108,7 +108,7 @@ test("export CSV downloads one row per set", async ({ page }) => {
     .trim()
     .split("\r\n");
   expect(lines[0]).toBe(
-    "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note",
+    "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note,duration_sec,distance_m",
   );
   expect(lines).toHaveLength(2);
   expect(lines[1]).toContain(",Barbell bench press,1,working,60,kg,8,");

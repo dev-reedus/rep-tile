@@ -1,3 +1,4 @@
+import { timedMode } from "@reptile/exercise-data";
 import {
   Link,
   useNavigate,
@@ -199,19 +200,21 @@ export function RoutineEditorPage() {
               queue((ctx) => updateRoutineExercise(ctx, item.row.id, { sets }));
             }}
           />
-          <Counter
-            label={t("routines.editor.reps")}
-            value={reps}
-            min={REPS_MIN}
-            max={REPS_MAX}
-            decLabel={t("log.repsDown")}
-            incLabel={t("log.repsUp")}
-            onChange={(next) => {
-              queue((ctx) =>
-                updateRoutineExercise(ctx, item.row.id, { reps: next }),
-              );
-            }}
-          />
+          {!timedMode(item.exercise.id) && (
+            <Counter
+              label={t("routines.editor.reps")}
+              value={reps}
+              min={REPS_MIN}
+              max={REPS_MAX}
+              decLabel={t("log.repsDown")}
+              incLabel={t("log.repsUp")}
+              onChange={(next) => {
+                queue((ctx) =>
+                  updateRoutineExercise(ctx, item.row.id, { reps: next }),
+                );
+              }}
+            />
+          )}
         </div>
       </article>
     );

@@ -89,6 +89,70 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
+      muscle: "hip_flexors",
+      points: [
+        [33, 81],
+        [39, 86],
+        [39, 91],
+        [42, 102],
+        [36, 94],
+        [33, 93],
+      ],
+    },
+    {
+      muscle: "hip_flexors",
+      points: [
+        [67, 81],
+        [61, 86],
+        [61, 91],
+        [58, 102],
+        [64, 94],
+        [67, 93],
+      ],
+    },
+    {
+      muscle: "ankles",
+      points: [
+        [21, 196],
+        [27, 196],
+        [27, 201],
+        [25, 204],
+        [17, 204],
+        [18, 201],
+      ],
+    },
+    {
+      muscle: "ankles",
+      points: [
+        [79, 196],
+        [73, 196],
+        [73, 201],
+        [75, 204],
+        [83, 204],
+        [82, 201],
+      ],
+    },
+    {
+      muscle: "serratus",
+      points: [
+        [31, 55],
+        [40, 58],
+        [39, 66],
+        [34, 64],
+        [32, 60],
+      ],
+    },
+    {
+      muscle: "serratus",
+      points: [
+        [69, 55],
+        [60, 58],
+        [61, 66],
+        [66, 64],
+        [68, 60],
+      ],
+    },
+    {
       muscle: "biceps",
       points: [
         [16.73, 68.16],
@@ -357,7 +421,7 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "calves",
+      muscle: "shins",
       points: [
         [71.43, 160.41],
         [73.47, 153.47],
@@ -369,7 +433,7 @@ export const SHAPES: Record<View, readonly Shape[]> = {
       ],
     },
     {
-      muscle: "calves",
+      muscle: "shins",
       points: [
         [24.9, 194.69],
         [27.76, 164.9],
@@ -458,8 +522,44 @@ export const SHAPES: Record<View, readonly Shape[]> = {
         [4.9, 98.78],
       ],
     },
+    {
+      muscle: "neck",
+      points: [
+        [43, 22],
+        [46, 24],
+        [49, 32],
+        [44, 28],
+      ],
+    },
+    {
+      muscle: "neck",
+      points: [
+        [57, 22],
+        [54, 24],
+        [51, 32],
+        [56, 28],
+      ],
+    },
   ],
   back: [
+    {
+      muscle: "ankles",
+      points: [
+        [21, 196],
+        [28, 196],
+        [28, 203],
+        [19, 204],
+      ],
+    },
+    {
+      muscle: "ankles",
+      points: [
+        [72, 196],
+        [79, 196],
+        [81, 204],
+        [72, 203],
+      ],
+    },
     {
       muscle: null,
       points: [
@@ -992,7 +1092,7 @@ export function muscleAt(
   maxDistance = 6,
 ): Muscle | null {
   const shapes = SHAPES[view];
-  const hit = shapes.find((s) => inside(s.points, x, y));
+  const hit = [...shapes].reverse().find((s) => inside(s.points, x, y));
   if (hit !== undefined) return hit.muscle;
   // Head and knees count too: a tap just beside a knee is on the knee.
   let best: { muscle: Muscle | null; d: number } | null = null;

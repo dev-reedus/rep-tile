@@ -14,7 +14,7 @@ import { buildCsv } from "./exportCsv.ts";
 const id = (slug: string) => CATALOG.find((e) => e.slug === slug)?.id as string;
 const DONE = "2026-12-01T10:30:00.000Z";
 const HEADER =
-  "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note";
+  "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note,duration_sec,distance_m";
 
 async function seeded() {
   const ctx = await testContext();
@@ -73,8 +73,8 @@ describe("CSV export", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(lines(csv.slice(1))).toEqual([
       HEADER,
-      "2026-12-01,,Barbell bench press,1,working,100,kg,5,2,,",
-      "2026-12-08,Push,Barbell bench press,1,working,105,kg,5,,,",
+      "2026-12-01,,Barbell bench press,1,working,100,kg,5,2,,,,",
+      "2026-12-08,Push,Barbell bench press,1,working,105,kg,5,,,,,",
     ]);
   });
 
@@ -137,6 +137,6 @@ describe("CSV export", () => {
       slug: "pull-up",
     });
     const row = lines((await buildCsv(ctx, "en")).slice(1))[1];
-    expect(row).toBe("2026-12-01,,Pull-up,1,working,,kg,8,,,");
+    expect(row).toBe("2026-12-01,,Pull-up,1,working,,kg,8,,,,,");
   });
 });

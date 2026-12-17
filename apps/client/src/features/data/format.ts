@@ -13,7 +13,7 @@ import { z } from "zod";
 import type { TableName } from "../../db/tables.ts";
 
 /** Bump on every change to the file's shape, with an upgrade step in importJson. */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 /** Synced tables in the file, parents before children (import order). */
 export const EXPORT_TABLES = [

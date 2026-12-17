@@ -64,7 +64,7 @@ describe("Exercises tab", () => {
   it("muscles and equipment are not hidden from screen readers", async () => {
     const list = await open();
     const li = within(list).getByText("Deadlift").closest("li") as HTMLElement;
-    expect(li.querySelector("[aria-hidden]")).toBeNull();
+    expect(li.querySelector("a [aria-hidden]")).toBeNull();
     expect(li).toHaveTextContent(en.equipment.barbell);
   });
 
@@ -145,13 +145,13 @@ describe("Exercises tab", () => {
     Element.prototype.scrollIntoView = scrolled;
     await open();
     await userEvent.click(screen.getByRole("button", { name: en.body.button }));
-    tapMap("front", 76.3, 174.5); // calf
+    tapMap("front", 76.3, 174.5); // shin
     await userEvent.click(
       screen.getByRole("button", { name: /^Show exercises/ }),
     );
     const chip = within(
       screen.getByRole("group", { name: en.picker.muscle }),
-    ).getByRole("button", { name: en.muscles.calves });
+    ).getByRole("button", { name: en.muscles.shins });
     expect(scrolled.mock.contexts).toContain(chip);
   });
 

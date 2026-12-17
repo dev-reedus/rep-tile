@@ -192,7 +192,12 @@
     "hamstrings": "Femorali",
     "adductors": "Adduttori",
     "abductors": "Abduttori",
-    "calves": "Polpacci"
+    "calves": "Polpacci",
+    "hip_flexors": "Flessori dell’anca",
+    "serratus": "Dentato anteriore",
+    "shins": "Tibiali anteriori",
+    "neck": "Collo",
+    "ankles": "Caviglie e piedi"
   },
   "equipment": {
     "barbell": "Bilanciere",
@@ -610,5 +615,33 @@
     "play": "Riproduci",
     "pause": "Pausa",
     "demo": "Dimostrazione: {{name}}"
+  },
+  "measures": {
+    "duration_sec": "Durata (secondi)",
+    "distance_m": "Distanza (metri)",
+    "increase": "Aumenta {{field}}",
+    "decrease": "Riduci {{field}}"
+  },
+  "shortcuts": {
+    "view": "Elenco esercizi",
+    "all": "Tutti",
+    "recent": "Recenti",
+    "frequent": "Frequenti",
+    "favorites": "Preferiti",
+    "favorite": "Preferito: {{name}}",
+    "noFavorites": "Tocca la stella accanto a un esercizio per salvarlo qui.",
+    "noHistory": "Completa un allenamento per vedere qui gli esercizi."
+  },
+  "mediaStorage": {
+    "title": "Animazioni degli esercizi",
+    "native": "Tutte le animazioni sono incluse nell’app.",
+    "usage": "{{saved}} di {{total}} salvate offline · {{size}} MB",
+    "all": "Scarica tutte ({{size}} MB rimanenti)",
+    "progress": "Download · {{done}} di {{total}} verificate",
+    "clear": "Elimina animazioni salvate",
+    "confirm": "Miniature e allenamenti restano sul dispositivo. Le animazioni verranno scaricate di nuovo alla riproduzione online.",
+    "retry": "Alcune animazioni non sono state salvate. Controlla la connessione e lo spazio disponibile, poi riprova.",
+    "error": "Spazio di archiviazione del browser non disponibile.",
+    "stop": "Interrompi download"
   }
 }

@@ -8,6 +8,8 @@ export type StatsSet = {
   weight_value: number | null;
   weight_unit: WeightUnit;
   reps: number | null;
+  duration_sec?: number | null | undefined;
+  distance_m?: number | null | undefined;
   completed_at: string | null;
   deleted_at: string | null;
 };

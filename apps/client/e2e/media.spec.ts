@@ -1,7 +1,7 @@
 import { CATALOG_BY_SLUG } from "@reptile/exercise-data";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { BENCH, card, logFirstSet, startWith } from "./helpers.ts";
+import { BENCH, card, logFirstSet, startWith, surface } from "./helpers.ts";
 
 const bench = CATALOG_BY_SLUG.get("barbell-bench-press");
 if (bench === undefined) throw new Error("no bench");
@@ -105,4 +105,82 @@ test("the picker opens and filters the full library quickly", async ({
     picker.getByRole("button", { name: "Lateral raise", exact: true }),
   ).toBeVisible();
   expect(Date.now() - started).toBeLessThan(1000);
+});
+
+test("log a run with seconds and metres and reopen it", async ({ page }) => {
+  await startWith(page, ["Run"]);
+  const row = card(page, "Run").getByRole("group", { name: /^Set / }).first();
+  const done = row.getByRole("button", { name: en.log.done });
+  for (const [name, value] of [
+    ["Duration", "90"],
+    ["Distance", "400"],
+  ] as const) {
+    await expect(done).toBeDisabled();
+    await row.getByRole("button", { name: new RegExp("^" + name) }).click();
+    const input = row.getByRole("textbox");
+    await input.fill(value);
+    await input.press("Enter");
+  }
+  await done.click();
+  await expect(done).toHaveAttribute("aria-pressed", "true");
+  await surface(page).getByRole("button", { name: en.workout.finish }).click();
+  await expect(
+    page.getByRole("region", { name: en.history.summary.title }),
+  ).toContainText("1:30 · 400 m");
+  const run = CATALOG_BY_SLUG.get("run");
+  if (!run) throw Error("Missing run");
+  await page.goto("/exercises/" + run.id);
+  await expect(page.getByText(/1:30 · 400 m/)).toBeVisible();
+});
+test("favorites survive a reload and filter the library", async ({ page }) => {
+  await page.goto("/exercises");
+  await page.getByRole("searchbox").fill("hip thrust");
+  await page
+    .getByRole("button", { name: "Favorite Hip thrust", exact: true })
+    .click();
+  await page
+    .getByRole("combobox", { name: en.shortcuts.view })
+    .selectOption("favorites");
+  await expect(
+    page.getByRole("button", { name: "Favorite Hip thrust", pressed: true }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Favorite Hip thrust", pressed: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Resistance band hip thrust/ }),
+  ).toHaveCount(0);
+});
+
+test("clearing saved videos keeps stills and the workout", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Chromium service workers");
+  await startWith(page, [BENCH]);
+  const media = bench.media;
+  if (!media) throw Error("Missing file");
+  await page.evaluate(async (url) => {
+    const cache = await caches.open("exercise-videos");
+    await cache.add(url);
+    await (
+      await caches.open("exercise-stills")
+    ).put("/media/exercises/test.webp", new Response("still"));
+  }, "/media/exercises/" + media.video);
+  await page.goto("/settings");
+  await page.getByRole("button", { name: en.mediaStorage.clear }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: en.mediaStorage.clear })
+    .click();
+  await expect(page.getByText(/^0 of .* saved offline/)).toBeVisible();
+  expect(
+    await page.evaluate(async () =>
+      Boolean(await caches.match("/media/exercises/test.webp")),
+    ),
+  ).toBe(true);
+  await page.goto("/workout");
+  await page.getByRole("button", { name: en.workout.open }).click();
+  await expect(card(page, BENCH)).toBeVisible();
 });

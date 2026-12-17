@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  downloadVideos,
   cacheVideo,
   pruneMediaCaches,
   prefetchStills,
@@ -168,4 +169,19 @@ describe("pruneMediaCaches", () => {
     ]);
     expect(stores.get(VIDEOS_CACHE)?.size).toBe(0);
   });
+});
+
+it("bulk downloads skip cached files and never store a partial video", async () => {
+  const { caches, store } = fakeCaches(["/a"], VIDEOS_CACHE);
+  const fetch = vi.fn((url: string) =>
+    Promise.resolve(new Response("x", { status: url === "/b" ? 206 : 200 })),
+  );
+  await downloadVideos(
+    { caches, native: false, fetch },
+    ["/a", "/b", "/c"].map((url) => ({ url, bytes: 1 })),
+    new AbortController().signal,
+    vi.fn(),
+  );
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect([...store.keys()]).toEqual(["/a", "/c"]);
 });

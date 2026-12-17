@@ -192,7 +192,12 @@
     "hamstrings": "Hamstrings",
     "adductors": "Adductors",
     "abductors": "Abductors",
-    "calves": "Calves"
+    "calves": "Calves",
+    "hip_flexors": "Hip flexors",
+    "serratus": "Serratus anterior",
+    "shins": "Shins",
+    "neck": "Neck",
+    "ankles": "Ankles and feet"
   },
   "equipment": {
     "barbell": "Barbell",
@@ -610,5 +615,33 @@
     "play": "Play",
     "pause": "Pause",
     "demo": "{{name}} demonstration"
+  },
+  "measures": {
+    "duration_sec": "Duration (seconds)",
+    "distance_m": "Distance (metres)",
+    "increase": "Increase {{field}}",
+    "decrease": "Decrease {{field}}"
+  },
+  "shortcuts": {
+    "view": "Exercise list",
+    "all": "All",
+    "recent": "Recent",
+    "frequent": "Frequent",
+    "favorites": "Favorites",
+    "favorite": "Favorite {{name}}",
+    "noFavorites": "Tap the star beside an exercise to save it here.",
+    "noHistory": "Complete a workout to see exercises here."
+  },
+  "mediaStorage": {
+    "title": "Exercise animations",
+    "native": "All animations are included in the app.",
+    "usage": "{{saved}} of {{total}} saved offline · {{size}} MB",
+    "all": "Download all ({{size}} MB remaining)",
+    "progress": "Downloading · {{done}} of {{total}} checked",
+    "clear": "Clear saved animations",
+    "confirm": "Thumbnails and workouts stay on this device. Animations will download again when played online.",
+    "retry": "Some animations could not be saved. Check your connection and free space, then retry.",
+    "error": "Browser storage is unavailable.",
+    "stop": "Stop download"
   }
 }

@@ -36,7 +36,12 @@ export function setWeightText(
 export function formatLastLine(
   sets: readonly Pick<
     WorkoutSet,
-    "set_type" | "weight_value" | "weight_unit" | "reps"
+    | "set_type"
+    | "weight_value"
+    | "weight_unit"
+    | "reps"
+    | "duration_sec"
+    | "distance_m"
   >[],
   currentUnit: WeightUnit,
   kind: ExerciseKind,
@@ -45,7 +50,21 @@ export function formatLastLine(
   return sets
     .map((s) => {
       const prefix = s.set_type === "warmup" ? "W " : "";
+      if (s.duration_sec != null) return prefix + timedText(s);
       return `${prefix}${setWeightText(s, currentUnit, kind, locale)}×${String(s.reps ?? 0)}`;
     })
     .join(" · ");
+}
+
+export function timedText(
+  s: Pick<WorkoutSet, "duration_sec" | "distance_m">,
+): string {
+  const sec = s.duration_sec ?? 0;
+  const time =
+    sec < 60
+      ? String(sec) + " s"
+      : String(Math.floor(sec / 60)) + ":" + String(sec % 60).padStart(2, "0");
+  return s.distance_m == null
+    ? time
+    : time + " · " + String(s.distance_m) + " m";
 }

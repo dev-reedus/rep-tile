@@ -196,7 +196,7 @@ test("tab labels stay inside their tabs at 200% text size", async ({
 test("settings headings sit inside their cards", async ({ page }) => {
   await page.goto("/settings");
   const cards = page.locator(".settings-page > fieldset");
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
   for (const card of await cards.all()) {
     const inset = await card.evaluate((el) => {
       const title = el.querySelector("legend");

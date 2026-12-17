@@ -43,7 +43,7 @@ describe("syncCatalog", () => {
       primary_muscles: a.primary,
       secondary_muscles: a.secondary,
       default_rest_sec: a.defaultRestSec,
-      image_key: a.media.mediaId,
+      image_key: a.media?.mediaId,
     });
     expect(await getSetting(ctx, "catalog_version")).toBe(CATALOG_VERSION);
   });

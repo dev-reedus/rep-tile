@@ -25,6 +25,7 @@ export const SETTING_IDS = {
   backup_reminder_dismissed_at: "01a277b5-1293-752f-bd46-63f079959f68",
   /** Device-local: the bundled exercise catalog version last synced into the DB. */
   catalog_version: "01a277b5-1293-752f-bd46-63f079959f69",
+  favorite_exercises: "01a277b5-1293-752f-bd46-63f079959f6a",
 } as const;
 
 export type SettingKey = keyof typeof SETTING_IDS;

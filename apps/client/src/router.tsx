@@ -74,6 +74,7 @@ const workoutSummaryRoute = createRoute({
 export const ExercisesSearchSchema = z.object({
   q: z.string().max(200).optional().catch(undefined),
   muscle: MuscleSchema.optional().catch(undefined),
+  view: z.enum(["recent", "frequent", "favorites"]).optional().catch(undefined),
   equipment: EquipmentSchema.optional().catch(undefined),
 });
 const exercisesRoute = createRoute({

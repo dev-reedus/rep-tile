@@ -1,3 +1,4 @@
+import { timedMode } from "@reptile/exercise-data";
 import type { Workout } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { NotFoundError } from "../../db/errors.ts";
@@ -125,7 +126,7 @@ export function startFromRoutine(
         const sets = routineSetsFor(
           previous,
           row.target_sets,
-          row.target_reps_min,
+          timedMode(exercise.id) ? null : row.target_reps_min,
           await currentWeightUnit(tx, exercise),
         );
         await addExerciseWithSets(tx, workout.id, exercise.id, position, sets);

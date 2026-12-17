@@ -58,7 +58,13 @@ export function summarizeWorkout(
 
   const primary: Muscle[] = [];
   const secondary: Muscle[] = [];
-  const trained = exercises.filter((e) => e.sets.some(countsForStats));
+  const countsForSummary = (s: WorkoutSet) =>
+    countsForStats(s) ||
+    (s.deleted_at === null &&
+      s.completed_at !== null &&
+      s.set_type !== "warmup" &&
+      (s.duration_sec ?? 0) > 0);
+  const trained = exercises.filter((e) => e.sets.some(countsForSummary));
   for (const { exercise } of trained) {
     for (const m of exercise.primary_muscles)
       if (!primary.includes(m)) primary.push(m);
@@ -73,7 +79,7 @@ export function summarizeWorkout(
       workout.ended_at === null
         ? 0
         : Date.parse(workout.ended_at) - Date.parse(workout.started_at),
-    setsDone: allSets.filter(countsForStats).length,
+    setsDone: allSets.filter(countsForSummary).length,
     volumeKg: sessionVolumeKg(allSets),
     records,
     prSetIds: stars,

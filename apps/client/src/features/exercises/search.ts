@@ -61,6 +61,7 @@ export function filterExercises(
   list: readonly Exercise[],
   filter: ExerciseFilter,
   lang: Language,
+  compare?: (a: Exercise, b: Exercise) => number,
 ): Exercise[] {
   const q = normalizeForSearch(filter.query);
   const collator = new Intl.Collator(lang, { sensitivity: "base" });
@@ -78,6 +79,11 @@ export function filterExercises(
     hits.push({ e, tier, name: exerciseDisplayName(e, lang) });
   }
   return hits
-    .sort((a, b) => a.tier - b.tier || collator.compare(a.name, b.name))
+    .sort(
+      (a, b) =>
+        a.tier - b.tier ||
+        compare?.(a.e, b.e) ||
+        collator.compare(a.name, b.name),
+    )
     .map(({ e }) => e);
 }

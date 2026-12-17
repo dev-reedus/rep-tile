@@ -5,6 +5,8 @@ export type NewSet = {
   weight_value: number | null;
   weight_unit: WeightUnit;
   reps: number | null;
+  duration_sec?: number | null;
+  distance_m?: number | null;
   rir: number | null;
 };
 
@@ -25,6 +27,8 @@ export function fromPrevious(s: WorkoutSet): NewSet {
     weight_value: s.weight_value,
     weight_unit: s.weight_unit,
     reps: s.reps,
+    ...(s.duration_sec == null ? {} : { duration_sec: s.duration_sec }),
+    ...(s.distance_m == null ? {} : { distance_m: s.distance_m }),
     rir: null,
   };
 }
@@ -51,6 +55,8 @@ export function nextSetFor(
       weight_value: last.weight_value,
       weight_unit: last.weight_unit,
       reps: last.reps,
+      ...(last.duration_sec == null ? {} : { duration_sec: last.duration_sec }),
+      ...(last.distance_m == null ? {} : { distance_m: last.distance_m }),
       rir: last.rir,
     };
   }
@@ -66,7 +72,7 @@ export function nextSetFor(
 export function routineSetsFor(
   previous: readonly WorkoutSet[],
   targetSets: number,
-  reps: number,
+  reps: number | null,
   unit: WeightUnit,
 ): NewSet[] {
   const warmups = previous.filter((s) => s.set_type === "warmup");

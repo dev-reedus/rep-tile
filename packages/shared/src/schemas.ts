@@ -42,6 +42,11 @@ export const MuscleSchema = z.enum([
   "adductors",
   "abductors",
   "calves",
+  "hip_flexors",
+  "serratus",
+  "shins",
+  "neck",
+  "ankles",
 ]);
 export type Muscle = z.infer<typeof MuscleSchema>;
 
@@ -149,6 +154,8 @@ export const SetSchema = SyncColumns.extend({
   weight_value: z.number().nullable(),
   weight_unit: WeightUnitSchema,
   reps: nonNegInt.nullable(),
+  duration_sec: nonNegInt.nullable().optional(),
+  distance_m: nonNegInt.nullable().optional(),
   rir: z.int().min(0).max(5).nullable(),
   completed_at: timestamp.nullable(),
 });

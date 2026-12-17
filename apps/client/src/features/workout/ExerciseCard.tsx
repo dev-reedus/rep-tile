@@ -1,3 +1,4 @@
+import { timedMode } from "@reptile/exercise-data";
 import {
   exerciseKindOf,
   type Exercise,
@@ -61,6 +62,7 @@ export function ExerciseCard({
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
   const name = exerciseDisplayName(item.exercise, lang);
   const kind = exerciseKindOf(item.exercise.equipment);
+  const mode = timedMode(item.exercise.id);
   const labels = setLabels(item.sets);
   const [menu, setMenu] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
@@ -164,6 +166,7 @@ export function ExerciseCard({
           <SetRow
             key={set.id}
             set={set}
+            mode={mode}
             label={labels[i] ?? ""}
             kind={kind}
             queue={queue}
@@ -226,7 +229,7 @@ export function ExerciseCard({
               },
             },
             // A card's unit lives in its sets: none, nothing to switch.
-            ...(item.sets.length > 0
+            ...(!mode && item.sets.length > 0
               ? (["kg", "lb"] as const).map((unit) => ({
                   kind: "radio" as const,
                   label: t(unit === "kg" ? "log.unitKg" : "log.unitLb"),

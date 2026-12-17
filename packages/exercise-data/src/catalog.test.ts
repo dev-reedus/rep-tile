@@ -8,7 +8,13 @@ import type { CatalogExercise } from "./types.ts";
 
 const here = (p: string) => new URL(p, import.meta.url);
 const json = (p: string): unknown => JSON.parse(readFileSync(here(p), "utf8"));
-const LOGGABLE = new Set(["weight_reps", "bodyweight_reps", "assisted_reps"]);
+const LOGGABLE = new Set([
+  "weight_reps",
+  "bodyweight_reps",
+  "assisted_reps",
+  "duration",
+  "distance_duration",
+]);
 
 describe("generated catalog", () => {
   const catalog = json("./generated/catalog.json") as CatalogExercise[];
@@ -25,7 +31,8 @@ describe("generated catalog", () => {
     expect(new Set(catalog.map((e) => e.id)).size).toBe(catalog.length);
     expect(new Set(catalog.map((e) => e.slug)).size).toBe(catalog.length);
     for (const e of catalog)
-      expect(e.id).toBe(uuidv5(NAMESPACE, "gymvisual:" + e.media.mediaId));
+      if (e.media)
+        expect(e.id).toBe(uuidv5(NAMESPACE, "gymvisual:" + e.media.mediaId));
   });
 
   it("has valid names, equipment and muscles", () => {
@@ -33,6 +40,7 @@ describe("generated catalog", () => {
       expect(e.names.en.trim(), e.slug).not.toBe("");
       expect(e.names.it.trim(), e.slug).not.toBe("");
       expect(EquipmentSchema.safeParse(e.equipment).success, e.slug).toBe(true);
+      expect(e.primary.length, e.slug).toBeGreaterThan(0);
       for (const m of [...e.primary, ...e.secondary])
         expect(MuscleSchema.safeParse(m).success, e.slug).toBe(true);
     }
@@ -41,6 +49,10 @@ describe("generated catalog", () => {
   it("references media that exists, and nothing else is in media/", () => {
     const used = new Set<string>(["NOTICE.md"]);
     for (const e of catalog) {
+      if (!e.media) {
+        expect(e.slug).toBe("hip-thrust");
+        continue;
+      }
       const { mediaId, still, video } = e.media;
       const name = new RegExp(`^${mediaId}\\.[0-9a-f]{6}\\.`);
       expect(still).toMatch(new RegExp(name.source + "webp$"));
@@ -54,7 +66,7 @@ describe("generated catalog", () => {
 
   it("has content-hashed media file names", () => {
     const e = catalog[0];
-    if (e === undefined) throw new Error("empty catalog");
+    if (!e?.media) throw new Error("empty catalog");
     const bytes = readFileSync(here(`../media/${e.media.video}`));
     const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 6);
     expect(e.media.video).toBe(`${e.media.mediaId}.${hash}.mp4`);

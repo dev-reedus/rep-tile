@@ -21,7 +21,8 @@
   },
   "0JtKWum": {
     "en": "Dumbbell burpee",
-    "it": "Burpee con manubri"
+    "it": "Burpee con manubri",
+    "primary": ["quads", "glutes", "chest"]
   },
   "0L2KwtI": {
     "en": "Roller hip lat stretch",
@@ -37,7 +38,8 @@
   },
   "0Yz8WdV": {
     "en": "Bear crawl",
-    "it": "Camminata dell'orso"
+    "it": "Camminata dell'orso",
+    "primary": ["abs", "front_delts"]
   },
   "0br45wL": {
     "en": "Push-up inside leg kick",
@@ -158,7 +160,9 @@
   },
   "1bQkKZK": {
     "en": "Smith bent knee good morning",
-    "it": "Good morning a ginocchia piegate al multipower"
+    "it": "Good morning a ginocchia piegate al multipower",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back"]
   },
   "1cTf2Ux": {
     "en": "EZ bar standing french press",
@@ -166,11 +170,13 @@
   },
   "1g5bPpA": {
     "en": "Jack jump",
-    "it": "Jumping jack"
+    "it": "Jumping jack",
+    "primary": ["quads", "glutes"]
   },
   "1gFNTZV": {
     "en": "Barbell jump squat",
-    "it": "Jump squat con bilanciere"
+    "it": "Jump squat con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "1jXLYEw": {
     "en": "Standing lateral stretch",
@@ -214,7 +220,9 @@
   },
   "2DxtqHL": {
     "en": "Barbell one arm side deadlift",
-    "it": "Stacco laterale a un braccio con bilanciere"
+    "it": "Stacco laterale a un braccio con bilanciere",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "2IHEa2T": {
     "en": "Barbell floor calf raise",
@@ -234,7 +242,8 @@
   },
   "2LQkNPW": {
     "en": "Exercise ball hip flexor stretch",
-    "it": "Allungamento flessori dell'anca su fitball"
+    "it": "Allungamento flessori dell'anca su fitball",
+    "primary": ["hip_flexors"]
   },
   "2NImIAG": {
     "en": "Dumbbell bicep curl on exercise ball with leg raised",
@@ -297,7 +306,8 @@
   },
   "33AzZeV": {
     "en": "Barbell front raise and pullover",
-    "it": "Alzate frontali e pullover con bilanciere"
+    "it": "Alzate frontali e pullover con bilanciere",
+    "primary": ["front_delts"]
   },
   "3T12T87": {
     "en": "Dumbbell standing bent over two arm triceps extension",
@@ -357,7 +367,8 @@
   },
   "3xK09Sk": {
     "en": "Bodyweight squatting row",
-    "it": "Rematore in accosciata a corpo libero"
+    "it": "Rematore in accosciata a corpo libero",
+    "secondary": ["biceps", "rear_delts"]
   },
   "4CBIBOM": {
     "en": "Barbell seated close grip behind neck triceps extension",
@@ -402,7 +413,8 @@
   },
   "4OaumBr": {
     "en": "Suspended row",
-    "it": "Rematore in sospensione"
+    "it": "Rematore in sospensione",
+    "secondary": ["biceps", "rear_delts"]
   },
   "4U7iLb5": {
     "en": "Lever pullover",
@@ -426,7 +438,8 @@
   },
   "4f8RXP8": {
     "en": "Cable standing row (v-bar)",
-    "it": "Rematore in piedi ai cavi (triangolo)"
+    "it": "Rematore in piedi ai cavi (triangolo)",
+    "secondary": ["biceps", "rear_delts"]
   },
   "4hATdoB": {
     "en": "Cable rope one arm hammer preacher curl",
@@ -442,7 +455,8 @@
   },
   "50BETrz": {
     "en": "Biceps narrow pull-ups",
-    "it": "Trazioni presa stretta per bicipiti"
+    "it": "Trazioni presa stretta per bicipiti",
+    "secondary": ["forearms", "rear_delts"]
   },
   "53Ttlck": {
     "en": "Dumbbell lying rear lateral raise",
@@ -458,11 +472,13 @@
   },
   "5MRH8H2": {
     "en": "Ski step",
-    "it": "Passo dello sciatore"
+    "it": "Passo dello sciatore",
+    "primary": ["quads", "glutes"]
   },
   "5VCj6iH": {
     "en": "Barbell hack squat",
-    "it": "Hack squat con bilanciere"
+    "it": "Hack squat con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "5VXmnV5": {
     "en": "Bodyweight incline side plank",
@@ -470,15 +486,19 @@
   },
   "5WiFcYk": {
     "en": "Weighted lunge with swing",
-    "it": "Affondo con slancio zavorrato"
+    "it": "Affondo con slancio zavorrato",
+    "primary": ["quads", "glutes"]
   },
   "5bpPTHv": {
     "en": "Kettlebell pistol squat",
-    "it": "Pistol squat con kettlebell"
+    "it": "Pistol squat con kettlebell",
+    "primary": ["quads", "glutes"]
   },
   "5eLRITT": {
     "en": "Dumbbell stiff leg deadlift",
-    "it": "Stacco a gambe tese con manubri"
+    "it": "Stacco a gambe tese con manubri",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "5fKX7wi": {
     "en": "Dumbbell seated reverse grip one arm overhead tricep extension",
@@ -527,7 +547,8 @@
   },
   "6FMU51h": {
     "en": "Semi squat jump",
-    "it": "Salto in mezzo squat"
+    "it": "Salto in mezzo squat",
+    "primary": ["quads", "glutes"]
   },
   "6HiHHe0": {
     "en": "Barbell standing rocking leg calf raise",
@@ -698,7 +719,8 @@
   },
   "7vG5o25": {
     "en": "Dumbbell incline row",
-    "it": "Rematore su panca inclinata con manubri"
+    "it": "Rematore su panca inclinata con manubri",
+    "secondary": ["biceps", "rear_delts"]
   },
   "7w6i0vE": {
     "en": "Kettlebell alternating press on floor",
@@ -714,7 +736,8 @@
   },
   "7zdxRTl": {
     "en": "Smith leg press",
-    "it": "Leg press al multipower"
+    "it": "Leg press al multipower",
+    "primary": ["quads", "glutes"]
   },
   "82LxxkW": {
     "en": "Barbell wrist curl",
@@ -824,7 +847,8 @@
   },
   "9KU9TYF": {
     "en": "Lever horizontal one leg press",
-    "it": "Leg press orizzontale a una gamba alla macchina"
+    "it": "Leg press orizzontale a una gamba alla macchina",
+    "primary": ["quads", "glutes"]
   },
   "9RT8oQW": {
     "en": "Bench dip on floor",
@@ -864,7 +888,8 @@
   },
   "9n2149Z": {
     "en": "Sled lying squat",
-    "it": "Squat sdraiato alla slitta"
+    "it": "Squat sdraiato alla slitta",
+    "primary": ["quads", "glutes"]
   },
   "9pQSkH8": {
     "en": "Dumbbell reverse grip incline bench two arm row",
@@ -985,7 +1010,8 @@
   },
   "BReCuOn": {
     "en": "Bodyweight squatting row (with towel)",
-    "it": "Rematore in accosciata a corpo libero (con asciugamano)"
+    "it": "Rematore in accosciata a corpo libero (con asciugamano)",
+    "secondary": ["biceps", "rear_delts"]
   },
   "BU15nH4": {
     "en": "Dumbbell alternate biceps curl",
@@ -1058,7 +1084,8 @@
   },
   "C31LMnP": {
     "en": "One leg squat",
-    "it": "Squat a una gamba"
+    "it": "Squat a una gamba",
+    "primary": ["quads", "glutes"]
   },
   "C5jncD2": {
     "en": "Standing single leg curl",
@@ -1114,7 +1141,8 @@
   },
   "CcWEoWV": {
     "en": "Short stride run",
-    "it": "Corsa a passi corti"
+    "it": "Corsa a passi corti",
+    "primary": ["quads", "glutes", "calves"]
   },
   "CfKsRbG": {
     "en": "Dumbbell alternate biceps curl (with arm blaster)",
@@ -1146,7 +1174,8 @@
   },
   "CvPn9WV": {
     "en": "Cable standing pulldown (with rope)",
-    "it": "Pulldown in piedi ai cavi (con corda)"
+    "it": "Pulldown in piedi ai cavi (con corda)",
+    "secondary": ["forearms", "rear_delts"]
   },
   "D1xYJAU": {
     "en": "Dumbbell over bench wrist curl",
@@ -1162,7 +1191,8 @@
   },
   "DB0n8AG": {
     "en": "Kettlebell front squat",
-    "it": "Front squat con kettlebell"
+    "it": "Front squat con kettlebell",
+    "primary": ["quads", "glutes"]
   },
   "DEEqoI2": {
     "en": "Posterior tibialis stretch",
@@ -1178,7 +1208,8 @@
   },
   "DKBwJrL": {
     "en": "Band one arm twisting seated row",
-    "it": "Rematore seduto con torsione a un braccio con elastico"
+    "it": "Rematore seduto con torsione a un braccio con elastico",
+    "secondary": ["biceps", "rear_delts"]
   },
   "DOoWcnA": {
     "en": "Lever chest press",
@@ -1308,7 +1339,8 @@
   },
   "Eh2v5Iu": {
     "en": "Scissor jumps",
-    "it": "Salti a forbice"
+    "it": "Salti a forbice",
+    "primary": ["quads", "glutes"]
   },
   "EmlJR2y": {
     "en": "Dumbbell standing one arm curl (over incline bench)",
@@ -1434,7 +1466,8 @@
   },
   "GOJKFfO": {
     "en": "Exercise ball one legged diagonal kick hamstring curl",
-    "it": "Leg curl con calcio diagonale su una gamba su fitball"
+    "it": "Leg curl con calcio diagonale su una gamba su fitball",
+    "primary": ["hamstrings"]
   },
   "GSDioYu": {
     "en": "Upper back stretch",
@@ -1442,11 +1475,14 @@
   },
   "GUT8I22": {
     "en": "Lever deadlift",
-    "it": "Stacco alla macchina"
+    "it": "Stacco alla macchina",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "GWoKnIm": {
     "en": "Weighted cossack squats",
-    "it": "Cossack squat zavorrato"
+    "it": "Cossack squat zavorrato",
+    "primary": ["quads", "glutes"]
   },
   "GXoaSgn": {
     "en": "Barbell guillotine bench press",
@@ -1486,7 +1522,8 @@
   },
   "Gnfo4FM": {
     "en": "Barbell high bar squat",
-    "it": "Squat high bar con bilanciere"
+    "it": "Squat high bar con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "Gpn4ADc": {
     "en": "Smith behind neck press",
@@ -1518,7 +1555,8 @@
   },
   "H1PESYI": {
     "en": "Stationary bike run",
-    "it": "Corsa sulla cyclette"
+    "it": "Corsa sulla cyclette",
+    "primary": ["quads", "glutes"]
   },
   "H1XAdpk": {
     "en": "Dumbbell biceps curl v sit on bosu ball",
@@ -1530,7 +1568,8 @@
   },
   "H6ybluc": {
     "en": "Dumbbell single leg squat",
-    "it": "Squat a una gamba con manubri"
+    "it": "Squat a una gamba con manubri",
+    "primary": ["quads", "glutes"]
   },
   "H9y3Dkr": {
     "en": "Cable two arm curl on incline bench",
@@ -1600,15 +1639,18 @@
   },
   "HsjbB1z": {
     "en": "Smith sprint lunge",
-    "it": "Affondo sprint al multipower"
+    "it": "Affondo sprint al multipower",
+    "primary": ["quads", "glutes"]
   },
   "HsvHqgf": {
     "en": "Dumbbell squat",
-    "it": "Squat con manubri"
+    "it": "Squat con manubri",
+    "primary": ["quads", "glutes"]
   },
   "HtfCpfi": {
     "en": "Star jump",
-    "it": "Salto a stella"
+    "it": "Salto a stella",
+    "primary": ["quads", "glutes"]
   },
   "Hx1WC8I": {
     "en": "Cable incline triceps extension",
@@ -1676,7 +1718,8 @@
   },
   "IZVHb27": {
     "en": "Walking lunge",
-    "it": "Affondi camminati"
+    "it": "Affondi camminati",
+    "primary": ["quads", "glutes"]
   },
   "Ia7tumC": {
     "en": "Dumbbell seated one leg calf raise",
@@ -1696,7 +1739,8 @@
   },
   "IeTIEqg": {
     "en": "Barbell front chest squat",
-    "it": "Front squat al petto con bilanciere"
+    "it": "Front squat al petto con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "Ion0XWz": {
     "en": "Dumbbell lying on floor rear delt raise",
@@ -1741,7 +1785,8 @@
   },
   "J9zIWig": {
     "en": "Walking high knees lunge",
-    "it": "Affondi camminati con ginocchia alte"
+    "it": "Affondi camminati con ginocchia alte",
+    "primary": ["quads", "glutes"]
   },
   "JF8AkMX": {
     "en": "Standing archer",
@@ -1753,7 +1798,8 @@
   },
   "JOZhu2h": {
     "en": "Cable standing twist row (v-bar)",
-    "it": "Rematore con torsione in piedi ai cavi (triangolo)"
+    "it": "Rematore con torsione in piedi ai cavi (triangolo)",
+    "secondary": ["biceps", "rear_delts"]
   },
   "JWjujiY": {
     "en": "Dumbbell one arm prone curl",
@@ -1761,7 +1807,8 @@
   },
   "JZuApnB": {
     "en": "Weighted squat",
-    "it": "Squat zavorrato"
+    "it": "Squat zavorrato",
+    "primary": ["quads", "glutes"]
   },
   "JbC2iaV": {
     "en": "Spine stretch",
@@ -1777,7 +1824,9 @@
   },
   "JrOHAZc": {
     "en": "Barbell stiff leg good morning",
-    "it": "Good morning a gambe tese con bilanciere"
+    "it": "Good morning a gambe tese con bilanciere",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back"]
   },
   "JsKq9so": {
     "en": "Barbell wide bench press",
@@ -1866,7 +1915,9 @@
   },
   "KgI0tqW": {
     "en": "Barbell sumo deadlift",
-    "it": "Stacco sumo con bilanciere"
+    "it": "Stacco sumo con bilanciere",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "KhHJ338": {
     "en": "Push-up to side plank",
@@ -1890,7 +1941,8 @@
   },
   "Kxquu2E": {
     "en": "Barbell step-up",
-    "it": "Step-up con bilanciere"
+    "it": "Step-up con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "KyLtiLT": {
     "en": "EZ barbell incline triceps extension",
@@ -1934,7 +1986,8 @@
   },
   "LIlE5Tn": {
     "en": "Jump squat",
-    "it": "Jump squat"
+    "it": "Jump squat",
+    "primary": ["quads", "glutes"]
   },
   "LL1UiTX": {
     "en": "Dumbbell incline one arm hammer press",
@@ -1958,7 +2011,8 @@
   },
   "LSTChY9": {
     "en": "Barbell zercher squat",
-    "it": "Zercher squat con bilanciere"
+    "it": "Zercher squat con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "LWuA3aZ": {
     "en": "Barbell standing reverse grip curl",
@@ -2056,7 +2110,8 @@
   },
   "MgKwAAo": {
     "en": "Cable rope extension incline bench row",
-    "it": "Rematore su panca inclinata con corda ai cavi"
+    "it": "Rematore su panca inclinata con corda ai cavi",
+    "secondary": ["biceps", "rear_delts"]
   },
   "MrgP9L6": {
     "en": "Lever rotary calf",
@@ -2117,7 +2172,8 @@
   },
   "NNoHCEA": {
     "en": "Smith full squat",
-    "it": "Squat completo al multipower"
+    "it": "Squat completo al multipower",
+    "primary": ["quads", "glutes"]
   },
   "NZ5Qqkz": {
     "en": "Reverse dip",
@@ -2153,7 +2209,8 @@
   },
   "Nu7jqFE": {
     "en": "Resistance band seated straight back row",
-    "it": "Rematore seduto schiena dritta con elastico"
+    "it": "Rematore seduto schiena dritta con elastico",
+    "secondary": ["biceps", "rear_delts"]
   },
   "NvfE43H": {
     "en": "Cable concentration curl",
@@ -2289,7 +2346,8 @@
   },
   "PM1PZjg": {
     "en": "Lunge with jump",
-    "it": "Affondo con salto"
+    "it": "Affondo con salto",
+    "primary": ["quads", "glutes"]
   },
   "PNtsX17": {
     "en": "Cable reverse-grip straight back seated high row",
@@ -2301,7 +2359,8 @@
   },
   "PQStVXH": {
     "en": "Cable upper row",
-    "it": "Rematore alto ai cavi"
+    "it": "Rematore alto ai cavi",
+    "secondary": ["biceps", "rear_delts"]
   },
   "PQcUlDi": {
     "en": "Cable supine reverse fly",
@@ -2361,7 +2420,8 @@
   },
   "PrQbjvB": {
     "en": "Push to run",
-    "it": "Da spinta a corsa"
+    "it": "Da spinta a corsa",
+    "primary": ["quads", "glutes", "calves"]
   },
   "PsVS1QP": {
     "en": "Medicine ball catch and overhead throw",
@@ -2505,7 +2565,8 @@
   },
   "RGLscZM": {
     "en": "Smith low bar squat",
-    "it": "Squat low bar al multipower"
+    "it": "Squat low bar al multipower",
+    "primary": ["quads", "glutes"]
   },
   "RJa4tCo": {
     "en": "Battling ropes",
@@ -2514,7 +2575,8 @@
   },
   "RJgzwny": {
     "en": "Mountain climber",
-    "it": "Mountain climber"
+    "it": "Mountain climber",
+    "primary": ["abs", "front_delts"]
   },
   "RKjH6Lt": {
     "en": "Side bridge",
@@ -2603,7 +2665,8 @@
   },
   "S4pwGlc": {
     "en": "Dumbbell plyo squat",
-    "it": "Plyo squat con manubrio"
+    "it": "Plyo squat con manubrio",
+    "primary": ["quads", "glutes"]
   },
   "S8mo30S": {
     "en": "Barbell standing front raise over head",
@@ -2651,7 +2714,8 @@
   },
   "SSsBDwB": {
     "en": "Dumbbell rear lunge",
-    "it": "Affondi indietro con manubri"
+    "it": "Affondi indietro con manubri",
+    "primary": ["quads", "glutes"]
   },
   "SYJ4Bkt": {
     "en": "Barbell lying preacher curl",
@@ -2757,7 +2821,8 @@
   },
   "TUZLh71": {
     "en": "Band squat",
-    "it": "Squat con elastico"
+    "it": "Squat con elastico",
+    "primary": ["quads", "glutes"]
   },
   "TV87DNB": {
     "en": "Inchworm",
@@ -2782,7 +2847,8 @@
   },
   "Tq6gbK6": {
     "en": "Cable straight back seated row",
-    "it": "Rematore seduto schiena dritta ai cavi"
+    "it": "Rematore seduto schiena dritta ai cavi",
+    "secondary": ["biceps", "forearms", "rear_delts"]
   },
   "U3ffHlY": {
     "en": "Cable rope lying on floor tricep extension",
@@ -2866,11 +2932,14 @@
   },
   "UfePqpx": {
     "en": "Smith deadlift",
-    "it": "Stacco al multipower"
+    "it": "Stacco al multipower",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "UgDm3oy": {
     "en": "Kneeling jump squat",
-    "it": "Jump squat in ginocchio"
+    "it": "Jump squat in ginocchio",
+    "primary": ["quads", "glutes"]
   },
   "UilDHSs": {
     "en": "Dumbbell standing palms in press",
@@ -2947,7 +3016,8 @@
   },
   "VaP75jl": {
     "en": "Barbell rear lunge",
-    "it": "Affondi indietro con bilanciere"
+    "it": "Affondi indietro con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "VdLZ3nB": {
     "en": "Dumbbell one arm reverse spider curl",
@@ -3008,7 +3078,8 @@
   },
   "WKMQzCD": {
     "en": "Kettlebell lunge pass through",
-    "it": "Affondo con passaggio con kettlebell"
+    "it": "Affondo con passaggio con kettlebell",
+    "primary": ["quads", "glutes"]
   },
   "WL4EmxJ": {
     "en": "Side bridge hip abduction",
@@ -3044,7 +3115,8 @@
   },
   "WWD6FzI": {
     "en": "Sled 45 degrees one leg press",
-    "it": "Leg press 45° a una gamba"
+    "it": "Leg press 45° a una gamba",
+    "primary": ["quads", "glutes"]
   },
   "WbNq5Xu": {
     "en": "Lever standing chest press",
@@ -3072,7 +3144,8 @@
   },
   "WrYPP2g": {
     "en": "Cable one arm straight back high row (kneeling)",
-    "it": "Rematore alto a un braccio schiena dritta ai cavi (in ginocchio)"
+    "it": "Rematore alto a un braccio schiena dritta ai cavi (in ginocchio)",
+    "secondary": ["biceps", "rear_delts"]
   },
   "X3TCNEU": {
     "en": "Suspended abdominal fallout",
@@ -3112,7 +3185,8 @@
   },
   "XSCHmiI": {
     "en": "Cycle cross trainer",
-    "it": "Cross trainer"
+    "it": "Cross trainer",
+    "primary": ["quads", "glutes"]
   },
   "XU3ePuv": {
     "en": "Cable standing crunch (with rope attachment)",
@@ -3120,7 +3194,8 @@
   },
   "XUUD0Fs": {
     "en": "Dumbbell lying rear delt row",
-    "it": "Rematore deltoidi posteriori sdraiato con manubri"
+    "it": "Rematore deltoidi posteriori sdraiato con manubri",
+    "primary": ["rear_delts"]
   },
   "XVDdcoj": {
     "en": "Russian twist",
@@ -3144,7 +3219,8 @@
   },
   "XgWyAiA": {
     "en": "Chest dip (on dip-pull-up cage)",
-    "it": "Dip al petto (alla stazione dip-trazioni)"
+    "it": "Dip al petto (alla stazione dip-trazioni)",
+    "secondary": ["triceps", "rear_delts"]
   },
   "XhfS1DZ": {
     "en": "Peroneals stretch",
@@ -3160,7 +3236,9 @@
   },
   "XsCcxCC": {
     "en": "Lever seated good morning",
-    "it": "Good morning seduto alla macchina"
+    "it": "Good morning seduto alla macchina",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back"]
   },
   "Xy4jlWA": {
     "en": "Dumbbell arnold press",
@@ -3258,7 +3336,8 @@
   },
   "ZA8b5hc": {
     "en": "Kettlebell goblet squat",
-    "it": "Goblet squat con kettlebell"
+    "it": "Goblet squat con kettlebell",
+    "primary": ["quads", "glutes"]
   },
   "ZEkjZDi": {
     "en": "Kettlebell seated two arm military press",
@@ -3270,7 +3349,8 @@
   },
   "ZIViNh1": {
     "en": "Dumbbell reverse grip incline bench one arm row",
-    "it": "Rematore a un braccio presa inversa su panca inclinata con manubrio"
+    "it": "Rematore a un braccio presa inversa su panca inclinata con manubrio",
+    "secondary": ["biceps", "rear_delts"]
   },
   "ZNgOYQU": {
     "en": "Vertical leg raise (on parallel bars)",
@@ -3282,7 +3362,8 @@
   },
   "ZSJNetl": {
     "en": "Cable high row (kneeling)",
-    "it": "Rematore alto ai cavi (in ginocchio)"
+    "it": "Rematore alto ai cavi (in ginocchio)",
+    "secondary": ["biceps", "rear_delts"]
   },
   "ZSY3MsL": {
     "en": "Self assisted inverse leg curl",
@@ -3355,7 +3436,8 @@
   },
   "ZuPXtCK": {
     "en": "Smith hack squat",
-    "it": "Hack squat al multipower"
+    "it": "Hack squat al multipower",
+    "primary": ["quads", "glutes"]
   },
   "ZuXu4Eq": {
     "en": "V-sit on floor",
@@ -3375,7 +3457,8 @@
   },
   "a8VDgLw": {
     "en": "Stationary bike walk",
-    "it": "Pedalata lenta sulla cyclette"
+    "it": "Pedalata lenta sulla cyclette",
+    "primary": ["quads", "glutes"]
   },
   "aDoFKrE": {
     "en": "Medicine ball chest pass",
@@ -3405,7 +3488,8 @@
   },
   "aXtJhlg": {
     "en": "Dumbbell step-up",
-    "it": "Step-up con manubri"
+    "it": "Step-up con manubri",
+    "primary": ["quads", "glutes"]
   },
   "aaXr7ld": {
     "en": "Lever T-bar row",
@@ -3462,7 +3546,8 @@
   },
   "b63ZzGe": {
     "en": "Potty squat with support",
-    "it": "Squat accosciato con appoggio"
+    "it": "Squat accosciato con appoggio",
+    "primary": ["quads", "glutes"]
   },
   "b6hQYMb": {
     "en": "Lever preacher curl",
@@ -3470,7 +3555,8 @@
   },
   "b9kqlBy": {
     "en": "Kettlebell alternating renegade row",
-    "it": "Renegade row alternato con kettlebell"
+    "it": "Renegade row alternato con kettlebell",
+    "secondary": ["abs", "rear_delts"]
   },
   "bBi35y3": {
     "en": "Dumbbell standing alternate overhead press",
@@ -3515,7 +3601,8 @@
   },
   "bTpEUcm": {
     "en": "Barbell low bar squat",
-    "it": "Squat low bar con bilanciere"
+    "it": "Squat low bar con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "bWlZvXh": {
     "en": "Butterfly yoga pose",
@@ -3551,7 +3638,8 @@
   },
   "bdWcbaU": {
     "en": "Frankenstein squat",
-    "it": "Frankenstein squat"
+    "it": "Frankenstein squat",
+    "primary": ["quads", "glutes"]
   },
   "bfiHMpI": {
     "en": "Dumbbell incline press on exercise ball",
@@ -3659,7 +3747,8 @@
   },
   "d5bTEPV": {
     "en": "Band step-up",
-    "it": "Step-up con elastico"
+    "it": "Step-up con elastico",
+    "primary": ["quads", "glutes"]
   },
   "d7z1Y7V": {
     "en": "Exercise ball hug",
@@ -3667,7 +3756,9 @@
   },
   "d960PgE": {
     "en": "Barbell seated good morning",
-    "it": "Good morning seduto con bilanciere"
+    "it": "Good morning seduto con bilanciere",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back"]
   },
   "d9Xaxq6": {
     "en": "Cable russian twists (on stability ball)",
@@ -3699,7 +3790,8 @@
   },
   "dK9394r": {
     "en": "Burpee",
-    "it": "Burpee"
+    "it": "Burpee",
+    "primary": ["quads", "glutes", "chest"]
   },
   "dNFYIU1": {
     "en": "Lever shoulder press",
@@ -3736,7 +3828,9 @@
   },
   "daBmy1Y": {
     "en": "Dumbbell single leg deadlift with stepbox support",
-    "it": "Stacco a una gamba con appoggio sullo step con manubri"
+    "it": "Stacco a una gamba con appoggio sullo step con manubri",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "dmgMp3n": {
     "en": "Barbell incline row",
@@ -3744,11 +3838,13 @@
   },
   "dzz6BiV": {
     "en": "Smith sumo squat",
-    "it": "Squat sumo al multipower"
+    "it": "Squat sumo al multipower",
+    "primary": ["quads", "glutes"]
   },
   "e1e76I2": {
     "en": "Jump rope",
-    "it": "Salto con la corda"
+    "it": "Salto con la corda",
+    "primary": ["calves"]
   },
   "e25F58f": {
     "en": "Dumbbell one arm reverse fly (with support)",
@@ -3764,7 +3860,9 @@
   },
   "eGDudUV": {
     "en": "Cable deadlift",
-    "it": "Stacco ai cavi"
+    "it": "Stacco ai cavi",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "eHBlPsa": {
     "en": "Cable one arm preacher curl",
@@ -3818,11 +3916,13 @@
   },
   "ealLwvX": {
     "en": "High knee against wall",
-    "it": "Ginocchia alte al muro"
+    "it": "Ginocchia alte al muro",
+    "primary": ["hip_flexors", "quads"]
   },
   "ecl28tP": {
     "en": "Dumbbell contralateral forward lunge",
-    "it": "Affondo in avanti controlaterale con manubri"
+    "it": "Affondo in avanti controlaterale con manubri",
+    "primary": ["quads", "glutes"]
   },
   "ecpY0rH": {
     "en": "Reverse grip machine lat pulldown",
@@ -3830,7 +3930,8 @@
   },
   "elhhVgj": {
     "en": "Barbell narrow stance squat",
-    "it": "Squat a gambe strette con bilanciere"
+    "it": "Squat a gambe strette con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "en550rk": {
     "en": "Dumbbell seated kickback",
@@ -3846,7 +3947,8 @@
   },
   "euI1BwR": {
     "en": "Barbell speed squat",
-    "it": "Speed squat con bilanciere"
+    "it": "Speed squat con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "euq4pwp": {
     "en": "Band standing twisting crunch",
@@ -3883,7 +3985,8 @@
   },
   "f9lVSSI": {
     "en": "Astride jumps",
-    "it": "Salti a gambe divaricate"
+    "it": "Salti a gambe divaricate",
+    "primary": ["quads", "glutes"]
   },
   "fI18Rbc": {
     "en": "Barbell upright row",
@@ -3896,7 +3999,8 @@
   },
   "fNGumX0": {
     "en": "Back and forth step",
-    "it": "Passi avanti e indietro"
+    "it": "Passi avanti e indietro",
+    "primary": ["quads", "glutes"]
   },
   "fSrPP6B": {
     "en": "Triceps press",
@@ -3973,7 +4077,9 @@
   },
   "gEyURal": {
     "en": "Barbell single leg deadlift",
-    "it": "Stacco a una gamba con bilanciere"
+    "it": "Stacco a una gamba con bilanciere",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "gFyFj9z": {
     "en": "Dumbbell step-up lunge",
@@ -3989,7 +4095,9 @@
   },
   "gKozT8X": {
     "en": "Dumbbell single leg deadlift",
-    "it": "Stacco a una gamba con manubri"
+    "it": "Stacco a una gamba con manubri",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "gSw59a4": {
     "en": "Dumbbell lying one arm deltoid rear",
@@ -3998,7 +4106,8 @@
   },
   "gUjqdei": {
     "en": "Curtsey squat",
-    "it": "Squat a inchino"
+    "it": "Squat a inchino",
+    "primary": ["quads", "glutes"]
   },
   "gVlnLIJ": {
     "en": "Cable reverse one arm curl",
@@ -4006,7 +4115,8 @@
   },
   "gf3ZjB9": {
     "en": "Sled closer hack squat",
-    "it": "Hack squat stretto alla slitta"
+    "it": "Hack squat stretto alla slitta",
+    "primary": ["quads", "glutes"]
   },
   "gfk9kD4": {
     "en": "Barbell overhead squat",
@@ -4034,7 +4144,8 @@
   },
   "guT8YnS": {
     "en": "Biceps pull-up",
-    "it": "Trazioni per bicipiti"
+    "it": "Trazioni per bicipiti",
+    "secondary": ["forearms", "rear_delts"]
   },
   "gvsWLQw": {
     "en": "Dumbbell concentration curl",
@@ -4186,7 +4297,8 @@
   },
   "ia6kIIl": {
     "en": "Half knee bends",
-    "it": "Mezze accosciate"
+    "it": "Mezze accosciate",
+    "primary": ["quads", "glutes"]
   },
   "iaapw0g": {
     "en": "EZ barbell seated triceps extension",
@@ -4239,7 +4351,8 @@
   },
   "j9Q5crt": {
     "en": "Walking on stepmill",
-    "it": "Camminata allo stepmill"
+    "it": "Camminata allo stepmill",
+    "primary": ["quads", "glutes"]
   },
   "jCrtE9b": {
     "en": "One arm slam (with medicine ball)",
@@ -4255,7 +4368,8 @@
   },
   "jFtipLl": {
     "en": "Smith squat",
-    "it": "Squat al multipower"
+    "it": "Squat al multipower",
+    "primary": ["quads", "glutes"]
   },
   "jHAnWmT": {
     "en": "Lever incline chest press",
@@ -4271,7 +4385,9 @@
   },
   "jQGwmxN": {
     "en": "Trap bar deadlift",
-    "it": "Stacco con trap bar"
+    "it": "Stacco con trap bar",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "jTkSc6o": {
     "en": "Side hip (on parallel bars)",
@@ -4328,7 +4444,8 @@
   },
   "kMzUs9Y": {
     "en": "Forward lunge",
-    "it": "Affondo in avanti"
+    "it": "Affondo in avanti",
+    "primary": ["quads", "glutes"]
   },
   "kTbSH9h": {
     "en": "Barbell seated overhead press",
@@ -4364,11 +4481,13 @@
   },
   "km0sQC0": {
     "en": "Band one arm standing low row",
-    "it": "Rematore basso in piedi a un braccio con elastico"
+    "it": "Rematore basso in piedi a un braccio con elastico",
+    "secondary": ["biceps", "rear_delts"]
   },
   "km2Ljzj": {
     "en": "Wheel run",
-    "it": "Corsa sulla ruota"
+    "it": "Corsa sulla ruota",
+    "primary": ["quads", "glutes", "calves"]
   },
   "kmVVAfu": {
     "en": "Band concentration curl",
@@ -4392,7 +4511,9 @@
   },
   "kuMiR2T": {
     "en": "Band stiff leg deadlift",
-    "it": "Stacco a gambe tese con elastico"
+    "it": "Stacco a gambe tese con elastico",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "kuXhl0o": {
     "en": "Kettlebell pirate ships",
@@ -4421,11 +4542,14 @@
   },
   "lFhb2Rw": {
     "en": "Smith front squat (clean grip)",
-    "it": "Front squat al multipower (presa da girata)"
+    "it": "Front squat al multipower (presa da girata)",
+    "primary": ["quads", "glutes"]
   },
   "lHeUULr": {
     "en": "Band straight back stiff leg deadlift",
-    "it": "Stacco a gambe tese schiena dritta con elastico"
+    "it": "Stacco a gambe tese schiena dritta con elastico",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "lI7easp": {
     "en": "Dumbbell pullover hip extension on exercise ball",
@@ -4483,7 +4607,8 @@
   },
   "mnzcrIB": {
     "en": "Dumbbell bench squat",
-    "it": "Squat su panca con manubri"
+    "it": "Squat su panca con manubri",
+    "primary": ["quads", "glutes"]
   },
   "mpKZGWz": {
     "en": "Dumbbell lying triceps extension",
@@ -4491,7 +4616,8 @@
   },
   "mr7pkqP": {
     "en": "Jack burpee",
-    "it": "Jack burpee"
+    "it": "Jack burpee",
+    "primary": ["quads", "glutes", "chest"]
   },
   "ms7tjSG": {
     "en": "Inverse leg curl (bench support)",
@@ -4563,7 +4689,9 @@
   },
   "nUwVh7b": {
     "en": "Dumbbell deadlift",
-    "it": "Stacco con manubri"
+    "it": "Stacco con manubri",
+    "primary": ["glutes", "hamstrings", "quads"],
+    "secondary": ["lower_back", "forearms"]
   },
   "nZZZy9m": {
     "en": "Lever high row",
@@ -4591,7 +4719,8 @@
   },
   "nqs5HGV": {
     "en": "Single leg squat (pistol)",
-    "it": "Pistol squat"
+    "it": "Pistol squat",
+    "primary": ["quads", "glutes"]
   },
   "ns0SIbU": {
     "en": "Incline dumbbell press",
@@ -4653,7 +4782,8 @@
   },
   "oLrKqDH": {
     "en": "Run",
-    "it": "Corsa"
+    "it": "Corsa",
+    "primary": ["quads", "glutes", "calves"]
   },
   "oMypNrz": {
     "en": "Roller hip stretch",
@@ -4685,7 +4815,9 @@
   },
   "oom75KC": {
     "en": "Dumbbell straight leg deadlift",
-    "it": "Stacco a gambe dritte con manubri"
+    "it": "Stacco a gambe dritte con manubri",
+    "primary": ["hamstrings", "glutes"],
+    "secondary": ["lower_back", "forearms"]
   },
   "osdXT3K": {
     "en": "Kettlebell one arm push press",
@@ -4741,7 +4873,8 @@
   },
   "pkSoCW9": {
     "en": "Barbell jefferson squat",
-    "it": "Jefferson squat con bilanciere"
+    "it": "Jefferson squat con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "pmnrOp0": {
     "en": "Band kneeling one arm pulldown",
@@ -4761,7 +4894,8 @@
   },
   "py1HSzx": {
     "en": "Barbell lateral lunge",
-    "it": "Affondi laterali con bilanciere"
+    "it": "Affondi laterali con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "q2ADGqV": {
     "en": "Cable side crunch",
@@ -4867,7 +5001,8 @@
   },
   "qi996YS": {
     "en": "Barbell clean-grip front squat",
-    "it": "Front squat presa da girata con bilanciere"
+    "it": "Front squat presa da girata con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "qm9veZw": {
     "en": "Dumbbell lying wide curl",
@@ -4967,11 +5102,13 @@
   },
   "rjiM4L3": {
     "en": "Walking on incline treadmill",
-    "it": "Camminata sul tapis roulant inclinato"
+    "it": "Camminata sul tapis roulant inclinato",
+    "primary": ["quads", "glutes"]
   },
   "rjtuP6X": {
     "en": "Walk elliptical cross trainer",
-    "it": "Camminata sull'ellittica"
+    "it": "Camminata sull'ellittica",
+    "primary": ["quads", "glutes"]
   },
   "rkg41Fb": {
     "en": "Twin handle parallel grip lat pulldown",
@@ -5031,7 +5168,8 @@
   },
   "sVQCCeG": {
     "en": "March sit (wall)",
-    "it": "Sedia al muro"
+    "it": "Sedia al muro",
+    "primary": ["quads", "glutes"]
   },
   "sVvXT5J": {
     "en": "Exercise ball pike push-up",
@@ -5071,7 +5209,8 @@
   },
   "t8iSghb": {
     "en": "Barbell lunge",
-    "it": "Affondi con bilanciere"
+    "it": "Affondi con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "tBWXbIT": {
     "en": "Cable incline fly",
@@ -5112,11 +5251,13 @@
   },
   "tj41Nu6": {
     "en": "Sled 45° leg wide press",
-    "it": "Leg press 45° a gambe larghe"
+    "it": "Leg press 45° a gambe larghe",
+    "primary": ["quads", "glutes"]
   },
   "tnaj0mT": {
     "en": "Swing 360",
-    "it": "Swing 360"
+    "it": "Swing 360",
+    "primary": ["front_delts", "abs"]
   },
   "trmte8s": {
     "en": "Band shrug",
@@ -5181,7 +5322,8 @@
   },
   "uTv34oq": {
     "en": "Bodyweight standing row (with towel)",
-    "it": "Rematore in piedi a corpo libero (con asciugamano)"
+    "it": "Rematore in piedi a corpo libero (con asciugamano)",
+    "secondary": ["biceps", "rear_delts"]
   },
   "uWpxD4v": {
     "en": "Arm slingers hanging bent knee legs",
@@ -5254,7 +5396,8 @@
   },
   "vR1vold": {
     "en": "Barbell full zercher squat",
-    "it": "Zercher squat completo con bilanciere"
+    "it": "Zercher squat completo con bilanciere",
+    "primary": ["quads", "glutes"]
   },
   "vUTfFHw": {
     "en": "Band wrist curl",
@@ -5320,7 +5463,8 @@
   },
   "w1NOByi": {
     "en": "Band squat row",
-    "it": "Squat con rematore con elastico"
+    "it": "Squat con rematore con elastico",
+    "primary": ["quads", "glutes"]
   },
   "w2oRpuH": {
     "en": "Lever alternating narrow grip seated row",
@@ -5384,7 +5528,8 @@
   },
   "wd4ds3s": {
     "en": "Bodyweight standing row",
-    "it": "Rematore in piedi a corpo libero"
+    "it": "Rematore in piedi a corpo libero",
+    "secondary": ["biceps", "rear_delts"]
   },
   "wdRZISl": {
     "en": "Overhead press",
@@ -5408,7 +5553,8 @@
   },
   "wfotm7S": {
     "en": "Bodyweight drop jump squat",
-    "it": "Drop jump squat a corpo libero"
+    "it": "Drop jump squat a corpo libero",
+    "primary": ["quads", "glutes"]
   },
   "wi2H9QX": {
     "en": "Smith wide grip decline bench press",
@@ -5461,7 +5607,8 @@
   },
   "x69MAlq": {
     "en": "Cable straight arm pulldown",
-    "it": "Pulldown a braccia tese ai cavi"
+    "it": "Pulldown a braccia tese ai cavi",
+    "secondary": ["rear_delts", "biceps"]
   },
   "x6KpKpq": {
     "en": "Close-grip push-up",
@@ -5498,7 +5645,8 @@
   },
   "xMjBKwn": {
     "en": "Dumbbell lateral to front raise",
-    "it": "Alzate laterali e frontali con manubri"
+    "it": "Alzate laterali e frontali con manubri",
+    "primary": ["front_delts"]
   },
   "xNrS20v": {
     "en": "Barbell reverse curl",
@@ -5562,7 +5710,8 @@
   },
   "y5p0H8a": {
     "en": "Run (treadmill)",
-    "it": "Corsa (al tapis roulant)"
+    "it": "Corsa (al tapis roulant)",
+    "primary": ["quads", "glutes", "calves"]
   },
   "y8bYM8w": {
     "en": "Band single leg split squat",
@@ -5758,7 +5907,8 @@
   },
   "zfNHMN9": {
     "en": "Skater hops",
-    "it": "Salti del pattinatore"
+    "it": "Salti del pattinatore",
+    "primary": ["quads", "glutes"]
   },
   "zhF9lW4": {
     "en": "Band assisted wheel rollerout",

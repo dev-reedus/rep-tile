@@ -21,6 +21,8 @@ import {
 
 const lib = CATALOG[0];
 if (lib === undefined) throw new Error("empty catalog");
+const media = lib.media;
+if (!media) throw Error("Missing media");
 const row = {
   id: lib.id,
   primary_muscles: lib.primary,
@@ -90,7 +92,7 @@ describe("ExerciseThumb", () => {
   it("shows the still, lazily, as decoration", () => {
     const { container } = render(<ExerciseThumb exercise={row} />);
     const img = container.querySelector("img");
-    expect(img).toHaveAttribute("src", `/media/exercises/${lib.media.still}`);
+    expect(img).toHaveAttribute("src", `/media/exercises/${media.still}`);
     expect(img).toHaveAttribute("loading", "lazy");
     expect(img).toHaveAttribute("decoding", "async");
     expect(img).toHaveAttribute("alt", "");
@@ -124,8 +126,8 @@ describe("ExerciseAnimation", () => {
     expect(v.muted).toBe(true);
     expect(v.loop).toBe(true);
     expect(v).toHaveAttribute("playsinline");
-    expect(v).toHaveAttribute("poster", `/media/exercises/${lib.media.still}`);
-    expect(v).toHaveAttribute("src", `/media/exercises/${lib.media.video}`);
+    expect(v).toHaveAttribute("poster", `/media/exercises/${media.still}`);
+    expect(v).toHaveAttribute("src", `/media/exercises/${media.video}`);
     expect(v.autoplay).toBe(true);
   });
 
@@ -185,7 +187,7 @@ describe("ExerciseAnimation", () => {
     expect(container.querySelector("video")).toBeNull();
     expect(container.querySelector("img")).toHaveAttribute(
       "src",
-      `/media/exercises/${lib.media.still}`,
+      `/media/exercises/${media.still}`,
     );
   });
 

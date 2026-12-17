@@ -52,8 +52,8 @@ describe("mapMuscles", () => {
       ),
     ).toEqual({
       primary: ["chest"],
-      secondary: ["triceps", "front_delts"],
-      unmapped: ["serratus anterior"],
+      secondary: ["triceps", "front_delts", "serratus"],
+      unmapped: [],
     });
   });
   it("uses name rules for generic delts", () => {

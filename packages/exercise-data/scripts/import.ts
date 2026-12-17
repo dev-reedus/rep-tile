@@ -11,6 +11,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  statSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -25,7 +26,13 @@ const run = promisify(execFile);
 
 export const PIN = "7455efae41b330c265e7cd4b78dfa848e7ce5ebd";
 const REPO = "hasaneyldrm/exercises-dataset";
-const LOGGABLE = new Set(["weight_reps", "bodyweight_reps", "assisted_reps"]);
+const LOGGABLE = new Set([
+  "weight_reps",
+  "bodyweight_reps",
+  "assisted_reps",
+  "duration",
+  "distance_duration",
+]);
 
 type Raw = Source & { gif_url: string };
 type FileEntry = { source: string; still: string; video: string };
@@ -185,14 +192,54 @@ async function main(): Promise<void> {
     delete e.steps;
     const f = files[e.media.mediaId];
     if (f === undefined) throw new Error(`No media for ${e.media.mediaId}`);
-    return { ...e, media: { ...e.media, still: f.still, video: f.video } };
+    return {
+      ...e,
+      media: {
+        ...e.media,
+        still: f.still,
+        video: f.video,
+        videoBytes: statSync(join(out, f.video)).size,
+      },
+    };
   });
+  // RepTile's original barbell movement has no equivalent in the media dataset.
+  const hip: CatalogExercise = {
+    id: "01a279ae-5bde-75eb-b164-f61cdfab5f65",
+    slug: "hip-thrust",
+    names: { en: "Hip thrust", it: "Hip thrust" },
+    aliases: {
+      en: ["Barbell hip thrust"],
+      it: ["Ponte per glutei con bilanciere"],
+    },
+    primary: ["glutes"],
+    secondary: ["hamstrings"],
+    equipment: "barbell",
+    tracking: "weight_reps",
+    unmappedMuscles: [],
+    defaultRestSec: 120,
+  };
+  const cues = {
+    en: [
+      "Upper back on the bench, bar over your hips",
+      "Feet flat, shins vertical at the top",
+      "Drive your hips up, chin tucked",
+      "Squeeze your glutes at the top, don't arch your back",
+    ],
+    it: [
+      "Parte alta della schiena sulla panca, bilanciere sulle anche",
+      "Piedi a terra, tibie verticali in alto",
+      "Spingi le anche in alto, mento verso il petto",
+      "Stringi i glutei in alto senza inarcare la schiena",
+    ],
+  };
+  catalog.push(hip);
+  catalog.sort((a, b) => a.names.en.localeCompare(b.names.en, "en"));
   write(join(generated, "catalog.json"), catalog);
   for (const lang of ["en", "it"] as const)
-    write(
-      join(generated, `instructions.${lang}.json`),
-      Object.fromEntries(exercises.map((e) => [e.id, e.steps[lang]])),
-    );
+    write(join(generated, `instructions.${lang}.json`), {
+      ...Object.fromEntries(exercises.map((e) => [e.id, e.steps[lang]])),
+      [hip.id]: cues[lang],
+    });
   const oldSeed = JSON.parse(
     readFileSync(pkg("scripts/fixtures/old-seed.json"), "utf8"),
   ) as { slug: string; twin: string | null }[];

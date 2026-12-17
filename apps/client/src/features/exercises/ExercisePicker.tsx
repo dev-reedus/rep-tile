@@ -1,3 +1,4 @@
+import { ViewSelect, useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { ScrollParentProvider } from "../../components/ScrollParent.tsx";
 import {
@@ -42,9 +43,11 @@ export function ExercisePicker({
     else onClose();
   });
 
+  const [view, setView] = useState<View>("all");
+  const { pool, compare, stars } = useShortcuts(data, view);
   const results = useMemo(
-    () => filterExercises(data ?? [], { query, muscle, equipment }, lang),
-    [data, query, muscle, equipment, lang],
+    () => filterExercises(pool, { query, muscle, equipment }, lang, compare),
+    [pool, query, muscle, equipment, lang, compare],
   );
 
   // Offer to create only when the name itself matches nothing (not when a
@@ -117,6 +120,7 @@ export function ExercisePicker({
           onSaved={(e) => {
             setCreating(false);
             setQuery("");
+            setView("all");
             setEquipment(null);
             setMuscle(null);
             setSelected((s) => [...s, e.id]);
@@ -125,27 +129,27 @@ export function ExercisePicker({
       ) : (
         <>
           <div className="flex flex-col gap-2 p-3">
-            <input
-              type="search"
-              // The sheet opens to type a name straight away.
-              autoFocus
-              aria-label={t("picker.search")}
-              placeholder={t("picker.search")}
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-              }}
-              className="min-h-11 rounded-xl border border-border bg-surface px-3"
-            />
+            <div className="flex gap-2">
+              <input
+                type="search"
+                // The sheet opens to type a name straight away.
+                autoFocus
+                aria-label={t("picker.search")}
+                placeholder={t("picker.search")}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                }}
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3"
+              />
+              <ViewSelect view={view} onChange={setView} />
+            </div>
             <MuscleFilter
               muscle={muscle}
               onChange={setMuscle}
               countFor={(m) =>
-                filterExercises(
-                  data ?? [],
-                  { query, muscle: m, equipment },
-                  lang,
-                ).length
+                filterExercises(pool, { query, muscle: m, equipment }, lang)
+                  .length
               }
             />
             <FilterChips
@@ -163,11 +167,18 @@ export function ExercisePicker({
               {results.length === 0 && data !== undefined && (
                 <div className="px-4">
                   <EmptyMessage pose="search">
-                    {t("picker.noResults")}
+                    {t(
+                      view !== "all" && pool.length === 0
+                        ? view === "favorites"
+                          ? "shortcuts.noFavorites"
+                          : "shortcuts.noHistory"
+                        : "picker.noResults",
+                    )}
                   </EmptyMessage>
                 </div>
               )}
               <ExerciseList
+                stars={stars}
                 exercises={results}
                 lang={lang}
                 onSelect={toggle}

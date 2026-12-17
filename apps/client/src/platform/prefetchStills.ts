@@ -28,7 +28,7 @@ export async function prefetchStills(
       try {
         if ((await cache.match(url)) !== undefined) continue;
         const res = await deps.fetch(url, { priority: "low" });
-        if (res.ok) await cache.put(url, res);
+        if (res.status === 200) await cache.put(url, res);
       } catch {
         // Offline or blocked: the next launch tries again.
       }
@@ -51,7 +51,7 @@ export async function cacheVideo(url: string, deps: Deps): Promise<void> {
     const cache = await deps.caches.open(VIDEOS_CACHE);
     if ((await cache.match(url)) !== undefined) return;
     const res = await deps.fetch(url, { priority: "low" });
-    if (res.ok) await cache.put(url, res);
+    if (res.status === 200) await cache.put(url, res);
   } catch {
     // Offline or blocked: tried again on the next play.
   }
@@ -84,4 +84,44 @@ export async function pruneMediaCaches(
     for (const req of await cache.keys())
       if (!keep.has(new URL(req.url).pathname)) await cache.delete(req);
   }
+}
+
+export type VideoFile = { url: string; bytes: number };
+export async function videoUsage(
+  storage: CacheStorage,
+  files: readonly VideoFile[],
+) {
+  const cache = await storage.open(VIDEOS_CACHE);
+  const saved = new Set(
+    (await cache.keys()).map((req) => new URL(req.url).pathname),
+  );
+  let bytes = 0,
+    count = 0,
+    remaining = 0;
+  for (const file of files) {
+    if (saved.has(file.url)) {
+      bytes += file.bytes;
+      count++;
+    } else remaining += file.bytes;
+  }
+  return { bytes, count, remaining };
+}
+
+export async function downloadVideos(
+  deps: Deps,
+  files: readonly VideoFile[],
+  signal: AbortSignal,
+  progress: (done: number) => void,
+) {
+  let next = 0,
+    done = 0;
+  async function worker() {
+    while (!signal.aborted) {
+      const file = files[next++];
+      if (!file) return;
+      await cacheVideo(file.url, deps);
+      progress(++done);
+    }
+  }
+  await Promise.all(Array.from({ length: IN_FLIGHT }, worker));
 }

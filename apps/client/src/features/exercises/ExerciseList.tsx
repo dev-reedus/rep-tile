@@ -20,6 +20,7 @@ type Props = {
   /** Accessible name of the list. */
   label?: string;
   /** Remembers the scroll position under this key while the app runs. */
+  stars?: { saved: ReadonlySet<string>; toggle: (id: string) => void };
   restoreKey?: string;
 };
 
@@ -40,6 +41,7 @@ export function ExerciseList({
   onInfo,
   selectedIds = [],
   label,
+  stars,
   restoreKey,
 }: Props) {
   const { t } = useTranslation();
@@ -111,7 +113,12 @@ export function ExerciseList({
       const saved =
         restoreKey === undefined ? undefined : offsets.get(restoreKey);
       if (saved !== undefined) virtualizer.scrollToOffset(saved);
-    } else if (seen.current !== exercises) virtualizer.scrollToOffset(0);
+    } else if (
+      seen.current !== exercises &&
+      (seen.current.length !== exercises.length ||
+        seen.current.some((e, i) => exercises[i]?.id !== e.id))
+    )
+      virtualizer.scrollToOffset(0);
     seen.current = exercises;
   }, [exercises, virtualizer, restoreKey]);
 
@@ -162,21 +169,35 @@ export function ExerciseList({
         };
         const border =
           !twoLanes && item.index > 0 ? "border-t border-border" : "";
+        const star = stars && (
+          <button
+            type="button"
+            aria-label={t("shortcuts.favorite", { name })}
+            aria-pressed={stars.saved.has(e.id)}
+            className="min-h-11 w-11 shrink-0 self-center text-xl text-muted aria-pressed:text-accent"
+            onClick={() => {
+              stars.toggle(e.id);
+            }}
+          >
+            <span aria-hidden="true">{stars.saved.has(e.id) ? "★" : "☆"}</span>
+          </button>
+        );
         if (onSelect === undefined) {
           return (
             <li
               key={item.key}
               {...common}
-              className={`absolute top-0 ${border} ${twoLanes ? (item.lane === 0 ? "pr-1.5 pb-3" : "pl-1.5 pb-3") : ""}`}
+              className={`absolute top-0 flex ${border} ${twoLanes ? (item.lane === 0 ? "pr-1.5 pb-3" : "pl-1.5 pb-3") : ""}`}
             >
               <Link
                 to="/exercises/$exerciseId"
                 params={{ exerciseId: e.id }}
-                className={`flex min-h-11 items-center gap-3 px-4 py-2 ${twoLanes ? "h-full rounded-2xl bg-surface py-4 hover:bg-accent/10" : ""}`}
+                className={`flex min-w-0 flex-1 min-h-11 items-center gap-3 px-4 py-2 ${twoLanes ? "h-full rounded-2xl bg-surface py-4 hover:bg-accent/10" : ""}`}
               >
                 <ExerciseThumb exercise={e} />
                 <span className="min-w-0 flex-1">{body}</span>
               </Link>
+              {star}
             </li>
           );
         }
@@ -205,6 +226,7 @@ export function ExerciseList({
                 </span>
               )}
             </button>
+            {star}
             {onInfo !== undefined && (
               <button
                 type="button"

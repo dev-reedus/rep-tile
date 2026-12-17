@@ -1,3 +1,4 @@
+import { timedText } from "../workout/setLabels.ts";
 import {
   fromKg,
   type ExerciseKind,
@@ -99,7 +100,7 @@ function setsText(
   return sets
     .map(
       (s, i) =>
-        `${labels[i] ?? ""} ${setWeightText(s, unit, kind, locale)}×${String(s.reps ?? 0)}`,
+        `${labels[i] ?? ""} ${s.duration_sec != null ? timedText(s) : setWeightText(s, unit, kind, locale) + "×" + String(s.reps ?? 0)}`,
     )
     .join(" · ");
 }
@@ -216,89 +217,96 @@ function Body({
 
   return (
     <>
-      {bests.length > 0 && (
-        <section
-          aria-label={t("progress.best")}
-          className="rounded-2xl bg-surface p-3"
-        >
-          <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
-            {bests.map((r) => {
-              const reps =
-                r.type === "max_weight" ? repsOf(r.workoutId, r.setId) : null;
-              return (
-                <div key={r.type} className="contents">
-                  <dt className="text-sm text-muted">
-                    {t(`progress.bests.${r.type}`)}
-                  </dt>
-                  <dd className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <span className="font-semibold tabular-nums">
-                      {recordValue(r.type, r.value)}
-                      {reps === null ? "" : ` × ${String(reps)}`}
-                    </span>
-                    <span className="text-sm text-muted">
-                      {date(r.localDate)}
-                    </span>
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-        </section>
-      )}
+      {!sessions.some((session) =>
+        session.sets.some((s) => s.duration_sec != null),
+      ) && (
+        <>
+          {bests.length > 0 && (
+            <section
+              aria-label={t("progress.best")}
+              className="rounded-2xl bg-surface p-3"
+            >
+              <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
+                {bests.map((r) => {
+                  const reps =
+                    r.type === "max_weight"
+                      ? repsOf(r.workoutId, r.setId)
+                      : null;
+                  return (
+                    <div key={r.type} className="contents">
+                      <dt className="text-sm text-muted">
+                        {t(`progress.bests.${r.type}`)}
+                      </dt>
+                      <dd className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <span className="font-semibold tabular-nums">
+                          {recordValue(r.type, r.value)}
+                          {reps === null ? "" : ` × ${String(reps)}`}
+                        </span>
+                        <span className="text-sm text-muted">
+                          {date(r.localDate)}
+                        </span>
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </section>
+          )}
 
-      <RadioGroup
-        label={t("progress.metricLabel")}
-        name="progress-metric"
-        options={metrics}
-        value={metric}
-        optionLabel={(m) => t(`progress.metric.${m}`)}
-        optionText={(m) => t(`progress.metric.${m}`)}
-        onChange={(m) => {
-          setMetric(m);
-          setRange(null);
-          setSelected(null);
-        }}
-      />
-      <RadioGroup
-        label={t("progress.rangeLabel")}
-        name="progress-range"
-        options={RANGES}
-        value={range}
-        optionLabel={(r) => t(`progress.rangeName.${r}`)}
-        optionText={(r) => t(`progress.range.${r}`)}
-        onChange={(r) => {
-          setRange(r);
-          setSelected(null);
-        }}
-      />
-
-      {shown.length === 0 ? (
-        <p
-          className="flex items-center justify-center text-muted"
-          style={{ height: CHART_HEIGHT }}
-        >
-          {t("progress.noData")}
-        </p>
-      ) : (
-        <Suspense fallback={<ChartSkeleton />}>
-          <ProgressChart
-            points={shown}
-            metric={metric}
-            unit={unit}
-            locale={locale}
-            selected={selected}
-            onSelect={setSelected}
-            label={chartSummary(t, metric, range, shown, text, number)}
-            keysHint={t("progress.chartKeys")}
+          <RadioGroup
+            label={t("progress.metricLabel")}
+            name="progress-metric"
+            options={metrics}
+            value={metric}
+            optionLabel={(m) => t(`progress.metric.${m}`)}
+            optionText={(m) => t(`progress.metric.${m}`)}
+            onChange={(m) => {
+              setMetric(m);
+              setRange(null);
+              setSelected(null);
+            }}
           />
-        </Suspense>
-      )}
-      <p aria-live="polite" className="min-h-6 text-sm tabular-nums">
-        {chosen === undefined
-          ? ""
-          : `${date(chosen.localDate)} · ${setsText(chosen.sets, unit, kind, locale)}`}
-      </p>
+          <RadioGroup
+            label={t("progress.rangeLabel")}
+            name="progress-range"
+            options={RANGES}
+            value={range}
+            optionLabel={(r) => t(`progress.rangeName.${r}`)}
+            optionText={(r) => t(`progress.range.${r}`)}
+            onChange={(r) => {
+              setRange(r);
+              setSelected(null);
+            }}
+          />
 
+          {shown.length === 0 ? (
+            <p
+              className="flex items-center justify-center text-muted"
+              style={{ height: CHART_HEIGHT }}
+            >
+              {t("progress.noData")}
+            </p>
+          ) : (
+            <Suspense fallback={<ChartSkeleton />}>
+              <ProgressChart
+                points={shown}
+                metric={metric}
+                unit={unit}
+                locale={locale}
+                selected={selected}
+                onSelect={setSelected}
+                label={chartSummary(t, metric, range, shown, text, number)}
+                keysHint={t("progress.chartKeys")}
+              />
+            </Suspense>
+          )}
+          <p aria-live="polite" className="min-h-6 text-sm tabular-nums">
+            {chosen === undefined
+              ? ""
+              : `${date(chosen.localDate)} · ${setsText(chosen.sets, unit, kind, locale)}`}
+          </p>
+        </>
+      )}
       {beaten.length > 0 && (
         <section className="flex flex-col gap-1">
           <h2 className="font-semibold">{t("progress.records")}</h2>
@@ -462,7 +470,7 @@ export function ExerciseProgressPage() {
       )}
       {/* Side by side: stacked, the two would push the history off a phone screen. */}
       <div className="flex items-center justify-center gap-3">
-        {CATALOG_BY_ID.has(data.exercise.id) && (
+        {CATALOG_BY_ID.get(data.exercise.id)?.media && (
           <div className="min-w-0 flex-1 basis-1/2">
             <ExerciseAnimation exercise={data.exercise} name={name} />
           </div>

@@ -1,3 +1,4 @@
+import { ViewSelect, useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { EquipmentSchema, type Equipment, type Muscle } from "@reptile/shared";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -50,9 +51,17 @@ export function ExercisesPage() {
   const setMuscle = (m: Muscle | null) => {
     setFilters({ muscle: m });
   };
+  const view = search.view ?? "all";
+  const setView = (v: View) => {
+    void navigate({
+      search: (s) => ({ ...s, view: v === "all" ? undefined : v }),
+      replace: true,
+    });
+  };
+  const { pool, compare, stars } = useShortcuts(data, view);
   const results = useMemo(
-    () => filterExercises(data ?? [], { query, muscle, equipment }, lang),
-    [data, query, muscle, equipment, lang],
+    () => filterExercises(pool, { query, muscle, equipment }, lang, compare),
+    [pool, query, muscle, equipment, lang, compare],
   );
 
   return (
@@ -92,22 +101,24 @@ export function ExercisesPage() {
           />
         </Popup>
       )}
-      <input
-        type="search"
-        aria-label={t("picker.search")}
-        placeholder={t("picker.search")}
-        value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
-        }}
-        className="min-h-11 rounded-xl border border-border bg-surface px-3"
-      />
+      <div className="flex gap-2">
+        <input
+          type="search"
+          aria-label={t("picker.search")}
+          placeholder={t("picker.search")}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+          }}
+          className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-3"
+        />
+        <ViewSelect view={view} onChange={setView} />
+      </div>
       <MuscleFilter
         muscle={muscle}
         onChange={setMuscle}
         countFor={(m) =>
-          filterExercises(data ?? [], { query, muscle: m, equipment }, lang)
-            .length
+          filterExercises(pool, { query, muscle: m, equipment }, lang).length
         }
       />
       <FilterChips
@@ -120,10 +131,19 @@ export function ExercisesPage() {
         }}
       />
       {data !== undefined && results.length === 0 && (
-        <EmptyMessage pose="search">{t("picker.noResults")}</EmptyMessage>
+        <EmptyMessage pose="search">
+          {t(
+            view !== "all" && pool.length === 0
+              ? view === "favorites"
+                ? "shortcuts.noFavorites"
+                : "shortcuts.noHistory"
+              : "picker.noResults",
+          )}
+        </EmptyMessage>
       )}
       <div className="rounded-2xl bg-surface @3xl/page:bg-transparent">
         <ExerciseList
+          stars={stars}
           exercises={results}
           lang={lang}
           label={t("exercises.title")}

@@ -65,17 +65,16 @@ window.addEventListener("load", () => {
   setTimeout(() => {
     const deps = browserMediaDeps(Capacitor.isNativePlatform());
     const keep = new Set(
-      CATALOG.flatMap((e) => [
-        mediaUrl(e.media.still),
-        mediaUrl(e.media.video),
-      ]),
+      CATALOG.flatMap((e) =>
+        e.media ? [mediaUrl(e.media.still), mediaUrl(e.media.video)] : [],
+      ),
     );
     void pruneMediaCaches(keep, deps)
       .catch(() => undefined)
       .then(() =>
         prefetchStills(
-          CATALOG.filter((e) => isLoggable(e.tracking)).map((e) =>
-            mediaUrl(e.media.still),
+          CATALOG.filter((e) => isLoggable(e.tracking)).flatMap((e) =>
+            e.media ? [mediaUrl(e.media.still)] : [],
           ),
           deps,
         ),

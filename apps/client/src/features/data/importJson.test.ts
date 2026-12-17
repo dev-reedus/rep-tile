@@ -487,7 +487,7 @@ describe("importExport — library fields", () => {
         name: lib?.names.en,
         equipment: lib?.equipment,
         primary_muscles: lib?.primary,
-        image_key: lib?.media.mediaId,
+        image_key: lib?.media?.mediaId,
         // The user's own field comes from the backup.
         default_rest_sec: 42,
       });

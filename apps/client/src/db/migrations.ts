@@ -15,6 +15,13 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 3, statements: SCHEMA_V3 },
   { version: 4, statements: SCHEMA_V4 },
   { version: 5, statements: SCHEMA_V5 },
+  {
+    version: 6,
+    statements: [
+      "ALTER TABLE sets ADD COLUMN duration_sec INTEGER",
+      "ALTER TABLE sets ADD COLUMN distance_m INTEGER",
+    ],
+  },
 ];
 
 async function currentVersion(db: SqlDriver): Promise<number> {

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { WeightUnitSchema, type Setting } from "@reptile/shared";
 import { isLanguage } from "../../i18n/language.ts";
 import { isThemeSetting } from "../../theme/theme.ts";
@@ -34,6 +35,8 @@ const UPGRADES: Record<
   number,
   (file: Record<string, unknown>) => Record<string, unknown>
 > = {
+  // Legacy sets have no time or distance. Missing optional fields encode as SQL NULL.
+  2: (file) => file,
   1: (file) => ({
     ...file,
     data: isRecord(file.data)
@@ -48,6 +51,8 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 /** Validate settings with a defined client format. Future keys are ignored on import. */
 function validSetting({ key, value }: Setting): boolean {
   switch (key) {
+    case "favorite_exercises":
+      return z.array(z.uuid()).safeParse(value).success;
     case "weight_unit":
     case "plates_unit":
       return WeightUnitSchema.safeParse(value).success;

@@ -1,6 +1,6 @@
 import type { Equipment, Muscle } from "@reptile/shared";
 
-/** How a set of this exercise is measured. Only the *_reps kinds are loggable today. */
+/** How a set of this exercise is measured. */
 export type TrackingType =
   | "weight_reps"
   | "bodyweight_reps"
@@ -23,11 +23,12 @@ export type CatalogExercise = {
   unmappedMuscles: string[];
   tracking: TrackingType;
   defaultRestSec: number;
-  media: {
+  media?: {
     provider: "gymvisual";
     mediaId: string;
     /** File names under /exercises/. */
     still: string;
     video: string;
+    videoBytes: number;
   };
 };

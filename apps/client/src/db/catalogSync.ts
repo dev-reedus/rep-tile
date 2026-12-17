@@ -34,7 +34,7 @@ function libraryRow(e: CatalogExercise, now: string): Record<string, unknown> {
     is_custom: false,
     default_rest_sec: e.defaultRestSec,
     unit_override: null,
-    image_key: e.media.mediaId,
+    image_key: e.media?.mediaId ?? null,
     source: "seed",
     bar_weight_value: null,
     bar_weight_unit: null,

@@ -8,7 +8,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Menu } from "../../components/Popup.tsx";
 import type { DbContext } from "../../db/context.ts";
-import { clearsReps, setDone, updateSet, type SetPatch } from "./actions.ts";
+import {
+  canComplete,
+  clearsMeasurement,
+  setDone,
+  updateSet,
+  type SetPatch,
+} from "./actions.ts";
 import { RirPicker } from "./RirPicker.tsx";
 import { Stepper } from "./Stepper.tsx";
 import {
@@ -24,7 +30,13 @@ type Draft = SetPatch & { done?: boolean };
 
 type Shown = Pick<
   WorkoutSet,
-  "set_type" | "weight_value" | "weight_unit" | "reps" | "rir"
+  | "set_type"
+  | "weight_value"
+  | "weight_unit"
+  | "reps"
+  | "rir"
+  | "duration_sec"
+  | "distance_m"
 > & {
   done: boolean;
 };
@@ -36,6 +48,14 @@ const shownOf = (set: WorkoutSet, draft: Draft): Shown => ({
   weight_unit: draft.weight_unit ?? set.weight_unit,
   reps: "reps" in draft ? (draft.reps ?? null) : set.reps,
   rir: "rir" in draft ? (draft.rir ?? null) : set.rir,
+  duration_sec:
+    "duration_sec" in draft
+      ? (draft.duration_sec ?? null)
+      : (set.duration_sec ?? null),
+  distance_m:
+    "distance_m" in draft
+      ? (draft.distance_m ?? null)
+      : (set.distance_m ?? null),
   done: draft.done ?? set.completed_at !== null,
 });
 
@@ -62,6 +82,7 @@ export function SetRow({
   kind,
   queue,
   onDelete,
+  mode = null,
   pr = false,
   onDoneChange,
 }: {
@@ -71,6 +92,7 @@ export function SetRow({
   queue: Queue;
   onDelete: (set: WorkoutSet) => void;
   /** A record set: ★ instead of ✓, plus text for screen readers. */
+  mode?: "duration" | "distance_duration" | null;
   pr?: boolean;
   /** The user ticked (true) or unticked (false) this set. */
   onDoneChange?: (done: boolean, setType: SetType) => void;
@@ -117,8 +139,8 @@ export function SetRow({
     });
   };
   const edit = (patch: SetPatch) => {
-    // No reps, no tick: mirror what updateSet stores.
-    const shownPatch: Draft = clearsReps(patch)
+    // Mirror the completion rule in updateSet.
+    const shownPatch: Draft = clearsMeasurement(patch)
       ? { ...patch, done: false }
       : patch;
     write(shownPatch, (ctx) => updateSet(ctx, set.id, patch));
@@ -138,7 +160,7 @@ export function SetRow({
       : isBw
         ? "BW"
         : `${weightText} ${shown.weight_unit}`;
-  const canFinish = shown.reps !== null && shown.reps > 0;
+  const canFinish = canComplete(shown, mode);
   const warmup = shown.set_type === "warmup";
 
   return (
@@ -160,65 +182,114 @@ export function SetRow({
           ▾
         </span>
       </button>
-      <Stepper
-        label={t("log.weight")}
-        valueLabel={t("log.weightValue", { value: weightLabel })}
-        display={weightText}
-        {...(isBw ? {} : { unit: shown.weight_unit })}
-        decLabel={t("log.weightDown")}
-        incLabel={t("log.weightUp")}
-        invalidLabel={t("log.invalid")}
-        editText={editNumber(shown.weight_value, locale)}
-        inputMode="decimal"
-        parse={(text) => parseWeightInput(text, kind)}
-        compactWeight
-        onStep={adjustWeight}
-        onCommit={(value) => {
-          edit({ weight_value: value });
-        }}
-      />
-      <Stepper
-        label={t("log.reps")}
-        valueLabel={t("log.repsValue", {
-          value: shown.reps === null ? t("log.empty") : String(shown.reps),
-        })}
-        display={shown.reps === null ? "" : String(shown.reps)}
-        decLabel={t("log.repsDown")}
-        incLabel={t("log.repsUp")}
-        invalidLabel={t("log.invalid")}
-        editText={shown.reps === null ? "" : String(shown.reps)}
-        inputMode="numeric"
-        parse={parseRepsInput}
-        onStep={(dir) => {
-          const reps = Math.max(0, (latest.current.reps ?? 0) + dir);
-          edit({ reps });
-        }}
-        onCommit={(value) => {
-          edit({ reps: value });
-        }}
-      />
-      {warmup ? (
-        <span className="w-11 shrink-0" />
+      {mode ? (
+        (["duration_sec", "distance_m"] as const).map((field) => {
+          if (field === "distance_m" && mode === "duration") return null;
+          const title = t(`measures.${field}`);
+          const value = String(shown[field] ?? "");
+          const unit = field === "duration_sec" ? "s" : "m";
+          return (
+            <Stepper
+              key={field}
+              compactWeight
+              label={title}
+              valueLabel={title + ", " + (value || t("log.empty"))}
+              display={value || "–"}
+              unit={unit}
+              decLabel={t("measures.decrease", { field: title })}
+              incLabel={t("measures.increase", { field: title })}
+              invalidLabel={t("log.invalid")}
+              editText={value}
+              inputMode="numeric"
+              parse={(text) =>
+                text.trim() === ""
+                  ? { ok: true, value: null }
+                  : /^\d{1,7}$/.test(text.trim())
+                    ? { ok: true, value: Number(text) }
+                    : { ok: false }
+              }
+              onStep={(dir) => {
+                edit({
+                  [field]: Math.min(
+                    9999999,
+                    Math.max(
+                      0,
+                      (latest.current[field] ?? 0) +
+                        dir * (field === "duration_sec" ? 5 : 100),
+                    ),
+                  ),
+                });
+              }}
+              onCommit={(n) => {
+                edit({ [field]: n });
+              }}
+            />
+          );
+        })
       ) : (
-        <button
-          type="button"
-          aria-label={
-            shown.rir === null
-              ? t("log.rirNone")
-              : t("log.rirValue", { value: shown.rir })
-          }
-          onClick={() => {
-            setRirOpen(true);
-          }}
-          className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg leading-tight"
-        >
-          <span className="text-[0.6rem] text-muted" aria-hidden="true">
-            {t("log.rir")}
-          </span>
-          <span className="text-sm" aria-hidden="true">
-            {shown.rir === null ? "–" : shown.rir}
-          </span>
-        </button>
+        <>
+          {" "}
+          <Stepper
+            label={t("log.weight")}
+            valueLabel={t("log.weightValue", { value: weightLabel })}
+            display={weightText}
+            {...(isBw ? {} : { unit: shown.weight_unit })}
+            decLabel={t("log.weightDown")}
+            incLabel={t("log.weightUp")}
+            invalidLabel={t("log.invalid")}
+            editText={editNumber(shown.weight_value, locale)}
+            inputMode="decimal"
+            parse={(text) => parseWeightInput(text, kind)}
+            compactWeight
+            onStep={adjustWeight}
+            onCommit={(value) => {
+              edit({ weight_value: value });
+            }}
+          />
+          <Stepper
+            label={t("log.reps")}
+            valueLabel={t("log.repsValue", {
+              value: shown.reps === null ? t("log.empty") : String(shown.reps),
+            })}
+            display={shown.reps === null ? "" : String(shown.reps)}
+            decLabel={t("log.repsDown")}
+            incLabel={t("log.repsUp")}
+            invalidLabel={t("log.invalid")}
+            editText={shown.reps === null ? "" : String(shown.reps)}
+            inputMode="numeric"
+            parse={parseRepsInput}
+            onStep={(dir) => {
+              const reps = Math.max(0, (latest.current.reps ?? 0) + dir);
+              edit({ reps });
+            }}
+            onCommit={(value) => {
+              edit({ reps: value });
+            }}
+          />
+          {warmup ? (
+            <span className="w-11 shrink-0" />
+          ) : (
+            <button
+              type="button"
+              aria-label={
+                shown.rir === null
+                  ? t("log.rirNone")
+                  : t("log.rirValue", { value: shown.rir })
+              }
+              onClick={() => {
+                setRirOpen(true);
+              }}
+              className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg leading-tight"
+            >
+              <span className="text-[0.6rem] text-muted" aria-hidden="true">
+                {t("log.rir")}
+              </span>
+              <span className="text-sm" aria-hidden="true">
+                {shown.rir === null ? "–" : shown.rir}
+              </span>
+            </button>
+          )}
+        </>
       )}
       <button
         type="button"
@@ -261,20 +332,24 @@ export function SetRow({
                 );
               },
             })),
-            {
-              kind: "item",
-              label: t("log.weightDown"),
-              onSelect: () => {
-                adjustWeight(-1);
-              },
-            },
-            {
-              kind: "item",
-              label: t("log.weightUp"),
-              onSelect: () => {
-                adjustWeight(1);
-              },
-            },
+            ...(mode
+              ? []
+              : [
+                  {
+                    kind: "item" as const,
+                    label: t("log.weightDown"),
+                    onSelect: () => {
+                      adjustWeight(-1);
+                    },
+                  },
+                  {
+                    kind: "item" as const,
+                    label: t("log.weightUp"),
+                    onSelect: () => {
+                      adjustWeight(1);
+                    },
+                  },
+                ]),
             {
               kind: "item" as const,
               label: t("log.deleteSet"),

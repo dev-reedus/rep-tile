@@ -24,6 +24,8 @@ const HEADER = [
   "rir",
   "workout_note",
   "exercise_note",
+  "duration_sec",
+  "distance_m",
 ];
 
 /** RFC 4180: quote fields with a comma, quote or line break; double quotes. */
@@ -81,11 +83,13 @@ async function snapshot(ctx: DbContext, lang: Language): Promise<string> {
             labels[i] ?? "",
             s.set_type,
             s.weight_value,
-            s.weight_unit,
+            s.duration_sec == null ? s.weight_unit : null,
             s.reps,
             s.rir,
             workout.notes,
             workoutExercise.notes,
+            s.duration_sec ?? null,
+            s.distance_m ?? null,
           ]
             .map(field)
             .join(","),

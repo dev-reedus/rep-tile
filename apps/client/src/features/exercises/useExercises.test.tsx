@@ -20,7 +20,7 @@ if (timed === undefined || lifted === undefined) throw new Error("catalog");
 describe("isVisibleExercise", () => {
   it("shows loggable library exercises and custom ones", () => {
     expect(isVisibleExercise({ id: lifted.id, is_custom: false })).toBe(true);
-    expect(isVisibleExercise({ id: timed.id, is_custom: false })).toBe(false);
+    expect(isVisibleExercise({ id: timed.id, is_custom: false })).toBe(true);
     expect(
       isVisibleExercise({
         id: "0190f0c0-0000-7000-8000-00000000abcd",
@@ -37,7 +37,7 @@ describe("isVisibleExercise", () => {
 });
 
 describe("useExercises", () => {
-  it("hides timed and retired library rows, keeps custom ones", async () => {
+  it("shows timed and custom exercises and hides retired rows", async () => {
     const ctx = await testContext();
     await syncCatalog(ctx);
     const retired = await addExercise(ctx, { name: "Retired", source: "seed" });
@@ -56,7 +56,7 @@ describe("useExercises", () => {
     });
     const ids = new Set(result.current.data?.map((e) => e.id));
     expect(ids.has(lifted.id)).toBe(true);
-    expect(ids.has(timed.id)).toBe(false);
+    expect(ids.has(timed.id)).toBe(true);
     expect(ids.has(retired.id)).toBe(false);
     expect(ids.has(mine.id)).toBe(true);
     expect(ids.size).toBe(

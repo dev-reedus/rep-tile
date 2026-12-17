@@ -1,3 +1,4 @@
+import { timedMode } from "@reptile/exercise-data";
 import {
   convertWeight,
   type Exercise,
@@ -118,23 +119,31 @@ export function addSet(
 }
 
 export type SetPatch = Partial<
-  Pick<WorkoutSet, "weight_value" | "weight_unit" | "reps" | "rir" | "set_type">
+  Pick<
+    WorkoutSet,
+    | "weight_value"
+    | "weight_unit"
+    | "reps"
+    | "rir"
+    | "set_type"
+    | "duration_sec"
+    | "distance_m"
+  >
 >;
 
-/** Rules a set's patch must keep: warm-ups carry no RIR; a done set needs reps. */
+/** Rules a set's patch must keep: warm-ups carry no RIR; a done set needs all required measurements. */
 export function normalizeSetPatch(patch: SetPatch): SetPatch {
   return patch.set_type === "warmup" ? { ...patch, rir: null } : patch;
 }
 
-/** True when the patch leaves the set without reps, so it can't stay done. */
-export function clearsReps(patch: SetPatch): boolean {
-  return (
-    "reps" in patch &&
-    (patch.reps === null || patch.reps === undefined || patch.reps <= 0)
+/** Clearing a required measurement also clears completion. */
+export function clearsMeasurement(patch: SetPatch): boolean {
+  return (["reps", "duration_sec", "distance_m"] as const).some(
+    (k) => k in patch && (patch[k] ?? 0) <= 0,
   );
 }
 
-/** Edits a set. Warm-ups carry no RIR; removing the reps un-ticks a done set. */
+/** Edits a set. Warm-ups carry no RIR; removing a measurement un-ticks a done set. */
 export function updateSet(
   ctx: DbContext,
   setId: string,
@@ -142,7 +151,7 @@ export function updateSet(
 ): Promise<void> {
   return withTransaction(ctx, async (tx) => {
     const next = normalizeSetPatch(patch);
-    if (clearsReps(next)) {
+    if (clearsMeasurement(next)) {
       const set = await mustGet(tx, "sets", setId);
       if (set.completed_at !== null) {
         await updateRow(tx, "sets", setId, { ...next, completed_at: null });
@@ -153,7 +162,15 @@ export function updateSet(
   });
 }
 
-/** Ticks or un-ticks a set. A set needs reps to be marked done. */
+export function canComplete(
+  set: Pick<WorkoutSet, "reps" | "duration_sec" | "distance_m">,
+  mode: ReturnType<typeof timedMode>,
+) {
+  return mode === null
+    ? (set.reps ?? 0) > 0
+    : (set.duration_sec ?? 0) > 0 &&
+        (mode === "duration" || (set.distance_m ?? 0) > 0);
+}
 export function setDone(
   ctx: DbContext,
   setId: string,
@@ -161,8 +178,19 @@ export function setDone(
 ): Promise<void> {
   return withTransaction(ctx, async (tx) => {
     const set = await mustGet(tx, "sets", setId);
-    if (done && (set.reps === null || set.reps <= 0)) {
-      throw new RangeError("A set needs reps to be marked done");
+    if (done) {
+      const parent = await mustGet(
+        tx,
+        "workout_exercises",
+        set.workout_exercise_id,
+      );
+      const mode = timedMode(parent.exercise_id);
+      if (!canComplete(set, mode))
+        throw new RangeError(
+          mode
+            ? "Missing duration or distance"
+            : "A set needs reps to be marked done",
+        );
     }
     await updateRow(tx, "sets", setId, {
       completed_at: done ? tx.now() : null,

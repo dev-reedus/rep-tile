@@ -5,8 +5,7 @@ import { useDbQuery, type DbQueryResult } from "../../db/react/hooks.ts";
 
 /**
  * Custom exercises always show. Library rows show while the bundled catalog
- * has them and the app can log them (timed and distance ones wait for those
- * set types). A library row the catalog dropped still shows while a workout
+ * has them and supports their tracking type. A library row the catalog dropped still shows while a workout
  * or routine uses it, so the user can keep logging it. Hidden rows stay in
  * the DB for history and backups.
  */

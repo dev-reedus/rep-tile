@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Switch } from "../../components/Switch.tsx";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
+import { MediaSettings } from "./MediaSettings.tsx";
 import { DataSettings } from "../data/DataSettings.tsx";
 import { AboutSettings } from "../about/AboutSettings.tsx";
 import { PlateSettings } from "../plates/PlateSettings.tsx";
@@ -196,6 +197,7 @@ export function SettingsPage() {
         ))}
       </fieldset>
       <RestSettings />
+      <MediaSettings />
       <DataSettings />
       <AboutSettings />
     </div>

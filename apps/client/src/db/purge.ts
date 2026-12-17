@@ -18,7 +18,7 @@ const clearFields: Record<TableName, string> = {
     timezone = 'UTC', local_date = substr(deleted_at,1,10), routine_id = NULL`,
   workout_exercises: "notes = NULL, position = 0, group_id = NULL",
   sets: `position = 0, set_type = 'working', weight_value = NULL, weight_unit = 'kg',
-    reps = NULL, rir = NULL, completed_at = NULL`,
+    reps = NULL, duration_sec = NULL, distance_m = NULL, rir = NULL, completed_at = NULL`,
 };
 const tables = Object.keys(clearFields) as TableName[];
 export type PurgePreview = {

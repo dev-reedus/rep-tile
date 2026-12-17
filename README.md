@@ -8,7 +8,15 @@ In **Workout → New plan**, name the plan, add existing routines or create new 
 
 Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets. Adjust weights and progression manually.
 
-JSON backups now use format 2. RepTile can still import format 1 backups. Use Merge to keep your plans when importing older files. Replace removes plans absent from the file.
+JSON backups use format 3. RepTile can still import formats 1 and 2. Use Merge to keep your plans when importing older files. Replace removes plans absent from the file.
+
+## Finding and logging exercises
+
+Use the menu beside search to show Favorites, Recent or Frequent. Tap a star in the library or workout picker to save an exercise. Recent and Frequent use finished workouts with at least one completed set of that exercise. Each workout counts once.
+
+Enter whole seconds for timed sets. Distance exercises also require whole metres. For example, enter 90 seconds and 400 metres for a lap. The summary shows **1:30 · 400 m**. Timed sets count toward the workout and appear in history. Strength records and lifting volume use rep-based sets.
+
+On the web, open **Settings → Exercise animations** to download videos for offline use. Stay on that screen while downloading. If interrupted, start again to fetch only missing files. Clearing animations keeps thumbnails and workouts. Native apps include all videos.
 
 ## Backup and recovery
 
@@ -44,8 +52,7 @@ pnpm --filter @reptile/exercise-data generate
 Edit names, merges and muscles in `curation/exercises.json`. When
 `src/generated/catalog.json` changes, bump `CATALOG_VERSION` in
 `src/version.ts` (its test prints the new hash): installed apps update their
-library rows once per version. Exercise IDs derive from the dataset's media
-IDs and must never change.
+library rows once per version. Dataset exercises have permanent IDs derived from media IDs. Hip thrust retains its original RepTile ID.
 
 Dev installs from before the full catalog still hold the old 56 exercises:
 clear the app's data once (or reinstall).

@@ -125,8 +125,10 @@ describe("ExerciseSchema", () => {
 
   test("rejects an unknown muscle", () => {
     expect(
-      ExerciseSchema.safeParse({ ...validExercise, primary_muscles: ["neck"] })
-        .success,
+      ExerciseSchema.safeParse({
+        ...validExercise,
+        primary_muscles: ["unknown"],
+      }).success,
     ).toBe(false);
   });
 });

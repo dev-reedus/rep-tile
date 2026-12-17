@@ -78,6 +78,13 @@ export function mapEquipment(raw: string): Equipment {
 }
 
 const MUSCLES: Record<string, Muscle> = {
+  "hip flexors": "hip_flexors",
+  "ankle stabilizers": "ankles",
+  ankles: "ankles",
+  feet: "ankles",
+  shins: "shins",
+  "serratus anterior": "serratus",
+  sternocleidomastoid: "neck",
   pectorals: "chest",
   chest: "chest",
   "upper chest": "chest",
@@ -124,16 +131,7 @@ const GENERIC_DELTS = new Set([
   "rotator cuff",
 ]);
 /** Terms the muscle map can't show; kept in unmappedMuscles. */
-const UNMAPPED = new Set([
-  "hip flexors",
-  "ankles",
-  "ankle stabilizers",
-  "feet",
-  "shins",
-  "serratus anterior",
-  "sternocleidomastoid",
-  "cardiovascular system",
-]);
+const UNMAPPED = new Set(["cardiovascular system"]);
 
 export class UndecidedDelt extends Error {
   override name = "UndecidedDelt";
