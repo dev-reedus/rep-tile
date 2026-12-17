@@ -41,7 +41,7 @@ export const PRIVACY: {
       {
         heading: "Your notes",
         paragraphs: [
-          "Notes may contain personal or health details you choose to write. They are never analyzed or shared. Deleting a workout, exercise entry or routine hides it but keeps its data on this device for undo. New JSON backups keep deleted records, including names and titles, but omit their notes. In Settings, Clear deleted data removes details such as titles, notes, custom exercise names and set values from deleted entries on this device. IDs, links and deletion timestamps remain. Merge cannot restore cleared entries on this device. Replace can restore them from an earlier backup. Earlier backups are unchanged. CSV includes notes from completed, visible workout entries.",
+          "Notes may contain personal or health details you choose to write. They are never analyzed or shared. Deleting a workout, exercise entry or routine hides it but keeps its data on this device for undo. New JSON backups keep deleted records, including names and titles, but omit their notes. In Settings, Clear deleted data removes details such as titles, notes, custom exercise names and set values from deleted entries on this device. Deleted custom exercises still used by a workout or routine keep their details. IDs, links and deletion timestamps remain. Merge cannot restore cleared entries on this device. Replace can restore them from an earlier backup. Earlier backups are unchanged. CSV includes notes from completed, visible workout entries.",
         ],
       },
       {
@@ -93,7 +93,7 @@ export const PRIVACY: {
       {
         heading: "Le tue note",
         paragraphs: [
-          "Le note possono contenere dettagli personali o sulla salute che scegli di scrivere. Non vengono mai analizzate né condivise. Quando elimini un allenamento, una voce di esercizio o una routine, i dati restano sul dispositivo per consentirti di annullare l’eliminazione. I nuovi backup JSON conservano i dati eliminati, inclusi nomi e titoli, ma ne escludono le note. In Impostazioni, Cancella dati eliminati rimuove da questo dispositivo dettagli come titoli, note, nomi degli esercizi personalizzati e valori delle serie eliminate. Restano gli identificativi, i collegamenti e le date di eliminazione. Unisci non ripristina le voci cancellate su questo dispositivo. Sostituisci può ripristinarle da un backup precedente. I backup precedenti restano invariati. Il CSV include le note delle voci visibili degli allenamenti completati.",
+          "Le note possono contenere dettagli personali o sulla salute che scegli di scrivere. Non vengono mai analizzate né condivise. Quando elimini un allenamento, una voce di esercizio o una routine, i dati restano sul dispositivo per consentirti di annullare l’eliminazione. I nuovi backup JSON conservano i dati eliminati, inclusi nomi e titoli, ma ne escludono le note. In Impostazioni, Cancella dati eliminati rimuove da questo dispositivo dettagli come titoli, note, nomi degli esercizi personalizzati e valori delle serie eliminate. Gli esercizi personalizzati eliminati ancora usati in un allenamento o una routine conservano i loro dettagli. Restano gli identificativi, i collegamenti e le date di eliminazione. Unisci non ripristina le voci cancellate su questo dispositivo. Sostituisci può ripristinarle da un backup precedente. I backup precedenti restano invariati. Il CSV include le note delle voci visibili degli allenamenti completati.",
         ],
       },
       {

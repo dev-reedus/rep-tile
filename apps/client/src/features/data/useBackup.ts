@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDb, useDbAction, useDbWrite } from "../../db/react/hooks.ts";
 import { setSetting } from "../../db/settings.ts";
 import { usePlatform } from "../../platform/PlatformContext.tsx";
-import { buildExport } from "./exportJson.ts";
+import { buildExport, checkedBackupText } from "./exportJson.ts";
 import { exportFileName } from "./format.ts";
 
 /** Browsers can report a download request, but cannot confirm it finished. */
@@ -23,7 +23,7 @@ export function useBackup() {
     const result = await files.share({
       name,
       mime: "application/json",
-      text: JSON.stringify(file),
+      text: checkedBackupText(file),
     });
     if (result === "cancelled") return;
     if (files.keepsIn === "downloads") {
@@ -46,5 +46,9 @@ export function useBackup() {
       action.run((c) => setSetting(c, "last_backup_at", pending.at));
     },
   };
-  return { backUp, confirmation };
+  return {
+    backUp,
+    confirmation,
+    confirming: action.pending || pending !== null,
+  };
 }

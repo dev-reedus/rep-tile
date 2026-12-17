@@ -18,6 +18,8 @@ import {
   addWorkoutExercise,
   testContext,
 } from "../../db/test/helpers.ts";
+import { finishWorkout, startEmptyWorkout } from "../workout/startWorkout.ts";
+import { finishRemovingNotDone } from "../workout/actions.ts";
 import { buildExport } from "./exportJson.ts";
 import { FORMAT_VERSION, type ExportFile } from "./format.ts";
 import { hasUserData, importExport, readExport } from "./importJson.ts";
@@ -97,7 +99,46 @@ describe("readExport", () => {
     });
   });
 
-  it("rejects two active workouts or an end before the start", async () => {
+  it.each([finishWorkout, finishRemovingNotDone])(
+    "round-trips %s after a clock rollback and resists stale Merge",
+    async (finish) => {
+      const ctx = await testContext();
+      let time = "2026-03-01T10:00:00.000Z";
+      ctx.now = () => time;
+      const workout = await startEmptyWorkout(ctx, new Date(time), "UTC");
+      const before = await buildExport(ctx);
+      time = "2026-03-01T09:59:00.000Z";
+      await finish(ctx, workout.id);
+      const saved = await getRow(ctx, "workouts", workout.id);
+      expect(saved?.ended_at).toBe(workout.started_at);
+      expect(Date.parse(saved?.updated_at ?? "")).toBeGreaterThan(
+        Date.parse(workout.updated_at),
+      );
+      const restored = await testContext();
+      await merge(restored, await buildExport(ctx));
+      await merge(restored, before);
+      expect(await getActiveWorkout(restored)).toBeNull();
+      expect((await getRow(restored, "workouts", workout.id))?.ended_at).toBe(
+        workout.started_at,
+      );
+    },
+  );
+
+  it("a stale backup cannot restore sets removed at finish after clock rollback", async () => {
+    const ctx = await testContext();
+    const workout = await startEmptyWorkout(ctx, new Date(ctx.now()), "UTC");
+    const e = await addExercise(ctx);
+    const we = await addWorkoutExercise(ctx, workout.id, e.id);
+    const set = await addSet(ctx, we.id, { completed_at: null });
+    const old = await buildExport(ctx);
+    ctx.now = () => "2025-12-31T23:59:00.000Z";
+    await finishRemovingNotDone(ctx, workout.id);
+    await merge(ctx, old);
+    expect(await getRow(ctx, "workout_exercises", we.id)).toBeNull();
+    expect(await getRow(ctx, "sets", set.id)).toBeNull();
+  });
+
+  it("rejects two active workouts but repairs old reversed timestamps", async () => {
     const ctx = await seeded();
     await addWorkout(ctx, { ended_at: null });
     await addWorkout(ctx, { ended_at: null });
@@ -106,7 +147,9 @@ describe("readExport", () => {
     const first = file.data.workouts[0];
     if (!first) throw new Error("missing workout");
     first.ended_at = "2025-01-01T10:00:00.000Z";
-    expect(readExport(JSON.stringify(file)).ok).toBe(false);
+    const repaired = roundTrip(file);
+    expect(repaired.data.workouts[0]?.ended_at).toBe(first.started_at);
+    expect(repaired.data.workouts[1]?.ended_at).toBeNull();
   });
 
   it("rejects live children of deleted workouts but allows retired exercises", async () => {
@@ -122,7 +165,7 @@ describe("readExport", () => {
     expect(readExport(JSON.stringify(file)).ok).toBe(false);
   });
 
-  it("rejects malformed or repeated settings", async () => {
+  it("rejects repeated settings", async () => {
     const ctx = await seeded();
     await setSetting(ctx, "theme", "dark");
     const file = await buildExport(ctx);
@@ -130,10 +173,31 @@ describe("readExport", () => {
     if (!setting) throw new Error("missing setting");
     file.data.settings.push({ ...setting });
     expect(readExport(JSON.stringify(file)).ok).toBe(false);
-    file.data.settings.pop();
-    setting.value = "unknown";
-    expect(readExport(JSON.stringify(file)).ok).toBe(false);
   });
+
+  it.each(["merge", "replace"] as const)(
+    "recovers workouts and keeps local values for invalid preferences on %s",
+    async (mode) => {
+      const source = await testContext();
+      const w = await addWorkout(source);
+      await setSetting(source, "theme", "unknown");
+      await setSetting(source, "plates", "bad");
+      await setSetting(source, "language", "it");
+      const target = await testContext();
+      await setSetting(target, "theme", "light");
+      await setSetting(target, "plates", { kg: [], lb: [] });
+      const result = await importExport(
+        target,
+        roundTrip(await buildExport(source)),
+        mode,
+      );
+      expect(result).toMatchObject({ ok: true, skippedSettings: 2 });
+      expect(await getSetting(target, "theme")).toBe("light");
+      expect(await getSetting(target, "plates")).toEqual({ kg: [], lb: [] });
+      expect(await getSetting(target, "language")).toBe("it");
+      expect(await getRow(target, "workouts", w.id)).not.toBeNull();
+    },
+  );
 
   it("a setting whose id doesn't match its key is invalid", async () => {
     const a = await seeded();

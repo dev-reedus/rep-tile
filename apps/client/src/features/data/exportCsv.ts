@@ -29,7 +29,7 @@ const HEADER = [
 /** RFC 4180: quote fields with a comma, quote or line break; double quotes. */
 function field(value: string | number | null): string {
   // Treat user text as literal in spreadsheets. Assisted loads stay numeric.
-  if (typeof value === "string" && /^\s*[=+@-]/u.test(value))
+  if (typeof value === "string" && /^\s*[=+@＝＋＠－\t\r\n-]/u.test(value))
     value = "'" + value;
   const text = value === null ? "" : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;

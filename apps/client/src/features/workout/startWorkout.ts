@@ -7,7 +7,6 @@ import {
   insertRow,
   listRows,
   softDeleteRow,
-  updateRow,
 } from "../../db/repository.ts";
 import { withTransaction } from "../../db/transaction.ts";
 import { getRoutineDetail, type RoutineDetail } from "../routines/queries.ts";
@@ -186,9 +185,7 @@ export function startFromWorkout(
   );
 }
 
-export async function finishWorkout(ctx: DbContext, id: string): Promise<void> {
-  await updateRow(ctx, "workouts", id, { ended_at: ctx.now() });
-}
+export { finishWorkout } from "./actions.ts";
 
 export function discardWorkout(ctx: DbContext, id: string): Promise<void> {
   return softDeleteRow(ctx, "workouts", id);

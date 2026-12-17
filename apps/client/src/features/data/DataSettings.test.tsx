@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { insertRow, listRows } from "../../db/repository.ts";
-import { getSetting } from "../../db/settings.ts";
+import { getSetting, setSetting } from "../../db/settings.ts";
 import { addWorkout, testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
@@ -117,6 +117,31 @@ describe("Your data in Settings", () => {
     finish("invalid");
     expect(await screen.findByText(en.data.errors.notBackup)).toBeVisible();
     expect(screen.queryByText(en.data.importing)).toBeNull();
+  });
+
+  it("does not share or mark an unreadable backup as saved", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx, { ended_at: null });
+    await addWorkout(ctx, { ended_at: null });
+    const { files, shared } = fakeFiles();
+    await renderApp("/settings", { ctx, files });
+    const group = within(await section());
+    await userEvent.click(group.getByRole("button", { name: en.data.backup }));
+    expect(await group.findByText(en.data.failed)).toBeVisible();
+    expect(shared).toHaveLength(0);
+    expect(await getSetting(ctx, "last_backup_at")).toBeNull();
+  });
+
+  it("reports skipped preferences after importing a readable diary", async () => {
+    const other = await testContext();
+    await addWorkout(other);
+    await setSetting(other, "theme", "unknown");
+    const { ctx } = await renderApp("/settings");
+    await choose(
+      new File([JSON.stringify(await buildExport(other))], "backup.json"),
+    );
+    expect(await screen.findByText(/skipped 1 invalid setting/i)).toBeVisible();
+    expect(await liveWorkouts(ctx)).toBe(1);
   });
 
   it("back up now shares the JSON and records the time", async () => {
@@ -236,6 +261,7 @@ describe("Your data in Settings", () => {
     expect(
       within(confirm).getByText(en.data.replaceBodyDocuments),
     ).toBeTruthy();
+    expect(confirm).toHaveTextContent(/language, theme and plate/i);
     expect(kept).toHaveLength(0);
     await userEvent.click(
       within(confirm).getByRole("button", { name: en.data.replaceConfirm }),
@@ -266,6 +292,7 @@ describe("Your data in Settings", () => {
       expect(
         within(confirm).getByText(en.data.replaceBodyDownloads),
       ).toBeTruthy();
+      expect(confirm).toHaveTextContent(/language, theme and plate/i);
       await userEvent.click(
         within(confirm).getByRole("button", { name: en.data.replaceConfirm }),
       );
@@ -307,11 +334,31 @@ describe("Your data in Settings", () => {
     expect(await liveWorkouts(ctx)).toBe(1);
   });
 
+  it("allows Replace with a recoverable clock rollback in the safety copy", async () => {
+    const ctx = await testContext();
+    await addWorkout(ctx, { ended_at: "2020-01-01T10:00:00.000Z" });
+    const { files, kept } = fakeFiles();
+    await renderApp("/settings", { ctx, files });
+    await choose(await backupFile());
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.replace }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: en.data.replaceConfirm }),
+    );
+    expect(
+      await screen.findByText(/^Done. This phone now has 2 workouts/),
+    ).toBeTruthy();
+    expect(kept).toHaveLength(1);
+  });
+
   it("refuses replacement if the safety copy fails import validation", async () => {
     const ctx = await testContext();
-    const before = await addWorkout(ctx, {
-      ended_at: "2020-01-01T10:00:00.000Z",
-    });
+    const before = await addWorkout(ctx);
+    await setSetting(ctx, "theme", "dark");
+    await ctx.db.run(
+      "UPDATE settings SET key = 'language' WHERE key = 'theme'",
+    );
     const { files, kept } = fakeFiles();
     await renderApp("/settings", { ctx, files });
     await choose(await backupFile());

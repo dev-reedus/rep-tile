@@ -92,6 +92,15 @@ describe("CSV export", () => {
     expect(csv).toContain(",-5,kg,");
   });
 
+  it.each(["\t", "\r", "\n", "＝1", "＋1", "－1", "＠x"])(
+    "protects text starting with %j",
+    async (title) => {
+      const ctx = await seeded();
+      await workout(ctx, "2026-12-01", [{ reps: 1 }], { title });
+      expect(await buildCsv(ctx, "en")).toContain("'" + title);
+    },
+  );
+
   it("warm-ups are marked W", async () => {
     const ctx = await seeded();
     await workout(ctx, "2026-12-01", [

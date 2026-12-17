@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as settings from "../../db/settings.ts";
 import { getSetting } from "../../db/settings.ts";
 import { addWorkout, testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
@@ -96,6 +97,43 @@ describe("Backup reminder", () => {
       await userEvent.click(
         within(retry).getByRole("button", { name: en.data.checkBackup.saved }),
       );
+      await waitFor(async () => {
+        expect(await getSetting(ctx, "last_backup_at")).not.toBeNull();
+      });
+    },
+  );
+
+  it.each(["/settings", "/workout"])(
+    "blocks a second backup while recording confirmation on %s",
+    async (route) => {
+      const ctx = await dueCtx();
+      const original = settings.setSetting;
+      let release!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      vi.spyOn(settings, "setSetting").mockImplementation(
+        async (c, key, value) => {
+          if (key === "last_backup_at") await gate;
+          await original(c, key, value);
+        },
+      );
+      await renderApp(route, {
+        ctx,
+        files: { ...files(), keepsIn: "downloads" },
+      });
+      const button = await screen.findByRole("button", {
+        name: en.data.backup,
+      });
+      await userEvent.click(button);
+      await userEvent.click(
+        await screen.findByRole("button", { name: en.data.checkBackup.saved }),
+      );
+      try {
+        expect(button).toBeDisabled();
+      } finally {
+        release();
+      }
       await waitFor(async () => {
         expect(await getSetting(ctx, "last_backup_at")).not.toBeNull();
       });

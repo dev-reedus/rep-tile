@@ -264,6 +264,21 @@ export function removeNotDone(
   });
 }
 
+/** Wall time can move backwards during a session. Never save a negative duration. */
+export function finishWorkout(ctx: DbContext, id: string): Promise<void> {
+  return withTransaction(ctx, async (tx) => {
+    const workout = await getRow(tx, "workouts", id);
+    if (!workout) throw new NotFoundError("Workout not found");
+    const now = tx.now();
+    await updateRow(tx, "workouts", id, {
+      ended_at:
+        Date.parse(now) < Date.parse(workout.started_at)
+          ? workout.started_at
+          : now,
+    });
+  });
+}
+
 /** removeNotDone, then ends the workout, in one transaction. */
 export function finishRemovingNotDone(
   ctx: DbContext,
@@ -271,7 +286,7 @@ export function finishRemovingNotDone(
 ): Promise<void> {
   return withTransaction(ctx, async (tx) => {
     await removeNotDone(tx, workoutId);
-    await updateRow(tx, "workouts", workoutId, { ended_at: tx.now() });
+    await finishWorkout(tx, workoutId);
   });
 }
 

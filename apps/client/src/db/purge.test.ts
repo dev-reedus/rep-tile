@@ -26,7 +26,6 @@ describe("clear removed data", () => {
       source: "user",
     });
     const live = await addWorkout(ctx, { title: "still here" });
-    await addWorkoutExercise(ctx, live.id, exercise.id);
     const w = await addWorkout(ctx, {
       title: "private title",
       notes: "private workout",
@@ -55,9 +54,9 @@ describe("clear removed data", () => {
     await softDeleteRow(ctx, "routines", routine.id);
     await softDeleteRow(ctx, "exercises", exercise.id);
     const preview = await previewPurge(ctx);
-    expect(preview).toHaveLength(6);
+    expect(preview.rows).toHaveLength(6);
     expect(await purgeDeleted(ctx, preview)).toBe(true);
-    expect(await previewPurge(ctx)).toEqual([]);
+    expect((await previewPurge(ctx)).rows).toEqual([]);
     await restoreRow(ctx, "workouts", w.id);
     for (const rows of Object.values(old.data))
       for (const row of rows) row.updated_at = "2099-01-01T00:00:00.000Z";
@@ -68,10 +67,6 @@ describe("clear removed data", () => {
       weight_value: null,
       reps: null,
     });
-    expect(
-      backup.data.workout_exercises.find((e) => e.workout_id === live.id)
-        ?.exercise_id,
-    ).toBe(exercise.id);
     expect(await getRow(ctx, "workouts", w.id)).toBeNull();
     expect((await getRow(ctx, "workouts", live.id))?.title).toBe("still here");
     expect(readExport(JSON.stringify(backup)).ok).toBe(true);
@@ -80,6 +75,46 @@ describe("clear removed data", () => {
     ).toHaveLength(6);
     expect((await importExport(ctx, old, "replace")).ok).toBe(true);
     expect((await getRow(ctx, "workouts", w.id))?.title).toBe("private title");
+  });
+  it("retains referenced custom exercises until the last workout or routine is removed", async () => {
+    const ctx = await testContext();
+    const exercise = await addExercise(ctx, {
+      is_custom: true,
+      source: "user",
+    });
+    const w = await addWorkout(ctx);
+    await addWorkoutExercise(ctx, w.id, exercise.id);
+    const routine = await insertRow(ctx, "routines", {
+      name: "Push",
+      notes: null,
+      position: 0,
+    });
+    await insertRow(ctx, "routine_exercises", {
+      routine_id: routine.id,
+      exercise_id: exercise.id,
+      position: 0,
+      target_sets: 3,
+      target_reps_min: 5,
+      target_reps_max: 9,
+      rest_sec: 80,
+      group_id: null,
+    });
+    await softDeleteRow(ctx, "exercises", exercise.id);
+    expect(await previewPurge(ctx)).toEqual({ rows: [], retained: 1 });
+    await softDeleteRow(ctx, "workouts", w.id);
+    const preview = await previewPurge(ctx);
+    expect(preview.retained).toBe(1);
+    expect(await purgeDeleted(ctx, preview)).toBe(true);
+    const stored = () =>
+      getRow(ctx, "exercises", exercise.id, { includeDeleted: true });
+    expect(await stored()).toMatchObject({
+      name: exercise.name,
+      primary_muscles: exercise.primary_muscles,
+      equipment: exercise.equipment,
+    });
+    await softDeleteRow(ctx, "routines", routine.id);
+    expect(await purgeDeleted(ctx, await previewPurge(ctx))).toBe(true);
+    expect((await stored())?.name).toBe("—");
   });
   it("offers Replace even after clearing the last workout", async () => {
     const ctx = await testContext();

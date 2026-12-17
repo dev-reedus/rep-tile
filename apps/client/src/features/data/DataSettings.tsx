@@ -14,7 +14,7 @@ import { getSetting } from "../../db/settings.ts";
 import { isLanguage } from "../../i18n/language.ts";
 import { usePlatform } from "../../platform/PlatformContext.tsx";
 import { buildCsv } from "./exportCsv.ts";
-import { buildExport } from "./exportJson.ts";
+import { buildExport, checkedBackupText } from "./exportJson.ts";
 import {
   contentCounts,
   exportFileName,
@@ -40,7 +40,7 @@ type Job = "backup" | "csv" | "import" | "purge";
 type Step =
   | { kind: "large"; file: File }
   | { kind: "idle" }
-  | { kind: "purge"; rows: PurgePreview }
+  | { kind: "purge"; preview: PurgePreview }
   | { kind: "choose"; file: ExportFile }
   | { kind: "confirmReplace"; file: ExportFile }
   // Web only: the download can't be confirmed, so the user checks it.
@@ -86,7 +86,7 @@ export function DataSettings() {
   const ctx = useDb();
   const write = useDbWrite();
   const { files } = usePlatform();
-  const { backUp, confirmation } = useBackup();
+  const { backUp, confirmation, confirming } = useBackup();
   const last = useDbQuery((c) => getSetting(c, "last_backup_at"), []);
   const active = useDbQuery((c) => getActiveWorkout(c), []);
   const due = useDbQuery(
@@ -94,7 +94,7 @@ export function DataSettings() {
     [],
   );
   const [job, setJob] = useState<Job | null>(null);
-  const busy = job !== null;
+  const busy = job !== null || confirming;
   const busyRef = useRef(false);
   // `n` remounts the text, so the same message is announced again.
   const [message, setMessageState] = useState({ text: "", n: 0 });
@@ -104,6 +104,9 @@ export function DataSettings() {
   const [info, setInfo] = useState<"backup" | "csv" | null>(null);
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const input = useRef<HTMLInputElement>(null);
+
+  const retainedNotice = (count: number) =>
+    count ? " " + t("data.purge.retained", { count }) : "";
 
   const counts = (c: ContentCounts) => ({
     workouts: t("data.count.workouts", { count: c.workouts }),
@@ -130,8 +133,14 @@ export function DataSettings() {
 
   const runImport = async (file: ExportFile, mode: ImportMode) => {
     const r = await write((c) => importExport(c, file, mode));
-    if (r.ok) setMessage(t("data.imported", counts(r.counts)));
-    else if (r.error === "workout_in_progress")
+    if (r.ok) {
+      const done = t("data.imported", counts(r.counts));
+      setMessage(
+        r.skippedSettings
+          ? done + " " + t("data.skippedSettings", { count: r.skippedSettings })
+          : done,
+      );
+    } else if (r.error === "workout_in_progress")
       setMessage(t("data.errors.workout"));
     else setMessage(t("data.errors.notBackup"));
   };
@@ -170,16 +179,12 @@ export function DataSettings() {
   const replace = (file: ExportFile) => {
     setStep({ kind: "idle" });
     task("import", async () => {
-      const current = await buildExport(ctx);
-      const name = safetyName(new Date(current.exported_at));
       let where: "documents" | "downloads";
+      let name: string;
       try {
-        // Never replace a diary with a safety copy that cannot be read back.
-        const text = JSON.stringify(current);
-        if (!readExport(text).ok) {
-          setMessage(t("data.safetyFailed"));
-          return;
-        }
+        const current = await buildExport(ctx);
+        name = safetyName(new Date(current.exported_at));
+        const text = checkedBackupText(current);
         where = await files.keep({
           name,
           mime: "application/json",
@@ -294,9 +299,12 @@ export function DataSettings() {
           disabled={busy || active.loading || active.data != null}
           onClick={() => {
             task("purge", async () => {
-              const rows = await previewPurge(ctx);
-              if (rows.length === 0) setMessage(t("data.purge.empty"));
-              else setStep({ kind: "purge", rows });
+              const preview = await previewPurge(ctx);
+              if (preview.rows.length === 0)
+                setMessage(
+                  t("data.purge.empty") + retainedNotice(preview.retained),
+                );
+              else setStep({ kind: "purge", preview });
             });
           }}
         >
@@ -307,13 +315,15 @@ export function DataSettings() {
         <ConfirmDialog
           danger
           title={t("data.purge.title")}
-          body={t("data.purge.body", {
-            summary: step.rows
-              .map(({ table, ids }) =>
-                t("data.purge." + table, { count: ids.length }),
-              )
-              .join(", "),
-          })}
+          body={
+            t("data.purge.body", {
+              summary: step.preview.rows
+                .map(({ table, ids }) =>
+                  t("data.purge." + table, { count: ids.length }),
+                )
+                .join(", "),
+            }) + retainedNotice(step.preview.retained)
+          }
           confirmLabel={t("data.purge.confirm")}
           cancelLabel={t("data.cancel")}
           onCancel={() => {
@@ -322,8 +332,12 @@ export function DataSettings() {
           onConfirm={() => {
             setStep({ kind: "idle" });
             task("purge", async () => {
-              const done = await write((c) => purgeDeleted(c, step.rows));
-              setMessage(t(done ? "data.purge.done" : "data.purge.changed"));
+              const done = await write((c) => purgeDeleted(c, step.preview));
+              setMessage(
+                done
+                  ? t("data.purge.done") + retainedNotice(step.preview.retained)
+                  : t("data.purge.changed"),
+              );
             });
           }}
         />

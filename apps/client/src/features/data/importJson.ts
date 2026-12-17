@@ -100,7 +100,7 @@ export function readExport(text: string): ReadResult {
       w.ended_at !== null &&
       Date.parse(w.ended_at) < Date.parse(w.started_at)
     )
-      return invalid;
+      w.ended_at = w.started_at;
     if (w.deleted_at === null && w.ended_at === null && ++active > 1)
       return invalid;
   }
@@ -133,11 +133,7 @@ export function readExport(text: string): ReadResult {
     keys.add(s.key);
     ids.add(s.id);
     if (!Object.hasOwn(SETTING_IDS, s.key)) continue;
-    if (
-      SETTING_IDS[s.key as keyof typeof SETTING_IDS] !== s.id ||
-      (s.deleted_at === null && !validSetting(s))
-    )
-      return invalid;
+    if (SETTING_IDS[s.key as keyof typeof SETTING_IDS] !== s.id) return invalid;
   }
   return { ok: true, file: parsed.data };
 }
@@ -169,7 +165,8 @@ export async function needsImportChoice(ctx: DbContext): Promise<boolean> {
 export type ImportMode = "merge" | "replace";
 export type ImportError = "missing_parent" | "workout_in_progress";
 export type ImportResult =
-  { ok: true; counts: ContentCounts } | { ok: false; error: ImportError };
+  | { ok: true; counts: ContentCounts; skippedSettings?: number }
+  | { ok: false; error: ImportError };
 
 class MissingParent extends Error {}
 
@@ -237,10 +234,11 @@ async function settleParents(
         (ch) => ch.table === table && ch.column === column,
       );
       if (!cascades) continue;
-      const orphans = await tx.all<{ id: string }>(
-        `SELECT c.id ${join} AND p.deleted_at IS NOT NULL`,
+      const orphans = await tx.all<{ id: string; updated_at: string }>(
+        `SELECT c.id,c.updated_at ${join} AND p.deleted_at IS NOT NULL`,
       );
-      for (const o of orphans) await softDeleteCascade(tx, spec, o.id, now);
+      for (const o of orphans)
+        await softDeleteCascade(tx, spec, o.id, now, o.updated_at);
     }
   }
 }
@@ -259,6 +257,15 @@ export async function importExport(
   if ((await getActiveWorkout(ctx)) !== null)
     return { ok: false, error: "workout_in_progress" };
   const now = ctx.now();
+  // Keep the IDs of invalid preferences in Replace's keep set. Only
+  // genuinely absent preferences should revert to their defaults.
+  const portable = file.data.settings.filter(
+    (s) => !LOCAL_SETTINGS.includes(s.key) && Object.hasOwn(SETTING_IDS, s.key),
+  );
+  const settings = portable.filter(
+    (s) => s.deleted_at !== null || validSetting(s),
+  );
+  const skippedSettings = portable.length - settings.length;
   let counts: ContentCounts | undefined;
   try {
     await ctx.db.transaction(async (tx) => {
@@ -281,17 +288,13 @@ export async function importExport(
             now,
           );
       }
-      const settings = file.data.settings.filter(
-        (s) =>
-          !LOCAL_SETTINGS.includes(s.key) && Object.hasOwn(SETTING_IDS, s.key),
-      );
       await putSettings(
         tx,
         await toWrite(tx, "settings", settings, mode, now),
         now,
       );
       if (mode === "replace") {
-        const keep = new Set(settings.map((s) => s.id));
+        const keep = new Set(portable.map((s) => s.id));
         for (const [key, id] of Object.entries(SETTING_IDS)) {
           if (LOCAL_SETTINGS.includes(key)) keep.add(id);
         }
@@ -312,7 +315,11 @@ export async function importExport(
     throw e;
   }
   if (counts === undefined) throw new Error("import finished without counts");
-  return { ok: true, counts };
+  return {
+    ok: true,
+    counts,
+    ...(skippedSettings > 0 ? { skippedSettings } : {}),
+  };
 }
 
 /** Merge: rows newer than the phone's (or new). Replace: every row, stamped now. */

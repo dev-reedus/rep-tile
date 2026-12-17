@@ -28,6 +28,13 @@ const BENCH = SEED_EXERCISES.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 
 describe("JSON export", () => {
+  it("does not silently omit an undecodable workout from a backup", async () => {
+    const ctx = await testContext({ onInvalidRow: () => undefined });
+    await addWorkout(ctx);
+    await ctx.db.run("UPDATE workouts SET started_at = 'bad-time'");
+    await expect(buildExport(ctx)).rejects.toThrow();
+  });
+
   it("exports every table with tombstones and the format header", async () => {
     const ctx = await seeded();
     const w = await addWorkout(ctx);

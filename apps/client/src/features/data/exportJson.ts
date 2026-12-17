@@ -1,3 +1,4 @@
+import { readExport } from "./importJson.ts";
 import { SettingSchema } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { withTransaction } from "../../db/transaction.ts";
@@ -40,7 +41,23 @@ async function exportSettings(ctx: DbContext): Promise<ExportData["settings"]> {
 
 /** Every synced row, tombstones included, plus the portable settings. */
 export async function buildExport(ctx: DbContext): Promise<ExportFile> {
-  return withTransaction(ctx, snapshot);
+  // List screens can skip a corrupt row. A recovery file must never silently lose one.
+  return withTransaction(
+    {
+      ...ctx,
+      onInvalidRow: (table) => {
+        throw new Error(`Cannot back up an unreadable row in ${table}`);
+      },
+    },
+    snapshot,
+  );
+}
+
+/** Validate the exact bytes before sharing a backup or saving a safety copy. */
+export function checkedBackupText(file: ExportFile): string {
+  const text = JSON.stringify(file);
+  if (!readExport(text).ok) throw new Error("Backup failed validation");
+  return text;
 }
 
 function redactDeletedNotes<

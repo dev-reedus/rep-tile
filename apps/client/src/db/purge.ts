@@ -19,19 +19,30 @@ const clearFields: Record<TableName, string> = {
     reps = NULL, rir = NULL, completed_at = NULL`,
 };
 const tables = Object.keys(clearFields) as TableName[];
-export type PurgePreview = { table: TableName; ids: string[] }[];
+export type PurgePreview = {
+  rows: { table: TableName; ids: string[] }[];
+  retained: number;
+};
+
+// Historical workouts and routines still display data from retired exercises.
+const referenced = `id IN (
+  SELECT exercise_id FROM workout_exercises WHERE deleted_at IS NULL
+  UNION SELECT exercise_id FROM routine_exercises WHERE deleted_at IS NULL
+)`;
 
 async function preview(db: SqlDriver): Promise<PurgePreview> {
-  const result: PurgePreview = [];
+  const result: PurgePreview = { rows: [], retained: 0 };
   for (const table of tables) {
-    const rows = await db.all<{ id: string }>(
-      `SELECT id FROM ${table}
+    const rows = await db.all<{ id: string; in_use: number }>(
+      `SELECT id, ${table === "exercises" ? referenced : "0"} AS in_use FROM ${table}
     WHERE deleted_at IS NOT NULL ${table === "exercises" ? "AND is_custom = 1" : ""}
     AND NOT EXISTS (SELECT 1 FROM purged_rows WHERE table_name = ? AND row_id = ${table}.id)
     ORDER BY id`,
       [table],
     );
-    if (rows.length) result.push({ table, ids: rows.map((r) => r.id) });
+    const ids = rows.filter((row) => !row.in_use).map((row) => row.id);
+    result.retained += rows.length - ids.length;
+    if (ids.length) result.rows.push({ table, ids });
   }
   return result;
 }
@@ -45,7 +56,7 @@ export function purgeDeleted(ctx: DbContext, confirmed: PurgePreview) {
     const current = await preview(tx);
     if (JSON.stringify(current) !== JSON.stringify(confirmed)) return false;
     const now = ctx.now();
-    for (const { table, ids } of current) {
+    for (const { table, ids } of current.rows) {
       for (let i = 0; i < ids.length; i += 400) {
         const chunk = ids.slice(i, i + 400);
         await tx.run(

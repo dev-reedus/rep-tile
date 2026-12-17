@@ -97,6 +97,14 @@ export async function insertRow<N extends TableName>(
   return row as RowOf<N>;
 }
 
+// Merge compares updated_at strictly. A repeated or corrected wall clock
+// must not let an earlier backup win over a local change.
+function nextUpdate(now: string, previous: string): string {
+  return new Date(
+    Math.max(Date.parse(now), Date.parse(previous) + 1),
+  ).toISOString();
+}
+
 export async function updateRow<N extends TableName>(
   ctx: DbContext,
   table: N,
@@ -104,7 +112,6 @@ export async function updateRow<N extends TableName>(
   patch: Partial<NewRow<N>>,
 ): Promise<RowOf<N>> {
   const spec = TABLES[table];
-  const now = ctx.now();
   return ctx.db.transaction(async (tx) => {
     const existing = (await fetchRow(tx, spec, id, false)) as Record<
       string,
@@ -113,6 +120,7 @@ export async function updateRow<N extends TableName>(
     if (existing === null)
       throw new NotFoundError(`${spec.name} ${id} not found`);
 
+    const now = nextUpdate(ctx.now(), existing.updated_at as string);
     // Sync columns always come from the stored row, never the patch.
     const row = spec.schema.parse(
       normalizeTimestamps(spec, {
@@ -143,19 +151,23 @@ export async function softDeleteCascade(
   spec: TableSpec,
   id: string,
   now: string,
+  previous: string,
 ): Promise<void> {
+  // Undo groups the cascade by deleted_at. Only updated_at varies per row.
+  const updated = nextUpdate(now, previous);
   await tx.run(
     `UPDATE ${spec.name} SET deleted_at = ?, updated_at = ? WHERE id = ?`,
-    [now, now, id],
+    [now, updated, id],
   );
-  await recordChange(tx, spec.name, id, "delete", now);
+  await recordChange(tx, spec.name, id, "delete", updated);
   for (const child of spec.children) {
     const childSpec = TABLES[child.table];
-    const rows = await tx.all<{ id: string }>(
-      `SELECT id FROM ${childSpec.name} WHERE ${child.column} = ? AND deleted_at IS NULL`,
+    const rows = await tx.all<{ id: string; updated_at: string }>(
+      `SELECT id, updated_at FROM ${childSpec.name} WHERE ${child.column} = ? AND deleted_at IS NULL`,
       [id],
     );
-    for (const r of rows) await softDeleteCascade(tx, childSpec, r.id, now);
+    for (const r of rows)
+      await softDeleteCascade(tx, childSpec, r.id, now, r.updated_at);
   }
 }
 
@@ -214,15 +226,15 @@ export async function softDeleteRow(
   const spec = TABLES[table];
   const now = ctx.now();
   await ctx.db.transaction(async (tx) => {
-    const found = await tx.all<{ deleted_at: string | null }>(
-      `SELECT deleted_at FROM ${spec.name} WHERE id = ?`,
-      [id],
-    );
+    const found = await tx.all<{
+      deleted_at: string | null;
+      updated_at: string;
+    }>(`SELECT deleted_at, updated_at FROM ${spec.name} WHERE id = ?`, [id]);
     const row = found[0];
     if (row === undefined)
       throw new NotFoundError(`${spec.name} ${id} not found`);
     if (row.deleted_at !== null) return;
-    await softDeleteCascade(tx, spec, id, now);
+    await softDeleteCascade(tx, spec, id, now, row.updated_at);
   });
 }
 
@@ -232,6 +244,7 @@ async function restoreCascade(
   id: string,
   deletedAt: string,
   now: string,
+  previous: string,
 ): Promise<void> {
   if (
     (
@@ -242,21 +255,22 @@ async function restoreCascade(
     ).length
   )
     return;
+  const updated = nextUpdate(now, previous);
   await tx.run(
     `UPDATE ${spec.name} SET deleted_at = NULL, updated_at = ? WHERE id = ?`,
-    [now, id],
+    [updated, id],
   );
-  await recordChange(tx, spec.name, id, "upsert", now);
+  await recordChange(tx, spec.name, id, "upsert", updated);
   for (const child of spec.children) {
     const childSpec = TABLES[child.table];
     // Only children deleted together with this row; ones deleted earlier
     // on their own stay deleted.
-    const rows = await tx.all<{ id: string }>(
-      `SELECT id FROM ${childSpec.name} WHERE ${child.column} = ? AND deleted_at = ?`,
+    const rows = await tx.all<{ id: string; updated_at: string }>(
+      `SELECT id, updated_at FROM ${childSpec.name} WHERE ${child.column} = ? AND deleted_at = ?`,
       [id, deletedAt],
     );
     for (const r of rows)
-      await restoreCascade(tx, childSpec, r.id, deletedAt, now);
+      await restoreCascade(tx, childSpec, r.id, deletedAt, now, r.updated_at);
   }
 }
 
@@ -269,15 +283,15 @@ export async function restoreRow(
   const spec = TABLES[table];
   const now = ctx.now();
   await ctx.db.transaction(async (tx) => {
-    const found = await tx.all<{ deleted_at: string | null }>(
-      `SELECT deleted_at FROM ${spec.name} WHERE id = ?`,
-      [id],
-    );
+    const found = await tx.all<{
+      deleted_at: string | null;
+      updated_at: string;
+    }>(`SELECT deleted_at, updated_at FROM ${spec.name} WHERE id = ?`, [id]);
     const row = found[0];
     if (row === undefined)
       throw new NotFoundError(`${spec.name} ${id} not found`);
     if (row.deleted_at === null) return;
-    await restoreCascade(tx, spec, id, row.deleted_at, now);
+    await restoreCascade(tx, spec, id, row.deleted_at, now, row.updated_at);
   });
 }
 

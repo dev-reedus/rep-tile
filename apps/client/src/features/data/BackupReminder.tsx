@@ -10,19 +10,22 @@ import { useBackup } from "./useBackup.ts";
 export function BackupReminder() {
   const { t } = useTranslation();
   const write = useDbWrite();
-  const { backUp, confirmation } = useBackup();
+  const { backUp, confirmation, confirming } = useBackup();
   const due = useDbQuery((c) => backupDue(c, new Date(c.now())), []);
   const busyRef = useRef(false);
   const [job, setJob] = useState<"backup" | "dismiss" | null>(null);
-  const busy = job !== null;
+  const busy = job !== null || confirming;
+  const [failed, setFailed] = useState(false);
   if (due.data !== true) return null;
 
   const run = (name: "backup" | "dismiss", fn: () => Promise<unknown>) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setJob(name);
+    setFailed(false);
     fn()
       .catch((e: unknown) => {
+        setFailed(true);
         console.warn("[data] reminder action failed", e);
       })
       .finally(() => {
@@ -63,6 +66,11 @@ export function BackupReminder() {
           {t("data.reminder.later")}
         </button>
       </div>
+      {failed && (
+        <p role="alert" className="text-sm text-danger">
+          {t("data.failed")}
+        </p>
+      )}
       {confirmation && <ConfirmDialog {...confirmation} />}
     </section>
   );

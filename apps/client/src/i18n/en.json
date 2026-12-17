@@ -434,6 +434,8 @@
   "data": {
     "backingUp": "Backing up…",
     "exportingCsv": "Exporting CSV…",
+    "skippedSettings_one": "Skipped {{count}} invalid setting.",
+    "skippedSettings_other": "Skipped {{count}} invalid settings.",
     "importing": "Importing…",
     "title": "Your data",
     "lastBackup": "Last backup: {{date}}",
@@ -456,8 +458,8 @@
     "replaceHint": "This phone becomes exactly like the backup.",
     "cancel": "Cancel",
     "replaceTitle": "Replace everything?",
-    "replaceBodyDocuments": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is saved first in the app's Documents folder (Files on iPhone).",
-    "replaceBodyDownloads": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is downloaded first.",
+    "replaceBodyDocuments": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is saved first in the app's Documents folder (Files on iPhone). Replace also restores preferences. Missing settings revert to defaults, including language, theme and plate configuration.",
+    "replaceBodyDownloads": "Workouts, routines and custom exercises that aren't in the backup will be deleted. A copy of your current data is downloaded first. Replace also restores preferences. Missing settings revert to defaults, including language, theme and plate configuration.",
     "replaceConfirm": "Replace",
     "imported": "Done. This phone now has {{workouts}}, {{routines}}, {{exercises}}.",
     "count": {
@@ -482,9 +484,11 @@
       "settings": "It's been over 30 days since your last backup."
     },
     "purge": {
+      "retained_one": "Kept {{count}} deleted exercise still used by a workout or routine.",
+      "retained_other": "Kept {{count}} deleted exercises still used by workouts or routines.",
       "open": "Clear deleted data",
       "title": "Permanently clear deleted data?",
-      "body": "{{summary}}. This removes saved details, including names, notes and set values. History will show a dash for cleared exercises. Deletion markers stay. You can’t undo this. Existing backup files are unchanged.",
+      "body": "{{summary}}. This removes saved details, including names, notes and set values. Deletion markers stay. You can’t undo this. Existing backup files are unchanged.",
       "confirm": "Clear permanently",
       "empty": "There’s no deleted data to clear.",
       "done": "Deleted details cleared.",

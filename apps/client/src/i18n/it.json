@@ -434,6 +434,8 @@
   "data": {
     "backingUp": "Backup in corso…",
     "exportingCsv": "Esportazione CSV in corso…",
+    "skippedSettings_one": "Ignorata {{count}} impostazione non valida.",
+    "skippedSettings_other": "Ignorate {{count}} impostazioni non valide.",
     "importing": "Importazione in corso…",
     "title": "I tuoi dati",
     "lastBackup": "Ultimo backup: {{date}}",
@@ -456,8 +458,8 @@
     "replaceHint": "Il telefono diventa esattamente come il backup.",
     "cancel": "Annulla",
     "replaceTitle": "Sostituire tutto?",
-    "replaceBodyDocuments": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene salvata una copia dei dati attuali nella cartella Documenti dell'app (File su iPhone).",
-    "replaceBodyDownloads": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene scaricata una copia dei dati attuali.",
+    "replaceBodyDocuments": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene salvata una copia dei dati attuali nella cartella Documenti dell'app (File su iPhone). Verranno ripristinate anche le preferenze. Le impostazioni mancanti torneranno ai valori predefiniti, incluse lingua, tema e configurazione dei dischi.",
+    "replaceBodyDownloads": "Allenamenti, routine ed esercizi personalizzati che non sono nel backup verranno eliminati. Prima viene scaricata una copia dei dati attuali. Verranno ripristinate anche le preferenze. Le impostazioni mancanti torneranno ai valori predefiniti, incluse lingua, tema e configurazione dei dischi.",
     "replaceConfirm": "Sostituisci",
     "imported": "Fatto. Ora su questo telefono ci sono {{workouts}}, {{routines}}, {{exercises}}.",
     "count": {
@@ -482,9 +484,11 @@
       "settings": "Sono passati più di 30 giorni dall'ultimo backup."
     },
     "purge": {
+      "retained_one": "Conservato {{count}} esercizio eliminato ancora usato in un allenamento o una routine.",
+      "retained_other": "Conservati {{count}} esercizi eliminati ancora usati in allenamenti o routine.",
       "open": "Cancella dati eliminati",
       "title": "Cancellare definitivamente i dati eliminati?",
-      "body": "{{summary}}. Verranno rimossi i dettagli, inclusi nomi, note e valori delle serie. Nello storico un trattino sostituirà i nomi degli esercizi cancellati. I riferimenti alle eliminazioni resteranno. Non puoi annullare questa azione. I backup esistenti non cambieranno.",
+      "body": "{{summary}}. Verranno rimossi i dettagli, inclusi nomi, note e valori delle serie. I riferimenti alle eliminazioni resteranno. Non puoi annullare questa azione. I backup esistenti non cambieranno.",
       "confirm": "Cancella definitivamente",
       "empty": "Nessun dato eliminato da cancellare.",
       "done": "Dettagli eliminati cancellati.",
