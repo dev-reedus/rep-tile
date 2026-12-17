@@ -13,7 +13,7 @@ export function FilterChips<T extends string>(p: Props<T>) {
     <div
       role="group"
       aria-label={p.label}
-      className="flex gap-2 overflow-x-auto pb-1"
+      className="flex gap-2 overflow-x-auto pb-1 @3xl/page:flex-wrap"
     >
       {p.options.map((value) => {
         const on = p.selected.includes(value);

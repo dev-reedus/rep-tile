@@ -55,7 +55,7 @@ export function PlateSettings() {
   };
 
   return (
-    <fieldset className="rounded-2xl bg-surface p-2">
+    <fieldset className="@3xl/page:row-span-3 rounded-2xl bg-surface p-2">
       <legend className="px-3 pt-2 text-sm font-semibold text-muted">
         {t("plates.settings.title")}
       </legend>

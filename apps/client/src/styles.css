@@ -62,3 +62,14 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep the accessible legend in the card's flow instead of straddling its edge. */
+.settings-page > fieldset > legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+
+.settings-page > fieldset > legend + * {
+  clear: both;
+}

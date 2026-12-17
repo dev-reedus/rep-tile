@@ -7,7 +7,7 @@ export function LoadError({ reset }: Pick<ErrorComponentProps, "reset">) {
   const { t } = useTranslation();
   return (
     <section className="flex flex-col items-center gap-4 px-6 py-16 text-center">
-      <Gecko decorative />
+      <Gecko pose="search" decorative />
       <h2 className="text-xl font-semibold">{t("loadError.title")}</h2>
       <p role="alert" className="max-w-sm text-muted">
         {t("loadError.body")}

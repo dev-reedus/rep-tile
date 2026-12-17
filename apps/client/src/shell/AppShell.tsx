@@ -41,7 +41,15 @@ export function AppShell({
       <div className="relative flex min-w-0 flex-1 flex-col">
         <main className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]">
           <div className="flex min-h-full flex-col">
-            <div className="mx-auto w-full max-w-2xl flex-1">{children}</div>
+            <div
+              className={
+                mode === "desktop"
+                  ? "@container/page mx-auto w-full max-w-6xl flex-1"
+                  : "mx-auto w-full max-w-2xl flex-1"
+              }
+            >
+              {children}
+            </div>
             {overlay}
           </div>
         </main>

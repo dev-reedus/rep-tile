@@ -30,7 +30,14 @@ export function ExerciseList({
   const { t } = useTranslation();
   const idPrefix = useId();
   return (
-    <ul aria-label={label} className="divide-y divide-border">
+    <ul
+      aria-label={label}
+      className={
+        onSelect
+          ? "divide-y divide-border"
+          : "divide-y divide-border @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:divide-y-0 @3xl/page:gap-3"
+      }
+    >
       {exercises.map((e) => {
         const name = exerciseDisplayName(e, lang);
         const muscles = e.primary_muscles
@@ -53,7 +60,7 @@ export function ExerciseList({
               <Link
                 to="/exercises/$exerciseId"
                 params={{ exerciseId: e.id }}
-                className="flex min-h-11 items-center gap-3 px-4 py-2"
+                className="flex min-h-11 items-center gap-3 px-4 py-2 @3xl/page:h-full @3xl/page:rounded-2xl @3xl/page:bg-surface @3xl/page:py-4 @3xl/page:hover:bg-accent/10"
               >
                 <span className="min-w-0 flex-1">{body}</span>
               </Link>

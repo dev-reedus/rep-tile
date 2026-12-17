@@ -33,6 +33,7 @@
     "label": "RepTile gecko"
   },
   "history": {
+    "goToWorkout": "Go to workout",
     "note": "Note",
     "empty": {
       "title": "No workouts yet",
@@ -302,6 +303,7 @@
     }
   },
   "routines": {
+    "addPlan": "Add {{name}}",
     "title": "Routines",
     "new": "New routine",
     "emptyPrompt": "Start from a ready-made plan",

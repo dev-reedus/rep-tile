@@ -136,3 +136,27 @@ test("on a short screen the whole panel can be reached", async ({ page }) => {
     await expect(part).toBeInViewport({ ratio: 1 });
   }
 });
+
+test("the empty and loaded bar span almost the whole panel", async ({
+  page,
+}) => {
+  await startWith(page, [BENCH]);
+  for (const weight of ["20", "100"]) {
+    await typeWeight(page, weight);
+    const panel = await openPlates(page);
+    const bar = panel.locator("[data-bar-drawing]");
+    await expect(bar).toBeVisible();
+    expect(
+      await bar.evaluate((el) => {
+        const panel = el.closest('[role="dialog"]');
+        if (!panel || !el.firstElementChild || !el.lastElementChild) return 0;
+        return (
+          (el.lastElementChild.getBoundingClientRect().right -
+            el.firstElementChild.getBoundingClientRect().left) /
+          panel.clientWidth
+        );
+      }),
+    ).toBeGreaterThan(0.82);
+    await page.keyboard.press("Escape");
+  }
+});

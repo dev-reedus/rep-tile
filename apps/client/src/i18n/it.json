@@ -33,6 +33,7 @@
     "label": "Geco di RepTile"
   },
   "history": {
+    "goToWorkout": "Vai all’allenamento",
     "note": "Nota",
     "empty": {
       "title": "Ancora nessun allenamento",
@@ -302,6 +303,7 @@
     }
   },
   "routines": {
+    "addPlan": "Aggiungi {{name}}",
     "title": "Schede",
     "new": "Nuova scheda",
     "emptyPrompt": "Parti da un piano già pronto",

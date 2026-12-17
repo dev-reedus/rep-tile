@@ -124,6 +124,12 @@ export function SetRow({
     write(shownPatch, (ctx) => updateSet(ctx, set.id, patch));
   };
 
+  const adjustWeight = (dir: 1 | -1) => {
+    const cur = latest.current;
+    edit({
+      weight_value: stepWeight(cur.weight_value, cur.weight_unit, dir, kind),
+    });
+  };
   const weightText = formatWeight(shown.weight_value, kind, locale);
   const isBw = kind === "bodyweight" && weightText === "BW";
   const weightLabel =
@@ -139,7 +145,7 @@ export function SetRow({
     <div
       role="group"
       aria-label={t("log.set", { label })}
-      className={`flex flex-wrap items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
+      className={`@container/set flex flex-wrap items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
     >
       <button
         type="button"
@@ -150,6 +156,9 @@ export function SetRow({
         className="h-11 w-11 shrink-0 rounded-lg text-sm font-semibold text-muted"
       >
         {label}
+        <span aria-hidden="true" className="ml-0.5 text-xs">
+          ▾
+        </span>
       </button>
       <Stepper
         label={t("log.weight")}
@@ -162,18 +171,8 @@ export function SetRow({
         editText={editNumber(shown.weight_value, locale)}
         inputMode="decimal"
         parse={(text) => parseWeightInput(text, kind)}
-        valueWidth="w-11"
-        onStep={(dir) => {
-          const cur = latest.current;
-          edit({
-            weight_value: stepWeight(
-              cur.weight_value,
-              cur.weight_unit,
-              dir,
-              kind,
-            ),
-          });
-        }}
+        compactWeight
+        onStep={adjustWeight}
         onCommit={(value) => {
           edit({ weight_value: value });
         }}
@@ -190,7 +189,6 @@ export function SetRow({
         editText={shown.reps === null ? "" : String(shown.reps)}
         inputMode="numeric"
         parse={parseRepsInput}
-        valueWidth="w-11"
         onStep={(dir) => {
           const reps = Math.max(0, (latest.current.reps ?? 0) + dir);
           edit({ reps });
@@ -263,6 +261,20 @@ export function SetRow({
                 );
               },
             })),
+            {
+              kind: "item",
+              label: t("log.weightDown"),
+              onSelect: () => {
+                adjustWeight(-1);
+              },
+            },
+            {
+              kind: "item",
+              label: t("log.weightUp"),
+              onSelect: () => {
+                adjustWeight(1);
+              },
+            },
             {
               kind: "item" as const,
               label: t("log.deleteSet"),

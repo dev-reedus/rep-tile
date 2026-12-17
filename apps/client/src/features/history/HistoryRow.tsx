@@ -35,7 +35,7 @@ export function HistoryRow({
     <Link
       to="/history/$workoutId"
       params={{ workoutId: workout.id }}
-      className="flex min-h-11 flex-col gap-0.5 rounded-2xl bg-surface p-3"
+      className="flex min-h-11 flex-col @3xl/page:h-full @3xl/page:gap-2 @3xl/page:p-5 @3xl/page:hover:bg-accent/10 gap-0.5 rounded-2xl bg-surface p-3"
     >
       <span className="flex items-baseline gap-2">
         <span className="min-w-0 flex-1 text-sm text-muted">

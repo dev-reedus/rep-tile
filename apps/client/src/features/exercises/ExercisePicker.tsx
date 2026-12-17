@@ -1,3 +1,4 @@
+import { EmptyMessage } from "../../components/EmptyState.tsx";
 import {
   EquipmentSchema,
   type Equipment,
@@ -63,9 +64,10 @@ export function ExercisePicker({
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && !creating) {
+    if (e.key === "Escape" && !e.defaultPrevented) {
       e.preventDefault();
-      onClose();
+      if (creating) setCreating(false);
+      else onClose();
     }
   };
 
@@ -89,6 +91,19 @@ export function ExercisePicker({
         <h2 id="picker-title" className="flex-1 text-lg font-semibold">
           {t("picker.title")}
         </h2>
+        {!creating && (
+          <button
+            type="button"
+            aria-label={t("custom.title")}
+            title={t("custom.title")}
+            onClick={() => {
+              setCreating(true);
+            }}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl text-accent"
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+        )}
       </header>
 
       {creating ? (
@@ -100,6 +115,8 @@ export function ExercisePicker({
           onSaved={(e) => {
             setCreating(false);
             setQuery("");
+            setEquipment(null);
+            setMuscle(null);
             setSelected((s) => [...s, e.id]);
           }}
         />
@@ -141,7 +158,11 @@ export function ExercisePicker({
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto">
             {results.length === 0 && data !== undefined && (
-              <p className="px-4 py-3 text-muted">{t("picker.noResults")}</p>
+              <div className="px-4">
+                <EmptyMessage pose="search">
+                  {t("picker.noResults")}
+                </EmptyMessage>
+              </div>
             )}
             <ExerciseList
               exercises={results}

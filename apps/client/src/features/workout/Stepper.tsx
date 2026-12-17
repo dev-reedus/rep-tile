@@ -17,29 +17,32 @@ type Props = {
   parse: (text: string) => Parsed;
   onStep: (dir: 1 | -1) => void;
   onCommit: (value: number | null) => void;
-  /** Width class of the value area. */
-  valueWidth: string;
+  /** Weight adjustments also appear in the set menu on narrow cards. */
+  compactWeight?: boolean;
 };
 
 const stepClass =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-bg text-xl text-muted active:bg-border";
+  "h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-bg text-xl text-muted active:bg-border";
 
 /** [−] value [+]; tapping the value turns it into an input. */
 export function Stepper(p: Props) {
   const [editing, setEditing] = useState(false);
+  const control = `${stepClass} ${p.compactWeight ? "hidden @min-[26.25rem]/set:flex" : "flex"}`;
   return (
-    <div className="flex items-center gap-0.5">
+    <div
+      className={`flex items-center gap-0.5 ${p.compactWeight ? "min-w-11 flex-1" : "shrink-0"}`}
+    >
       <button
         type="button"
         aria-label={p.decLabel}
-        className={stepClass}
+        className={control}
         onClick={() => {
           p.onStep(-1);
         }}
       >
         <span aria-hidden="true">−</span>
       </button>
-      <div className={p.valueWidth}>
+      <div className={p.compactWeight ? "min-w-11 flex-1" : "w-11"}>
         {editing ? (
           <NumberField
             label={p.label}
@@ -59,7 +62,7 @@ export function Stepper(p: Props) {
             onClick={() => {
               setEditing(true);
             }}
-            className="flex h-11 w-full flex-col items-center justify-center rounded-lg leading-tight tabular-nums"
+            className={`flex h-11 w-full flex-col items-center justify-center rounded-lg leading-tight tabular-nums ${p.compactWeight ? "bg-bg @min-[26.25rem]/set:bg-transparent" : ""}`}
           >
             <span className="text-[0.95rem] font-semibold">
               {p.display === "" ? "–" : p.display}
@@ -73,7 +76,7 @@ export function Stepper(p: Props) {
       <button
         type="button"
         aria-label={p.incLabel}
-        className={stepClass}
+        className={control}
         onClick={() => {
           p.onStep(1);
         }}

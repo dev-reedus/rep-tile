@@ -68,33 +68,68 @@ export function NewRoutineSheet({
                 {t("routines.sheet.blankHint")}
               </span>
             </button>
-            {PLANS.map((plan) => (
-              <button
-                key={plan.id}
-                type="button"
-                className={option}
-                disabled={action.pending}
-                onClick={() => {
-                  action.run(
-                    (ctx) => createFromStarter(ctx, plan.id, (k) => t(k)),
-                    (made) => {
-                      onClose();
-                      onAdded(made);
-                    },
-                  );
-                }}
-              >
-                <span className="font-medium">{t(plan.nameKey)}</span>
-                <span className="text-sm text-muted">
-                  {t("routines.starters.hint", {
-                    count: STARTERS[plan.id].length,
-                  })}
-                </span>
-              </button>
-            ))}
+            <StarterPlans
+              onAdded={(made) => {
+                onClose();
+                onAdded(made);
+              }}
+            />
           </>
         )}
       </div>
     </Popup>
+  );
+}
+
+export function StarterPlans({
+  onAdded,
+  inline = false,
+}: {
+  inline?: boolean;
+  onAdded: (made: Routine[]) => void;
+}) {
+  const { t } = useTranslation();
+  const action = useDbAction();
+  return (
+    <>
+      {PLANS.map((plan) => (
+        <button
+          key={plan.id}
+          type="button"
+          className={
+            inline
+              ? "relative flex min-h-20 flex-col items-start justify-center rounded-2xl border border-border bg-surface py-3 pl-5 pr-14 text-left hover:border-accent/60"
+              : option
+          }
+          aria-label={
+            inline
+              ? t("routines.addPlan", { name: t(plan.nameKey) })
+              : undefined
+          }
+          disabled={action.pending}
+          onClick={() => {
+            action.run(
+              (ctx) => createFromStarter(ctx, plan.id, (k) => t(k)),
+              onAdded,
+            );
+          }}
+        >
+          <span className="font-medium">{t(plan.nameKey)}</span>
+          {inline && (
+            <span
+              aria-hidden="true"
+              className="absolute right-4 grid size-8 place-items-center rounded-full bg-accent/10 text-xl text-accent"
+            >
+              +
+            </span>
+          )}
+          <span className="text-sm text-muted">
+            {t("routines.starters.hint", {
+              count: STARTERS[plan.id].length,
+            })}
+          </span>
+        </button>
+      ))}
+    </>
   );
 }

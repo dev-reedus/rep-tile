@@ -54,6 +54,7 @@ export function WorkoutEditor({
         exercises.length === 0 &&
         (emptyState ?? (
           <EmptyState
+            pose="lift"
             title={t("workout.surface.empty.title")}
             body={t("workout.surface.empty.body")}
           />

@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
-import { EmptyState } from "../../components/EmptyState.tsx";
+import { EmptyMessage, EmptyState } from "../../components/EmptyState.tsx";
 import { Menu, Popup } from "../../components/Popup.tsx";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
@@ -134,6 +134,7 @@ export function RoutineEditorPage() {
   if (data === null) {
     return (
       <EmptyState
+        pose="search"
         title={t("routines.notFound")}
         body={t("routines.notFoundBody")}
         action={
@@ -232,7 +233,7 @@ export function RoutineEditorPage() {
       </header>
 
       {items.length === 0 && (
-        <p className="text-muted">{t("routines.editor.empty")}</p>
+        <EmptyMessage pose="journal">{t("routines.editor.empty")}</EmptyMessage>
       )}
       <SortableExercises
         items={items}

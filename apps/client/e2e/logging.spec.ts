@@ -150,7 +150,8 @@ test("large set controls accept decimal commas and rapid taps with reduced motio
       return { height, width, label: b.getAttribute("aria-label") };
     }),
   );
-  expect(controls.length).toBeGreaterThanOrEqual(9);
+  expect(controls).toHaveLength(7);
+  expect(await row.evaluate((el) => el.clientHeight)).toBe(44);
   for (const control of controls) {
     expect(control.label).toBeTruthy();
     expect(
@@ -171,4 +172,45 @@ test("large set controls accept decimal commas and rapid taps with reduced motio
     .click({ clickCount: 5 });
   await expect(row.getByRole("button", { name: "Reps, 5" })).toBeVisible();
   await expect(row.getByRole("button", { name: en.log.done })).toBeEnabled();
+});
+
+test("set controls stay in one line and weight steps remain available", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await startWith(page, [BENCH]);
+  const row = firstSet(page, BENCH);
+  await row.getByRole("button", { name: "Set 1 options" }).click();
+  await page.getByRole("menuitem", { name: en.log.weightUp }).click();
+  await expect(
+    row.getByRole("button", { name: "Weight, 2.5 kg" }),
+  ).toBeVisible();
+  for (const width of [393, 375, 430, 520]) {
+    await page.setViewportSize({ width, height: 852 });
+    await expect(row.getByRole("button")).toHaveCount(width === 520 ? 9 : 7);
+    expect(await row.evaluate((el) => el.clientHeight)).toBe(44);
+  }
+  await row.getByRole("button", { name: en.log.weightDown }).click();
+  await expect(row.getByRole("button", { name: "Weight, 0 kg" })).toBeVisible();
+});
+
+test("desktop keeps both weight steps inline beside the workout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await startWith(page, [BENCH]);
+  const row = firstSet(page, BENCH);
+  for (const width of [1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(row.getByRole("button")).toHaveCount(9);
+    await expect(row).toHaveCSS("height", "44px");
+    await row.getByRole("button", { name: en.log.weightUp }).click();
+    await expect(
+      row.getByRole("button", { name: "Weight, 2.5 kg" }),
+    ).toBeVisible();
+    await row.getByRole("button", { name: en.log.weightDown }).click();
+    await expect(
+      row.getByRole("button", { name: "Weight, 0 kg" }),
+    ).toBeVisible();
+  }
 });

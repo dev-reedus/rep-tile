@@ -142,8 +142,10 @@ export function SettingsPage() {
     : "dark";
 
   return (
-    <div className="flex flex-col gap-6 p-4">
-      <h1 className="text-2xl font-bold">{t("settings.title")}</h1>
+    <div className="settings-page flex flex-col gap-6 p-4 @3xl/page:grid @3xl/page:grid-cols-2 @3xl/page:items-start @3xl/page:p-8">
+      <h1 className="col-span-full text-2xl font-bold">
+        {t("settings.title")}
+      </h1>
       <fieldset className="rounded-2xl bg-surface p-2">
         <legend className="px-3 pt-2 text-sm font-semibold text-muted">
           {t("settings.language")}

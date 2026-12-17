@@ -34,7 +34,14 @@ export function Nav({ placement }: { placement: "bottom" | "side" }) {
       }
     >
       {!bottom && (
-        <p className="px-3 py-4 text-lg font-bold">{t("app.name")}</p>
+        <p className="flex items-center gap-3 px-3 py-4 text-xl font-bold tracking-tight">
+          <img
+            src="/icons/icon-192.png"
+            alt=""
+            className="size-11 rounded-xl"
+          />
+          {t("app.name")}
+        </p>
       )}
       <ul className={bottom ? "grid grid-cols-4" : "flex flex-col gap-1"}>
         {ITEMS.map(({ to, key, Icon }) => (

@@ -148,6 +148,8 @@ test("works offline after the first load", async ({
   await context.setOffline(true);
   await page.reload();
   await expect(surface(page)).toBeVisible();
+  const mascot = surface(page).locator('img[src="/geckos/lift.png"]');
+  await mascot.evaluate((image: HTMLImageElement) => image.decode());
 });
 
 test("desktop shows the workout next to the content", async ({
@@ -176,4 +178,40 @@ test("tab labels stay inside their tabs at 200% text size", async ({
       (box?.x ?? 0) + (box?.width ?? 0) + 0.5,
     );
   }
+});
+
+test("settings headings sit inside their cards", async ({ page }) => {
+  await page.goto("/settings");
+  const cards = page.locator(".settings-page > fieldset");
+  await expect(cards).toHaveCount(7);
+  for (const card of await cards.all()) {
+    const inset = await card.evaluate((el) => {
+      const title = el.querySelector("legend");
+      return title
+        ? title.getBoundingClientRect().top - el.getBoundingClientRect().top
+        : -1;
+    });
+    expect(inset).toBeGreaterThanOrEqual(8);
+  }
+});
+
+test("desktop shows starter plans beside the workout and adds a plan directly", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "chromium-desktop", "desktop layout only");
+  await page.goto("/workout");
+  await page
+    .locator("nav img")
+    .evaluate((image: HTMLImageElement) => image.decode());
+  const start = page.getByRole("button", { name: en.workout.start });
+  const routines = page.getByRole("region", { name: en.routines.title });
+  const plan = routines.getByRole("button", { name: "Add Full Body" });
+  await expect(plan).toBeVisible();
+  const left = await start.boundingBox();
+  const right = await plan.boundingBox();
+  expect(left && right && left.x + left.width < right.x).toBe(true);
+  await plan.click();
+  await expect(routines.getByRole("link")).toContainText(
+    en.routines.starters.fullBody,
+  );
 });

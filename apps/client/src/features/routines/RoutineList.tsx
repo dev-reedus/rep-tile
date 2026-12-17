@@ -1,3 +1,4 @@
+import type { Routine } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,15 +8,17 @@ import { exerciseDisplayName } from "../exercises/names.ts";
 import { deviceTimeZone, startFromRoutine } from "../workout/startWorkout.ts";
 import { useWorkoutNav } from "../workout/WorkoutNav.tsx";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
+import { useLayoutMode } from "../../shell/useLayoutMode.ts";
 import { usePageUndo } from "../../shell/PageUndo.tsx";
 import { deleteRoutine } from "./actions.ts";
-import { NewRoutineSheet } from "./NewRoutineSheet.tsx";
+import { NewRoutineSheet, StarterPlans } from "./NewRoutineSheet.tsx";
 import { listRoutines } from "./queries.ts";
 
 /** The user's routines on the Workout tab; Start only when no workout runs. */
 export function RoutineList({ canStart }: { canStart: boolean }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const desktop = useLayoutMode() === "desktop";
   const list = useDbQuery((ctx) => listRoutines(ctx), []);
   const action = useDbAction();
   const nav = useWorkoutNav();
@@ -28,9 +31,19 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
     setSheet(true);
   };
 
+  const onAdded = (made: Routine[]) => {
+    offerUndo(t("routines.added", { count: made.length }), () => {
+      queue(async (ctx) => {
+        for (const r of made) await deleteRoutine(ctx, r.id);
+      });
+    });
+  };
   return (
-    <section aria-labelledby={headingId} className="mt-6 flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
+    <section
+      aria-labelledby={headingId}
+      className="mt-6 flex min-w-0 flex-col gap-2 @3xl/page:mt-0 @3xl/page:gap-4"
+    >
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <h2 id={headingId} className="text-lg font-semibold">
           {t("routines.title")}
         </h2>
@@ -43,15 +56,21 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
           + {t("routines.new")}
         </button>
       </div>
-      {list.data?.length === 0 && (
-        <button
-          type="button"
-          onClick={openSheet}
-          className="min-h-11 rounded-xl border border-dashed border-border px-4 text-left text-accent"
-        >
-          {t("routines.emptyPrompt")}
-        </button>
-      )}
+      {list.data?.length === 0 &&
+        (desktop ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted">{t("routines.emptyPrompt")}</p>
+            <StarterPlans inline onAdded={onAdded} />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={openSheet}
+            className="min-h-11 rounded-xl border border-dashed border-border px-4 text-left text-accent"
+          >
+            {t("routines.emptyPrompt")}
+          </button>
+        ))}
       <ul className="flex flex-col gap-2">
         {(list.data ?? []).map(({ routine, exercises }) => (
           <li
@@ -98,13 +117,7 @@ export function RoutineList({ canStart }: { canStart: boolean }) {
           onClose={() => {
             setSheet(false);
           }}
-          onAdded={(made) => {
-            offerUndo(t("routines.added", { count: made.length }), () => {
-              queue(async (ctx) => {
-                for (const r of made) await deleteRoutine(ctx, r.id);
-              });
-            });
-          }}
+          onAdded={onAdded}
         />
       )}
     </section>

@@ -43,16 +43,20 @@ function BarDrawing({
     />
   );
   return (
-    <div aria-hidden="true" className="flex h-20 items-center justify-center">
-      <span className="h-2 w-6 shrink-0 rounded-l bg-muted" />
-      <span className="flex h-full min-w-0 flex-row-reverse items-center gap-0.5">
+    <div
+      aria-hidden="true"
+      data-bar-drawing=""
+      className="mx-auto flex h-20 w-[96%] items-center justify-center"
+    >
+      <span className="h-2 w-[8%] shrink-0 rounded-l bg-muted" />
+      <span className="flex h-full max-w-[31%] min-w-0 flex-row-reverse items-center gap-0.5">
         {perSide.map(plate)}
       </span>
-      <span className="h-2 w-20 shrink rounded bg-muted" />
-      <span className="flex h-full min-w-0 items-center gap-0.5">
+      <span className="h-2 min-w-[22%] flex-1 bg-muted" />
+      <span className="flex h-full max-w-[31%] min-w-0 items-center gap-0.5">
         {perSide.map(plate)}
       </span>
-      <span className="h-2 w-6 shrink-0 rounded-r bg-muted" />
+      <span className="h-2 w-[8%] shrink-0 rounded-r bg-muted" />
     </div>
   );
 }

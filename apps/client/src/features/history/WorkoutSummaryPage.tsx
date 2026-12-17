@@ -31,6 +31,7 @@ export function WorkoutSummaryPage() {
   if (data === null) {
     return (
       <EmptyState
+        pose="search"
         title={t("history.notFound.title")}
         body={t("history.notFound.body")}
         action={

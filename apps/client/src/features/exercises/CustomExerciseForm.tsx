@@ -57,7 +57,7 @@ export function CustomExerciseForm({
   return (
     <form
       aria-label={t("custom.title")}
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
+      className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4 [&>*]:shrink-0"
       onSubmit={(e) => {
         e.preventDefault();
         save();
@@ -67,11 +67,12 @@ export function CustomExerciseForm({
       <label className="flex flex-col gap-1">
         <span className="text-sm text-muted">{t("custom.name")}</span>
         <input
+          autoFocus
           value={name}
           onChange={(e) => {
             setName(e.target.value);
           }}
-          className="min-h-11 rounded-xl border border-border bg-bg px-3"
+          className="min-h-11 min-w-0 rounded-xl border border-border bg-bg px-3"
         />
       </label>
       <label className="flex flex-col gap-1">
@@ -82,7 +83,7 @@ export function CustomExerciseForm({
             const v = EquipmentSchema.safeParse(e.target.value);
             setEquipment(v.success ? v.data : "");
           }}
-          className="min-h-11 rounded-xl border border-border bg-bg px-3"
+          className="min-h-11 min-w-0 rounded-xl border border-border bg-bg px-3"
         >
           <option value="">{t("custom.choose")}</option>
           {EquipmentSchema.options.map((q) => (
@@ -127,7 +128,7 @@ export function CustomExerciseForm({
         on="bg"
         className="mx-auto w-[200px] max-w-full shrink-0"
       />
-      <div className="mt-auto flex justify-end gap-3">
+      <div className="mt-auto flex flex-wrap justify-end gap-3">
         <button
           type="button"
           className="min-h-11 rounded-xl px-4"

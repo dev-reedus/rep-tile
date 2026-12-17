@@ -33,7 +33,7 @@ export function BootScreen({
   const { t } = useTranslation();
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6 text-center">
-      <Gecko />
+      <Gecko pose={state.status === "opening" ? "plates" : "search"} />
       {state.status === "opening" && (
         <p className="text-muted" role="status">
           {t("boot.opening")}
@@ -82,7 +82,7 @@ export function WriteFailedScreen({ onReload }: { onReload: () => void }) {
   const { t } = useTranslation();
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 p-6 text-center">
-      <Gecko />
+      <Gecko pose="search" />
       <p role="alert">{t("boot.writeFailed")}</p>
       <button type="button" className={button} onClick={onReload}>
         {t("boot.reloadApp")}

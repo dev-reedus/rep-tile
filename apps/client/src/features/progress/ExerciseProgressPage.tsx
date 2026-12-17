@@ -12,7 +12,7 @@ import { useTranslation } from "react-i18next";
 import { howToFor } from "@reptile/exercise-data";
 import { InfoIcon } from "../../components/icons.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
-import { EmptyState } from "../../components/EmptyState.tsx";
+import { EmptyMessage, EmptyState } from "../../components/EmptyState.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { HowToSheet } from "../exercises/HowToSheet.tsx";
 import { exerciseDisplayName } from "../exercises/names.ts";
@@ -375,6 +375,7 @@ export function ExerciseProgressPage() {
   if (data === null) {
     return (
       <EmptyState
+        pose="search"
         title={t("progress.notFound")}
         body={t("progress.notFoundBody")}
         action={
@@ -442,7 +443,7 @@ export function ExerciseProgressPage() {
         className="mx-auto w-[235px] max-w-full"
       />
       {data.sessions.length === 0 ? (
-        <p className="text-muted">{t("progress.empty")}</p>
+        <EmptyMessage pose="progress">{t("progress.empty")}</EmptyMessage>
       ) : (
         <Body kind={data.kind} unit={data.unit} sessions={data.sessions} />
       )}
