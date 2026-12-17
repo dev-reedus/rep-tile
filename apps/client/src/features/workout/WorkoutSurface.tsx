@@ -26,7 +26,8 @@ const placement: Record<LayoutMode, string> = {
   // Covers the content area; the sidebar stays.
   tablet: "absolute inset-0 z-30",
   // A column next to the content.
-  desktop: "panel-enter relative h-dvh w-[480px] shrink-0 border-l border-border",
+  desktop:
+    "panel-enter relative h-dvh w-[480px] shrink-0 border-l border-border",
 };
 
 export function WorkoutSurface({

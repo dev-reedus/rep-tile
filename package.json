@@ -4,6 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
+    "prepare": "husky",
     "dev": "pnpm --filter @reptile/client dev",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -13,12 +14,21 @@
     "bench": "REPTILE_BENCH=1 pnpm --filter @reptile/client e2e large-diary.spec.ts --project=chromium-desktop --workers=1 --repeat-each=3",
     "e2e": "pnpm --filter @reptile/client e2e"
   },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{json,css,md,yaml,yml,html}": "prettier --write"
+  },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.75.0",

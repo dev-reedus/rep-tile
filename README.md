@@ -31,6 +31,10 @@ pnpm e2e                            # browser tests (Playwright)
 pnpm typecheck && pnpm lint
 ```
 
+### Pre-commit checks
+
+`pnpm install` sets up Husky. Before each commit, lint-staged runs ESLint with automatic fixes on staged TypeScript and JavaScript files, then formats them with Prettier. It also formats staged JSON, CSS, Markdown, YAML and HTML files. Fixes are staged automatically. If a check fails, fix the reported errors, stage your changes and retry the commit.
+
 ### Phones (Capacitor)
 
 ```sh
