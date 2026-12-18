@@ -1,8 +1,9 @@
-import { ViewSelect, useShortcuts, type View } from "./Shortcuts.tsx";
+import { ExerciseSearch, type ListJump } from "./ListNavigation.tsx";
+import { useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { EquipmentSchema, type Equipment, type Muscle } from "@reptile/shared";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useRef, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
 import { CustomExerciseForm } from "./CustomExerciseForm.tsx";
@@ -17,6 +18,8 @@ import { useExercises } from "./useExercises.ts";
 export function ExercisesPage() {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const jump = useRef<ListJump>(null);
+  const [stickyHeader, setStickyHeader] = useState<HTMLDivElement | null>(null);
   const { data } = useExercises();
   const [creating, setCreating] = useState(false);
   // Filters live in the URL: coming back from an exercise restores them
@@ -101,18 +104,19 @@ export function ExercisesPage() {
           />
         </Popup>
       )}
-      <div className="flex gap-2">
-        <input
-          type="search"
-          aria-label={t("picker.search")}
-          placeholder={t("picker.search")}
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-          }}
-          className="min-h-12 min-w-0 flex-1 rounded-full bg-raised px-5 placeholder:text-muted"
+      <div
+        ref={setStickyHeader}
+        className="sticky top-[env(safe-area-inset-top)] z-20 -my-2 bg-bg py-2"
+      >
+        <ExerciseSearch
+          query={query}
+          onQuery={setQuery}
+          view={view}
+          onView={setView}
+          exercises={results}
+          lang={lang}
+          jump={jump}
         />
-        <ViewSelect view={view} onChange={setView} />
       </div>
       <MuscleFilter
         muscle={muscle}
@@ -143,6 +147,8 @@ export function ExercisesPage() {
       )}
       <div className="rounded-[var(--rt-card-radius)] bg-surface @3xl/page:bg-transparent">
         <ExerciseList
+          jump={jump}
+          stickyHeader={stickyHeader}
           stars={stars}
           exercises={results}
           lang={lang}

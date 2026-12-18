@@ -1,4 +1,5 @@
-import { ViewSelect, useShortcuts, type View } from "./Shortcuts.tsx";
+import { ExerciseSearch, type ListJump } from "./ListNavigation.tsx";
+import { useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { ScrollParentProvider } from "../../components/ScrollParent.tsx";
 import {
@@ -7,7 +8,7 @@ import {
   type Exercise,
   type Muscle,
 } from "@reptile/shared";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useRef, useMemo, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { isLanguage } from "../../i18n/language.ts";
 import { useBackHandler } from "../../platform/backHandlers.ts";
@@ -29,6 +30,7 @@ export function ExercisePicker({
 }) {
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
+  const jump = useRef<ListJump>(null);
   const { data } = useExercises();
   const [query, setQuery] = useState("");
   const [muscle, setMuscle] = useState<Muscle | null>(null);
@@ -128,41 +130,38 @@ export function ExercisePicker({
         />
       ) : (
         <>
-          <div className="flex flex-col gap-2 p-3">
-            <div className="flex gap-2">
-              <input
-                type="search"
-                // The sheet opens to type a name straight away.
-                autoFocus
-                aria-label={t("picker.search")}
-                placeholder={t("picker.search")}
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                }}
-                className="min-h-12 min-w-0 flex-1 rounded-full bg-raised px-5 placeholder:text-muted"
-              />
-              <ViewSelect view={view} onChange={setView} />
-            </div>
-            <MuscleFilter
-              muscle={muscle}
-              onChange={setMuscle}
-              countFor={(m) =>
-                filterExercises(pool, { query, muscle: m, equipment }, lang)
-                  .length
-              }
-            />
-            <FilterChips
-              label={t("picker.equipment")}
-              options={EquipmentSchema.options}
-              labelOf={(q) => t(`equipment.${q}`)}
-              selected={equipment === null ? [] : [equipment]}
-              onToggle={(q) => {
-                setEquipment((cur) => (cur === q ? null : q));
-              }}
+          <div className="p-3">
+            <ExerciseSearch
+              query={query}
+              onQuery={setQuery}
+              view={view}
+              onView={setView}
+              exercises={results}
+              lang={lang}
+              jump={jump}
+              autoFocus
             />
           </div>
           <div ref={setScroller} className="min-h-0 flex-1 overflow-y-auto">
+            <div className="flex flex-col gap-2 px-3 pb-3">
+              <MuscleFilter
+                muscle={muscle}
+                onChange={setMuscle}
+                countFor={(m) =>
+                  filterExercises(pool, { query, muscle: m, equipment }, lang)
+                    .length
+                }
+              />
+              <FilterChips
+                label={t("picker.equipment")}
+                options={EquipmentSchema.options}
+                labelOf={(q) => t(`equipment.${q}`)}
+                selected={equipment === null ? [] : [equipment]}
+                onToggle={(q) => {
+                  setEquipment((cur) => (cur === q ? null : q));
+                }}
+              />
+            </div>
             <ScrollParentProvider value={scroller}>
               {results.length === 0 && data !== undefined && (
                 <div className="px-4">
@@ -178,6 +177,7 @@ export function ExercisePicker({
                 </div>
               )}
               <ExerciseList
+                jump={jump}
                 stars={stars}
                 exercises={results}
                 lang={lang}

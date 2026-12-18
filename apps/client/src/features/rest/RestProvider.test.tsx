@@ -337,8 +337,8 @@ describe("RestProvider", () => {
     });
     await waitFor(() => {
       expect(text("state")).toBe("none");
+      expect(f.notifications.cancel).toHaveBeenCalled();
     });
-    expect(f.notifications.cancel).toHaveBeenCalled();
     expect(localStorage.getItem("reptile.rest")).toBeNull();
     await advance(90_000);
     expect(f.haptics.alert).not.toHaveBeenCalled();
@@ -626,8 +626,8 @@ describe("RestProvider", () => {
     mount(ctx, f, { workoutId: w.id, setId: set.id });
     await waitFor(() => {
       expect(text("state")).toBe("none");
+      expect(f.notifications.cancel).toHaveBeenCalled();
     });
-    expect(f.notifications.cancel).toHaveBeenCalled();
   });
 });
 

@@ -1,7 +1,16 @@
+import { BackToTop, type ListJump } from "./ListNavigation.tsx";
 import type { Exercise } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useImperativeHandle,
+  type Ref,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { ExerciseThumb } from "../../components/ExerciseMedia.tsx";
 import { InfoIcon } from "../../components/icons.tsx";
@@ -19,9 +28,11 @@ type Props = {
   selectedIds?: readonly string[];
   /** Accessible name of the list. */
   label?: string;
-  /** Remembers the scroll position under this key while the app runs. */
   stars?: { saved: ReadonlySet<string>; toggle: (id: string) => void };
+  /** Remembers the scroll position under this key while the app runs. */
   restoreKey?: string;
+  jump?: Ref<ListJump>;
+  stickyHeader?: HTMLElement | null;
 };
 
 const ROW_ESTIMATE = 64;
@@ -43,11 +54,14 @@ export function ExerciseList({
   label,
   stars,
   restoreKey,
+  jump,
+  stickyHeader,
 }: Props) {
   const { t } = useTranslation();
   const idPrefix = useId();
   const scrollParent = useScrollParent();
   const listRef = useRef<HTMLUListElement>(null);
+  const [padding, setPadding] = useState(0);
   const [margin, setMargin] = useState(0);
   const [lanes, setLanes] = useState(1);
 
@@ -57,6 +71,11 @@ export function ExerciseList({
     const scroller = scrollParent;
     if (list === null || scroller === null) return;
     const measure = () => {
+      if (stickyHeader)
+        setPadding(
+          stickyHeader.offsetHeight +
+            (parseFloat(getComputedStyle(stickyHeader).top) || 0),
+        );
       setMargin(
         list.getBoundingClientRect().top -
           scroller.getBoundingClientRect().top +
@@ -73,6 +92,7 @@ export function ExerciseList({
     if (typeof ResizeObserver !== "function") return;
     const ro = new ResizeObserver(measure);
     ro.observe(list);
+    if (stickyHeader) ro.observe(stickyHeader);
     // Content above the list (chips wrapping, a message) moves it without
     // resizing it: watch the scroller's own children too.
     for (const child of scroller.children)
@@ -80,7 +100,7 @@ export function ExerciseList({
     return () => {
       ro.disconnect();
     };
-  }, [scrollParent, onSelect]);
+  }, [scrollParent, onSelect, stickyHeader]);
 
   // TanStack Virtual returns a mutable instance the React Compiler cannot
   // memoize around: the compiler skips this component, which is intended.
@@ -97,11 +117,41 @@ export function ExerciseList({
     overscan: 6,
     lanes,
     scrollMargin: margin,
+    scrollPaddingStart: padding,
     getItemKey: (i) => exercises[i]?.id ?? i,
     initialOffset: () =>
       restoreKey === undefined ? 0 : (offsets.get(restoreKey) ?? 0),
   });
 
+  // A distant jump may need several layout passes as measured heights
+  // replace estimates, especially in the two-column layout.
+  const pendingJump = useRef<number | null>(null);
+  function focusJump() {
+    const index = pendingJump.current;
+    if (index === null) return;
+    const target = listRef.current?.querySelector<HTMLElement>(
+      `[data-index="${String(index)}"] :is(button,a)`,
+    );
+    if (!target) return;
+    pendingJump.current = null;
+    target.focus({ preventScroll: true });
+  }
+  useImperativeHandle(
+    jump,
+    () => (index) => {
+      pendingJump.current = index;
+      virtualizer.scrollToIndex(index, { align: "start" });
+      focusJump();
+    },
+    [virtualizer],
+  );
+  useLayoutEffect(() => {
+    if (!virtualizer.isScrolling) {
+      focusJump();
+      // A user can interrupt the jump and scroll beyond its target.
+      pendingJump.current = null;
+    }
+  });
   // A new result list (search, filter) starts at the top. The first
   // non-empty one goes back to the remembered place: rows often arrive after
   // mounting, when the empty list had nothing to scroll. Layout effect: no
@@ -117,8 +167,10 @@ export function ExerciseList({
       seen.current !== exercises &&
       (seen.current.length !== exercises.length ||
         seen.current.some((e, i) => exercises[i]?.id !== e.id))
-    )
+    ) {
+      pendingJump.current = null;
       virtualizer.scrollToOffset(0);
+    }
     seen.current = exercises;
   }, [exercises, virtualizer, restoreKey]);
 
@@ -129,7 +181,7 @@ export function ExerciseList({
   }, [restoreKey, offset]);
 
   const items = virtualizer.getVirtualItems();
-  return (
+  const list = (
     <ul
       ref={listRef}
       aria-label={label}
@@ -243,5 +295,11 @@ export function ExerciseList({
         );
       })}
     </ul>
+  );
+  return (
+    <>
+      {list}
+      <BackToTop pendingJump={pendingJump} />
+    </>
   );
 }

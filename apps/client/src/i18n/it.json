@@ -175,6 +175,9 @@
     "repeat": "Ripeti questo allenamento"
   },
   "exercises": {
+    "search": "Cerca",
+    "jump": "Vai alla lettera",
+    "top": "Torna su",
     "title": "Esercizi"
   },
   "workout": {

@@ -175,6 +175,9 @@
     "repeat": "Repeat this workout"
   },
   "exercises": {
+    "search": "Search",
+    "jump": "Jump to letter",
+    "top": "Back to top",
     "title": "Exercises"
   },
   "workout": {

@@ -82,7 +82,7 @@ export function ViewSelect({
   return (
     <select
       aria-label={t("shortcuts.view")}
-      className="min-h-12 max-w-[42%] rounded-full border border-border bg-surface px-4 text-sm font-medium"
+      className="min-h-12 min-w-0 rounded-full border border-border bg-surface pl-3 text-sm font-medium"
       value={view}
       onChange={(e) => {
         onChange(e.target.value as View);
