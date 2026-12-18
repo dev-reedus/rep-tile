@@ -1,5 +1,6 @@
 import {
   CATALOG,
+  libraryRow,
   CATALOG_VERSION,
   type CatalogExercise,
 } from "@reptile/exercise-data";
@@ -18,28 +19,6 @@ const LIBRARY_COLUMNS = [
   "secondary_muscles",
   "image_key",
 ] as const;
-
-function libraryRow(e: CatalogExercise, now: string): Record<string, unknown> {
-  return {
-    id: e.id,
-    created_at: now,
-    updated_at: now,
-    deleted_at: null,
-    user_id: null,
-    name: e.names.en,
-    aliases: [...e.aliases.en, e.names.it, ...e.aliases.it],
-    equipment: e.equipment,
-    primary_muscles: e.primary,
-    secondary_muscles: e.secondary,
-    is_custom: false,
-    default_rest_sec: e.defaultRestSec,
-    unit_override: null,
-    image_key: e.media?.mediaId ?? null,
-    source: "seed",
-    bar_weight_value: null,
-    bar_weight_unit: null,
-  };
-}
 
 /**
  * Inserts missing library rows and writes the catalog's library-owned

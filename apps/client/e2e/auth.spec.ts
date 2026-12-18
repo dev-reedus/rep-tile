@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { openDiary } from "./helpers.ts";
 import { expect, test } from "@playwright/test";
 import it from "../src/i18n/it.json" with { type: "json" };
@@ -45,6 +46,11 @@ test("account access is opt-in and restores a browser session after reload", asy
   await expect(page.getByText(email)).toBeVisible();
   expect(calls.slice(-2)).toEqual(["/auth/refresh", "/auth/me"]);
   await button(en.auth.logout).click();
+  await expect(
+    page.getByRole("checkbox", { name: en.auth.wipe }),
+  ).not.toBeChecked();
+  expect(calls).not.toContain("/auth/logout");
+  await button(en.auth.logoutKeep).click();
   await expect(button(en.auth.login)).toBeVisible();
   await button(en.auth.close).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -128,3 +134,101 @@ test("sync requires consent, survives reload and can be paused", async ({
   await expect(page.getByText(it.sync.consent)).toBeVisible();
   expect(pulls).toBe(2);
 });
+
+for (const action of ["logout", "delete"] as const) {
+  test(
+    action === "logout"
+      ? "sign-out can remove the local diary and restart onboarding"
+      : "server export downloads JSON and deletion requires the password and keeps the local diary by default",
+    async ({ page }) => {
+      const token = "x".repeat(43);
+      let signed = true;
+      const file = {
+        app: "reptile",
+        format_version: 3,
+        schema_version: 8,
+        exported_at: "2026-03-01T10:00:00.000Z",
+        data: {
+          plans: [],
+          plan_routines: [],
+          routines: [],
+          routine_exercises: [],
+          workouts: [],
+          workout_exercises: [],
+          sets: [],
+          settings: [],
+          exercises: [],
+        },
+      };
+      await page.route("**/auth/*", (route) => {
+        const url = route.request().url();
+        if (url.endsWith("/logout")) {
+          signed = false;
+          return route.fulfill({ status: 204 });
+        }
+        if (!signed) return route.fulfill({ status: 401 });
+        return route.fulfill({
+          json: url.endsWith("/me")
+            ? {
+                id: "11111111-1111-4111-8111-111111111111",
+                email: "member@example.test",
+              }
+            : { accessToken: token, expiresIn: 600 },
+        });
+      });
+      await page.route("**/account/*", (route) => {
+        expect(route.request().headers().authorization).toBe("Bearer " + token);
+        if (route.request().url().endsWith("/export"))
+          return route.fulfill({ json: file });
+        const body = route.request().postDataJSON() as { password: string };
+        if (body.password !== "correct password")
+          return route.fulfill({ status: 403 });
+        signed = false;
+        return route.fulfill({ status: 204 });
+      });
+      const click = async (name: string) =>
+        page.getByRole("button", { name, exact: true }).click();
+      await openDiary(page, "/settings");
+      await page.getByRole("radio", { name: "Italiano" }).click();
+      await click(it.auth.open);
+      if (action === "delete") {
+        const [download] = await Promise.all([
+          page.waitForEvent("download"),
+          click(it.auth.export),
+        ]);
+        expect(download.suggestedFilename()).toMatch(
+          /^reptile-server-.*\.json$/,
+        );
+        expect(
+          JSON.parse(await readFile(await download.path(), "utf8")),
+        ).toEqual(file);
+        await click(it.auth.delete);
+        await expect(
+          page.getByRole("checkbox", { name: it.auth.wipe }),
+        ).not.toBeChecked();
+        const field = page.getByLabel(it.auth.password, { exact: true });
+        await field.fill("wrong");
+        await click(it.auth.deleteConfirm);
+        await expect(page.getByRole("alert")).toHaveText(
+          it.auth.incorrectPassword,
+        );
+        await field.fill("correct password");
+        await click(it.auth.deleteConfirm);
+        await expect(page.getByText(it.auth.deleted)).toBeVisible();
+        await page.reload();
+        await expect(
+          page.getByRole("radio", { name: "Italiano" }),
+        ).toBeChecked();
+      } else {
+        await click(it.auth.logout);
+        await page.getByRole("checkbox", { name: it.auth.wipe }).check();
+        await expect(page.getByText(it.auth.wipeWarning)).toBeVisible();
+        await click(it.auth.logoutWipe);
+        await expect(
+          page.getByRole("button", { name: en.welcome.offline }),
+        ).toBeVisible();
+      }
+      expect(signed).toBe(false);
+    },
+  );
+}

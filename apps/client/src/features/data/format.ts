@@ -1,53 +1,12 @@
-import {
-  ExerciseSchema,
-  PlanSchema,
-  PlanRoutineSchema,
-  RoutineExerciseSchema,
-  RoutineSchema,
-  SetSchema,
-  SettingSchema,
-  WorkoutExerciseSchema,
-  WorkoutSchema,
+import type { ExportData } from "@reptile/shared";
+export {
+  FORMAT_VERSION,
+  EXPORT_TABLES,
+  LOCAL_SETTINGS,
+  ExportFileSchema,
+  type ExportData,
+  type ExportFile,
 } from "@reptile/shared";
-import { z } from "zod";
-import type { TableName } from "../../db/tables.ts";
-
-/** Bump on every change to the file's shape, with an upgrade step in importJson. */
-export const FORMAT_VERSION = 3;
-
-/** Synced tables in the file, parents before children (import order). */
-export const EXPORT_TABLES = [
-  "exercises",
-  "routines",
-  "plans",
-  "plan_routines",
-  "routine_exercises",
-  "workouts",
-  "workout_exercises",
-  "sets",
-] as const satisfies readonly TableName[];
-
-export { LOCAL_SETTINGS } from "@reptile/shared";
-export const ExportFileSchema = z.object({
-  app: z.literal("reptile"),
-  format_version: z.number().int().positive(),
-  exported_at: z.string(),
-  schema_version: z.number().int().positive(),
-  data: z.object({
-    exercises: z.array(ExerciseSchema),
-    routines: z.array(RoutineSchema),
-    plans: z.array(PlanSchema),
-    plan_routines: z.array(PlanRoutineSchema),
-    routine_exercises: z.array(RoutineExerciseSchema),
-    workouts: z.array(WorkoutSchema),
-    workout_exercises: z.array(WorkoutExerciseSchema),
-    sets: z.array(SetSchema),
-    settings: z.array(SettingSchema),
-  }),
-});
-export type ExportFile = z.infer<typeof ExportFileSchema>;
-export type ExportData = ExportFile["data"];
-
 export type ContentCounts = {
   workouts: number;
   plans: number;

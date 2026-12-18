@@ -11,6 +11,8 @@ export async function pauseSync(ctx: DbContext, owner: string) {
   const active = running.get(ctx);
   if (active?.owner === owner) active.cancel();
   await ctx.db.run("UPDATE sync_state SET enabled=0 WHERE owner=?", [owner]);
+  // Wait for any response already in flight before a local reset.
+  if (active?.owner === owner) await active.done.catch(() => undefined);
   notifyDbChanged();
 }
 export async function runSync(

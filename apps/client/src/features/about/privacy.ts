@@ -28,7 +28,7 @@ export const PRIVACY: {
         heading: "Local storage and optional sync",
         paragraphs: [
           "Workouts, sets, plans, routines, custom exercises, notes and settings stay on your device unless you enable sync in Manage account.",
-          "Enabling sync merges your diary with the configured server and other devices linked to your account. The server operator can read this data, including notes and deleted records. RepTile syncs automatically while signed in. Pausing or signing out stops future syncs and keeps both copies. The server clears deleted content after 90 days, counting from receipt. It retains IDs, deletion times and sync metadata. Exercises and routines used by visible entries keep their details. Contact the operator privately to remove your server data.",
+          "Enabling sync merges your diary with the configured server and other devices linked to your account. The server operator can read this data, including notes and deleted records. RepTile syncs automatically while signed in. Pausing or signing out stops future syncs on that device. The server clears deleted content after 90 days, counting from receipt. It retains IDs, deletion times and sync metadata. Exercises and routines used by visible entries keep their details.",
           "If you turned on your phone's own backup (iCloud or Google), it may include RepTile's data, under your account's terms.",
           "There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.",
         ],
@@ -37,7 +37,7 @@ export const PRIVACY: {
         heading: "Optional accounts",
         paragraphs: [
           "Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. Resend receives your address and the message to deliver verification and password reset codes. Codes expire after 15 minutes.",
-          "Sessions last up to 30 days. The browser keeps a secure cookie and the mobile app uses protected device storage. Sign out before uninstalling because iOS Keychain entries can survive removal. Signing out leaves your local diary accessible. To remove an account, contact the server operator privately.",
+          "Sessions last up to 30 days. The browser keeps a secure cookie and the mobile app uses protected device storage. Sign out before uninstalling because iOS Keychain entries can survive removal. In Manage account, you can export the synced diary as JSON or confirm your password to permanently delete the account, server diary and all sessions. Signing out or deleting your account keeps the diary on this device unless you choose to remove it, including unsynced changes. Other devices, exported files and independent backups keep their copies.",
         ],
       },
       {
@@ -88,7 +88,7 @@ export const PRIVACY: {
         heading: "Archivio locale e sincronizzazione facoltativa",
         paragraphs: [
           "Allenamenti, serie, piani, routine, esercizi personalizzati, note e impostazioni restano sul dispositivo a meno che tu non attivi la sincronizzazione in Gestisci account.",
-          "Attivando la sincronizzazione, il diario viene unito ai dati sul server configurato e sugli altri dispositivi collegati al tuo account. Il gestore del server può leggere questi dati, incluse le note e le voci eliminate. RepTile sincronizza automaticamente mentre hai effettuato l’accesso. La pausa o l’uscita interrompe le sincronizzazioni successive e mantiene entrambe le copie. Il server rimuove i contenuti eliminati dopo 90 giorni dalla ricezione. Conserva identificativi, date di eliminazione e metadati di sincronizzazione. Gli esercizi e le routine usati da voci visibili mantengono i dettagli. Per rimuoverli, contatta il gestore in privato.",
+          "Attivando la sincronizzazione, il diario viene unito ai dati sul server configurato e sugli altri dispositivi collegati al tuo account. Il gestore del server può leggere questi dati, incluse le note e le voci eliminate. RepTile sincronizza automaticamente mentre hai effettuato l’accesso. La pausa o l’uscita interrompe le sincronizzazioni su quel dispositivo. Il server rimuove i contenuti eliminati dopo 90 giorni dalla ricezione. Conserva identificativi, date di eliminazione e metadati di sincronizzazione. Gli esercizi e le routine usati da voci visibili mantengono i dettagli.",
           "Se hai attivato il backup del telefono (iCloud o Google), può includere i dati di RepTile, secondo i termini del tuo account.",
           "Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.",
         ],
@@ -97,7 +97,7 @@ export const PRIVACY: {
         heading: "Account facoltativi",
         paragraphs: [
           "Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Resend riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici scadono dopo 15 minuti.",
-          "Le sessioni durano fino a 30 giorni. Il browser conserva un cookie sicuro e l’app usa l’archivio protetto del dispositivo. Esci prima di disinstallare l’app perché i dati nel portachiavi di iOS possono restare dopo la rimozione. Il diario locale resta accessibile quando esci. Per eliminare un account, contatta in privato il gestore del server.",
+          "Le sessioni durano fino a 30 giorni. Il browser conserva un cookie sicuro e l’app usa l’archivio protetto del dispositivo. Esci prima di disinstallare l’app perché i dati nel portachiavi di iOS possono restare dopo la rimozione. In Gestisci account puoi esportare il diario sincronizzato in formato JSON o confermare la password per eliminare definitivamente l’account, il diario sul server e tutte le sessioni. Se esci o elimini l’account, il diario resta su questo dispositivo a meno che tu non scelga di rimuoverlo, incluse le modifiche non sincronizzate. Le copie sugli altri dispositivi, i file esportati e i backup indipendenti rimangono.",
         ],
       },
       {

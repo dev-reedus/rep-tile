@@ -1,3 +1,4 @@
+import { exportDiary } from "./export.ts";
 import { SyncPush } from "@reptile/shared";
 import { push, pull } from "./syncStore.ts";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
@@ -7,6 +8,7 @@ import rateLimit from "@fastify/rate-limit";
 import type { Pool } from "pg";
 import {
   AuthToken,
+  DeleteAccount,
   CompleteChallenge,
   EmailRequest,
   LoginRequest,
@@ -14,7 +16,14 @@ import {
   WebRefresh,
 } from "@reptile/shared";
 import type { SendMail } from "./mail.ts";
-import { account, complete, issueCode, login, redeem } from "./authStore.ts";
+import {
+  deleteAccount,
+  account,
+  complete,
+  issueCode,
+  login,
+  redeem,
+} from "./authStore.ts";
 
 export type AuthOptions = { pool: Pool; origin: string; send: SendMail };
 const nativeOrigins = ["capacitor://localhost", "https://localhost"];
@@ -78,11 +87,15 @@ export async function authRoutes(
       : source === origin;
     if (!allowed) return reply.code(403).send({ error: "forbidden" });
   });
-  function authenticated(req: FastifyRequest) {
+  function bearer(req: FastifyRequest) {
     const token = AuthToken.safeParse(
       /^Bearer (\S+)$/i.exec(req.headers.authorization ?? "")?.[1],
     );
-    return token.success ? account(pool, token.data) : undefined;
+    return token.success ? token.data : undefined;
+  }
+  function authenticated(req: FastifyRequest) {
+    const token = bearer(req);
+    return token ? account(pool, token) : undefined;
   }
   const syncOptions = {
     config: { rateLimit: { max: 180, timeWindow: "1 minute" } },
@@ -125,6 +138,34 @@ export async function authRoutes(
       },
     },
   };
+  app.get(
+    "/account/export",
+    { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } },
+    async (req, reply) => {
+      const user = await authenticated(req);
+      if (!user) return unauthorized(reply);
+      const file = await exportDiary(pool, user.id);
+      if (!file) return reply.code(409).send({ error: "incomplete_diary" });
+      return reply
+        .header(
+          "Content-Disposition",
+          'attachment; filename="reptile-server.json"',
+        )
+        .send(file);
+    },
+  );
+  app.post("/account/delete", sensitive, async (req, reply) => {
+    const token = bearer(req);
+    if (!token) return unauthorized(reply);
+    const result = DeleteAccount.safeParse(req.body);
+    if (!result.success) return invalid(reply);
+    const status = await deleteAccount(pool, token, result.data.password);
+    if (status === "expired") return unauthorized(reply);
+    if (status === "incorrect")
+      return reply.code(403).send({ error: "incorrect_password" });
+    if (!native(req)) reply.clearCookie(cookieName, settings);
+    return reply.code(204).send();
+  });
   for (const purpose of ["verify", "reset"] as const) {
     app.post(
       purpose === "verify" ? "/auth/register" : "/auth/forgot",

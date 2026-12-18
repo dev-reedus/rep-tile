@@ -1,6 +1,7 @@
 import type { Transport } from "../../sync/diary.ts";
 import {
   AuthSession,
+  DeleteAccount,
   CompleteChallenge,
   EmailRequest,
   LoginRequest,
@@ -18,6 +19,9 @@ export type Problem =
   | "limited"
   | "unavailable"
   | "storage"
+  | "incorrectPassword"
+  | "incomplete"
+  | "cleanup"
   | "cookie";
 export class AuthError extends Error {
   constructor(readonly problem: Problem) {
@@ -144,16 +148,67 @@ export function createSession(
   function owner(id: string) {
     return origin + "/" + id;
   }
+  // Once the server revoked the session, a local storage error cannot
+  // undo that operation. Let the UI finish the user's diary choice.
+  async function forgetSession() {
+    access = undefined;
+    if (!store) return true;
+    try {
+      await store.write(null);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   // Capture the verified session. A later sign-in cannot redirect an
   // already running upload to another account.
+  async function verified(expected: string) {
+    const user = await profile();
+    const current = access;
+    if (!current || !user || owner(user.id) !== expected)
+      throw new AuthError("expired");
+    return current;
+  }
+  async function accountRequest(expected: string, password?: string) {
+    const current = await verified(expected);
+    const removing = password !== undefined;
+    const response = await send(
+      origin + (removing ? "/account/delete" : "/account/export"),
+      {
+        method: removing ? "POST" : "GET",
+        credentials: store || !removing ? "omit" : "include",
+        redirect: "error",
+        cache: "no-store",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(30000),
+        headers: {
+          Authorization: "Bearer " + current.token,
+          ...(store ? { "X-Reptile-Client": "native" } : {}),
+          ...(removing ? { "Content-Type": "application/json" } : {}),
+        },
+        body: removing
+          ? JSON.stringify(DeleteAccount.parse({ password }))
+          : undefined,
+      },
+    );
+    if (response.status === 403 && removing)
+      throw new AuthError("incorrectPassword");
+    if (response.status === 409 && !removing) throw new AuthError("incomplete");
+    if (response.status !== (removing ? 204 : 200))
+      throw new AuthError(
+        response.status === 401
+          ? "expired"
+          : response.status === 429
+            ? "limited"
+            : "unavailable",
+      );
+    return response;
+  }
   function transport(expected: string): Promise<Transport> {
     return serial(async () => {
-      const user = await profile();
-      const current = access;
-      if (!current || !user || owner(user.id) !== expected)
-        throw new AuthError("expired");
+      const current = await verified(expected);
       async function exchange(path: string, body?: object) {
-        if (!current || access !== current) throw new AuthError("expired");
+        if (access !== current) throw new AuthError("expired");
         const response = await send(origin + "/sync/" + path, {
           method: body ? "POST" : "GET",
           credentials: "omit",
@@ -187,6 +242,13 @@ export function createSession(
   return {
     owner,
     transport,
+    serverExport: (expected: string) =>
+      serial(async () => (await accountRequest(expected)).text()),
+    deleteAccount: (expected: string, password: string) =>
+      serial(async () => {
+        await accountRequest(expected, password);
+        return forgetSession();
+      }),
     restore: () => serial(profile),
     login: (email: string, password: string) =>
       serial(async () => {
@@ -210,7 +272,7 @@ export function createSession(
         access = undefined;
         const body = await credentials();
         if (body) await request("logout", body);
-        if (store) await secure(() => store.write(null));
+        return forgetSession();
       }),
     async code(
       route: "register" | "forgot",

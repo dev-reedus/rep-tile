@@ -63,3 +63,8 @@ export async function getRestFeedback(
   ]);
   return { vibration: vibration !== false, sound: sound === true };
 }
+
+export function clearRestStorage(storage: Storage) {
+  storage.removeItem(REST_KEY);
+  storage.removeItem(RECENT_KEY);
+}

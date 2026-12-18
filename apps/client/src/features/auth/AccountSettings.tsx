@@ -1,3 +1,9 @@
+import { syncState } from "../../sync/diary.ts";
+import { usePlatform } from "../../platform/PlatformContext.tsx";
+import { clearRestStorage } from "../rest/restStore.ts";
+import { readExport } from "../data/importJson.ts";
+import { exportFileName } from "../data/format.ts";
+import { finishAccountExit } from "./localDiary.ts";
 import { SyncControls } from "../../sync/SyncControls.tsx";
 import { DbReactContext } from "../../db/react/context.ts";
 import { pauseSync } from "../../sync/run.ts";
@@ -29,8 +35,16 @@ const link =
 const field =
   "mt-1 min-h-11 w-full rounded-xl border border-border bg-bg px-3 text-base";
 type Step =
-  "check" | "login" | "register" | "forgot" | "verify" | "reset" | "signed";
-type Notice = "created" | "changed" | "sent";
+  | "check"
+  | "login"
+  | "register"
+  | "forgot"
+  | "verify"
+  | "reset"
+  | "signed"
+  | "logout"
+  | "delete";
+type Notice = "created" | "changed" | "sent" | "deleted" | "exported";
 
 export function AccountSettings({
   session = accounts,
@@ -81,6 +95,9 @@ export function AccountSheet({
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<Step>(initial);
   const db = useContext(DbReactContext);
+  const { files, notifications } = usePlatform();
+  const [allowWipe, setAllowWipe] = useState(false);
+  const [wipe, setWipe] = useState(false);
   const [owner, setOwner] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -138,6 +155,59 @@ export function AccountSheet({
     };
   }, [session, initial]);
 
+  async function serverExport() {
+    const text = await session.serverExport(owner);
+    const result = readExport(text);
+    if (!result.ok) throw new AuthError("incomplete");
+    const name = exportFileName(
+      "json",
+      new Date(result.file.exported_at),
+    ).replace("reptile-", "reptile-server-");
+    if (
+      (await files.share({ name, text, mime: "application/json" })) === "shared"
+    )
+      setNotice("exported");
+  }
+  function confirmExit(action: "logout" | "delete") {
+    void run(async () => {
+      const state = db ? await syncState(db.db) : undefined;
+      setAllowWipe(!!db && (!state || state.owner === owner));
+      setWipe(false);
+      go(action);
+    });
+  }
+  async function exitAccount(action: "logout" | "delete", form: FormData) {
+    let cleared: boolean;
+    if (action === "delete") {
+      const password = form.get("password");
+      if (typeof password !== "string" || !password)
+        throw new AuthError("invalid");
+      cleared = await session.deleteAccount(owner, password);
+    } else {
+      if (db) await pauseSync(db, owner);
+      cleared = await session.logout();
+    }
+    show(null);
+    if (action === "delete") setNotice("deleted");
+    try {
+      if (db) {
+        if (action === "delete") await pauseSync(db, owner);
+        await finishAccountExit(db, owner, action, wipe);
+        if (wipe) {
+          try {
+            await notifications.cancel();
+            clearRestStorage(localStorage);
+          } finally {
+            window.location.reload();
+          }
+        }
+      }
+    } catch {
+      throw new AuthError("cleanup");
+    }
+    if (!cleared) throw new AuthError("cleanup");
+  }
+
   async function sendCode(route: "register" | "forgot") {
     if (!EmailRequest.safeParse({ email }).success)
       throw new AuthError("invalid");
@@ -166,14 +236,24 @@ export function AccountSheet({
   }
 
   return (
-    <Popup label={t("auth.title")} onClose={close}>
+    <Popup
+      label={t("auth.title")}
+      onClose={() => {
+        if (!busy) close();
+      }}
+    >
       <div
         className="flex flex-col gap-3 p-3 [overflow-wrap:anywhere]"
         aria-busy={busy}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xl font-bold">{t("auth." + step)}</h2>
-          <button type="button" className={link} onClick={close}>
+          <button
+            type="button"
+            className={link}
+            disabled={busy}
+            onClick={close}
+          >
             {t("auth.close")}
           </button>
         </div>
@@ -197,21 +277,115 @@ export function AccountSheet({
           <>
             <p className="break-all font-medium">{email}</p>
             {db && <SyncControls owner={owner} session={session} />}
-            <p className="text-sm text-muted">{t("auth.local")}</p>
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="text-sm text-muted">{t("auth.serverCopy")}</p>
+              <button
+                type="button"
+                className="action action-tonal w-full"
+                disabled={busy}
+                onClick={() => {
+                  void run(serverExport);
+                }}
+              >
+                {t("auth.export")}
+              </button>
+            </div>
             <button
+              type="button"
               className={primary}
               disabled={busy}
               onClick={() => {
-                void run(async () => {
-                  if (db) await pauseSync(db, owner);
-                  await session.logout();
-                  show(null);
-                });
+                confirmExit("logout");
               }}
             >
               {t("auth.logout")}
             </button>
+            <button
+              type="button"
+              className="action text-danger"
+              disabled={busy}
+              onClick={() => {
+                confirmExit("delete");
+              }}
+            >
+              {t("auth.delete")}
+            </button>
           </>
+        ) : step === "logout" || step === "delete" ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const data = new FormData(event.currentTarget);
+              void run(() => exitAccount(step, data));
+            }}
+          >
+            <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
+              <p className="break-all font-medium">{email}</p>
+              <p>
+                {t(
+                  step === "delete"
+                    ? "auth.deleteWarning"
+                    : "auth.logoutWarning",
+                )}
+              </p>
+              {step === "delete" && (
+                <label>
+                  {t("auth.password")}
+                  <input
+                    required
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    maxLength={256}
+                    className={field}
+                  />
+                </label>
+              )}
+              {allowWipe && (
+                <label className="flex min-h-11 items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="size-5 shrink-0 accent-accent"
+                    checked={wipe}
+                    onChange={(event) => {
+                      setWipe(event.target.checked);
+                    }}
+                  />
+                  {t("auth.wipe")}
+                </label>
+              )}
+              <p
+                className={wipe ? "text-sm text-danger" : "text-sm text-muted"}
+              >
+                {t(wipe ? "auth.wipeWarning" : "auth.local")}
+              </p>
+              <button
+                type="submit"
+                className={
+                  step === "delete" || wipe
+                    ? "action bg-danger text-bg"
+                    : primary
+                }
+              >
+                {t(
+                  step === "delete"
+                    ? "auth.deleteConfirm"
+                    : wipe
+                      ? "auth.logoutWipe"
+                      : "auth.logoutKeep",
+                )}
+              </button>
+              <button
+                type="button"
+                className="action action-tonal"
+                onClick={() => {
+                  go("signed");
+                }}
+              >
+                {t("data.cancel")}
+              </button>
+            </fieldset>
+          </form>
         ) : (
           <form
             key={step}

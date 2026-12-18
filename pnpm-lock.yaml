@@ -364,6 +364,9 @@ importers:
       '@node-rs/argon2':
         specifier: ^2.2.2
         version: 2.2.2
+      '@reptile/exercise-data':
+        specifier: workspace:*
+        version: link:../../packages/exercise-data
       '@reptile/shared':
         specifier: workspace:*
         version: link:../../packages/shared

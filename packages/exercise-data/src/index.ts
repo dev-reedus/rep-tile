@@ -46,3 +46,28 @@ export const loadInstructions: (lang: "en" | "it") => Promise<Instructions> =
       : import("./generated/instructions.en.json", { with: { type: "json" } })
     ).then((m) => m.default),
   );
+
+export function libraryRow(
+  e: CatalogExercise,
+  now: string,
+): import("@reptile/shared").Exercise {
+  return {
+    id: e.id,
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    user_id: null,
+    name: e.names.en,
+    aliases: [...e.aliases.en, e.names.it, ...e.aliases.it],
+    equipment: e.equipment,
+    primary_muscles: e.primary,
+    secondary_muscles: e.secondary,
+    is_custom: false,
+    default_rest_sec: e.defaultRestSec,
+    unit_override: null,
+    image_key: e.media?.mediaId ?? null,
+    source: "seed",
+    bar_weight_value: null,
+    bar_weight_unit: null,
+  };
+}

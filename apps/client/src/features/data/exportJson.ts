@@ -1,5 +1,5 @@
 import { readExport } from "./importJson.ts";
-import { SettingSchema } from "@reptile/shared";
+import { SettingSchema, redactDeletedNotes } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { withTransaction } from "../../db/transaction.ts";
 import { MIGRATIONS } from "../../db/migrations.ts";
@@ -58,12 +58,6 @@ export function checkedBackupText(file: ExportFile): string {
   const text = JSON.stringify(file);
   if (!readExport(text).ok) throw new Error("Backup failed validation");
   return text;
-}
-
-function redactDeletedNotes<
-  T extends { deleted_at: string | null; notes: string | null },
->(row: T): T {
-  return row.deleted_at === null ? row : { ...row, notes: null };
 }
 
 async function snapshot(ctx: DbContext): Promise<ExportFile> {

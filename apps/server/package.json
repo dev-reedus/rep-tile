@@ -12,6 +12,7 @@
     "@fastify/cors": "^11.4.3",
     "@fastify/rate-limit": "^11.3.0",
     "@node-rs/argon2": "^2.2.2",
+    "@reptile/exercise-data": "workspace:*",
     "@reptile/shared": "workspace:*",
     "fastify": "^5.12.10",
     "pg": "^8.23.1",

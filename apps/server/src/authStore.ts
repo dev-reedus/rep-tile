@@ -152,3 +152,28 @@ export async function pruneExpired(pool: Pool) {
   await pool.query("DELETE FROM auth_codes WHERE expires_at<=now()");
   await pool.query("DELETE FROM auth_sessions WHERE expires_at<=now()");
 }
+
+// Re-check the session and password hash at deletion time. A concurrent
+// reset, sign-out or session rotation must invalidate the confirmation.
+export async function deleteAccount(
+  pool: Pool,
+  access: string,
+  password: string,
+) {
+  const key = digest(access);
+  const {
+    rows: [user],
+  } = await pool.query<{ id: string; password_hash: string }>(
+    `SELECT u.id,u.password_hash FROM users u JOIN auth_sessions s ON u.id=s.user_id
+ WHERE s.access_hash=$1 AND s.access_expires_at>now() AND s.expires_at>now()`,
+    [key],
+  );
+  if (!user) return "expired";
+  if (!(await verify(user.password_hash, password))) return "incorrect";
+  const deleted = await pool.query(
+    `DELETE FROM users u WHERE u.id=$1 AND u.password_hash=$2 AND EXISTS (
+ SELECT FROM auth_sessions s WHERE s.user_id=u.id AND s.access_hash=$3 AND s.access_expires_at>now() AND s.expires_at>now())`,
+    [user.id, user.password_hash, key],
+  );
+  return deleted.rowCount ? "deleted" : "expired";
+}

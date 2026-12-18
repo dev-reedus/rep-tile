@@ -124,15 +124,23 @@ Production builds hide account controls by default. To enable them or override t
 
 Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN` to the client origin. HTTP localhost can work for Chromium development, but WebKit rejects the secure cookie there. The app checks cookie persistence at sign-in.
 
-Open **Settings → Manage account** to register, verify your address, sign in, reset a password or sign out. Account actions require connectivity. The diary works offline and stays on this device after logout. Sessions are separate from diary backups. The client keeps access tokens in memory and stores refresh credentials in a browser HttpOnly cookie, iOS Keychain or Android Keystore-backed storage.
+Open **Settings → Manage account** to register, verify your address, sign in, reset a password or sign out. Account actions require connectivity. The diary works offline. Sessions are separate from diary backups. The client keeps access tokens in memory and stores refresh credentials in a browser HttpOnly cookie, iOS Keychain or Android Keystore-backed storage.
 
 ### Sync across devices
 
 Make a JSON backup first. On each device, sign in to the same account and choose **Settings → Manage account → Enable sync**. This links that diary to one account and server. The first sync merges existing rows from both sides. A different account cannot upload that diary. The server operator can read the synced data, including notes and deleted records.
 
-Use **Sync now** to check for changes. Automatic sync runs at startup, on return to the app, when connectivity returns, after a workout and every five minutes while the app is visible and online. While a workout is open, sync waits until you finish or discard it. If a request fails, edits stay queued for the next attempt. **Pause** and sign-out stop automatic sync and keep both copies. Re-enable sync to resume.
+Use **Sync now** to check for changes. Automatic sync runs at startup, on return to the app, when connectivity returns, after a workout and every five minutes while the app is visible and online. While a workout is open, sync waits until you finish or discard it. If a request fails, edits stay queued for the next attempt. **Pause** and sign-out stop automatic sync. Re-enable sync to resume.
 
 The server resolves conflicting edits per row, using edit age relative to server receipt for concurrent changes. It clears deleted content after 90 days, keeping the identifiers and deletion times needed by offline devices. Exercises and routines still used by visible entries keep their details. Keep independent backups, as sync also propagates edits and deletions.
+
+### Export, sign out or delete an account
+
+In **Settings → Manage account**, choose **Export server data (JSON)** to download the diary already synced to the server. You can import the file with the same Merge and Replace options as a local backup. If a workout is still uploading, finish syncing first. Use **Back up now** to include local changes.
+
+**Sign out** ends this device’s session. **Delete account** requires your current password and permanently removes the account, sessions and synced data from the server. Local diaries on other devices and independent backups remain.
+
+Both options keep the local diary by default. To erase it, select **Also remove the diary from this device** before confirming. This removes settings, unsynced changes and any active workout. The app restarts with a fresh diary. The option is unavailable if another account owns the local diary.
 
 ### Optional account API
 
@@ -145,6 +153,8 @@ Leave all three mail and origin settings unset to disable account routes. To ena
 | `POST /auth/login`                      | `email`, `password`                          | An access token valid for 10 minutes and a device session lasting up to 30 days.            |
 | `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native        | Rotate the session credentials or end this session.                                         |
 | `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`   | The account ID and email.                                                                   |
+| `GET /account/export`                   | Bearer token                                 | Download a format 3 JSON backup. A 409 means the server is missing referenced rows.         |
+| `POST /account/delete`                  | Bearer token and current `password`          | Delete the authenticated account and revoke all sessions.                                   |
 
 Web POSTs require the configured Origin. Serve the app and API over HTTPS on the same site and include credentials for the secure HttpOnly refresh cookie. Native apps send `X-Reptile-Client: native` and receive the refresh token in JSON for secure storage. Serialize refresh requests across tabs. Reusing an old refresh token revokes that device session.
 

@@ -1,4 +1,4 @@
-import { validSetting } from "@reptile/shared";
+import { validSetting, validExport } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { CATALOG } from "@reptile/exercise-data";
 import { applyCatalog } from "../../db/catalogSync.ts";
@@ -82,37 +82,7 @@ export function readExport(text: string): ReadResult {
     if (w.deleted_at === null && w.ended_at === null && ++active > 1)
       return invalid;
   }
-  const parents = new Map<string, Map<string, string | null>>();
-  for (const table of EXPORT_TABLES) {
-    const rows = new Map(data[table].map((r) => [r.id, r.deleted_at] as const));
-    if (rows.size !== data[table].length) return invalid;
-    parents.set(table, rows);
-  }
-  for (const table of EXPORT_TABLES) {
-    for (const { column, table: parent } of TABLES[table].parents) {
-      // Historical links to retired exercises and routines remain valid.
-      const cascades = TABLES[parent].children.some(
-        (ch) => ch.table === table && ch.column === column,
-      );
-      const parentRows = parents.get(parent);
-      for (const row of data[table] as Record<string, unknown>[]) {
-        const ref = row[column];
-        if (row.deleted_at !== null || typeof ref !== "string") continue;
-        const deleted = parentRows?.get(ref);
-        if (deleted === undefined || (cascades && deleted !== null))
-          return invalid;
-      }
-    }
-  }
-  const keys = new Set<string>();
-  const ids = new Set<string>();
-  for (const s of data.settings) {
-    if (keys.has(s.key) || ids.has(s.id)) return invalid;
-    keys.add(s.key);
-    ids.add(s.id);
-    if (!Object.hasOwn(SETTING_IDS, s.key)) continue;
-    if (SETTING_IDS[s.key as keyof typeof SETTING_IDS] !== s.id) return invalid;
-  }
+  if (!validExport(data)) return invalid;
   return { ok: true, file: parsed.data };
 }
 

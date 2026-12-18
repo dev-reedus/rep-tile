@@ -160,3 +160,41 @@ it("never sends a diary through a different or signed-out session", async () => 
     ),
   ).toBe(true);
 });
+
+it("only clears the native credential after a confirmed deletion", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(session))
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockResolvedValueOnce(new Response(null, { status: 403 }))
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const write = vi
+    .fn<(value: string | null) => Promise<void>>()
+    .mockResolvedValue(undefined);
+  const auth = createSession(
+    origin,
+    { read: () => Promise.resolve(refreshToken), write },
+    send,
+  );
+  const expected = auth.owner(profile.id);
+  await expect(auth.deleteAccount(expected, "wrong")).rejects.toMatchObject({
+    problem: "incorrectPassword",
+  });
+  expect(write).not.toHaveBeenCalledWith(null);
+  await expect(auth.deleteAccount(expected, "test passphrase")).resolves.toBe(
+    true,
+  );
+  expect(send.mock.calls[4]).toMatchObject([
+    origin + "/account/delete",
+    {
+      credentials: "omit",
+      headers: {
+        "X-Reptile-Client": "native",
+        Authorization: "Bearer " + accessToken,
+      },
+      body: JSON.stringify({ password: "test passphrase" }),
+    },
+  ]);
+  expect(write).toHaveBeenLastCalledWith(null);
+});

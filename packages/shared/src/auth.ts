@@ -24,3 +24,5 @@ export const AuthSession = z.strictObject({
   expiresIn: z.int().positive(),
   refreshToken: AuthToken.optional(),
 });
+
+export const DeleteAccount = LoginRequest.pick({ password: true });
