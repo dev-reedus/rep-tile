@@ -139,3 +139,24 @@ it("does not report a persistent login when a browser drops its cookie", async (
     ),
   ).rejects.toMatchObject({ problem: "cookie" });
 });
+
+it("never sends a diary through a different or signed-out session", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(web))
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockResolvedValueOnce(Response.json(profile))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const auth = createSession(origin, null, send);
+  await expect(auth.transport("other")).rejects.toMatchObject({
+    problem: "expired",
+  });
+  const api = await auth.transport(auth.owner(profile.id));
+  await auth.logout();
+  await expect(api.pull(0)).rejects.toMatchObject({ problem: "expired" });
+  expect(
+    send.mock.calls.every(
+      ([url]) => typeof url === "string" && url.startsWith(origin + "/auth/"),
+    ),
+  ).toBe(true);
+});

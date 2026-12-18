@@ -14,7 +14,7 @@ export const PRIVACY: {
   en: { title: string; sections: PolicySection[] };
   it: { title: string; sections: PolicySection[] };
 } = {
-  updated: "2026-12-17",
+  updated: "2026-12-18",
   en: {
     title: "RepTile privacy policy",
     sections: [
@@ -25,9 +25,10 @@ export const PRIVACY: {
         ],
       },
       {
-        heading: "Your diary stays on your device",
+        heading: "Local storage and optional sync",
         paragraphs: [
-          "Workouts, sets, plans, routines, custom exercises, notes and settings stay on your device, even when you sign in.",
+          "Workouts, sets, plans, routines, custom exercises, notes and settings stay on your device unless you enable sync in Manage account.",
+          "Enabling sync merges your diary with the configured server and other devices linked to your account. The server operator can read this data, including notes and deleted records. RepTile syncs automatically while signed in. Pausing or signing out stops future syncs and keeps both copies. The server clears deleted content after 90 days, counting from receipt. It retains IDs, deletion times and sync metadata. Exercises and routines used by visible entries keep their details. Contact the operator privately to remove your server data.",
           "If you turned on your phone's own backup (iCloud or Google), it may include RepTile's data, under your account's terms.",
           "There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.",
         ],
@@ -48,7 +49,7 @@ export const PRIVACY: {
       {
         heading: "Your notes",
         paragraphs: [
-          "Notes may contain personal or health details you choose to write. They are never analyzed or shared. Deleting a workout, exercise entry, plan or routine hides it but keeps its data on this device for undo. New JSON backups keep deleted records, including names and titles, but omit their notes. In Settings, Clear deleted data removes details such as titles, notes, custom exercise names and set values from deleted entries on this device. Deleted custom exercises still used by a workout or routine keep their details. IDs, links and deletion timestamps remain. Merge cannot restore cleared entries on this device. Replace can restore them from an earlier backup. Earlier backups are unchanged. CSV includes notes from completed, visible workout entries.",
+          "Notes may contain personal or health details you choose to write. RepTile does not analyze them. Deleting a workout, exercise entry, plan or routine hides it but keeps its data on this device for undo. New JSON backups keep deleted records, including names and titles, but omit their notes. In Settings, Clear deleted data removes details such as titles, notes, custom exercise names and set values from deleted entries on this device. Deleted custom exercises still used by a workout or routine keep their details. IDs, links and deletion timestamps remain. Merge cannot restore cleared entries on this device. Replace can restore them from an earlier backup. Earlier backups are unchanged. CSV includes notes from completed, visible workout entries.",
         ],
       },
       {
@@ -68,7 +69,7 @@ export const PRIVACY: {
       {
         heading: "Changes and contact",
         paragraphs: [
-          "If this policy changes, the new version will be published here with a new date. Future versions may add sync and this policy will be updated before that happens.",
+          "If this policy changes, the new version will be published here with a new date.",
           `Questions: open an issue at ${ISSUES_URL}`,
         ],
       },
@@ -84,9 +85,10 @@ export const PRIVACY: {
         ],
       },
       {
-        heading: "Il diario resta sul dispositivo",
+        heading: "Archivio locale e sincronizzazione facoltativa",
         paragraphs: [
-          "Allenamenti, serie, piani, routine, esercizi personalizzati, note e impostazioni restano sul tuo dispositivo anche quando accedi.",
+          "Allenamenti, serie, piani, routine, esercizi personalizzati, note e impostazioni restano sul dispositivo a meno che tu non attivi la sincronizzazione in Gestisci account.",
+          "Attivando la sincronizzazione, il diario viene unito ai dati sul server configurato e sugli altri dispositivi collegati al tuo account. Il gestore del server può leggere questi dati, incluse le note e le voci eliminate. RepTile sincronizza automaticamente mentre hai effettuato l’accesso. La pausa o l’uscita interrompe le sincronizzazioni successive e mantiene entrambe le copie. Il server rimuove i contenuti eliminati dopo 90 giorni dalla ricezione. Conserva identificativi, date di eliminazione e metadati di sincronizzazione. Gli esercizi e le routine usati da voci visibili mantengono i dettagli. Per rimuoverli, contatta il gestore in privato.",
           "Se hai attivato il backup del telefono (iCloud o Google), può includere i dati di RepTile, secondo i termini del tuo account.",
           "Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.",
         ],
@@ -107,7 +109,7 @@ export const PRIVACY: {
       {
         heading: "Le tue note",
         paragraphs: [
-          "Le note possono contenere dettagli personali o sulla salute che scegli di scrivere. Non vengono mai analizzate né condivise. Quando elimini un allenamento, una voce di esercizio, un piano o una routine, i dati restano sul dispositivo per consentirti di annullare l’eliminazione. I nuovi backup JSON conservano i dati eliminati, inclusi nomi e titoli, ma ne escludono le note. In Impostazioni, Cancella dati eliminati rimuove da questo dispositivo dettagli come titoli, note, nomi degli esercizi personalizzati e valori delle serie eliminate. Gli esercizi personalizzati eliminati ancora usati in un allenamento o una routine conservano i loro dettagli. Restano gli identificativi, i collegamenti e le date di eliminazione. Unisci non ripristina le voci cancellate su questo dispositivo. Sostituisci può ripristinarle da un backup precedente. I backup precedenti restano invariati. Il CSV include le note delle voci visibili degli allenamenti completati.",
+          "Le note possono contenere dettagli personali o sulla salute che scegli di scrivere. RepTile non le analizza. Quando elimini un allenamento, una voce di esercizio, un piano o una routine, i dati restano sul dispositivo per consentirti di annullare l’eliminazione. I nuovi backup JSON conservano i dati eliminati, inclusi nomi e titoli, ma ne escludono le note. In Impostazioni, Cancella dati eliminati rimuove da questo dispositivo dettagli come titoli, note, nomi degli esercizi personalizzati e valori delle serie eliminate. Gli esercizi personalizzati eliminati ancora usati in un allenamento o una routine conservano i loro dettagli. Restano gli identificativi, i collegamenti e le date di eliminazione. Unisci non ripristina le voci cancellate su questo dispositivo. Sostituisci può ripristinarle da un backup precedente. I backup precedenti restano invariati. Il CSV include le note delle voci visibili degli allenamenti completati.",
         ],
       },
       {
@@ -127,7 +129,7 @@ export const PRIVACY: {
       {
         heading: "Modifiche e contatti",
         paragraphs: [
-          "Se questa informativa cambia, la nuova versione sarà pubblicata qui con una nuova data. Le versioni future potranno aggiungere la sincronizzazione e l'informativa sarà aggiornata prima.",
+          "Se questa informativa cambia, la nuova versione sarà pubblicata qui con una nuova data.",
           `Domande: apri una segnalazione su ${ISSUES_URL}`,
         ],
       },

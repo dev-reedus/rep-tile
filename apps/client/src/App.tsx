@@ -1,3 +1,5 @@
+import { BackgroundSync } from "./sync/SyncControls.tsx";
+import { accounts } from "./features/auth/AccountSettings.tsx";
 import { WelcomeScreen } from "./features/auth/WelcomeScreen.tsx";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { boot, type BootDeps, type BootState } from "./boot/boot.ts";
@@ -131,6 +133,7 @@ export function App({ bootDeps, children, onReload, native = false }: Props) {
             setWriteFailed(true);
           }}
         >
+          {accounts && !state.welcome && <BackgroundSync session={accounts} />}
           {state.welcome ? (
             <WelcomeScreen
               onDone={() => {

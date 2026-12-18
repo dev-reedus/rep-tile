@@ -1,3 +1,4 @@
+import type { Transport } from "../../sync/diary.ts";
 import {
   AuthSession,
   CompleteChallenge,
@@ -140,7 +141,52 @@ export function createSession(
       return null;
     }
   }
+  function owner(id: string) {
+    return origin + "/" + id;
+  }
+  // Capture the verified session. A later sign-in cannot redirect an
+  // already running upload to another account.
+  function transport(expected: string): Promise<Transport> {
+    return serial(async () => {
+      const user = await profile();
+      const current = access;
+      if (!current || !user || owner(user.id) !== expected)
+        throw new AuthError("expired");
+      async function exchange(path: string, body?: object) {
+        if (!current || access !== current) throw new AuthError("expired");
+        const response = await send(origin + "/sync/" + path, {
+          method: body ? "POST" : "GET",
+          credentials: "omit",
+          redirect: "error",
+          cache: "no-store",
+          referrerPolicy: "no-referrer",
+          signal: AbortSignal.timeout(20000),
+          headers: {
+            Authorization: "Bearer " + current.token,
+            ...(store ? { "X-Reptile-Client": "native" } : {}),
+            ...(body ? { "Content-Type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        if (!response.ok)
+          throw new AuthError(
+            response.status === 401
+              ? "expired"
+              : response.status === 429
+                ? "limited"
+                : "unavailable",
+          );
+        return (await response.json()) as unknown;
+      }
+      return {
+        push: (batch) => exchange("push", batch),
+        pull: (since) => exchange("pull?since=" + String(since)),
+      };
+    });
+  }
   return {
+    owner,
+    transport,
     restore: () => serial(profile),
     login: (email: string, password: string) =>
       serial(async () => {

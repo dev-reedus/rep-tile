@@ -8,3 +8,5 @@ export * from "./prs.ts";
 export * from "./plates.ts";
 export * from "./uuidv7.ts";
 export * from "./auth.ts";
+export * from "./settings.ts";
+export * from "./sync.ts";

@@ -30,6 +30,16 @@ export const MIGRATIONS: readonly Migration[] = [
       "UPDATE device SET welcome_complete = 1",
     ],
   },
+  {
+    version: 8,
+    statements: [
+      "ALTER TABLE sync_state ADD COLUMN owner TEXT",
+      "ALTER TABLE sync_state ADD COLUMN rescanning INTEGER NOT NULL DEFAULT 0",
+      "ALTER TABLE sync_state ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1",
+      "ALTER TABLE sync_outbox ADD COLUMN mutation TEXT",
+      "UPDATE sync_outbox SET mutation=lower(hex(randomblob(16)))",
+    ],
+  },
 ];
 
 async function currentVersion(db: SqlDriver): Promise<number> {

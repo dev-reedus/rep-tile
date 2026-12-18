@@ -27,13 +27,7 @@ export const EXPORT_TABLES = [
   "sets",
 ] as const satisfies readonly TableName[];
 
-/** Settings tied to this device or to backups: never exported or imported. */
-export const LOCAL_SETTINGS: readonly string[] = [
-  "last_backup_at",
-  "backup_reminder_dismissed_at",
-  "catalog_version",
-];
-
+export { LOCAL_SETTINGS } from "@reptile/shared";
 export const ExportFileSchema = z.object({
   app: z.literal("reptile"),
   format_version: z.number().int().positive(),

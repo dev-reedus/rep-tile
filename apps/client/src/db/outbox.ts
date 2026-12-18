@@ -17,8 +17,8 @@ export async function recordChange(
   now: string,
 ): Promise<void> {
   await tx.run(
-    `INSERT INTO sync_outbox (table_name, row_id, op, created_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT (table_name, row_id) DO UPDATE SET op = excluded.op, created_at = excluded.created_at`,
+    `INSERT INTO sync_outbox (table_name, row_id, op, created_at,mutation) VALUES (?, ?, ?, ?,lower(hex(randomblob(16))))
+     ON CONFLICT (table_name, row_id) DO UPDATE SET op = excluded.op, created_at = excluded.created_at,mutation=excluded.mutation`,
     [table, rowId, op, now],
   );
 }
@@ -33,8 +33,8 @@ export async function recordChanges(
   for (let i = 0; i < changes.length; i += 200) {
     const chunk = changes.slice(i, i + 200);
     await tx.run(
-      `INSERT INTO sync_outbox (table_name, row_id, op, created_at) VALUES ${chunk.map(() => "(?, ?, ?, ?)").join(", ")}
-       ON CONFLICT (table_name, row_id) DO UPDATE SET op = excluded.op, created_at = excluded.created_at`,
+      `INSERT INTO sync_outbox (table_name, row_id, op, created_at,mutation) VALUES ${chunk.map(() => "(?, ?, ?, ?,lower(hex(randomblob(16))))").join(", ")}
+       ON CONFLICT (table_name, row_id) DO UPDATE SET op = excluded.op, created_at = excluded.created_at,mutation=excluded.mutation`,
       chunk.flatMap((c) => [table, c.id, c.op, now]),
     );
   }

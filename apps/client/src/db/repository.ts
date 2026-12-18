@@ -172,7 +172,7 @@ export async function softDeleteCascade(
 }
 
 /**
- * Import only: writes whole rows as they are, sync columns included (no new
+ * Import or pull: writes whole rows as they are, sync columns included (no new
  * id or timestamps), inserting or overwriting by id. Validates every row
  * before writing any; parents are not checked (the importer checks them
  * once everything is in). Batched: a phone's SQLite bridge pays per call.
@@ -181,7 +181,7 @@ export async function putRows(
   tx: SqlDriver,
   table: TableName,
   rows: readonly Record<string, unknown>[],
-  now: string,
+  now: string | null,
 ): Promise<void> {
   if (rows.length === 0) return;
   const spec = TABLES[table];
@@ -206,6 +206,7 @@ export async function putRows(
       chunk.flatMap((r) => encodeRow(spec, r)),
     );
   }
+  if (now === null) return; // Pulled snapshots must not re-enter the outbox.
   await recordChanges(
     tx,
     spec.name,

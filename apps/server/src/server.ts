@@ -20,6 +20,6 @@ export function createServer(
       return reply.code(503).send({ status: "unavailable" });
     }
   });
-  if (auth) void server.register(authRoutes, { prefix: "/auth", ...auth });
+  if (auth) void server.register(authRoutes, auth);
   return server;
 }

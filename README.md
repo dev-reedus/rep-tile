@@ -1,6 +1,6 @@
 # rep-tile
 
-Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Optional account sync is planned for M2.
+Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Account sync is optional and off by default.
 
 On first launch, choose **Continue offline** to open your diary immediately. Builds with accounts enabled also offer **Create account** and **Sign in**. Opening the welcome screen or reading the privacy policy makes no account request. Signing in or continuing offline dismisses the screen on this device. Existing installations skip it. The choice stays out of backups.
 
@@ -29,7 +29,7 @@ Use **Settings → Your data → Back up now** and keep a copy on another device
 - If saving fails, free space without clearing RepTile's data, then reload. Check the last workout before continuing. A change that failed to save may need to be entered again.
 - If the diary cannot open, keep the original app or browser profile intact. Avoid clearing site data or uninstalling the app. Try the latest compatible version. Restore a known good JSON backup into a separate empty profile or device first and check your history.
 - Before Replace, keep the safety copy and check that it downloaded. If needed, import that copy to recover the earlier diary. The app asks before reading files over 32 MiB because parsing them can exhaust device memory. Use a device with more memory if necessary.
-- Without a readable local database or a backup, recovery is not guaranteed. There is no server copy in this release.
+- Without a readable local database or a backup, recovery is not guaranteed. Sync propagates deletions and cannot replace a backup.
 
 ## Development
 
@@ -100,7 +100,7 @@ and are not phone performance targets.
 
 ## Optional M2 API for local development
 
-The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client stores the diary locally. Only builds configured for accounts contact the API, starting when you open **Settings → Manage account**.
+The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client stores the diary locally. Only builds configured for accounts contact the API. Sync requires a separate opt-in.
 
 To run the development stack separately from the web app, create `infra/server/.env` once from [the example](infra/server/.env.example). Set `REPTILE_DB_PASSWORD` to the output of `openssl rand -hex 32`. Keep the same password when reusing the database volume.
 
@@ -114,7 +114,7 @@ The API binds to loopback on the host. PostgreSQL stays on the Compose network. 
 
 For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database and run `pnpm dev:server`. The defaults are `HOST=127.0.0.1` and `PORT=3001`. Append new SQL migrations to the list in `apps/server/src/migrate.ts`. Previously applied files are checksum-verified on startup.
 
-Set `TEST_DATABASE_URL` to a separate disposable database to run migration and account integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
+Set `TEST_DATABASE_URL` to a separate disposable database to run migration, account and two-device sync integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
 
 ### Enable account screens
 
@@ -124,7 +124,15 @@ Production builds hide account controls by default. To enable them or override t
 
 Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN` to the client origin. HTTP localhost can work for Chromium development, but WebKit rejects the secure cookie there. The app checks cookie persistence at sign-in.
 
-Open **Settings → Manage account** to register, verify your address, sign in, reset a password or sign out. Account actions require connectivity. The diary works offline, stays on this device after logout and is not synced yet. Keep making backups. Sessions are separate from diary backups. The client keeps access tokens in memory and stores refresh credentials in a browser HttpOnly cookie, iOS Keychain or Android Keystore-backed storage.
+Open **Settings → Manage account** to register, verify your address, sign in, reset a password or sign out. Account actions require connectivity. The diary works offline and stays on this device after logout. Sessions are separate from diary backups. The client keeps access tokens in memory and stores refresh credentials in a browser HttpOnly cookie, iOS Keychain or Android Keystore-backed storage.
+
+### Sync across devices
+
+Make a JSON backup first. On each device, sign in to the same account and choose **Settings → Manage account → Enable sync**. This links that diary to one account and server. The first sync merges existing rows from both sides. A different account cannot upload that diary. The server operator can read the synced data, including notes and deleted records.
+
+Use **Sync now** to check for changes. Automatic sync runs at startup, on return to the app, when connectivity returns, after a workout and every five minutes while the app is visible and online. While a workout is open, sync waits until you finish or discard it. If a request fails, edits stay queued for the next attempt. **Pause** and sign-out stop automatic sync and keep both copies. Re-enable sync to resume.
+
+The server resolves conflicting edits per row, using edit age relative to server receipt for concurrent changes. It clears deleted content after 90 days, keeping the identifiers and deletion times needed by offline devices. Exercises and routines still used by visible entries keep their details. Keep independent backups, as sync also propagates edits and deletions.
 
 ### Optional account API
 
@@ -139,6 +147,8 @@ Leave all three mail and origin settings unset to disable account routes. To ena
 | `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`   | The account ID and email.                                                                   |
 
 Web POSTs require the configured Origin. Serve the app and API over HTTPS on the same site and include credentials for the secure HttpOnly refresh cookie. Native apps send `X-Reptile-Client: native` and receive the refresh token in JSON for secure storage. Serialize refresh requests across tabs. Reusing an old refresh token revokes that device session.
+
+Sync uses the same bearer token. `POST /sync/push` accepts up to 50 row changes per request (1 MiB body limit) with the last cursor and the device time. `GET /sync/pull?since=0` starts a paginated pull. Continue with the returned cursor while `more` is true. Both endpoints require the account service.
 
 Email delivery is best effort. A 202 response acknowledges the request without revealing account status or guaranteeing delivery. Wait a minute before requesting another code. Rate limits use the direct peer IP and process memory. Configure trusted proxy boundaries and review limits before public deployment.
 

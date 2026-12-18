@@ -1,3 +1,4 @@
+import { pruneSync } from "./syncStore.ts";
 import { pruneExpired } from "./authStore.ts";
 import { resend } from "./mail.ts";
 import { Pool } from "pg";
@@ -30,9 +31,10 @@ server.addHook("onClose", () => pool.end());
 try {
   await migrate(pool);
   await pruneExpired(pool);
+  await pruneSync(pool);
   const cleanup = setInterval(() => {
-    void pruneExpired(pool).catch(() => {
-      console.error("Expired session cleanup failed");
+    void Promise.all([pruneExpired(pool), pruneSync(pool)]).catch(() => {
+      console.error("Account cleanup failed");
     });
   }, 3600000);
   cleanup.unref();

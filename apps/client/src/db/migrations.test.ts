@@ -22,7 +22,7 @@ const V1 = MIGRATIONS[0] as Migration;
 describe("migrate", () => {
   test("a fresh database reaches the latest version with all tables", async () => {
     const db = fresh();
-    expect(await migrate(db)).toBe(7);
+    expect(await migrate(db)).toBe(8);
     expect(await tables(db)).toEqual([
       "device",
       "exercises",
@@ -66,8 +66,8 @@ describe("migrate", () => {
   test("running again is a no-op", async () => {
     const db = fresh();
     await migrate(db);
-    expect(await migrate(db)).toBe(7);
-    expect(await version(db)).toBe(7);
+    expect(await migrate(db)).toBe(8);
+    expect(await version(db)).toBe(8);
   });
 
   test("v2 adds an empty workout title to existing workouts", async () => {
@@ -78,7 +78,7 @@ describe("migrate", () => {
          ended_at, local_date, timezone, routine_id, notes)
        VALUES ('w1', 't', 't', NULL, NULL, 't', 't', '2026-12-15', 'Europe/Rome', NULL, NULL)`,
     );
-    expect(await migrate(db)).toBe(7);
+    expect(await migrate(db)).toBe(8);
     expect(await db.all("SELECT id, title FROM workouts")).toEqual([
       { id: "w1", title: null },
     ]);
@@ -98,7 +98,7 @@ describe("migrate", () => {
        VALUES ('e1', 't', 't', NULL, NULL, 'Bench', '[]', 'barbell', '[]', '[]', 0, 120,
          NULL, NULL, 'seed')`,
     );
-    expect(await migrate(db)).toBe(7);
+    expect(await migrate(db)).toBe(8);
     expect(
       await db.all("SELECT bar_weight_value, bar_weight_unit FROM exercises"),
     ).toEqual([{ bar_weight_value: null, bar_weight_unit: null }]);
@@ -145,8 +145,8 @@ describe("migrate", () => {
 
   test("concurrent migrate calls on one connection both succeed", async () => {
     const db = fresh();
-    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([7, 7]);
-    expect(await version(db)).toBe(7);
+    expect(await Promise.all([migrate(db), migrate(db)])).toEqual([8, 8]);
+    expect(await version(db)).toBe(8);
   });
 
   test("a database newer than the known migrations is refused", async () => {
@@ -175,4 +175,17 @@ describe("migrate", () => {
     expect(has("workout_exercises", "exercise_id")).toBe(true);
     expect(has("sets", "workout_exercise_id")).toBe(true);
   });
+});
+
+test("v8 assigns distinct retry identities to pending v7 edits", async () => {
+  const db = fresh();
+  await migrate(db, MIGRATIONS.slice(0, 7));
+  await db.run(
+    "INSERT INTO sync_outbox VALUES ('plans','a','delete','t'),('plans','b','upsert','t')",
+  );
+  await migrate(db);
+  expect(
+    await db.all("SELECT count(DISTINCT mutation) AS edits FROM sync_outbox"),
+  ).toEqual([{ edits: 2 }]);
+  expect(await db.all("SELECT * FROM sync_state")).toEqual([]);
 });

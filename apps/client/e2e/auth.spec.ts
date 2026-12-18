@@ -74,3 +74,57 @@ test("Italian account forms fit narrow screens with large text", async ({
     await button.click();
   }
 });
+
+test("sync requires consent, survives reload and can be paused", async ({
+  page,
+}) => {
+  const token = "x".repeat(43);
+  await page.route("**/auth/*", (route) =>
+    route.fulfill({
+      json: route.request().url().endsWith("/me")
+        ? {
+            id: "11111111-1111-4111-8111-111111111111",
+            email: "member@example.test",
+          }
+        : { accessToken: token, expiresIn: 600 },
+    }),
+  );
+  let pulls = 0;
+  const pushed: string[] = [];
+  await page.route("**/sync/**", (route) => {
+    const req = route.request();
+    expect(req.headers().authorization).toBe("Bearer " + token);
+    if (req.method() === "POST") {
+      const { changes } = req.postDataJSON() as {
+        changes: { mutation: string; row: { key: string } }[];
+      };
+      pushed.push(...changes.map((c) => c.row.key));
+      return route.fulfill({
+        json: { accepted: changes.map((c) => c.mutation), conflicts: [] },
+      });
+    }
+    pulls++;
+    return route.fulfill({ json: { cursor: 0, changes: [], more: false } });
+  });
+  const click = async (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await openDiary(page, "/settings");
+  await page.getByRole("radio", { name: "Italiano" }).click();
+  await click(it.auth.open);
+  await expect(page.getByText(it.sync.consent)).toBeVisible();
+  expect(pulls).toBe(0);
+  expect(pushed).toEqual([]);
+  await click(it.sync.enable);
+  await expect(page.getByText(it.sync.enabled)).toBeVisible();
+  expect(pushed).toContain("language");
+  expect(pulls).toBe(1);
+  await page.reload();
+  await expect.poll(() => pulls).toBe(2);
+  await click(it.auth.open);
+  await click(it.sync.pause);
+  await expect(page.getByText(it.sync.consent)).toBeVisible();
+  await page.reload();
+  await click(it.auth.open);
+  await expect(page.getByText(it.sync.consent)).toBeVisible();
+  expect(pulls).toBe(2);
+});

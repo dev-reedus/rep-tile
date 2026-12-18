@@ -1,8 +1,4 @@
-import { z } from "zod";
-import { WeightUnitSchema, type Setting } from "@reptile/shared";
-import { isLanguage } from "../../i18n/language.ts";
-import { isThemeSetting } from "../../theme/theme.ts";
-import { PlateListsSchema, isValidPlate } from "../plates/plates.ts";
+import { validSetting } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { CATALOG } from "@reptile/exercise-data";
 import { applyCatalog } from "../../db/catalogSync.ts";
@@ -47,38 +43,6 @@ const UPGRADES: Record<
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
-
-/** Validate settings with a defined client format. Future keys are ignored on import. */
-function validSetting({ key, value }: Setting): boolean {
-  switch (key) {
-    case "favorite_exercises":
-      return z.array(z.uuid()).safeParse(value).success;
-    case "weight_unit":
-    case "plates_unit":
-      return WeightUnitSchema.safeParse(value).success;
-    case "language":
-      return isLanguage(value);
-    case "theme":
-      return isThemeSetting(value);
-    case "keep_awake":
-    case "rest_sound":
-    case "rest_vibration":
-      return typeof value === "boolean";
-    case "plates": {
-      const parsed = PlateListsSchema.safeParse(value);
-      return (
-        parsed.success &&
-        Object.values(parsed.data).every(
-          (list) =>
-            list.every((p) => isValidPlate(p.weight)) &&
-            new Set(list.map((p) => p.weight)).size === list.length,
-        )
-      );
-    }
-    default:
-      return true;
-  }
-}
 
 /** Parses and checks a backup file's text. Never touches the DB. */
 export function readExport(text: string): ReadResult {

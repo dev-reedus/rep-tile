@@ -1,11 +1,13 @@
 import {
   DEFAULT_PLATES,
+  PlateListsSchema,
+  isValidPlate,
   type Bar,
   type Exercise,
   type PlateStock,
   type WeightUnit,
 } from "@reptile/shared";
-import { z } from "zod";
+
 import type { DbContext } from "../../db/context.ts";
 import { updateRow } from "../../db/repository.ts";
 import { withTransaction } from "../../db/transaction.ts";
@@ -15,16 +17,7 @@ import { weightUnit } from "../history/useWorkoutSummary.ts";
 export type PlateEntry = { weight: number; on: boolean; custom: boolean };
 export type PlateLists = Record<WeightUnit, PlateEntry[]>;
 
-const EntrySchema = z.object({
-  weight: z.number().positive(),
-  on: z.boolean(),
-  custom: z.boolean(),
-});
-export const PlateListsSchema = z.object({
-  kg: z.array(EntrySchema),
-  lb: z.array(EntrySchema),
-});
-
+export { PlateListsSchema, isValidPlate };
 const defaults = (unit: WeightUnit): PlateEntry[] =>
   DEFAULT_PLATES[unit].map((weight) => ({ weight, on: true, custom: false }));
 
@@ -53,16 +46,6 @@ export function setPlateOn(
 ): Promise<void> {
   return change(ctx, unit, (list) =>
     list.map((p) => (p.weight === weight ? { ...p, on } : p)),
-  );
-}
-
-/** Valid plates: more than 0, less than 100, at most 2 decimals. */
-export function isValidPlate(weight: number): boolean {
-  return (
-    Number.isFinite(weight) &&
-    weight > 0 &&
-    weight < 100 &&
-    Math.abs(weight * 100 - Math.round(weight * 100)) < 1e-9
   );
 }
 

@@ -7,10 +7,22 @@
     "offline": "Continua offline",
     "existing": "Hai già un account?"
   },
+  "sync": {
+    "enable": "Attiva sincronizzazione",
+    "now": "Sincronizza ora",
+    "pause": "Pausa",
+    "consent": "Il diario verrà collegato a questo account. RepTile caricherà e unirà sul server allenamenti, note, dati eliminati, piani, routine, esercizi e impostazioni. Poi li sincronizzerà automaticamente. Conserva un backup.",
+    "enabled": "Sincronizzazione automatica attiva. La pausa mantiene entrambe le copie.",
+    "last": "Ultima sincronizzazione {{time}}",
+    "pending": "Sincronizzazione…",
+    "failed": "Sincronizzazione incompleta. Le modifiche locali sono salvate. Controlla la connessione e riprova.",
+    "active": "La sincronizzazione riprenderà quando termini o scarti l’allenamento.",
+    "other": "Il diario è collegato a un altro account. Accedi con quell’account per sincronizzare."
+  },
   "auth": {
     "cookie": "Il browser non ha potuto salvare la sessione. Usa HTTPS e consenti i cookie per questo sito.",
     "title": "Account",
-    "description": "Facoltativo. Anche dopo l’accesso, gli allenamenti restano su questo dispositivo. La sincronizzazione non è ancora disponibile.",
+    "description": "Facoltativo. Accedi per gestire la sincronizzazione tra dispositivi.",
     "open": "Gestisci account",
     "close": "Chiudi",
     "check": "Verifica sessione",
@@ -31,7 +43,7 @@
     "resend": "Richiedi un altro codice",
     "haveCode": "Ho già un codice",
     "back": "Torna all’accesso",
-    "delivery": "RepTile usa Resend per inviarti un codice monouso via email. I dati di allenamento restano su questo dispositivo.",
+    "delivery": "RepTile usa Resend per inviarti un codice monouso via email.",
     "instructions": "Incolla il codice ricevuto via email entro 15 minuti. Aspetta un minuto prima di richiederne un altro.",
     "sent": "Se l’indirizzo è idoneo, riceverai un’email a breve.",
     "created": "Account creato. Accedi con la nuova password.",

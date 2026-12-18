@@ -1,4 +1,7 @@
-import { useState, useEffect, useEffectEvent } from "react";
+import { SyncControls } from "../../sync/SyncControls.tsx";
+import { DbReactContext } from "../../db/react/context.ts";
+import { pauseSync } from "../../sync/run.ts";
+import { useContext, useState, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CompleteChallenge, EmailRequest, LoginRequest } from "@reptile/shared";
 import { Popup } from "../../components/Popup.tsx";
@@ -77,6 +80,8 @@ export function AccountSheet({
 }) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<Step>(initial);
+  const db = useContext(DbReactContext);
+  const [owner, setOwner] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Problem | null>(null);
@@ -88,6 +93,7 @@ export function AccountSheet({
     setStep(next);
   }
   function show(profile: Profile | null) {
+    setOwner(profile ? session.owner(profile.id) : "");
     setEmail(profile?.email ?? "");
     go(profile ? "signed" : "login");
   }
@@ -110,7 +116,7 @@ export function AccountSheet({
     });
   }
   const restored = useEffectEvent(show);
-  // Start only once the user opens the sheet. No background account traffic.
+  // The account sheet checks its own session on open.
   useEffect(() => {
     // Welcome opens the selected form directly. Only Settings checks the current session.
     if (initial !== "check") return;
@@ -190,12 +196,14 @@ export function AccountSheet({
         ) : step === "signed" ? (
           <>
             <p className="break-all font-medium">{email}</p>
+            {db && <SyncControls owner={owner} session={session} />}
             <p className="text-sm text-muted">{t("auth.local")}</p>
             <button
               className={primary}
               disabled={busy}
               onClick={() => {
                 void run(async () => {
+                  if (db) await pauseSync(db, owner);
                   await session.logout();
                   show(null);
                 });

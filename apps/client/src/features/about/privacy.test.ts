@@ -67,4 +67,4 @@ describe("privacy policy", () => {
   });
 });
 
-const PINNED = "2026-12-17 ff6efddfc9bb";
+const PINNED = "2026-12-18 fe4b0c1638e9";

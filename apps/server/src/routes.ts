@@ -1,3 +1,5 @@
+import { SyncPush } from "@reptile/shared";
+import { push, pull } from "./syncStore.ts";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
@@ -56,7 +58,7 @@ export async function authRoutes(
   await app.register(rateLimit, { max: 30, timeWindow: "1 minute" });
   app.setErrorHandler((error: Error & { statusCode?: number }, _req, reply) => {
     const status = error.statusCode ?? 500;
-    if (status >= 500) console.error("Authentication service error");
+    if (status >= 500) console.error("Account service error");
     void reply.code(status).send({
       error:
         status === 429
@@ -76,15 +78,56 @@ export async function authRoutes(
       : source === origin;
     if (!allowed) return reply.code(403).send({ error: "forbidden" });
   });
+  function authenticated(req: FastifyRequest) {
+    const token = AuthToken.safeParse(
+      /^Bearer (\S+)$/i.exec(req.headers.authorization ?? "")?.[1],
+    );
+    return token.success ? account(pool, token.data) : undefined;
+  }
+  const syncOptions = {
+    config: { rateLimit: { max: 180, timeWindow: "1 minute" } },
+  };
+  app.post("/sync/push", syncOptions, async (req, reply) => {
+    const user = await authenticated(req);
+    if (!user) return unauthorized(reply);
+    const parsed = SyncPush.safeParse(req.body);
+    if (!parsed.success) return invalid(reply);
+    const result = await push(pool, user.id, parsed.data);
+    if (!result) return reply.code(409).send({ error: "invalid_cursor" });
+    return reply.send(result);
+  });
+  app.get<{ Querystring: { since?: unknown } }>(
+    "/sync/pull",
+    syncOptions,
+    async (req, reply) => {
+      const user = await authenticated(req);
+      if (!user) return unauthorized(reply);
+      const since = req.query.since;
+      if (
+        typeof since !== "string" ||
+        !/^\d+$/.test(since) ||
+        !Number.isSafeInteger(Number(since))
+      )
+        return invalid(reply);
+      const page = await pull(pool, user.id, Number(since));
+      if (!page) return reply.code(409).send({ error: "invalid_cursor" });
+      return reply.send(page);
+    },
+  );
+
   const sensitive = {
     bodyLimit: 4096,
     config: {
-      rateLimit: { max: 10, timeWindow: "1 minute", groupId: "credentials" },
+      rateLimit: {
+        max: 10,
+        timeWindow: "1 minute",
+        groupId: "credentials",
+      },
     },
   };
   for (const purpose of ["verify", "reset"] as const) {
     app.post(
-      purpose === "verify" ? "/register" : "/forgot",
+      purpose === "verify" ? "/auth/register" : "/auth/forgot",
       sensitive,
       async (req, reply) => {
         const data = EmailRequest.safeParse(req.body);
@@ -98,7 +141,7 @@ export async function authRoutes(
         return reply.code(202).send({ status: "accepted" });
       },
     );
-    app.post("/" + purpose, sensitive, async (req, reply) => {
+    app.post("/auth/" + purpose, sensitive, async (req, reply) => {
       const data = CompleteChallenge.safeParse(req.body);
       if (
         !data.success ||
@@ -108,7 +151,7 @@ export async function authRoutes(
       return reply.code(204).send();
     });
   }
-  app.post("/login", sensitive, async (req, reply) => {
+  app.post("/auth/login", sensitive, async (req, reply) => {
     const data = LoginRequest.safeParse(req.body);
     if (!data.success) return invalid(reply);
     return respond(
@@ -118,7 +161,7 @@ export async function authRoutes(
     );
   });
   for (const route of ["/refresh", "/logout"]) {
-    app.post(route, { bodyLimit: 4096 }, async (req, reply) => {
+    app.post("/auth" + route, { bodyLimit: 4096 }, async (req, reply) => {
       const parsed = native(req)
         ? NativeRefresh.safeParse(req.body)
         : WebRefresh.safeParse(req.body ?? {});
@@ -138,11 +181,8 @@ export async function authRoutes(
       return respond(req, reply, session);
     });
   }
-  app.get("/me", async (req, reply) => {
-    const token = AuthToken.safeParse(
-      /^Bearer (\S+)$/i.exec(req.headers.authorization ?? "")?.[1],
-    );
-    const user = token.success ? await account(pool, token.data) : undefined;
+  app.get("/auth/me", async (req, reply) => {
+    const user = await authenticated(req);
     if (!user) return unauthorized(reply);
     return reply.send(user);
   });

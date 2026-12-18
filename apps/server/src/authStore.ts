@@ -1,3 +1,4 @@
+import { transaction } from "./transaction.ts";
 import { createHash, randomBytes } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { Pool, PoolClient } from "pg";
@@ -10,21 +11,6 @@ const digest = (value: string) =>
 const passwordHash = (password: string) =>
   hash(password, { memoryCost: 19456, timeCost: 2, parallelism: 1 });
 export const ACCESS_SECONDS = 600;
-
-async function transaction<T>(pool: Pool, run: (tx: PoolClient) => Promise<T>) {
-  const tx = await pool.connect();
-  try {
-    await tx.query("BEGIN");
-    const result = await run(tx);
-    await tx.query("COMMIT");
-    return result;
-  } catch (error) {
-    await tx.query("ROLLBACK");
-    throw error;
-  } finally {
-    tx.release();
-  }
-}
 
 export async function issueCode(pool: Pool, request: Omit<Challenge, "token">) {
   const value = token();
