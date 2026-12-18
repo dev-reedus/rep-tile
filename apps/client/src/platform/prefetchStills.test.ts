@@ -13,6 +13,12 @@ function fakeCaches(cached: string[] = [], name = STILLS_CACHE) {
     cached.map((u) => [u, new Response("x")]),
   );
   const cache = {
+    keys: () =>
+      Promise.resolve(
+        [...store.keys()].map(
+          (path) => new Request("https://example.test" + path),
+        ),
+      ),
     match: (u: string) => Promise.resolve(store.get(u)),
     put: (u: string, r: Response) => {
       store.set(u, r);

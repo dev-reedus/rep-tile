@@ -8,33 +8,82 @@ type Deps = {
   native: boolean;
 };
 
-/**
- * Web only: downloads the exercise stills into Cache Storage in the
- * background, four at a time at low priority, so lists work offline.
- * Already-cached stills are skipped (a later launch resumes); failures are
- * left for the next launch. Native apps ship the files, so it does nothing.
- */
+export type StillPack = {
+  url: string;
+  integrity: string;
+  entries: [url: string, offset: number, length: number][];
+};
+
+/** Process one pack at a time into the normal Workbox cache. The browser
+ * checks the body hash. Only the extracted images need persistent storage. */
+async function unpack(
+  pack: StillPack,
+  missing: Set<string>,
+  cache: Cache,
+  deps: Deps,
+) {
+  const response = await deps.fetch(pack.url, {
+    priority: "low",
+    cache: "no-store",
+    integrity: pack.integrity,
+  });
+  if (response.status !== 200) return;
+  const bytes = await response.blob();
+  const last = pack.entries.at(-1);
+  if (!last || bytes.size !== last[1] + last[2]) return;
+  for (const [url, start, length] of pack.entries) {
+    if (!missing.has(url)) continue;
+    const image = bytes.slice(start, start + length, "image/webp");
+    await cache.put(url, new Response(image));
+  }
+}
+
+/** Resume from cached image URLs. Never refetch the whole library individually
+ * when a pack fails. A later launch can retry just the missing parts. */
 export async function prefetchStills(
   urls: readonly string[],
   deps: Deps,
+  loadPacks?: () => Promise<readonly StillPack[]>,
 ): Promise<void> {
   if (deps.native || deps.caches === undefined) return;
   const cache = await deps.caches.open(STILLS_CACHE);
-  let next = 0;
-  const worker = async () => {
-    while (next < urls.length) {
-      const url = urls[next++];
-      if (url === undefined) return;
+  const missing = new Set(urls);
+  for (const request of await cache.keys())
+    missing.delete(new URL(request.url).pathname);
+  if (!missing.size) return;
+  const singles: string[] = [];
+  if (loadPacks && missing.size > IN_FLIGHT) {
+    for (const pack of await loadPacks()) {
+      const needed = pack.entries.filter(([url]) => missing.has(url));
+      if (needed.length <= IN_FLIGHT) {
+        for (const [url] of needed) singles.push(url);
+        continue;
+      }
       try {
-        if ((await cache.match(url)) !== undefined) continue;
+        await unpack(pack, missing, cache, deps);
+      } catch {
+        // A failed download or cache write must not block other packs.
+      }
+    }
+  } else singles.push(...missing);
+
+  // Small updates are cheaper as individual WebPs.
+  let next = 0;
+  async function worker() {
+    while (next < singles.length) {
+      const url = singles[next++];
+      if (!url) return;
+      try {
         const res = await deps.fetch(url, { priority: "low" });
         if (res.status === 200) await cache.put(url, res);
       } catch {
-        // Offline or blocked: the next launch tries again.
+        // Retry on a later launch.
       }
     }
-  };
-  await Promise.all(Array.from({ length: IN_FLIGHT }, worker));
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(singles.length, IN_FLIGHT) }, worker),
+  );
 }
 
 /** Cache the service worker serves videos from (vite.config.ts runtimeCaching). */

@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { stillPacks } from "./build/stillPacks.ts";
 import { stripJsonImportAttributes } from "./src/build/jsonImports.ts";
 
 const DARK_BG = "#0e1110";
@@ -95,13 +96,14 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    stillPacks(MEDIA),
     exerciseMedia(),
     devJsonImports(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
       workbox: {
-        // Exercise media is not precached (15 MB): stills are prefetched in
+        // Exercise media is not precached. Web thumbnails are unpacked in
         // the background (prefetchStills.ts), videos cached as they play.
         globPatterns: ["**/*.{js,css,html,wasm,json,png,svg,webmanifest}"],
         globIgnores: ["media/**"],

@@ -1,4 +1,4 @@
-import { CATALOG_BY_SLUG } from "@reptile/exercise-data";
+import { CATALOG, CATALOG_BY_SLUG, isLoggable } from "@reptile/exercise-data";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
@@ -190,4 +190,64 @@ test("clearing saved videos keeps stills and the workout", async ({
   await openDiary(page, "/workout");
   await page.getByRole("button", { name: en.workout.open }).click();
   await expect(card(page, BENCH)).toBeVisible();
+});
+
+test("a fresh web diary fills the thumbnail cache from packs", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  const requested: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith("/media/exercises/")) requested.push(path);
+  });
+  await openDiary(page, "/workout");
+  const paths = [
+    ...new Set(
+      CATALOG.flatMap((e) =>
+        e.media && isLoggable(e.tracking)
+          ? ["/media/exercises/" + e.media.still]
+          : [],
+      ),
+    ),
+  ];
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const cache = await caches.open("exercise-stills");
+          return (await cache.keys()).length;
+        }),
+      { timeout: 25000 },
+    )
+    .toBe(paths.length);
+  expect(requested.filter((path) => path.endsWith(".bin"))).toHaveLength(8);
+  expect(requested.filter((path) => path.endsWith(".webp"))).toHaveLength(0);
+  const sample = paths[Math.floor(paths.length / 2)];
+  if (!sample) throw Error("No thumbnail");
+  if (browserName === "chromium") {
+    await page.waitForFunction(
+      () => navigator.serviceWorker.controller !== null,
+    );
+    await context.setOffline(true);
+  }
+  const width = await page.evaluate(
+    async ({ sample, offline }) => {
+      const response = offline
+        ? await fetch(sample)
+        : await caches.match(sample);
+      if (!response) throw Error("Missing thumbnail");
+      const image = new Image();
+      image.src = URL.createObjectURL(await response.blob());
+      try {
+        await image.decode();
+        return image.naturalWidth;
+      } finally {
+        URL.revokeObjectURL(image.src);
+      }
+    },
+    { sample, offline: browserName === "chromium" },
+  );
+  expect(width).toBeGreaterThan(0);
 });

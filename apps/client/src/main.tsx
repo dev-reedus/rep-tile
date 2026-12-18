@@ -77,7 +77,9 @@ window.addEventListener("load", () => {
             e.media ? [mediaUrl(e.media.still)] : [],
           ),
           deps,
+          async () => (await import("virtual:exercise-still-packs")).default,
         ),
-      );
+      )
+      .catch(() => undefined);
   }, 3000);
 });

@@ -18,6 +18,8 @@ Use the menu beside search to show Favorites, Recent or Frequent. Tap a star in 
 
 Enter whole seconds for timed sets. Distance exercises also require whole metres. For example, enter 90 seconds and 400 metres for a lap. The summary shows **1:30 · 400 m**. Timed sets count toward the workout and appear in history. Strength records and lifting volume use rep-based sets.
 
+The web app automatically saves exercise thumbnails for offline use in the background. The first download uses eight packs (about 3.8 MB total). If interrupted, the app checks for missing thumbnails at the next launch. Small updates download individual images. Native builds made with `cap:sync` include the images and omit the packs.
+
 On the web, open **Settings → Exercise animations** to download videos for offline use. Stay on that screen while downloading. If interrupted, start again to fetch only missing files. Clearing animations keeps thumbnails and workouts. Native apps include all videos.
 
 ## Backup and recovery
