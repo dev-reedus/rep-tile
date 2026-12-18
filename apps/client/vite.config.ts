@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { stripJsonImportAttributes } from "./src/build/jsonImports.ts";
 
 const DARK_BG = "#0e1110";
 const MEDIA = resolve(
@@ -77,11 +78,25 @@ function exerciseMedia(): Plugin {
   };
 }
 
+/** Dev only: see stripJsonImportAttributes. */
+function devJsonImports(): Plugin {
+  return {
+    name: "reptile-dev-json-imports",
+    apply: "serve",
+    transform(code) {
+      if (!code.includes(".json")) return null;
+      const out = stripJsonImportAttributes(code);
+      return out === code ? null : { code: out, map: null };
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     exerciseMedia(),
+    devJsonImports(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
