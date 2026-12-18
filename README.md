@@ -116,6 +116,8 @@ For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database 
 
 Set `TEST_DATABASE_URL` to a separate disposable database to run migration, account and two-device sync integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
 
+For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). The example uses a private Cloudflare R2 Standard bucket. Configure credentials and scheduling on the API host.
+
 ### Enable account screens
 
 With `pnpm dev`, **Settings → Manage account** is visible by default and uses `http://localhost:3001`. You can preview the forms while the API is offline. To hide them during development, set `VITE_API_ORIGIN=` in `apps/client/.env.local`.

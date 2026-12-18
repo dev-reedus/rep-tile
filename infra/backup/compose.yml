@@ -1,0 +1,12 @@
+# Overlay for infra/server/compose.yml. Only the dump job needs database access.
+services:
+  backup:
+    image: reptile-backup:17
+    env_file: ../backup/.env
+    environment:
+      PGHOST: postgres
+      PGUSER: reptile
+      PGDATABASE: reptile
+      PGPASSWORD: ${REPTILE_DB_PASSWORD:?Set a hex password in the environment}
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
