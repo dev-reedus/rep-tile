@@ -1,3 +1,4 @@
+import type { Virtualizer } from "@tanstack/react-virtual";
 import { ViewSelect, type View } from "./Shortcuts.tsx";
 import { useEffect, useMemo, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
@@ -131,7 +132,9 @@ function AlphabetJump({
 
 export function BackToTop({
   pendingJump,
+  virtualizer,
 }: {
+  virtualizer: Pick<Virtualizer<HTMLElement, Element>, "scrollDirection">;
   pendingJump: RefObject<number | null>;
 }) {
   const { t } = useTranslation();
@@ -143,19 +146,23 @@ export function BackToTop({
     function update() {
       if (!scroller) return;
       const top = scroller.scrollTop;
-      if (top > scroller.clientHeight && Math.abs(top - last) < 8) return;
-      setVisible(
-        pendingJump.current === null &&
-          top > scroller.clientHeight &&
-          top < last,
-      );
+      if (top <= scroller.clientHeight || pendingJump.current !== null) {
+        setVisible(false);
+        last = top;
+        return;
+      }
+      // Measuring rows above the viewport can move scrollTop in the opposite
+      // direction. The virtualizer accounts for these corrections.
+      const direction = virtualizer.scrollDirection;
+      if (direction === null || Math.abs(top - last) < 8) return;
+      setVisible(direction === "backward");
       last = top;
     }
     scroller.addEventListener("scroll", update, { passive: true });
     return () => {
       scroller.removeEventListener("scroll", update);
     };
-  }, [scroller, pendingJump]);
+  }, [scroller, pendingJump, virtualizer]);
   if (!visible || !scroller) return null;
   return (
     <div className="pointer-events-none sticky bottom-4 z-10 flex h-0 justify-center">

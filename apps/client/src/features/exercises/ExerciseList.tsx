@@ -36,6 +36,7 @@ type Props = {
 };
 
 const ROW_ESTIMATE = 64;
+const CARD_ESTIMATE = 88; // Two text lines, vertical padding and the grid gap.
 // Two columns once the list is this wide (the desktop page grid).
 const TWO_LANES_AT = 704;
 const offsets = new Map<string, number>();
@@ -108,7 +109,7 @@ export function ExerciseList({
   const virtualizer = useVirtualizer({
     count: exercises.length,
     getScrollElement: () => scrollParent,
-    estimateSize: () => ROW_ESTIMATE,
+    estimateSize: () => (lanes === 2 ? CARD_ESTIMATE : ROW_ESTIMATE),
     // A row not laid out (hidden, or no layout engine) keeps the estimate.
     measureElement: (el, entry) =>
       entry?.borderBoxSize[0]?.blockSize ||
@@ -122,6 +123,16 @@ export function ExerciseList({
     initialOffset: () =>
       restoreKey === undefined ? 0 : (offsets.get(restoreKey) ?? 0),
   });
+
+  // In the desktop grid both columns share one scroll offset. Compensating
+  // for both sides would shift the viewport twice for a single row.
+  useLayoutEffect(() => {
+    virtualizer.shouldAdjustScrollPositionOnItemSizeChange =
+      lanes === 2
+        ? (item, _delta, instance) =>
+            item.lane === 0 && item.start < (instance.scrollOffset ?? 0)
+        : undefined;
+  }, [lanes, virtualizer]);
 
   // A distant jump may need several layout passes as measured heights
   // replace estimates, especially in the two-column layout.
@@ -185,7 +196,8 @@ export function ExerciseList({
     <ul
       ref={listRef}
       aria-label={label}
-      className="relative"
+      // The virtualizer already anchors visible rows as heights are measured.
+      className="relative [overflow-anchor:none]"
       style={{ height: virtualizer.getTotalSize() }}
     >
       {items.map((item) => {
@@ -299,7 +311,7 @@ export function ExerciseList({
   return (
     <>
       {list}
-      <BackToTop pendingJump={pendingJump} />
+      <BackToTop pendingJump={pendingJump} virtualizer={virtualizer} />
     </>
   );
 }

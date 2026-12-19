@@ -58,6 +58,33 @@ for (const picker of [false, true]) {
       el.scrollTop -= 180;
     });
     await expect(top).toBeInViewport({ ratio: 1 });
+    // Above a letter jump, previously unseen rows replace estimated heights.
+    // Track a visible row and the button across each scroll and resize pass.
+    const trace = await scroller.evaluate(async (el, label) => {
+      const frame = () => new Promise(requestAnimationFrame);
+      const samples = [];
+      for (let i = 0; i < 32; i++) {
+        const row = Array.from(el.querySelectorAll("[data-index]")).find(
+          (r) =>
+            r.getBoundingClientRect().top >
+            el.getBoundingClientRect().top + 140,
+        );
+        if (!row) throw new Error("Missing visible exercise");
+        const before = row.getBoundingClientRect().top;
+        el.scrollTop -= 52;
+        await frame();
+        await frame();
+        await frame();
+        samples.push({
+          shift: row.getBoundingClientRect().top - before,
+          shown: !!el.querySelector(`button[aria-label="${label}"]`),
+        });
+      }
+      return samples;
+    }, en.exercises.top);
+    expect(trace.filter((s) => !s.shown || Math.abs(s.shift - 52) > 2)).toEqual(
+      [],
+    );
     await top.click();
     await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBe(0);
     await expect(top).toBeHidden();
