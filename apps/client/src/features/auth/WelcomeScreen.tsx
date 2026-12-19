@@ -3,17 +3,20 @@ import { useTranslation } from "react-i18next";
 import { Gecko } from "../../components/Gecko.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
 import { PrivacySheet } from "../about/PrivacySheet.tsx";
-import { accounts, AccountSheet } from "./AccountSettings.tsx";
+import { useAccountServer } from "./AccountProvider.tsx";
+import { ServerSettings } from "./ServerSettings.tsx";
+import { AccountSheet } from "./AccountSettings.tsx";
 
 const primary = "action action-primary min-h-13 w-full";
 const secondary = "action action-tonal min-h-13 w-full";
 
 export function WelcomeScreen({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
+  const { session: accounts, select } = useAccountServer();
   const action = useDbAction();
-  const [sheet, setSheet] = useState<"register" | "login" | "privacy" | null>(
-    null,
-  );
+  const [sheet, setSheet] = useState<
+    "register" | "login" | "server" | "privacy" | null
+  >(null);
   function close() {
     setSheet(null);
   }
@@ -88,6 +91,26 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
                 </button>
               </p>
             )}
+            {select && (
+              <button
+                type="button"
+                className="min-h-11 text-sm font-semibold text-accent"
+                disabled={action.pending}
+                onClick={() => {
+                  setSheet("server");
+                }}
+              >
+                {t(accounts ? "server.change" : "server.custom")}
+                {accounts && (
+                  <bdi
+                    dir="ltr"
+                    className="block text-xs font-normal text-muted"
+                  >
+                    {accounts.origin}
+                  </bdi>
+                )}
+              </button>
+            )}
           </div>
         </div>
         <button
@@ -99,7 +122,9 @@ export function WelcomeScreen({ onDone }: { onDone: () => void }) {
           {t("about.privacy")}
         </button>
       </main>
-      {sheet === "privacy" ? (
+      {sheet === "server" ? (
+        <ServerSettings close={close} />
+      ) : sheet === "privacy" ? (
         <PrivacySheet onClose={close} />
       ) : (
         sheet &&

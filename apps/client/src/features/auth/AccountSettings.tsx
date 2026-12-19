@@ -11,24 +11,16 @@ import { useContext, useState, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { CompleteChallenge, EmailRequest, LoginRequest } from "@reptile/shared";
 import { Popup } from "../../components/Popup.tsx";
-import { refreshStore } from "../../platform/refreshStore.ts";
+import { useAccountServer } from "./AccountProvider.tsx";
+import { ServerSettings } from "./ServerSettings.tsx";
 import {
-  apiOrigin,
   AuthError,
-  createSession,
   type Problem,
   type Profile,
   type Session,
 } from "./session.ts";
 
 const dev = import.meta.env.DEV && import.meta.env.MODE === "development";
-const origin = apiOrigin(
-  import.meta.env.VITE_API_ORIGIN ??
-    (dev ? "http://localhost:3001" : undefined),
-);
-export const accounts = origin
-  ? createSession(origin, refreshStore(origin))
-  : null;
 const primary = "action action-primary disabled:opacity-50";
 const link =
   "min-h-11 rounded-xl px-2 font-medium text-accent disabled:opacity-50";
@@ -47,29 +39,59 @@ type Step =
 type Notice = "created" | "changed" | "sent" | "deleted" | "exported";
 
 export function AccountSettings({
-  session = accounts,
+  session: provided,
 }: {
   session?: Session | null;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  if (!session) return null;
+  const [serverOpen, setServerOpen] = useState(false);
+  const server = useAccountServer();
+  const session = provided === undefined ? server.session : provided;
+  if (!session && !server.select) return null;
   return (
     <section className="card col-span-full flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0 flex-1 basis-56">
         <h2 className="font-semibold">{t("auth.title")}</h2>
         <p className="mt-1 text-sm text-muted">{t("auth.description")}</p>
       </div>
-      <button
-        type="button"
-        className="action action-tonal"
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        {t("auth.open")}
-      </button>
-      {open && (
+      {session && (
+        <button
+          type="button"
+          className="action action-tonal"
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          {t("auth.open")}
+        </button>
+      )}
+      {server.select && (
+        <div className="flex w-full flex-wrap items-center justify-between gap-1 border-t border-border pt-2 text-sm">
+          {session && (
+            <bdi dir="ltr" className="break-all text-muted">
+              {session.origin}
+            </bdi>
+          )}
+          <button
+            type="button"
+            className={link}
+            onClick={() => {
+              setServerOpen(true);
+            }}
+          >
+            {t(session ? "server.change" : "server.custom")}
+          </button>
+        </div>
+      )}
+      {serverOpen && (
+        <ServerSettings
+          close={() => {
+            setServerOpen(false);
+          }}
+        />
+      )}
+      {open && session && (
         <AccountSheet
           session={session}
           close={() => {
@@ -93,6 +115,7 @@ export function AccountSheet({
   onSignedIn?: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const server = useAccountServer();
   const [step, setStep] = useState<Step>(initial);
   const db = useContext(DbReactContext);
   const { files, notifications } = usePlatform();
@@ -257,6 +280,11 @@ export function AccountSheet({
             {t("auth.close")}
           </button>
         </div>
+        {server.select && (
+          <bdi dir="ltr" className="text-sm text-muted">
+            {session.origin}
+          </bdi>
+        )}
         {error && (
           <p role="alert" className="text-sm font-medium">
             {t("auth." + error)}

@@ -100,7 +100,7 @@ and are not phone performance targets.
 
 ## Optional M2 API for local development
 
-The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client stores the diary locally. Only builds configured for accounts contact the API. Sync requires a separate opt-in.
+The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client stores the diary locally. Account requests go to the server selected on the device or configured in the build. Sync requires a separate opt-in.
 
 To run the development stack separately from the web app, create `infra/server/.env` once from [the example](infra/server/.env.example). Set `REPTILE_DB_PASSWORD` to the output of `openssl rand -hex 32`. Keep the same password when reusing the database volume.
 
@@ -118,11 +118,19 @@ Set `TEST_DATABASE_URL` to a separate disposable database to run migration, acco
 
 For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). The backup guide includes an S3-compatible storage example. Configure credentials and scheduling on the API host.
 
-### Enable account screens
+### Choose a server on Android or iOS
+
+On the welcome screen or under **Settings → Account**, choose **Use a custom server** or **Change server**. Enter the HTTPS origin, for example `https://api.example.com`, without a path. Tap **Test connection**, check the displayed address and server name, then **Use this server**. The test contacts that address without credentials. A compatible response does not verify who runs the server. Choose an operator you trust with your credentials and any data you sync.
+
+Sign out before switching servers. The address stays on the device and is excluded from diary exports. Choose **Restore default server** to test and confirm the build's default, or **Remove custom server** if the build has no default. A failed connection never switches servers.
+
+Signing in does not link a new diary. **Enable sync** is a separate choice. A previously linked diary stays bound to the original server and account even after sign-out. Switching servers preserves local workouts and does not transfer them.
+
+### Configure the default server
 
 With `pnpm dev`, **Settings → Manage account** is visible by default and uses `http://localhost:3001`. You can preview the forms while the API is offline. To hide them during development, set `VITE_API_ORIGIN=` in `apps/client/.env.local`.
 
-Production builds hide account controls by default. To enable them or override the development origin, configure the API below and put its exact origin, such as `VITE_API_ORIGIN=https://api.example.com`, in `apps/client/.env.local`. Restart Vite or rebuild the client. For Docker web builds, pass `--build-arg VITE_API_ORIGIN=https://api.example.com`. For native builds, run `pnpm --filter @reptile/client cap:sync` with that variable set. Use a server the device can reach.
+Production web builds hide account controls by default. To enable them or override the development origin, configure the API below and put its exact origin, such as `VITE_API_ORIGIN=https://api.example.com`, in `apps/client/.env.local`. Restart Vite or rebuild the client. For Docker web builds, pass `--build-arg VITE_API_ORIGIN=https://api.example.com`. For native builds, setting this variable before `pnpm --filter @reptile/client cap:sync` supplies an optional default server. Use a server the device can reach.
 
 Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN` to the client origin. HTTP localhost can work for Chromium development, but WebKit rejects the secure cookie there. The app checks cookie persistence at sign-in.
 
@@ -231,7 +239,7 @@ MAIL_FROM=
 
 This builds the server without a web image or exercise media. Neither hostname setting is required. Serve the API over HTTPS through your reverse proxy. The launcher stops an existing web service in this Compose project after the backend passes its health checks.
 
-In this mode, the API uses `WEB_ORIGIN=native-only` and rejects browser cookie authentication. Native builds currently need `VITE_API_ORIGIN` set to the HTTPS API origin when built. Selecting a custom server inside the installed app is still planned.
+In this mode, the API uses `WEB_ORIGIN=native-only` and rejects browser cookie authentication. In the installed Android or iOS app, [choose your server](#choose-a-server-on-android-or-ios) using its public HTTPS address.
 
 #### Web and backend together
 

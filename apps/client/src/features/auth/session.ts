@@ -15,6 +15,7 @@ import type { Language } from "../../i18n/language.ts";
 const Profile = z.object({ id: z.uuid(), email: z.email() });
 export type Profile = z.infer<typeof Profile>;
 export type Problem =
+  | "signOutFirst"
   | "registrationClosed"
   | "incompatible"
   | "invalid"
@@ -87,6 +88,7 @@ export function createSession(
   store: RefreshStore | null,
   send: typeof fetch = fetch,
 ) {
+  let retired = false;
   let access: { token: string; until: number } | undefined;
   // Serialize all session mutations, including Strict Mode effects. Only the
   // tab holding the app's exclusive database lock can open Settings.
@@ -103,6 +105,7 @@ export function createSession(
   // Check once per native session, on first use. Never cache a failed probe.
   let discovery: Promise<ServerInfo> | undefined;
   async function request(route: string, body: object, bearer?: string) {
+    if (retired) throw new AuthError("expired");
     if (store) {
       discovery ??= discoverServer(origin, send).catch((error: unknown) => {
         discovery = undefined;
@@ -287,6 +290,18 @@ export function createSession(
     });
   }
   return {
+    origin,
+    // Check both the in-memory session and the device key inside the same
+    // queue as login and refresh. Retire this session only after a saved switch.
+    requireSignedOut: (commit?: () => void) =>
+      serial(async () => {
+        if (retired || !store || access || (await secure(() => store.read())))
+          throw new AuthError("signOutFirst");
+        if (commit) {
+          commit();
+          retired = true;
+        }
+      }),
     owner,
     transport,
     serverExport: (expected: string) =>

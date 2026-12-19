@@ -17,9 +17,25 @@
     "pending": "Sincronizzazione…",
     "failed": "Sincronizzazione incompleta. Le modifiche locali sono salvate. Controlla la connessione e riprova.",
     "active": "La sincronizzazione riprenderà quando termini o scarti l’allenamento.",
-    "other": "Il diario è collegato a un altro account. Accedi con quell’account per sincronizzare."
+    "other": "Il diario è collegato a un altro account o server. Per sincronizzarlo, accedi con l’account originale sul suo server."
+  },
+  "server": {
+    "title": "Server dell’account",
+    "custom": "Usa un server personalizzato",
+    "change": "Cambia server",
+    "address": "Indirizzo del server",
+    "current": "Server attuale",
+    "invalid": "Inserisci un indirizzo HTTPS senza percorso, nome utente o password.",
+    "test": "Verifica connessione",
+    "compatible": "Server raggiungibile e compatibile",
+    "use": "Usa questo server",
+    "restore": "Ripristina server predefinito",
+    "remove": "Rimuovi server personalizzato",
+    "warning": "Usa solo server di cui ti fidi. Il gestore riceve le credenziali di accesso e può leggere i dati che sincronizzi.",
+    "diary": "Se cambi server, il diario resta su questo dispositivo. Un diario già collegato si sincronizza solo con il server e l’account originali."
   },
   "auth": {
+    "signOutFirst": "Prima di cambiare server, apri Gestisci account e seleziona Esci.",
     "cookie": "Il browser non ha potuto salvare la sessione. Usa HTTPS e consenti i cookie per questo sito.",
     "title": "Account",
     "description": "Facoltativo. Accedi per gestire la sincronizzazione tra dispositivi.",

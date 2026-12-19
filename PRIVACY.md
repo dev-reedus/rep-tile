@@ -1,6 +1,6 @@
 # RepTile privacy policy
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 ## Who runs RepTile
 
@@ -17,6 +17,8 @@ If you turned on your phone's own backup (iCloud or Google), it may include RepT
 There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.
 
 ## Optional accounts
+
+On Android and iOS, you can choose your own account server. Testing a connection contacts the address you enter and reveals your IP address to that server. The test sends no credentials or diary data. The app saves the selected address on this device. Choose a trusted operator because the server receives your sign-in details and can read synced data. Its own privacy and retention policies may differ.
 
 Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. Resend receives your address and the message to deliver verification and password reset codes. Codes expire after 15 minutes.
 
@@ -52,7 +54,7 @@ Questions: open an issue at https://github.com/dev-reedus/rep-tile/issues
 
 # Informativa sulla privacy di RepTile
 
-Ultimo aggiornamento: 2026-12-18
+Ultimo aggiornamento: 2026-12-19
 
 ## Chi gestisce RepTile
 
@@ -69,6 +71,8 @@ Se hai attivato il backup del telefono (iCloud o Google), può includere i dati 
 Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.
 
 ## Account facoltativi
+
+Su Android e iOS puoi scegliere il server dell’account. La verifica della connessione contatta l’indirizzo inserito e comunica al server il tuo indirizzo IP. La verifica non invia credenziali né dati del diario. L’app salva l’indirizzo scelto su questo dispositivo. Scegli un gestore di fiducia perché il server riceve le credenziali di accesso e può leggere i dati sincronizzati. Le sue regole sulla privacy e sulla conservazione dei dati possono essere diverse.
 
 Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Resend riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici scadono dopo 15 minuti.
 

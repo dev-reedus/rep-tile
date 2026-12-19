@@ -23,7 +23,11 @@ export async function runSync(
   const state = await syncState(ctx.db);
   if (!manualOwner && !state?.enabled) return;
   const owner = manualOwner ?? state?.owner;
-  if (!owner || (state && state.owner !== owner))
+  if (
+    !owner ||
+    !owner.startsWith(session.origin + "/") ||
+    (state && state.owner !== owner)
+  )
     throw Error("Different diary owner");
   const prior = running.get(ctx);
   if (prior) {

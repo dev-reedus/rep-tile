@@ -304,3 +304,22 @@ it("allows existing accounts when registration is closed", async () => {
   expect(send).toHaveBeenCalledTimes(1);
   expect(await auth.login(profile.email, "example")).toEqual(profile);
 });
+
+it("retires the previous native session only when the server change is saved", async () => {
+  const send = vi.fn<typeof fetch>();
+  const session = createSession(
+    origin,
+    { read: () => Promise.resolve(null), write: vi.fn() },
+    send,
+  );
+  await expect(
+    session.requireSignedOut(() => {
+      throw Error("not saved");
+    }),
+  ).rejects.toThrow("not saved");
+  await session.requireSignedOut(() => undefined);
+  await expect(session.login(profile.email, "example")).rejects.toMatchObject({
+    problem: "expired",
+  });
+  expect(send).not.toHaveBeenCalled();
+});
