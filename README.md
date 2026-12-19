@@ -165,15 +165,30 @@ Both options keep the local diary by default. To erase it, select **Also remove 
   "features": {
     "accounts": true,
     "registration": true,
+    "invitationRequired": false,
     "sync": true,
     "accountDeletion": true
   }
 }
 ```
 
-The server package supplies `version`. Compatibility depends on `apiVersion` and supported features. A server with accounts disabled reports all four flags as false. Use `GET /health` to check database availability separately.
+The server package supplies `version`. Compatibility depends on `apiVersion` and supported features. A server with accounts disabled reports all feature flags as false. Use `GET /health` to check database availability separately.
 
 Upgrade the server before updating native clients. Android and iOS check for API version 1, accounts, sync and account deletion before sending credentials. Discovery sends no tokens, cookies or diary data and refuses redirects. If the check fails, the app keeps the local diary and saved session. Browser deployments continue using their configured origin.
+
+### Registration policy
+
+Set `REPTILE_REGISTRATION` in the API environment (`infra/.env` for the self-hosted stack or `infra/server/.env` for the standalone API). Restart the API with the updated environment. If you use the launcher, rerun `infra/run.sh`.
+
+| Value            | Who can register                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------- |
+| `open` (default) | Anyone who can verify their email address.                                                                    |
+| `invite`         | Anyone with the shared invitation code who can verify their email address.                                    |
+| `closed`         | No new accounts, including pending verifications. Existing users can still sign in, reset passwords and sync. |
+
+For a private server, set `REPTILE_REGISTRATION=invite`. Generate a code with `openssl rand -hex 24` and set `REPTILE_INVITE_CODE` to that value. Use 16–128 letters, digits, underscores or hyphens. Keep it out of client builds and source control. Share it privately with people you invite. The code is reusable until you change it and restart the API. Clear it before switching to `open`.
+
+The app checks the policy when you open **Create account**. In invite mode, enter the invitation code from the operator and the separate one-time verification code sent by email. Both `POST /auth/register` and `POST /auth/verify` require the current `inviteCode` in their JSON bodies. A policy change applies even if the email has already been sent. Closed registration returns HTTP 403 with `registration_closed`. Missing or incorrect invitations return HTTP 403 with `invitation_required`.
 
 ### Optional account API
 

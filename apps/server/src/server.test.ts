@@ -132,6 +132,7 @@ it("reports public capabilities without credentials or database access", async (
       features: {
         accounts: false,
         registration: false,
+        invitationRequired: false,
         sync: false,
         accountDeletion: false,
       },
@@ -139,4 +140,32 @@ it("reports public capabilities without credentials or database access", async (
   } finally {
     await app.close();
   }
+});
+
+it("defaults to open registration and rejects unsafe invitation settings", () => {
+  const env = {
+    DATABASE_URL: "postgres://localhost/reptile",
+    WEB_ORIGIN: "native-only",
+    MAIL_FROM: "sender@example.test",
+    RESEND_API_KEY: "test",
+  };
+  expect(parseConfig(env).auth?.registration).toEqual({ mode: "open" });
+  expect(
+    parseConfig({ ...env, REPTILE_REGISTRATION: "closed" }).auth?.registration,
+  ).toEqual({ mode: "closed" });
+  const invite = "a".repeat(32);
+  expect(
+    parseConfig({
+      ...env,
+      REPTILE_REGISTRATION: "invite",
+      REPTILE_INVITE_CODE: invite,
+    }).auth?.registration,
+  ).toEqual({ mode: "invite", code: invite });
+  for (const settings of [
+    { REPTILE_REGISTRATION: "invalid" },
+    { REPTILE_REGISTRATION: "invite" },
+    { REPTILE_REGISTRATION: "invite", REPTILE_INVITE_CODE: "short" },
+    { REPTILE_INVITE_CODE: invite },
+  ])
+    expect(() => parseConfig({ ...env, ...settings })).toThrow(/REPTILE_/);
 });

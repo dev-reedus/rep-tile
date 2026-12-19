@@ -86,6 +86,9 @@
     "expired": "Sessione scaduta. Accedi di nuovo.",
     "limited": "Troppi tentativi. Riprova tra un minuto.",
     "incompatible": "Il server non è compatibile con questa versione di RepTile. Controlla l’indirizzo e aggiorna l’app o il server.",
+    "inviteCode": "Codice di invito",
+    "inviteOnly": "Per registrarti serve un codice di invito del gestore del server.",
+    "invitationRequired": "Inserisci un codice di invito valido fornito dal gestore del server.",
     "registrationClosed": "Le registrazioni sono chiuse su questo server. Puoi comunque accedere.",
     "unavailable": "Servizio account non raggiungibile. Controlla la connessione e riprova. Il diario è disponibile offline.",
     "storage": "Archivio sicuro non disponibile. Sblocca il dispositivo e riprova."

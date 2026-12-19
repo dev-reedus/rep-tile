@@ -8,6 +8,20 @@ import { AccountSettings } from "./AccountSettings.tsx";
 import { createSession } from "./session.ts";
 
 const copy = en.auth;
+const info = (registration = true, invitationRequired = false) =>
+  Response.json({
+    service: "reptile",
+    name: "Home",
+    version: "1",
+    apiVersion: 1,
+    features: {
+      accounts: true,
+      sync: true,
+      accountDeletion: true,
+      registration,
+      invitationRequired,
+    },
+  });
 const click = async (name: string) =>
   userEvent.click(await screen.findByRole("button", { name }));
 beforeEach(async () => {
@@ -27,7 +41,9 @@ it.each([
   async (start, finish) => {
     const send = vi
       .fn<typeof fetch>()
-      .mockResolvedValueOnce(new Response(null, { status: 401 }))
+      .mockResolvedValueOnce(new Response(null, { status: 401 }));
+    if (start === "register") send.mockResolvedValueOnce(info());
+    send
       .mockResolvedValueOnce(new Response(null, { status: 202 }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     const origin = "https://api.example.test";
@@ -38,7 +54,7 @@ it.each([
     const email = "athlete@example.test";
     await userEvent.type(screen.getByLabelText(copy.email), email);
     await click(copy.send);
-    expect(send.mock.calls[1]).toMatchObject([
+    expect(send.mock.calls.at(-1)).toMatchObject([
       origin + "/auth/" + start,
       { body: JSON.stringify({ email, language: "en" }) },
     ]);
@@ -47,7 +63,7 @@ it.each([
     await userEvent.type(await screen.findByLabelText(copy.code), token);
     await userEvent.type(screen.getByLabelText(/New password/), password);
     await click(copy[finish]);
-    expect(send.mock.calls[2]).toMatchObject([
+    expect(send.mock.calls.at(-1)).toMatchObject([
       origin + "/auth/" + finish,
       { body: JSON.stringify({ token, password }) },
     ]);
@@ -79,4 +95,68 @@ it("offers retry when offline and shows a generic sign-in failure", async () => 
   await userEvent.type(screen.getByLabelText(copy.password), "wrong");
   await click(copy.login);
   expect(await screen.findByRole("alert")).toHaveTextContent(copy.credentials);
+});
+
+it("explains closed registration while keeping sign-in and recovery available", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(info(false));
+  render(
+    <AccountSettings
+      session={createSession("https://api.example.test", null, send)}
+    />,
+  );
+  await click(copy.open);
+  await click(copy.register);
+  expect(await screen.findByText(copy.registrationClosed)).toBeVisible();
+  expect(screen.queryByLabelText(copy.email)).toBeNull();
+  await click(copy.back);
+  await click(copy.forgot);
+  expect(screen.getByLabelText(copy.email)).toBeVisible();
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
+it("keeps the invitation separate from the emailed code and supports correction", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response(null, { status: 401 }))
+    .mockResolvedValueOnce(info(true, true))
+    .mockResolvedValueOnce(
+      Response.json({ error: "invitation_required" }, { status: 403 }),
+    )
+    .mockResolvedValueOnce(new Response(null, { status: 202 }))
+    .mockResolvedValueOnce(new Response(null, { status: 204 }));
+  render(
+    <AccountSettings
+      session={createSession("https://api.example.test", null, send)}
+    />,
+  );
+  await click(copy.open);
+  await click(copy.register);
+  const email = "athlete@example.test";
+  await userEvent.type(screen.getByLabelText(copy.email), email);
+  const field = await screen.findByLabelText(copy.inviteCode);
+  await userEvent.type(field, "wrong");
+  await click(copy.send);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    copy.invitationRequired,
+  );
+  const inviteCode = "private-invitation-code";
+  await userEvent.clear(field);
+  await userEvent.type(field, inviteCode);
+  await click(copy.send);
+  expect(send.mock.calls.at(-1)?.[1]?.body).toBe(
+    JSON.stringify({ email, language: "en", inviteCode }),
+  );
+  const token = "x".repeat(43),
+    password = "a long test passphrase";
+  await userEvent.type(await screen.findByLabelText(copy.code), token);
+  await userEvent.type(screen.getByLabelText(/New password/), password);
+  await click(copy.verify);
+  expect(send.mock.calls.at(-1)?.[1]?.body).toBe(
+    JSON.stringify({ token, password, inviteCode }),
+  );
+  expect(await screen.findByText(copy.created)).toBeVisible();
+  expect(screen.queryByLabelText(copy.inviteCode)).toBeNull();
 });

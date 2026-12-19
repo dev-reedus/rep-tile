@@ -84,3 +84,39 @@ test("welcome keeps both choices in view on a short screen and wraps enlarged te
   await offline.click();
   await expect(page.getByRole("navigation")).toBeVisible();
 });
+
+test("welcome checks invitation rules only after signup is requested", async ({
+  page,
+}) => {
+  let probes = 0;
+  await page.route("**/server/info", (route) => {
+    probes++;
+    return route.fulfill({
+      json: {
+        service: "reptile",
+        name: "Private server",
+        version: "0.1.0",
+        apiVersion: 1,
+        features: {
+          accounts: true,
+          sync: true,
+          registration: true,
+          invitationRequired: true,
+          accountDeletion: true,
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(button(en.auth.register)).toBeVisible();
+  expect(probes).toBe(0);
+  await button(en.auth.register).click();
+  await expect(page.getByLabel(en.auth.inviteCode)).toBeVisible();
+  await button(en.auth.back).click();
+  await expect(page.getByLabel(en.auth.inviteCode)).toHaveCount(0);
+  await button(en.auth.forgot).click();
+  await expect(page.getByLabel(en.auth.email)).toBeVisible();
+  await expect(page.getByLabel(en.auth.inviteCode)).toHaveCount(0);
+});

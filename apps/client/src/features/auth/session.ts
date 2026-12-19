@@ -16,6 +16,7 @@ const Profile = z.object({ id: z.uuid(), email: z.email() });
 export type Profile = z.infer<typeof Profile>;
 export type Problem =
   | "signOutFirst"
+  | "invitationRequired"
   | "registrationClosed"
   | "incompatible"
   | "invalid"
@@ -102,17 +103,23 @@ export function createSession(
     return result;
   }
 
-  // Check once per native session, on first use. Never cache a failed probe.
+  // Recheck the policy on entering signup. Never cache a failed probe.
   let discovery: Promise<ServerInfo> | undefined;
+  function registrationInfo() {
+    discovery = discoverServer(origin, send).catch((error: unknown) => {
+      discovery = undefined;
+      throw error;
+    });
+    return discovery;
+  }
   async function request(route: string, body: object, bearer?: string) {
     if (retired) throw new AuthError("expired");
     if (store) {
-      discovery ??= discoverServer(origin, send).catch((error: unknown) => {
-        discovery = undefined;
-        throw error;
-      });
-      const info = await discovery;
-      if (route === "register" && !info.features.registration)
+      const info = await (discovery ?? registrationInfo());
+      if (
+        (route === "register" || route === "verify") &&
+        !info.features.registration
+      )
         throw new AuthError("registrationClosed");
     }
     const response = await send(origin + "/auth/" + route, {
@@ -130,6 +137,18 @@ export function createSession(
       },
       body: bearer ? undefined : JSON.stringify(body),
     });
+    if (
+      response.status === 403 &&
+      (route === "register" || route === "verify")
+    ) {
+      const result = z
+        .object({ error: z.string() })
+        .safeParse(await response.json().catch(() => null));
+      if (result.data?.error === "registration_closed")
+        throw new AuthError("registrationClosed");
+      if (result.data?.error === "invitation_required")
+        throw new AuthError("invitationRequired");
+    }
     if (!response.ok)
       throw new AuthError(
         response.status === 401
@@ -336,16 +355,29 @@ export function createSession(
         if (body) await request("logout", body);
         return forgetSession();
       }),
+    registrationInfo,
     async code(
       route: "register" | "forgot",
       email: string,
       language: Language,
+      inviteCode?: string,
     ) {
-      await request(route, EmailRequest.parse({ email, language }));
+      await request(route, {
+        ...EmailRequest.parse({ email, language }),
+        ...(route === "register" && inviteCode ? { inviteCode } : {}),
+      });
     },
-    complete: (route: "verify" | "reset", token: string, password: string) =>
+    complete: (
+      route: "verify" | "reset",
+      token: string,
+      password: string,
+      inviteCode?: string,
+    ) =>
       serial(async () => {
-        await request(route, CompleteChallenge.parse({ token, password }));
+        await request(route, {
+          ...CompleteChallenge.parse({ token, password }),
+          ...(route === "verify" && inviteCode ? { inviteCode } : {}),
+        });
         if (route === "reset") access = undefined;
       }),
   };

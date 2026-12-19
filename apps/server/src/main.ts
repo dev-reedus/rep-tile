@@ -23,7 +23,12 @@ const server = createServer(
     await pool.query("SELECT id FROM users LIMIT 0");
   },
   auth
-    ? { pool, origin: auth.origin, send: resend(auth.key, auth.from) }
+    ? {
+        pool,
+        origin: auth.origin,
+        registration: auth.registration,
+        send: resend(auth.key, auth.from),
+      }
     : undefined,
   serverName,
 );

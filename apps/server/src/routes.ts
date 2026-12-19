@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+import type { RegistrationPolicy } from "./config.ts";
 import { exportDiary } from "./export.ts";
 import { SyncPush } from "@reptile/shared";
 import { push, pull } from "./syncStore.ts";
@@ -25,7 +27,12 @@ import {
   redeem,
 } from "./authStore.ts";
 
-export type AuthOptions = { pool: Pool; origin: string | null; send: SendMail };
+export type AuthOptions = {
+  registration?: RegistrationPolicy;
+  pool: Pool;
+  origin: string | null;
+  send: SendMail;
+};
 const nativeOrigins = ["capacitor://localhost", "https://localhost"];
 const native = (req: FastifyRequest) =>
   req.headers["x-reptile-client"] === "native";
@@ -55,7 +62,7 @@ function respond(
 
 export async function authRoutes(
   app: FastifyInstance,
-  { pool, origin, send }: AuthOptions,
+  { pool, origin, send, registration = { mode: "open" } }: AuthOptions,
 ) {
   await app.register(cookie);
   await app.register(cors, {
@@ -166,10 +173,44 @@ export async function authRoutes(
     if (!native(req)) reply.clearCookie(cookieName, settings);
     return reply.code(204).send();
   });
+  // Strip invitation data before validation or handing a request to mail/storage.
+  // Apply the current policy to both halves of signup, including outstanding codes.
+  function checkRegistration(
+    req: FastifyRequest,
+    reply: FastifyReply,
+    done: () => void,
+  ) {
+    if (registration.mode === "closed")
+      return void reply.code(403).send({ error: "registration_closed" });
+    if (registration.mode !== "invite") {
+      done();
+      return;
+    }
+    if (req.body && typeof req.body === "object" && "inviteCode" in req.body) {
+      const { inviteCode, ...body } = req.body;
+      req.body = body;
+      if (typeof inviteCode === "string") {
+        const supplied = Buffer.from(inviteCode);
+        const expected = Buffer.from(registration.code);
+        if (
+          supplied.length === expected.length &&
+          timingSafeEqual(supplied, expected)
+        ) {
+          done();
+          return;
+        }
+      }
+    }
+    void reply.code(403).send({ error: "invitation_required" });
+  }
   for (const purpose of ["verify", "reset"] as const) {
+    const options =
+      purpose === "verify"
+        ? { ...sensitive, preHandler: checkRegistration }
+        : sensitive;
     app.post(
       purpose === "verify" ? "/auth/register" : "/auth/forgot",
-      sensitive,
+      options,
       async (req, reply) => {
         const data = EmailRequest.safeParse(req.body);
         if (!data.success) return invalid(reply);
@@ -182,7 +223,7 @@ export async function authRoutes(
         return reply.code(202).send({ status: "accepted" });
       },
     );
-    app.post("/auth/" + purpose, sensitive, async (req, reply) => {
+    app.post("/auth/" + purpose, options, async (req, reply) => {
       const data = CompleteChallenge.safeParse(req.body);
       if (
         !data.success ||

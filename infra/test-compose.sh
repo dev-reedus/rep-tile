@@ -16,6 +16,7 @@ assert str(services["web"]["ports"][0]["published"]) == "8099"
 
 unset REPTILE_PORT
 export REPTILE_API_ENABLED=true REPTILE_API_PORT=3001
+export REPTILE_REGISTRATION=invite REPTILE_INVITE_CODE=test-only-invite-code
 export REPTILE_WEB_HOST=web.example.com REPTILE_API_HOST=api.example.com
 export REPTILE_DB_PASSWORD=abcdef RESEND_API_KEY=test MAIL_FROM=test@example.com
 export REPTILE_BACKUP_ENV=backup/.env.example REPTILE_BACKUP_NETWORK=database
@@ -43,6 +44,9 @@ else:
 assert set(services["postgres"]["networks"]) == {"database"}
 assert set(services["backup"]["networks"]) == {"database", "backup-egress"}
 assert set(services["server"]["networks"]) == {"database", "frontend"}
+assert services["server"]["environment"]["REPTILE_REGISTRATION"] == "invite"
+assert services["server"]["environment"]["REPTILE_INVITE_CODE"] == "test-only-invite-code"
+assert all("test-only-invite-code" not in json.dumps(s) for name, s in services.items() if name != "server")
 web = services["web"]
 assert set(web["networks"]) == {"frontend"}
 assert "reptile-web" in web["networks"]["frontend"]["aliases"]

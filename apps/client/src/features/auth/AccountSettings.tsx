@@ -122,12 +122,37 @@ export function AccountSheet({
   const [allowWipe, setAllowWipe] = useState(false);
   const [wipe, setWipe] = useState(false);
   const [owner, setOwner] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [policy, setPolicy] = useState<"open" | "closed" | "invite">("open");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const challenge = step === "verify" || step === "reset";
+  useEffect(() => {
+    if (step !== "register") return;
+    let live = true;
+    void session.registrationInfo().then(
+      ({ features }) => {
+        if (live)
+          setPolicy(
+            !features.registration
+              ? "closed"
+              : features.invitationRequired
+                ? "invite"
+                : "open",
+          );
+      },
+      () => {
+        // Older web deployments can still enforce registration on submission.
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [session, step]);
   function go(next: Step, message?: Notice) {
+    if (next !== "verify") setInviteCode("");
     setError(null);
     setNotice(message ?? null);
     setStep(next);
@@ -145,7 +170,12 @@ export function AccountSheet({
     try {
       await task();
     } catch (e) {
-      setError(e instanceof AuthError ? e.problem : "unavailable");
+      if (e instanceof AuthError && e.problem === "invitationRequired")
+        setPolicy("invite");
+      if (e instanceof AuthError && e.problem === "registrationClosed") {
+        setPolicy("closed");
+        setInviteCode("");
+      } else setError(e instanceof AuthError ? e.problem : "unavailable");
     } finally {
       setBusy(false);
     }
@@ -234,7 +264,12 @@ export function AccountSheet({
   async function sendCode(route: "register" | "forgot") {
     if (!EmailRequest.safeParse({ email }).success)
       throw new AuthError("invalid");
-    await session.code(route, email, i18n.language === "it" ? "it" : "en");
+    await session.code(
+      route,
+      email,
+      i18n.language === "it" ? "it" : "en",
+      inviteCode.trim(),
+    );
     go(route === "register" ? "verify" : "reset", "sent");
   }
   async function submit(data: FormData) {
@@ -253,7 +288,7 @@ export function AccountSheet({
       const token = typeof code === "string" ? code.trim() : "";
       if (!CompleteChallenge.safeParse({ token, password }).success)
         throw new AuthError("invalid");
-      await session.complete(step, token, password);
+      await session.complete(step, token, password, inviteCode.trim());
       go("login", step === "verify" ? "created" : "changed");
     }
   }
@@ -414,6 +449,20 @@ export function AccountSheet({
               </button>
             </fieldset>
           </form>
+        ) : (step === "register" || step === "verify") &&
+          policy === "closed" ? (
+          <>
+            <p role="status">{t("auth.registrationClosed")}</p>
+            <button
+              type="button"
+              className={primary}
+              onClick={() => {
+                go("login");
+              }}
+            >
+              {t("auth.back")}
+            </button>
+          </>
         ) : (
           <form
             key={step}
@@ -463,6 +512,25 @@ export function AccountSheet({
                   </label>
                 </>
               )}
+              {(step === "register" || step === "verify") &&
+                policy === "invite" && (
+                  <label>
+                    {t("auth.inviteCode")}
+                    <input
+                      className={field}
+                      type="password"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      required
+                      maxLength={128}
+                      value={inviteCode}
+                      onChange={(event) => {
+                        setInviteCode(event.target.value);
+                      }}
+                    />
+                  </label>
+                )}
               {(challenge || step === "login") && (
                 <label>
                   {t(challenge ? "auth.newPassword" : "auth.password")}

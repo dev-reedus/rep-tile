@@ -21,6 +21,8 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      REPTILE_REGISTRATION: ${REPTILE_REGISTRATION:-open}
+      REPTILE_INVITE_CODE: ${REPTILE_INVITE_CODE:-}
       REPTILE_SERVER_NAME: ${REPTILE_SERVER_NAME:-RepTile}
       WEB_ORIGIN:
       RESEND_API_KEY:

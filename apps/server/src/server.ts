@@ -23,7 +23,8 @@ export function createServer(
     apiVersion: API_VERSION,
     features: {
       accounts,
-      registration: accounts,
+      registration: accounts && auth.registration?.mode !== "closed",
+      invitationRequired: auth?.registration?.mode === "invite",
       sync: accounts,
       accountDeletion: accounts,
     },

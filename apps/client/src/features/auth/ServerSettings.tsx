@@ -143,6 +143,9 @@ export function ServerSettings({ close }: { close: () => void }) {
                       <p className="text-sm text-muted">
                         <bdi dir="ltr">{tested.origin}</bdi>
                       </p>
+                      {tested.info.features.invitationRequired && (
+                        <p className="text-sm">{t("auth.inviteOnly")}</p>
+                      )}
                       {!tested.info.features.registration && (
                         <p className="text-sm">
                           {t("auth.registrationClosed")}

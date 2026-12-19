@@ -264,3 +264,77 @@ dbTest(
       expect((await pool.query("SELECT FROM auth_refresh")).rowCount).toBe(0);
     }),
 );
+
+dbTest(
+  "enforces registration policy on issue and verification while preserving recovery",
+  () =>
+    withTestDb(async (pool) => {
+      await migrate(pool);
+      const mail: Challenge[] = [];
+      const code = "private-invitation-code";
+      const server = (registration: import("./config.ts").RegistrationPolicy) =>
+        createServer(() => Promise.resolve(), {
+          pool,
+          origin,
+          registration,
+          send: (msg) => {
+            mail.push(msg);
+            return Promise.resolve();
+          },
+        });
+      const invite = server({ mode: "invite", code });
+      const closed = server({ mode: "closed" });
+      const post = (app: typeof invite, route: string, payload: object) =>
+        app.inject({
+          method: "POST",
+          url: "/auth/" + route,
+          headers: { origin },
+          payload,
+        });
+      try {
+        const info = await invite.inject({ url: "/server/info" });
+        expect(info.body).not.toContain(code);
+        expect(info.json<unknown>()).toMatchObject({
+          features: { registration: true, invitationRequired: true },
+        });
+        expect(
+          (await closed.inject({ url: "/server/info" })).json<unknown>(),
+        ).toMatchObject({
+          features: { registration: false, accounts: true, sync: true },
+        });
+        expect((await post(closed, "register", { email })).statusCode).toBe(
+          403,
+        );
+        for (const inviteCode of [undefined, "incorrect", code + "x"]) {
+          const denied = await post(invite, "register", { email, inviteCode });
+          expect(denied.statusCode).toBe(403);
+          expect(denied.body).not.toContain(code);
+        }
+        expect(mail).toHaveLength(0);
+        expect(
+          (await post(invite, "register", { email, inviteCode: code }))
+            .statusCode,
+        ).toBe(202);
+        expect(mail).toHaveLength(1);
+        expect(mail[0]).not.toHaveProperty("inviteCode");
+        const verify = { token: mail[0]?.token, password };
+        expect((await post(closed, "verify", verify)).statusCode).toBe(403);
+        expect((await post(invite, "verify", verify)).statusCode).toBe(403);
+        expect(
+          (await post(invite, "verify", { ...verify, inviteCode: code }))
+            .statusCode,
+        ).toBe(204);
+        expect(
+          (await post(closed, "login", { email, password })).statusCode,
+        ).toBe(200);
+        expect((await post(closed, "forgot", { email })).statusCode).toBe(202);
+        expect(
+          (await post(closed, "reset", { token: mail[1]?.token, password }))
+            .statusCode,
+        ).toBe(204);
+      } finally {
+        await invite.close();
+        await closed.close();
+      }
+    }),
+);

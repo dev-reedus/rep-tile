@@ -16,6 +16,7 @@ export const ServerInfo = z.object({
   features: z.object({
     accounts: z.boolean(),
     registration: z.boolean(),
+    invitationRequired: z.boolean().optional(),
     sync: z.boolean(),
     accountDeletion: z.boolean(),
   }),
