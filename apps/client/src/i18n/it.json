@@ -495,6 +495,14 @@
     "today": "oggi"
   },
   "progress": {
+    "trend": {
+      "title": "Andamento della forza",
+      "progressing": "Forza in aumento",
+      "stalling": "Forza stabile",
+      "declining": "Forza in calo",
+      "reason": "Il tuo massimale stimato è variato in media del {{rate}} per allenamento negli ultimi {{count}} allenamenti validi.",
+      "plateau": "Nessun aumento negli ultimi 4 allenamenti ({{days}} giorni). Prova a cambiare il numero di ripetizioni o a fare una settimana di scarico."
+    },
     "best": "Migliori",
     "bests": {
       "max_e1rm": "Miglior 1RM stimato",

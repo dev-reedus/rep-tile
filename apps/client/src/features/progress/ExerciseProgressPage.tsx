@@ -1,6 +1,7 @@
 import { timedText } from "../workout/setLabels.ts";
 import {
   fromKg,
+  liftTrend,
   type ExerciseKind,
   type PrType,
   type StatsSet,
@@ -206,6 +207,15 @@ function Body({
   const date = (d: string) => shortDate(d, locale, now);
   const byId = new Map(sessions.map((s) => [s.workoutId, s]));
   const chosen = selected === null ? undefined : byId.get(selected);
+  const trend =
+    kind === "weighted"
+      ? liftTrend(
+          points(
+            "e1rm",
+            sessions.filter((s) => !s.inProgress),
+          ),
+        )
+      : null;
   const bests = currentRecords(kind, sessions);
   const beaten = recordHistory(kind, sessions);
   const newestFirst = [...sessions].reverse();
@@ -250,6 +260,32 @@ function Body({
                   );
                 })}
               </dl>
+            </section>
+          )}
+
+          {trend && (
+            <section
+              aria-label={t("progress.trend.title")}
+              className="space-y-1 rounded-2xl bg-surface p-3"
+            >
+              <h2 className="font-semibold">
+                {t(`progress.trend.${trend.status}`)}
+              </h2>
+              <p className="text-sm text-muted">
+                {t("progress.trend.reason", {
+                  count: trend.count,
+                  rate: new Intl.NumberFormat(locale, {
+                    style: "percent",
+                    signDisplay: "exceptZero",
+                    maximumFractionDigits: 2,
+                  }).format(trend.percent / 100),
+                })}
+              </p>
+              {trend.plateauDays !== null && (
+                <p className="text-sm">
+                  {t("progress.trend.plateau", { days: trend.plateauDays })}
+                </p>
+              )}
             </section>
           )}
 

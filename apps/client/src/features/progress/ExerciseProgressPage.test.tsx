@@ -355,3 +355,23 @@ describe("exercise progress page", () => {
     expect(back).not.toHaveAttribute("aria-current");
   });
 });
+
+it("explains recent strength using completed estimates and excludes live and high-rep sessions", async () => {
+  const ctx = await seeded();
+  for (const day of ["01", "08", "15", "22"])
+    await session(ctx, BENCH, "2026-11-" + day, [
+      { w: 80, reps: 5 },
+      { w: 100, reps: 5 },
+    ]);
+  await session(ctx, BENCH, "2026-11-23", [{ w: 150, reps: 15 }]);
+  await session(ctx, BENCH, "2026-11-24", [{ w: 150, reps: 5 }], {
+    ended: false,
+  });
+  await renderApp(`/exercises/${BENCH}`, { ctx });
+  const trend = await screen.findByRole("region", {
+    name: en.progress.trend.title,
+  });
+  expect(trend).toHaveTextContent(en.progress.trend.stalling);
+  expect(trend).toHaveTextContent("0% per workout");
+  expect(trend).toHaveTextContent("4 workouts (21 days)");
+});

@@ -12,6 +12,12 @@ Choose a starter under **New routine** or **Browse starter plans** to add an edi
 
 JSON backups use format 3. RepTile can still import formats 1 and 2. Use Merge to keep your plans when importing older files. Replace removes plans absent from the file.
 
+## Strength trends
+
+Open a weighted exercise to see how your estimated one-rep max is changing. RepTile uses the best estimate from each of the last six qualifying completed workouts, starting once you have three. Only working and failure sets of 1–12 reps qualify. The chart range and metric controls leave this recent trend unchanged.
+
+RepTile fits a straight line through the estimates and divides its slope by their average. Changes within ±0.5% per workout count as steady. For a steady trend, a plateau hint appears if the last four qualifying workouts span at least 21 days and none of the last three beats the first.
+
 ## Finding and logging exercises
 
 Use the menu beside search to show Favorites, Recent or Frequent. Tap a star in the library or workout picker to save an exercise. Recent and Frequent use finished workouts with at least one completed set of that exercise. Each workout counts once.

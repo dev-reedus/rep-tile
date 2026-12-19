@@ -2,6 +2,7 @@ export * from "./units.ts";
 export * from "./schemas.ts";
 export * from "./stats-set.ts";
 export * from "./e1rm.ts";
+export * from "./liftTrend.ts";
 export * from "./volume.ts";
 export * from "./exercise-kind.ts";
 export * from "./prs.ts";

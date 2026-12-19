@@ -495,6 +495,14 @@
     "today": "today"
   },
   "progress": {
+    "trend": {
+      "title": "Strength trend",
+      "progressing": "Strength is increasing",
+      "stalling": "Strength is steady",
+      "declining": "Strength is decreasing",
+      "reason": "Your estimated one-rep max changed by {{rate}} per workout on average, based on your last {{count}} qualifying workouts.",
+      "plateau": "No new high across the last 4 workouts ({{days}} days). Consider trying a different rep range or a lighter week."
+    },
     "best": "Best",
     "bests": {
       "max_e1rm": "Best e1RM",
