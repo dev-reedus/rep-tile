@@ -1,3 +1,4 @@
+import { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 import { createServer } from "./server.ts";
 import { parseConfig } from "./config.ts";
@@ -59,4 +60,40 @@ it("enables accounts only with complete mail settings and an exact web origin", 
   expect(
     parseConfig({ ...env, WEB_ORIGIN: "https://example.test" }).auth?.origin,
   ).toBe("https://example.test");
+});
+
+it("allows only native authentication requests in backend-only mode", async () => {
+  const config = parseConfig({
+    DATABASE_URL: "postgres://localhost/reptile",
+    WEB_ORIGIN: "native-only",
+    RESEND_API_KEY: "test",
+    MAIL_FROM: "accounts@example.test",
+  });
+  expect(config.auth?.origin).toBeNull();
+  const pool = new Pool();
+  const app = createServer(() => Promise.resolve(), {
+    pool,
+    origin: null,
+    send: () => Promise.resolve(),
+  });
+  try {
+    const login = (headers: Record<string, string>) =>
+      app.inject({ method: "POST", url: "/auth/login", headers, payload: {} });
+    const native = { "x-reptile-client": "native" };
+    for (const origin of ["capacitor://localhost", "https://localhost"]) {
+      const result = await login({ ...native, origin });
+      expect(result.statusCode).toBe(400);
+      expect(result.headers["access-control-allow-origin"]).toBe(origin);
+    }
+    expect((await login(native)).statusCode).toBe(400);
+    expect((await login({})).statusCode).toBe(403);
+    const origin = "https://app.example.test";
+    expect((await login({ origin })).statusCode).toBe(403);
+    const rejected = await login({ origin, ...native });
+    expect(rejected.statusCode).toBe(403);
+    expect(rejected.headers["access-control-allow-origin"]).toBeUndefined();
+  } finally {
+    await app.close();
+    await pool.end();
+  }
 });

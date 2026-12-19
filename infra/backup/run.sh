@@ -11,7 +11,17 @@ repository() {
 case "${1:-}" in
   init|snapshots) repository "$1" ;;
   backup)
-    cd ../server
+    cd ..
+    if [ -f .env ]; then
+      docker=(docker)
+      # shellcheck source=../compose.sh
+      . ./compose.sh
+      if [ "$api_enabled" = true ]; then
+        export REPTILE_BACKUP_ENV=backup/.env REPTILE_BACKUP_NETWORK=database
+        exec "${compose[@]}" -f backup/compose.yml run --rm -T --no-deps backup backup
+      fi
+    fi
+    cd server
     docker compose -f compose.yml -f ../backup/compose.yml run --rm -T --no-deps backup backup
     ;;
   verify)

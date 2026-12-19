@@ -25,7 +25,7 @@ import {
   redeem,
 } from "./authStore.ts";
 
-export type AuthOptions = { pool: Pool; origin: string; send: SendMail };
+export type AuthOptions = { pool: Pool; origin: string | null; send: SendMail };
 const nativeOrigins = ["capacitor://localhost", "https://localhost"];
 const native = (req: FastifyRequest) =>
   req.headers["x-reptile-client"] === "native";
@@ -59,7 +59,7 @@ export async function authRoutes(
 ) {
   await app.register(cookie);
   await app.register(cors, {
-    origin: [origin, ...nativeOrigins],
+    origin: origin === null ? nativeOrigins : [origin, ...nativeOrigins],
     credentials: true,
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Reptile-Client"],
@@ -84,7 +84,7 @@ export async function authRoutes(
     const source = req.headers.origin;
     const allowed = native(req)
       ? source === undefined || nativeOrigins.includes(source)
-      : source === origin;
+      : origin !== null && source === origin;
     if (!allowed) return reply.code(403).send({ error: "forbidden" });
   });
   function bearer(req: FastifyRequest) {

@@ -1,0 +1,42 @@
+# Native clients only unless compose.web.yml adds the web client.
+name: reptile
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: infra/server/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      WEB_ORIGIN: native-only
+      RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY}
+      MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
+      DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD:?Set a hex password}@reptile-postgres:5432/reptile
+    networks:
+      frontend:
+        aliases: [reptile-api]
+      database: {}
+    ports:
+      - "127.0.0.1:${REPTILE_API_PORT:-3001}:3001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  postgres:
+    extends:
+      file: server/compose.yml
+      service: postgres
+    networks:
+      database:
+        aliases: [reptile-postgres]
+    restart: unless-stopped
+
+networks:
+  frontend: {}
+  database:
+    internal: true
+
+volumes:
+  data:

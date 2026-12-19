@@ -1,0 +1,25 @@
+# Sourced by the deployment and backup scripts from the infra directory.
+# Let Compose parse the environment file without evaluating it as shell code.
+compose=("${docker[@]}" compose --env-file "${env_file:-.env}" -f docker-compose.yml)
+compose_setting() {
+  "${compose[@]}" config --environment | sed -n "s/^$1=//p"
+}
+web_enabled=$(compose_setting REPTILE_WEB_ENABLED)
+api_enabled=$(compose_setting REPTILE_API_ENABLED)
+web_enabled=${web_enabled:-true}
+api_enabled=${api_enabled:-false}
+case "$web_enabled:$api_enabled" in
+  true:false) ;;
+  true:true|false:true)
+    network=$(compose_setting REPTILE_PROXY_NETWORK)
+    compose=("${docker[@]}" compose --env-file "${env_file:-.env}" -f compose.api.yml)
+    if [ "$web_enabled" = true ]; then
+      compose+=(-f compose.web.yml)
+    fi
+    if [ -n "$network" ]; then
+      compose+=(-f compose.network.yml)
+    fi
+    ;;
+  false:false) echo "Enable at least one of the web client and API." >&2; exit 2 ;;
+  *) echo "REPTILE_WEB_ENABLED and REPTILE_API_ENABLED must be true or false." >&2; exit 2 ;;
+esac

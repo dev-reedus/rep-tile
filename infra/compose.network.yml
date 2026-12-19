@@ -1,0 +1,9 @@
+# A container on the shared network can reach the API without a host port.
+services:
+  server:
+    ports: !reset []
+
+networks:
+  frontend:
+    external: true
+    name: ${REPTILE_PROXY_NETWORK:?Set an existing Docker network}

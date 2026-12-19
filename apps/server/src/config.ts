@@ -32,6 +32,8 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
   } = result.data;
   if (origin === undefined && key === undefined && from === undefined)
     return { host, port, databaseUrl, auth: undefined };
+  if (origin === "native-only" && key && from)
+    return { host, port, databaseUrl, auth: { origin: null, key, from } };
   const web = origin ? URL.parse(origin) : null;
   if (
     !origin ||

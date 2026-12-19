@@ -1,8 +1,9 @@
-# Overlay for infra/server/compose.yml. Only the dump job needs database access.
+# Overlay for self-hosted and standalone API deployments. Allow outbound storage traffic.
 services:
   backup:
     image: reptile-backup:17
-    env_file: ../backup/.env
+    env_file: ${REPTILE_BACKUP_ENV:-../backup/.env}
+    networks: ["${REPTILE_BACKUP_NETWORK:-default}", backup-egress]
     environment:
       PGHOST: postgres
       PGUSER: reptile
@@ -10,3 +11,5 @@ services:
       PGPASSWORD: ${REPTILE_DB_PASSWORD:?Set a hex password in the environment}
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+networks:
+  backup-egress: {}

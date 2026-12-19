@@ -1,6 +1,6 @@
 # PostgreSQL backups
 
-Use this on the API host with Bash, Docker Compose and the running [server stack](../server/compose.yml). The archive includes accounts, authentication records and synced diaries. Offline-only data stays on devices. Store server configuration and recovery credentials separately.
+Use this on the API host with Bash, Docker Compose and a running API. With `REPTILE_API_ENABLED=true` in `infra/.env`, the backup script uses the [self-hosted stack](../compose.api.yml). Otherwise it targets the [standalone API](../server/compose.yml). The archive includes accounts, authentication records and synced diaries. Offline-only data stays on devices. Store server configuration and recovery credentials separately.
 
 ## Set up once
 
@@ -11,11 +11,15 @@ docker build -t reptile-backup:17 infra/backup
 (umask 077 && cp -n infra/backup/.env.example infra/backup/.env)
 ```
 
-### Cloudflare R2 Standard
+### Storage configuration
+
+Choose a dedicated private repository. For S3-compatible storage, set `RESTIC_REPOSITORY` to `s3:https://ENDPOINT/BUCKET/postgres` and configure the region and storage credentials in `infra/backup/.env`. Grant access to list, read, write and prune objects in that bucket. Keep the restic password separate from the storage credentials and retain a recovery copy off the host.
+
+### Example using Cloudflare R2 Standard
 
 1. Create a dedicated private Standard bucket named `reptile-backups`. Leave public access and custom domains disabled. Do not apply object expiration rules to the repository. Restic manages retention, and old objects may still be required by newer snapshots.
 2. Create an [R2 API token](https://developers.cloudflare.com/r2/api/tokens/) with **Object Read & Write** scoped only to this bucket. Restic needs deletion access for pruning. Copy the S3 access key ID and secret access key into `infra/backup/.env`.
-3. Replace the example hostname in `RESTIC_REPOSITORY` with the bucket's S3 endpoint hostname. Keep the bucket name and `/postgres` prefix. EU jurisdiction buckets use `ACCOUNT_ID.eu.r2.cloudflarestorage.com`. Keep [the R2 region](https://developers.cloudflare.com/r2/api/s3/api/) set to `auto` using [restic's AWS_DEFAULT_REGION setting](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html).
+3. Replace the example hostname in `RESTIC_REPOSITORY` with the bucket's S3 endpoint hostname. Keep the bucket name and `/postgres` prefix. EU jurisdiction buckets use `ACCOUNT_ID.eu.r2.cloudflarestorage.com`. Set [the R2 region](https://developers.cloudflare.com/r2/api/s3/api/) to `auto` using [restic's AWS_DEFAULT_REGION setting](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html).
 4. Generate a separate restic password with `openssl rand -hex 32`. Save a copy outside the host with the repository address and recovery instructions. Use plain unquoted values in the file. Keep both server and backup environment files readable only by the operator.
 
 Run `infra/backup/run.sh init` once for a new repository. For an existing repository, start with `snapshots` and check its identity before enabling pruning.

@@ -1,0 +1,17 @@
+# Add the web client and allow its exact origin for cookie authentication.
+services:
+  web:
+    extends:
+      file: docker-compose.yml
+      service: web
+    image: ${COMPOSE_PROJECT_NAME}-web-api:latest
+    build:
+      args:
+        VITE_API_ORIGIN: https://${REPTILE_API_HOST:?Set REPTILE_API_HOST}
+    networks:
+      frontend:
+        aliases: [reptile-web]
+
+  server:
+    environment:
+      WEB_ORIGIN: https://${REPTILE_WEB_HOST:?Set REPTILE_WEB_HOST}

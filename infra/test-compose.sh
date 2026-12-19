@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Validate the rendered Compose models without starting services or reading secrets.
+set -euo pipefail
+cd "$(dirname "$0")"
+docker=(docker)
+env_file=.env.example
+export REPTILE_API_ENABLED=false REPTILE_PROXY_NETWORK=unused
+. ./compose.sh
+REPTILE_PORT=8099 "${compose[@]}" config --format json | python3 -c '
+import json, sys
+services = json.load(sys.stdin)["services"]
+assert list(services) == ["web"]
+assert services["web"]["build"]["dockerfile"] == "infra/web/Dockerfile"
+assert str(services["web"]["ports"][0]["published"]) == "8099"
+'
+
+unset REPTILE_PORT
+export REPTILE_API_ENABLED=true REPTILE_API_PORT=3001
+export REPTILE_WEB_HOST=web.example.com REPTILE_API_HOST=api.example.com
+export REPTILE_DB_PASSWORD=abcdef RESEND_API_KEY=test MAIL_FROM=test@example.com
+export REPTILE_BACKUP_ENV=backup/.env.example REPTILE_BACKUP_NETWORK=database
+for network_name in "" proxied; do
+  export REPTILE_PROXY_NETWORK="$network_name"
+  . ./compose.sh
+  "${compose[@]}" -f backup/compose.yml config --format json | python3 -c '
+import json, os, sys
+model = json.load(sys.stdin)
+services = model["services"]
+assert not any(s.get("ports") for name, s in services.items() if name in ("postgres", "backup"))
+port, = services["web"]["ports"]
+assert str(port["published"]) == "8092" and port["target"] == 8080
+assert "default" not in model["networks"]
+assert model["networks"]["database"]["internal"]
+frontend = model["networks"]["frontend"]
+if os.environ["REPTILE_PROXY_NETWORK"]:
+    assert frontend["external"] and frontend["name"] == "proxied"
+    assert not services["server"].get("ports")
+else:
+    assert not frontend.get("external")
+    api, = services["server"]["ports"]
+    assert api["host_ip"] == "127.0.0.1"
+    assert str(api["published"]) == "3001" and api["target"] == 3001
+assert set(services["postgres"]["networks"]) == {"database"}
+assert set(services["backup"]["networks"]) == {"database", "backup-egress"}
+assert set(services["server"]["networks"]) == {"database", "frontend"}
+web = services["web"]
+assert set(web["networks"]) == {"frontend"}
+assert "reptile-web" in web["networks"]["frontend"]["aliases"]
+assert "reptile-api" in services["server"]["networks"]["frontend"]["aliases"]
+assert web["build"]["args"] == {"VITE_API_ORIGIN": "https://api.example.com"}
+assert services["server"]["environment"]["WEB_ORIGIN"] == "https://web.example.com"
+'
+done
+
+# Backend-only deployment should not require web build settings or a web host.
+export REPTILE_WEB_ENABLED=false REPTILE_WEB_HOST= REPTILE_API_HOST=
+for network_name in "" proxied; do
+  export REPTILE_PROXY_NETWORK="$network_name"
+  . ./compose.sh
+  "${compose[@]}" config --format json | python3 -c '
+import json, os, sys
+model = json.load(sys.stdin)
+services = model["services"]
+assert set(services) == {"server", "postgres"}
+server = services["server"]
+assert server["environment"]["WEB_ORIGIN"] == "native-only"
+assert server["build"]["dockerfile"] == "infra/server/Dockerfile"
+assert model["networks"]["database"]["internal"]
+assert set(services["postgres"]["networks"]) == {"database"}
+if os.environ["REPTILE_PROXY_NETWORK"]:
+    assert not server.get("ports")
+    assert model["networks"]["frontend"]["external"]
+else:
+    assert server["ports"][0]["host_ip"] == "127.0.0.1"
+'
+done
+
+export REPTILE_API_ENABLED=false
+if ( . ./compose.sh ) 2>/dev/null; then
+  echo "An empty deployment must be rejected." >&2
+  exit 1
+fi

@@ -116,7 +116,7 @@ For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database 
 
 Set `TEST_DATABASE_URL` to a separate disposable database to run migration, account and two-device sync integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
 
-For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). The example uses a private Cloudflare R2 Standard bucket. Configure credentials and scheduling on the API host.
+For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). The backup guide includes an S3-compatible storage example. Configure credentials and scheduling on the API host.
 
 ### Enable account screens
 
@@ -164,50 +164,97 @@ Sync uses the same bearer token. `POST /sync/push` accepts up to 50 row changes 
 
 Email delivery is best effort. A 202 response acknowledges the request without revealing account status or guaranteeing delivery. Wait a minute before requesting another code. Rate limits use the direct peer IP and process memory. Configure trusted proxy boundaries and review limits before public deployment.
 
-## Self-hosting on a Raspberry Pi
+## Self-hosting with Docker
 
-The web app is static: nginx serves it, and workouts stay in each browser.
-The Pi needs a 64-bit OS and Docker with the compose plugin
-(`curl -fsSL https://get.docker.com | sh`). Either way below runs the same
-container; pick one.
-
-**On the Pi**, from a checkout (builds there, a few minutes on a Pi 4):
+Run RepTile on a server with Docker and a current Compose plugin. The default installation serves the web app on port 8092. Diaries stay on each device. You can add accounts and sync later.
 
 ```sh
 git clone https://github.com/dev-reedus/rep-tile.git
-rep-tile/infra/web/run-on-pi.sh          # port 8092
-rep-tile/infra/web/run-on-pi.sh 3000     # another port, remembered
+cd rep-tile
+docker compose -f infra/docker-compose.yml up -d --build --wait
 ```
 
-Rerun it to update: it pulls the latest commit, rebuilds and restarts
-(`--no-pull` builds what is checked out). Settings live in `infra/.env` in
-the checkout.
+Open `http://localhost:8092` on the host. For access from other devices, serve the app over HTTPS for offline use and installation. Browser storage belongs to the site's origin. Before changing the scheme, hostname or port, export a diary backup and import it at the new address.
 
-**From another computer** with Docker, over SSH (builds there; Apple Silicon
-builds arm64 natively):
+### Configuration and updates
+
+Copy [infra/.env.example](infra/.env.example) to `infra/.env` if you need custom settings. Preserve any existing file. Set `REPTILE_PORT` to change the published web port. To limit it to the host, use a loopback binding such as `127.0.0.1:8092`.
+
+With Bash, the launcher selects the Compose files from your settings and waits for health checks.
 
 ```sh
-infra/web/deploy.sh pi@raspberrypi.local        # port 8092
-infra/web/deploy.sh pi@raspberrypi.local 3000   # another port
+infra/run.sh             # build the current checkout
+infra/run.sh --pull      # fast-forward before building
+infra/run.sh 3000        # remember a different web port
 ```
 
-Or copy `infra/.env.example` to `infra/.env` (git-ignored), set the Pi's SSH
-login and the port there, and run `infra/web/deploy.sh` with no arguments.
+Existing Raspberry Pi installations can keep using `infra/web/run-on-pi.sh`. It defaults to `--pull` and accepts `--no-pull`. For web-only deployment over SSH, `infra/web/deploy.sh user@host` builds locally for the remote Docker platform and transfers the image. Use a separate deployment directory for this workflow.
 
-That script builds the image (`infra/web/Dockerfile`), copies it over SSH
-and starts `infra/docker-compose.yml` in `~/reptile` on the Pi. Rerun it to
-update.
+### Optional accounts and sync
 
-The container restarts with the Pi. `docker compose -p reptile logs` shows
-errors only (no access log is kept).
+The API uses PostgreSQL and currently sends verification and reset emails through Resend. Use a verified sender and a unique database password generated with `openssl rand -hex 32`. Keep the password with the database volume and restrict access to `infra/.env`.
 
-Over plain `http://` on the network, the app works but browsers turn off
-what needs HTTPS: offline use and installing to the home screen (no service
-worker), and persistent storage (Safari may clear the diary after about 7
-days without a visit). Serve it over HTTPS for daily use, for example through
-a Cloudflare Tunnel (planned for the sync server). Workouts belong to the
-address the app was opened at: before moving to a new address, use
-**Settings → Back up now** and import the file there.
+#### Backend only
+
+To run Fastify and PostgreSQL for native clients, set these values in `infra/.env` and run `infra/run.sh` from the checkout root.
+
+```dotenv
+REPTILE_WEB_ENABLED=false
+REPTILE_API_ENABLED=true
+REPTILE_DB_PASSWORD=
+RESEND_API_KEY=
+MAIL_FROM=
+```
+
+This builds the server without a web image or exercise media. Neither hostname setting is required. Serve the API over HTTPS through your reverse proxy. The launcher stops an existing web service in this Compose project after the backend passes its health checks.
+
+In this mode, the API uses `WEB_ORIGIN=native-only` and rejects browser cookie authentication. Native builds currently need `VITE_API_ORIGIN` set to the HTTPS API origin when built. Selecting a custom server inside the installed app is still planned.
+
+#### Web and backend together
+
+Use two HTTPS hostnames on the same site. Set these values in `infra/.env`.
+
+```dotenv
+REPTILE_WEB_ENABLED=true
+REPTILE_API_ENABLED=true
+REPTILE_WEB_HOST=app.example.com
+REPTILE_API_HOST=api.example.com
+REPTILE_DB_PASSWORD=
+RESEND_API_KEY=
+MAIL_FROM=
+```
+
+Run `infra/run.sh` after changing settings. The client includes the public API origin at build time. Configure TLS and routing in your own reverse proxy, and disable caching for the API.
+
+#### Reverse proxy targets
+
+Use the API column alone for backend-only deployments.
+
+| Proxy location             | Web target         | API target         |
+| -------------------------- | ------------------ | ------------------ |
+| On the host                | `127.0.0.1:8092`   | `127.0.0.1:3001`   |
+| On a shared Docker network | `reptile-web:8080` | `reptile-api:3001` |
+
+By default, the API binds to loopback on `REPTILE_API_PORT` (3001). Set `REPTILE_PROXY_NETWORK` to an existing Docker network name to enable the container aliases and remove the API host port. When enabled, the web client keeps its published port in either mode. PostgreSQL uses an internal network and a persistent volume.
+
+Check `/health` on the API host and `/healthz` on the web host if enabled. Verify email delivery and [configure backups](infra/backup/README.md) before rollout.
+
+### Managing the stack directly
+
+From `infra/`, select the Compose files explicitly when working without the launcher. The launcher reads `REPTILE_WEB_ENABLED`, `REPTILE_API_ENABLED` and `REPTILE_PROXY_NETWORK` to choose these files.
+
+```sh
+# Backend only
+docker compose -f compose.api.yml up -d --build --wait
+
+# Web, API and database
+docker compose -f compose.api.yml -f compose.web.yml up -d --build --wait
+
+# Same stack with a shared Docker network
+docker compose -f compose.api.yml -f compose.web.yml -f compose.network.yml up -d --build --wait
+```
+
+For a backend-only deployment with a shared network, add `-f compose.network.yml` to the backend-only command. Use the same files with `ps`, `logs` or `down`. To switch back to web only, stop the full stack with `down`, keep the database volume by omitting `-v`, set `REPTILE_WEB_ENABLED=true` and `REPTILE_API_ENABLED=false`, and run `infra/run.sh`.
 
 ## License
 

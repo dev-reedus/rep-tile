@@ -1,56 +1,40 @@
 #!/usr/bin/env bash
-# Builds the RepTile web image for arm64 on this machine and runs it on a
-# Raspberry Pi over SSH. The Pi needs Docker with the compose plugin.
-#
-#   infra/web/deploy.sh [user@host] [port]
-#
-# Defaults come from infra/.env (see infra/.env.example): REPTILE_PI,
-# REPTILE_PORT (8092, or the one used last time) and REPTILE_DIR (~/reptile).
-# Arguments win over shell variables, which win over the file. Rerun to update.
+# Build the web client locally for the remote Docker host and transfer over SSH.
+# Usage: infra/web/deploy.sh [user@host] [port]
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
-if [ -f "$root/infra/.env" ]; then
-  shell_pi=${REPTILE_PI-} shell_port=${REPTILE_PORT-} shell_dir=${REPTILE_DIR-}
-  # shellcheck disable=SC1091
-  . "$root/infra/.env"
-  REPTILE_PI=${shell_pi:-${REPTILE_PI-}}
-  REPTILE_PORT=${shell_port:-${REPTILE_PORT-}}
-  REPTILE_DIR=${shell_dir:-${REPTILE_DIR-}}
-fi
+cd "$root/infra"
+setting() {
+  if [ -f .env ]; then
+    docker compose --env-file .env -f docker-compose.yml config --environment |
+      sed -n "s/^$1=//p"
+  fi
+}
 
-target=${1:-${REPTILE_PI:-}}
-if [ -z "$target" ]; then
-  echo "usage: $0 [user@host] [port]  (or set REPTILE_PI in infra/.env)" >&2
+# Keep the original SSH target variable working for existing deployments.
+target=${1:-${REPTILE_SSH_TARGET:-$(setting REPTILE_SSH_TARGET)}}
+target=${target:-${REPTILE_PI:-$(setting REPTILE_PI)}}
+port=${2:-${REPTILE_PORT:-$(setting REPTILE_PORT)}}
+dir=${REPTILE_DIR:-$(setting REPTILE_DIR)}
+dir=${dir:-'~/reptile'}
+if [[ -z $target || $target = -* || $port = *[!0-9]* || ! $dir =~ ^[~/a-zA-Z0-9._-]+$ ]]; then
+  echo "usage: $0 [user@host] [port] (or set REPTILE_SSH_TARGET in infra/.env)" >&2
   exit 2
 fi
-port=${2:-${REPTILE_PORT:-}}
-image=reptile-web:latest
-dir=${REPTILE_DIR:-'~/reptile'}
 
-echo "==> Building $image for linux/arm64"
-docker buildx build --platform linux/arm64 -f "$root/infra/web/Dockerfile" \
-  -t "$image" --load "$root"
+platform=$(ssh "$target" "docker version --format '{{.Server.Os}}/{{.Server.Arch}}'")
+image=reptile-web:latest
+echo "==> Building $image for $platform"
+docker buildx build --platform "$platform" -f web/Dockerfile -t "$image" --load "$root"
 
 echo "==> Copying the image to $target"
 docker save "$image" | gzip -1 | ssh "$target" 'gunzip | docker load'
-
-echo "==> Starting it"
 ssh "$target" "mkdir -p $dir"
-scp -q "$root/infra/docker-compose.yml" "$target:$dir/docker-compose.yml"
+scp -q docker-compose.yml "$target:$dir/docker-compose.yml"
 if [ -n "$port" ]; then
-  ssh "$target" "echo REPTILE_PORT=$port > $dir/.env"
+  ssh "$target" "cd $dir && touch .env && (grep -q '^REPTILE_PORT=' .env &&
+    sed -i 's/^REPTILE_PORT=.*/REPTILE_PORT=$port/' .env ||
+    echo REPTILE_PORT=$port >> .env)"
 fi
-ssh "$target" "cd $dir && docker compose up -d --remove-orphans && docker image prune -f >/dev/null"
-
-host=${target#*@}
-used=$(ssh "$target" "cd $dir && docker compose port web 8080" | sed 's/.*://')
-for _ in $(seq 1 20); do
-  if curl -fsS "http://$host:$used/healthz" >/dev/null 2>&1; then
-    echo "==> RepTile is up at http://$host:$used/"
-    exit 0
-  fi
-  sleep 1
-done
-echo "!! Started, but http://$host:$used/healthz does not answer from here." >&2
-exit 1
+ssh "$target" "cd $dir && docker compose up -d --no-build --wait && docker compose port web 8080"

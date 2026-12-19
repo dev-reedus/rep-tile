@@ -50,6 +50,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - run: bash infra/test-compose.sh
       - run: docker build -t reptile-backup:17 infra/backup
       - run: |
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \

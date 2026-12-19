@@ -1,12 +1,11 @@
-# RepTile on the Raspberry Pi. For now only the static web client (M1,
-# local-only: workouts stay in each browser). M2 adds server, postgres and
-# cloudflared here.
-# One project name, so deploy.sh (from a computer) and run-on-pi.sh (on the
-# Pi) manage the same container.
+# Standalone web deployment. See compose.api.yml for backend-only hosting.
 name: reptile
 services:
   web:
     image: reptile-web:latest
+    build:
+      context: ..
+      dockerfile: infra/web/Dockerfile
     restart: unless-stopped
     ports:
       - "${REPTILE_PORT:-8092}:8080"
