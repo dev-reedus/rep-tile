@@ -41,8 +41,8 @@ describe("privacy policy", () => {
     }
     expect(text("en")).toMatch(/safety copy/);
     expect(text("it")).toMatch(/copia di sicurezza/);
-    expect(text("en")).toMatch(/no public web version/);
-    expect(text("it")).toMatch(/nessuna versione web pubblica/);
+    expect(text("en")).toMatch(/browser’s storage/);
+    expect(text("it")).toMatch(/archiviazione del browser/);
     expect(text("en")).toMatch(/vibrat/);
     expect(text("it")).toMatch(/vibra/);
   });
@@ -67,4 +67,4 @@ describe("privacy policy", () => {
   });
 });
 
-const PINNED = "2026-12-19 cc6e00693ef5";
+const PINNED = "2026-12-19 6dd0ae30ce29";

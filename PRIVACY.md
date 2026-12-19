@@ -14,9 +14,11 @@ Enabling sync merges your diary with the configured server and other devices lin
 
 If you turned on your phone's own backup (iCloud or Google), it may include RepTile's data, under your account's terms.
 
-There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.
+On the web, your local diary stays in your browser’s storage for that site.
 
 ## Optional accounts
+
+On mobile, account and sync requests use HTTPS. If you delete an account, copies in server backups may remain until the operator rotates those backups. Contact your server operator about retention or to request deletion if you cannot use the app. Never post passwords, codes or diary data in a public issue.
 
 On mobile, you can scan a server QR code instead of typing the address. RepTile asks for camera access only when you choose to scan. It reads frames on this device without saving or uploading them. Scanning fills in the address. You decide whether to test the connection.
 
@@ -70,9 +72,11 @@ Attivando la sincronizzazione, il diario viene unito ai dati sul server configur
 
 Se hai attivato il backup del telefono (iCloud o Google), può includere i dati di RepTile, secondo i termini del tuo account.
 
-Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.
+Sul web, il diario locale rimane nello spazio di archiviazione del browser per quel sito.
 
 ## Account facoltativi
+
+Sul telefono le richieste per l’account e la sincronizzazione usano HTTPS. Se elimini un account, le copie nei backup del server possono rimanere fino alla rotazione dei backup. Contatta il gestore del server per conoscere i tempi di conservazione o per richiedere l’eliminazione se non puoi usare l’app. Non pubblicare password, codici o dati del diario nelle segnalazioni pubbliche.
 
 Sul telefono puoi scansionare un codice QR invece di digitare l’indirizzo del server. RepTile chiede l’accesso alla fotocamera solo quando scegli di eseguire la scansione. Analizza le immagini sul dispositivo senza salvarle né inviarle. La scansione compila il campo dell’indirizzo. Decidi tu se verificare la connessione.
 

@@ -30,12 +30,13 @@ export const PRIVACY: {
           "Workouts, sets, plans, routines, custom exercises, notes and settings stay on your device unless you enable sync in Manage account.",
           "Enabling sync merges your diary with the configured server and other devices linked to your account. The server operator can read this data, including notes and deleted records. RepTile syncs automatically while signed in. Pausing or signing out stops future syncs on that device. The server clears deleted content after 90 days, counting from receipt. It retains IDs, deletion times and sync metadata. Exercises and routines used by visible entries keep their details.",
           "If you turned on your phone's own backup (iCloud or Google), it may include RepTile's data, under your account's terms.",
-          "There is no public web version yet. If you run the web version yourself, your data is kept in your browser's storage for that site.",
+          "On the web, your local diary stays in your browser’s storage for that site.",
         ],
       },
       {
         heading: "Optional accounts",
         paragraphs: [
+          "On mobile, account and sync requests use HTTPS. If you delete an account, copies in server backups may remain until the operator rotates those backups. Contact your server operator about retention or to request deletion if you cannot use the app. Never post passwords, codes or diary data in a public issue.",
           "On mobile, you can scan a server QR code instead of typing the address. RepTile asks for camera access only when you choose to scan. It reads frames on this device without saving or uploading them. Scanning fills in the address. You decide whether to test the connection.",
           "On Android and iOS, you can choose your own account server. Testing a connection contacts the address you enter and reveals your IP address to that server. The test sends no credentials or diary data. The app saves the selected address on this device. Choose a trusted operator because the server receives your sign-in details and can read synced data. Its own privacy and retention policies may differ.",
           "Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. The server’s email provider (Resend or an SMTP relay) receives your address and the message to deliver verification and password reset codes. Codes expire after 15 minutes.",
@@ -92,12 +93,13 @@ export const PRIVACY: {
           "Allenamenti, serie, piani, routine, esercizi personalizzati, note e impostazioni restano sul dispositivo a meno che tu non attivi la sincronizzazione in Gestisci account.",
           "Attivando la sincronizzazione, il diario viene unito ai dati sul server configurato e sugli altri dispositivi collegati al tuo account. Il gestore del server può leggere questi dati, incluse le note e le voci eliminate. RepTile sincronizza automaticamente mentre hai effettuato l’accesso. La pausa o l’uscita interrompe le sincronizzazioni su quel dispositivo. Il server rimuove i contenuti eliminati dopo 90 giorni dalla ricezione. Conserva identificativi, date di eliminazione e metadati di sincronizzazione. Gli esercizi e le routine usati da voci visibili mantengono i dettagli.",
           "Se hai attivato il backup del telefono (iCloud o Google), può includere i dati di RepTile, secondo i termini del tuo account.",
-          "Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.",
+          "Sul web, il diario locale rimane nello spazio di archiviazione del browser per quel sito.",
         ],
       },
       {
         heading: "Account facoltativi",
         paragraphs: [
+          "Sul telefono le richieste per l’account e la sincronizzazione usano HTTPS. Se elimini un account, le copie nei backup del server possono rimanere fino alla rotazione dei backup. Contatta il gestore del server per conoscere i tempi di conservazione o per richiedere l’eliminazione se non puoi usare l’app. Non pubblicare password, codici o dati del diario nelle segnalazioni pubbliche.",
           "Sul telefono puoi scansionare un codice QR invece di digitare l’indirizzo del server. RepTile chiede l’accesso alla fotocamera solo quando scegli di eseguire la scansione. Analizza le immagini sul dispositivo senza salvarle né inviarle. La scansione compila il campo dell’indirizzo. Decidi tu se verificare la connessione.",
           "Su Android e iOS puoi scegliere il server dell’account. La verifica della connessione contatta l’indirizzo inserito e comunica al server il tuo indirizzo IP. La verifica non invia credenziali né dati del diario. L’app salva l’indirizzo scelto su questo dispositivo. Scegli un gestore di fiducia perché il server riceve le credenziali di accesso e può leggere i dati sincronizzati. Le sue regole sulla privacy e sulla conservazione dei dati possono essere diverse.",
           "Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Il servizio email del server (Resend o un relay SMTP) riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici scadono dopo 15 minuti.",

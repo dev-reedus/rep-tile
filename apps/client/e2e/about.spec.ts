@@ -1,6 +1,14 @@
 import { openDiary } from "./helpers.ts";
 import { expect, test } from "@playwright/test";
+import manifest from "../package.json" with { type: "json" };
 import en from "../src/i18n/en.json" with { type: "json" };
+
+test("About shows the packaged release version", async ({ page }) => {
+  await openDiary(page, "/settings");
+  await expect(
+    page.getByText(`${en.app.name} v${manifest.version}`, { exact: true }),
+  ).toBeVisible();
+});
 
 test("Image credits in Settings", async ({ page }) => {
   await openDiary(page, "/settings");

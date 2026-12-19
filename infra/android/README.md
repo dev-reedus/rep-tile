@@ -1,0 +1,34 @@
+# Android releases
+
+The Android application ID is `dev.reedus.reptile`. Forks publishing their own app need their own ID, credentials and contact information.
+
+## Prepare a build
+
+1. Set the display version in `apps/client/package.json`, then run `pnpm --filter @reptile/client gen:licenses`. Android reads the same version for its manifest.
+2. Increment `versionCode` in `apps/client/android/app/build.gradle` for each new Play upload, including a rebuild with the same display version.
+3. Run `pnpm install --frozen-lockfile`, the tests, lint and type checks. Check `/health` and `/server/info` over HTTPS on the chosen API host. Verify account registration policy and mail delivery with test data.
+4. Run `REPTILE_ANDROID_API_ORIGIN=https://api.example.com pnpm release:android` with your own origin. Omitting the variable explicitly clears the default endpoint, including values from Vite environment files. Custom servers remain available.
+5. Inspect `apps/client/android/app/build/reports/lint-results-release.html`. The unsigned artifact is `apps/client/android/app/build/outputs/bundle/release/app-release.aab`.
+
+## Sign and validate
+
+Keep the upload keystore outside the checkout. Back it up encrypted and store its password separately. Enroll in [Play App Signing](https://developer.android.com/studio/publish/app-signing.html) when creating the release. Use the same upload key for updates.
+
+For a local JDK signing prompt, set `KEYSTORE` and `ALIAS` to the path and alias of your upload key. Choose a new output filename for each version.
+
+```sh
+mkdir -p release-local
+jarsigner -keystore "$KEYSTORE" -signedjar release-local/RepTile-signed.aab \
+  apps/client/android/app/build/outputs/bundle/release/app-release.aab "$ALIAS"
+jarsigner -verify release-local/RepTile-signed.aab
+bundletool validate --bundle=release-local/RepTile-signed.aab
+```
+
+Check the actual certificate against your upload certificate. Inspect the merged manifest, packaged permissions, native libraries and offline assets. Save the checksum and mapping for this build. Never upload your keystore or password as a release asset.
+
+## Closed testing
+
+- Complete the store listing, [health declaration](https://support.google.com/googleplay/android-developer/answer/14738291), Data safety, app access, audience, ads and content rating. Review data flows for the actual deployment, including optional sync, email, backups and custom servers.
+- Host the in-app policy and a working [account deletion request](https://support.google.com/googleplay/android-developer/answer/13327111) resource at public URLs. Verify both while signed out. Confirm that support can verify ownership and process requests without asking for passwords or codes.
+- Select the closed track, set countries and testers, and upload the signed bundle. Review the pre-launch report and release notes before starting the rollout. Share the opt-in link after the release becomes available.
+- On a Play-installed build, test the offline diary, startup after process death, backup and restore, rest notifications, custom server scanning, sync across two devices and account deletion with disposable accounts. Record feedback and follow the [production access requirements](https://support.google.com/googleplay/android-developer/answer/14151465) applicable to the developer account.

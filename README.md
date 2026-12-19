@@ -1,4 +1,6 @@
-# rep-tile
+# RepTile
+
+**[v0.9.0 beta](CHANGELOG.md#090-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
 
 Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Account sync is optional and off by default.
 
@@ -94,6 +96,16 @@ that are known to work together. Update them together. The pnpm patch for
 Recheck the web loader and run the quota test in `e2e/data.spec.ts` before
 changing or removing the patch.
 
+### Android Play bundle
+
+Use JDK 21, the Android SDK for API 37 and the committed Gradle wrapper. On macOS, the release script uses Android Studio’s bundled JDK when `JAVA_HOME` is unset.
+
+```sh
+REPTILE_ANDROID_API_ORIGIN=https://api.example.com pnpm release:android
+```
+
+Omit `REPTILE_ANDROID_API_ORIGIN` to ship without a default server. This command checks the license inventory, builds the native assets, syncs Android, runs release lint and writes an unsigned bundle. See [Android releases](infra/android/README.md) for signing and closed testing.
+
 ### Large diary benchmark
 
 Run the production browser benchmark with synthetic data in isolated profiles.
@@ -174,7 +186,7 @@ Both options keep the local diary by default. To erase it, select **Also remove 
 {
   "service": "reptile",
   "name": "RepTile",
-  "version": "0.0.0",
+  "version": "0.9.0",
   "apiVersion": 1,
   "features": {
     "accounts": true,

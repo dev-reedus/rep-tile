@@ -11,6 +11,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/.e2e-dist/**",
       ".superpowers/**",
+      "release-local/**",
       "apps/client/android/**",
       "apps/client/ios/**",
     ],

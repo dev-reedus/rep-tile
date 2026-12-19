@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import manifest from "../../../package.json" with { type: "json" };
 import { CreditsSheet } from "./CreditsSheet.tsx";
 import { LicensesSheet } from "./LicensesSheet.tsx";
 import { PrivacySheet } from "./PrivacySheet.tsx";
@@ -47,6 +48,9 @@ export function AboutSettings() {
       >
         {t("about.privacy")}
       </button>
+      <p className="px-3 py-2 text-sm text-muted">
+        {t("app.name")} v{manifest.version}
+      </p>
       {sheet === "credits" && <CreditsSheet onClose={close} />}
       {sheet === "licenses" && <LicensesSheet onClose={close} />}
       {sheet === "privacy" && <PrivacySheet onClose={close} />}
