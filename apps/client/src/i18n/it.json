@@ -74,7 +74,7 @@
     "resend": "Richiedi un altro codice",
     "haveCode": "Ho già un codice",
     "back": "Torna all’accesso",
-    "delivery": "RepTile usa Resend per inviarti un codice monouso via email.",
+    "delivery": "Il server ti invierà un codice monouso via email.",
     "instructions": "Incolla il codice ricevuto via email entro 15 minuti. Aspetta un minuto prima di richiederne un altro.",
     "sent": "Se l’indirizzo è idoneo, riceverai un’email a breve.",
     "created": "Account creato. Accedi con la nuova password.",

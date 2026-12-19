@@ -58,6 +58,8 @@ done
 
 # Backend-only deployment should not require web build settings or a web host.
 export REPTILE_WEB_ENABLED=false REPTILE_WEB_HOST= REPTILE_API_HOST=
+export RESEND_API_KEY= MAIL_PROVIDER=smtp SMTP_HOST=smtp.example.test
+export SMTP_PORT=587 SMTP_SECURE=false SMTP_USER=sender SMTP_PASSWORD=dummy-smtp-password
 for network_name in "" proxied; do
   export REPTILE_PROXY_NETWORK="$network_name"
   . ./compose.sh
@@ -68,6 +70,10 @@ services = model["services"]
 assert set(services) == {"server", "postgres"}
 server = services["server"]
 assert server["environment"]["WEB_ORIGIN"] == "native-only"
+assert server["environment"]["MAIL_PROVIDER"] == "smtp"
+assert server["environment"]["SMTP_HOST"] == "smtp.example.test"
+assert server["environment"]["SMTP_PASSWORD"] == "dummy-smtp-password"
+assert "dummy-smtp-password" not in json.dumps(services["postgres"])
 assert server["build"]["dockerfile"] == "infra/server/Dockerfile"
 assert model["networks"]["database"]["internal"]
 assert set(services["postgres"]["networks"]) == {"database"}

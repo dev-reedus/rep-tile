@@ -74,7 +74,7 @@
     "resend": "Request another code",
     "haveCode": "I already have a code",
     "back": "Back to sign in",
-    "delivery": "RepTile uses Resend to email you a one-time code.",
+    "delivery": "The server will email you a one-time code.",
     "instructions": "Paste the code from your email within 15 minutes. Wait one minute before requesting a new code.",
     "sent": "If the address is eligible, you’ll receive an email shortly.",
     "created": "Account created. Sign in with your new password.",

@@ -192,7 +192,7 @@ The app checks the policy when you open **Create account**. In invite mode, ente
 
 ### Optional account API
 
-Leave all three mail and origin settings unset to disable account routes. To enable them, set `WEB_ORIGIN` to the exact web origin without a trailing slash, `RESEND_API_KEY` to a Resend API key and `MAIL_FROM` to a verified sender address. Use the Compose environment file or export these variables for Node. Enabling this sends real emails when codes are requested. Never put the key in the client.
+For the standalone API, leave the origin and mail settings unset to disable accounts. To enable them, set `WEB_ORIGIN` to the exact web origin without a trailing slash and configure [email delivery](#email-delivery). The self-hosting launcher sets the web origin or native-only mode for you.
 
 | Endpoint                                | JSON body                                    | Result                                                                                      |
 | --------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -209,6 +209,31 @@ Web POSTs require the configured Origin. Serve the app and API over HTTPS on the
 Sync uses the same bearer token. `POST /sync/push` accepts up to 50 row changes per request (1 MiB body limit) with the last cursor and the device time. `GET /sync/pull?since=0` starts a paginated pull. Continue with the returned cursor while `more` is true. Both endpoints require the account service.
 
 Email delivery is best effort. A 202 response acknowledges the request without revealing account status or guaranteeing delivery. Wait a minute before requesting another code. Rate limits use the direct peer IP and process memory. Configure trusted proxy boundaries and review limits before public deployment.
+
+### Email delivery
+
+Choose one provider on the server in `infra/.env` (or `infra/server/.env` for the standalone API). Verification and password reset messages use the same provider. Keep all mail credentials out of client builds and source control. Restart the API with the updated environment.
+
+**Resend** remains the default. Existing configurations with `MAIL_FROM` and `RESEND_API_KEY` continue working without changes.
+
+**SMTP** requires a relay that accepts mail from your sender address. Replace the Resend settings with the following example and use your provider's values.
+
+```dotenv
+MAIL_PROVIDER=smtp
+MAIL_FROM=accounts@example.com
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=your-smtp-username
+SMTP_PASSWORD='your-smtp-password'
+SMTP_TIMEOUT_MS=10000
+```
+
+With `SMTP_SECURE=false`, the server requires STARTTLS before sending credentials or mail. For implicit TLS set `SMTP_SECURE=true`. The default port is 587 for STARTTLS and 465 for implicit TLS. The timeout applies to connection, greeting and socket inactivity. Set it between 1000 and 120000 milliseconds. Leave both credentials unset for a trusted relay that accepts unauthenticated mail.
+
+For local testing with an isolated Mailpit relay, use the relay's reachable hostname, port 1025, `SMTP_SECURE=false` and `SMTP_ALLOW_PLAINTEXT=true`. Omit both credentials. This sends verification codes unencrypted, so use only test accounts. In Docker, `localhost` points to the API container itself.
+
+Test delivery by registering a test account or requesting a password reset for an existing account. Check the inbox and the API logs. Delivery failures never trigger a fallback to a different provider.
 
 ## Self-hosting with Docker
 
@@ -238,7 +263,7 @@ Existing Raspberry Pi installations can keep using `infra/web/run-on-pi.sh`. It 
 
 ### Optional accounts and sync
 
-The API uses PostgreSQL and currently sends verification and reset emails through Resend. Use a verified sender and a unique database password generated with `openssl rand -hex 32`. Keep the password with the database volume and restrict access to `infra/.env`.
+The API uses PostgreSQL and [Resend or SMTP](#email-delivery). The examples below use Resend. Use a verified sender and a unique database password generated with `openssl rand -hex 32`. Keep the password with the database volume and restrict access to `infra/.env`.
 
 #### Backend only
 

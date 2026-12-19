@@ -14,7 +14,15 @@ services:
       REPTILE_INVITE_CODE: ${REPTILE_INVITE_CODE:-}
       REPTILE_SERVER_NAME: ${REPTILE_SERVER_NAME:-RepTile}
       WEB_ORIGIN: native-only
-      RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY}
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-resend}
+      RESEND_API_KEY:
+      SMTP_HOST:
+      SMTP_PORT:
+      SMTP_SECURE:
+      SMTP_USER:
+      SMTP_PASSWORD:
+      SMTP_TIMEOUT_MS:
+      SMTP_ALLOW_PLAINTEXT:
       MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}
       DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD:?Set a hex password}@reptile-postgres:5432/reptile
     networks:

@@ -25,7 +25,15 @@ services:
       REPTILE_INVITE_CODE: ${REPTILE_INVITE_CODE:-}
       REPTILE_SERVER_NAME: ${REPTILE_SERVER_NAME:-RepTile}
       WEB_ORIGIN:
+      MAIL_PROVIDER: ${MAIL_PROVIDER:-resend}
       RESEND_API_KEY:
+      SMTP_HOST:
+      SMTP_PORT:
+      SMTP_SECURE:
+      SMTP_USER:
+      SMTP_PASSWORD:
+      SMTP_TIMEOUT_MS:
+      SMTP_ALLOW_PLAINTEXT:
       MAIL_FROM:
       DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD}@postgres:5432/reptile
     ports:

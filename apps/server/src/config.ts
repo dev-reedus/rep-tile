@@ -9,7 +9,8 @@ const config = z.object({
   REPTILE_REGISTRATION: z.enum(["open", "closed", "invite"]).default("open"),
   REPTILE_INVITE_CODE: z.string().trim().default(""),
   WEB_ORIGIN: z.string().optional(),
-  RESEND_API_KEY: z.string().trim().min(1).optional(),
+  MAIL_PROVIDER: z.enum(["resend", "smtp"]).default("resend"),
+  RESEND_API_KEY: z.string().trim().optional(),
   MAIL_FROM: z.email().optional(),
   HOST: z.string().trim().min(1).default("127.0.0.1"),
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
@@ -24,6 +25,71 @@ const config = z.object({
     );
   }),
 });
+
+const flag = z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((value) => value === "true");
+const smtp = z.object({
+  SMTP_HOST: z
+    .string()
+    .trim()
+    .min(1)
+    .regex(/^[^\s/@?#]+$/),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  SMTP_SECURE: flag,
+  SMTP_ALLOW_PLAINTEXT: flag,
+  SMTP_TIMEOUT_MS: z.coerce.number().int().min(1000).max(120000).default(10000),
+  SMTP_USER: z.string().trim().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+});
+
+function mailConfig(
+  env: NodeJS.ProcessEnv,
+  settings: z.infer<typeof config>,
+  from: string,
+) {
+  if (settings.MAIL_PROVIDER === "resend") {
+    if (!settings.RESEND_API_KEY)
+      throw Error("Set RESEND_API_KEY or select MAIL_PROVIDER=smtp");
+    return { provider: "resend" as const, from, key: settings.RESEND_API_KEY };
+  }
+  const parsed = smtp.safeParse({
+    ...env,
+    SMTP_PORT: env.SMTP_PORT || undefined,
+  });
+  if (!parsed.success)
+    throw Error(
+      "Invalid SMTP settings for " +
+        parsed.error.issues.map((i) => i.path.join(".")).join(", "),
+    );
+  const {
+    SMTP_HOST: host,
+    SMTP_PORT: port,
+    SMTP_SECURE: secure,
+    SMTP_ALLOW_PLAINTEXT: plaintext,
+    SMTP_TIMEOUT_MS: timeout,
+    SMTP_USER: user,
+    SMTP_PASSWORD: pass,
+  } = parsed.data;
+  if (!!user !== !!pass)
+    throw Error("Configure SMTP_USER and SMTP_PASSWORD together");
+  if (plaintext && (secure || user))
+    throw Error(
+      "SMTP_ALLOW_PLAINTEXT requires an unauthenticated relay without implicit TLS",
+    );
+  return {
+    provider: "smtp" as const,
+    from,
+    host,
+    port: port ?? (secure ? 465 : 587),
+    secure,
+    plaintext,
+    timeout,
+    auth: user && pass ? { user, pass } : undefined,
+  };
+}
+export type MailConfig = ReturnType<typeof mailConfig>;
 
 export function parseConfig(env: NodeJS.ProcessEnv) {
   const result = config.safeParse(env);
@@ -53,35 +119,37 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     );
   const registration: RegistrationPolicy =
     mode === "invite" ? { mode, code } : { mode };
-  if (origin === undefined && key === undefined && from === undefined)
-    return { serverName, host, port, databaseUrl, auth: undefined };
-  if (origin === "native-only" && key && from)
-    return {
-      serverName,
-      host,
-      port,
-      databaseUrl,
-      auth: { origin: null, key, from, registration },
-    };
-  const web = origin ? URL.parse(origin) : null;
   if (
-    !origin ||
-    !web ||
-    web.origin !== origin ||
-    !(
-      web.protocol === "https:" ||
-      (web.protocol === "http:" &&
-        ["localhost", "127.0.0.1"].includes(web.hostname))
-    ) ||
-    !key ||
-    !from
+    origin === undefined &&
+    !key &&
+    from === undefined &&
+    result.data.MAIL_PROVIDER === "resend"
   )
-    throw Error("Configure WEB_ORIGIN, RESEND_API_KEY and MAIL_FROM together");
+    return { serverName, host, port, databaseUrl, auth: undefined };
+  if (!origin || !from)
+    throw Error("Configure WEB_ORIGIN and MAIL_FROM together");
+  if (origin !== "native-only") {
+    const web = URL.parse(origin);
+    if (
+      !web ||
+      web.origin !== origin ||
+      !(
+        web.protocol === "https:" ||
+        (web.protocol === "http:" &&
+          ["localhost", "127.0.0.1"].includes(web.hostname))
+      )
+    )
+      throw Error("Invalid WEB_ORIGIN");
+  }
   return {
     serverName,
     host,
     port,
     databaseUrl,
-    auth: { origin, key, from, registration },
+    auth: {
+      origin: origin === "native-only" ? null : origin,
+      mail: mailConfig(env, result.data, from),
+      registration,
+    },
   };
 }

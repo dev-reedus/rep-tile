@@ -1,3 +1,6 @@
+import { createTransport } from "nodemailer";
+import type { MailConfig } from "./config.ts";
+
 export type Challenge = {
   email: string;
   language: "en" | "it";
@@ -19,23 +22,46 @@ const messages = {
   },
 };
 
-export function resend(apiKey: string, from: string): SendMail {
-  return async ({ email, language, purpose, token }) => {
-    const copy = messages[language];
+function compose(from: string, { email, language, purpose, token }: Challenge) {
+  const copy = messages[language];
+  return {
+    from,
+    to: [email],
+    subject: copy[purpose],
+    text: copy.body + "\n\n" + token,
+  };
+}
+
+export function createMailer(config: MailConfig): SendMail {
+  if (config.provider === "smtp") {
+    const { host, port, secure, plaintext, timeout, auth } = config;
+    const transport = createTransport({
+      host,
+      port,
+      secure,
+      requireTLS: !secure && !plaintext,
+      ignoreTLS: plaintext,
+      ...(auth ? { auth } : {}),
+      connectionTimeout: timeout,
+      greetingTimeout: timeout,
+      socketTimeout: timeout,
+      disableFileAccess: true,
+      disableUrlAccess: true,
+    });
+    return async (message) => {
+      await transport.sendMail(compose(config.from, message));
+    };
+  }
+  return async (message) => {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.timeout(10000),
       headers: {
-        authorization: "Bearer " + apiKey,
+        authorization: "Bearer " + config.key,
         "content-type": "application/json",
       },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: copy[purpose],
-        text: copy.body + "\n\n" + token,
-      }),
+      body: JSON.stringify(compose(config.from, message)),
     });
     await response.body?.cancel();
     if (!response.ok) throw Error("Email delivery failed");

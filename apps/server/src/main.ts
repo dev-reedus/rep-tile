@@ -1,6 +1,6 @@
 import { pruneSync } from "./syncStore.ts";
 import { pruneExpired } from "./authStore.ts";
-import { resend } from "./mail.ts";
+import { createMailer } from "./mail.ts";
 import { Pool } from "pg";
 import { parseConfig } from "./config.ts";
 import { migrate } from "./migrate.ts";
@@ -27,7 +27,7 @@ const server = createServer(
         pool,
         origin: auth.origin,
         registration: auth.registration,
-        send: resend(auth.key, auth.from),
+        send: createMailer(auth.mail),
       }
     : undefined,
   serverName,
