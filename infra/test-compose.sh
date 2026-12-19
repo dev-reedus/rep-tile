@@ -51,7 +51,7 @@ web = services["web"]
 assert set(web["networks"]) == {"frontend"}
 assert "reptile-web" in web["networks"]["frontend"]["aliases"]
 assert "reptile-api" in services["server"]["networks"]["frontend"]["aliases"]
-assert web["build"]["args"] == {"VITE_API_ORIGIN": "https://api.example.com"}
+assert web["environment"] == {"REPTILE_API_ORIGIN": "https://api.example.com"}
 assert services["server"]["environment"]["WEB_ORIGIN"] == "https://web.example.com"
 '
 done
@@ -88,5 +88,30 @@ done
 export REPTILE_API_ENABLED=false
 if ( . ./compose.sh ) 2>/dev/null; then
   echo "An empty deployment must be rejected." >&2
+  exit 1
+fi
+
+# Prebuilt deployments use the same release for both services and never build.
+export REPTILE_IMAGE_TAG=v1.2.3 REPTILE_WEB_HOST=web.example.com REPTILE_API_HOST=api.example.com
+export REPTILE_PROXY_NETWORK=
+for mode in true:false false:true true:true; do
+  export REPTILE_WEB_ENABLED=${mode%:*} REPTILE_API_ENABLED=${mode#*:}
+  . ./compose.sh
+  "${compose[@]}" config --format json | python3 -c '
+import json, os, sys
+services = json.load(sys.stdin)["services"]
+for name, toggle in [("web","WEB"),("server","API")]:
+    assert (name in services) == (os.environ[f"REPTILE_{toggle}_ENABLED"] == "true")
+    if name in services:
+        assert services[name]["image"] == f"ghcr.io/dev-reedus/rep-tile/{name}:v1.2.3"
+        assert "build" not in services[name]
+if "web" in services and "server" in services:
+    assert services["web"]["environment"]["REPTILE_API_ORIGIN"] == "https://api.example.com"
+'
+done
+
+export REPTILE_IMAGE_TAG=latest
+if ( . ./compose.sh ) 2>/dev/null; then
+  echo "Expected a pinned release." >&2
   exit 1
 fi

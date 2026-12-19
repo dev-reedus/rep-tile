@@ -5,9 +5,8 @@ services:
       file: docker-compose.yml
       service: web
     image: ${COMPOSE_PROJECT_NAME}-web-api:latest
-    build:
-      args:
-        VITE_API_ORIGIN: https://${REPTILE_API_HOST:?Set REPTILE_API_HOST}
+    environment:
+      REPTILE_API_ORIGIN: https://${REPTILE_API_HOST:?Set REPTILE_API_HOST}
     networks:
       frontend:
         aliases: [reptile-web]

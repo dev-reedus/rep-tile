@@ -130,7 +130,7 @@ Signing in does not link a new diary. **Enable sync** is a separate choice. A pr
 
 With `pnpm dev`, **Settings → Manage account** is visible by default and uses `http://localhost:3001`. You can preview the forms while the API is offline. To hide them during development, set `VITE_API_ORIGIN=` in `apps/client/.env.local`.
 
-Production web builds hide account controls by default. To enable them or override the development origin, configure the API below and put its exact origin, such as `VITE_API_ORIGIN=https://api.example.com`, in `apps/client/.env.local`. Restart Vite or rebuild the client. For Docker web builds, pass `--build-arg VITE_API_ORIGIN=https://api.example.com`. For native builds, setting this variable before `pnpm --filter @reptile/client cap:sync` supplies an optional default server. Use a server the device can reach.
+Production web builds hide account controls by default. To enable them or override the development origin, configure the API below and put its exact origin, such as `VITE_API_ORIGIN=https://api.example.com`, in `apps/client/.env.local`. Restart Vite or rebuild the client. For Docker, set `REPTILE_API_ORIGIN=https://api.example.com` on the web container at startup. The launcher sets this automatically for combined deployments. For native builds, setting this variable before `pnpm --filter @reptile/client cap:sync` supplies an optional default server. Use a server the device can reach.
 
 Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN` to the client origin. HTTP localhost can work for Chromium development, but WebKit rejects the secure cookie there. The app checks cookie persistence at sign-in.
 
@@ -261,6 +261,22 @@ infra/run.sh 3000        # remember a different web port
 
 Existing Raspberry Pi installations can keep using `infra/web/run-on-pi.sh`. It defaults to `--pull` and accepts `--no-pull`. For web-only deployment over SSH, `infra/web/deploy.sh user@host` builds locally for the remote Docker platform and transfers the image. Use a separate deployment directory for this workflow.
 
+### Prebuilt Docker images
+
+Leave `REPTILE_IMAGE_TAG` empty to keep building from source. Once a release is published, use its matching `infra/` folder and set the exact tag in `infra/.env`. For example, for a release named `v1.2.3` you would set
+
+```dotenv
+REPTILE_IMAGE_TAG=v1.2.3
+```
+
+Run `infra/run.sh`. The launcher pulls missing images for Linux AMD64 or ARM64 and skips compilation. It selects only the services you enabled, so a backend-only installation needs no web image. Keep the same deployment directory, Compose project name and database credentials when switching. The optional backup utility still has its own build.
+
+The default packages are `ghcr.io/dev-reedus/rep-tile/web` and `ghcr.io/dev-reedus/rep-tile/server`. Set `REPTILE_IMAGE_PREFIX` to a fork or mirror's registry path without the service name or trailing slash. To upgrade, back up your data, update the deployment files and change the pinned tag. The launcher's `--pull` option updates the Git checkout only.
+
+#### Publishing a release
+
+Pushing a Git tag in the form `vMAJOR.MINOR.PATCH` triggers the release jobs in [Checks](.github/workflows/checks.yml). After the normal checks pass, native Linux runners build and smoke-test both images and push architecture-specific tags to GHCR under the repository path. The final job combines them under the version tag. Use a fresh version for each release. After the first publish, check package visibility and enable public access for both packages if anonymous pulls are intended.
+
 ### Optional accounts and sync
 
 The API uses PostgreSQL and [Resend or SMTP](#email-delivery). The examples below use Resend. Use a verified sender and a unique database password generated with `openssl rand -hex 32`. Keep the password with the database volume and restrict access to `infra/.env`.
@@ -295,7 +311,7 @@ RESEND_API_KEY=
 MAIL_FROM=
 ```
 
-Run `infra/run.sh` after changing settings. The client includes the public API origin at build time. Configure TLS and routing in your own reverse proxy, and disable caching for the API.
+Run `infra/run.sh` after changing settings. The web container adds the public API origin at startup. Accept any pending app update in installed browsers to refresh the offline copy. Configure TLS and routing in your own reverse proxy, and disable caching for the API.
 
 #### Reverse proxy targets
 

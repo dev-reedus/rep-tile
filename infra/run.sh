@@ -77,7 +77,13 @@ if [ "$api_enabled" = true ] && [ "$web_enabled" = true ]; then
   fi
 fi
 
-"${compose[@]}" up -d --build --wait --wait-timeout 120
+if [ -n "$image_tag" ]; then
+  echo "==> Using RepTile images $image_tag"
+  build_flag=--no-build
+else
+  build_flag=--build
+fi
+"${compose[@]}" up -d "$build_flag" --wait --wait-timeout 120
 if [ "$web_enabled" = true ]; then
   echo "==> Web published on $("${compose[@]}" port web 8080)"
 else

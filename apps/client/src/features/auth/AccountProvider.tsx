@@ -19,6 +19,13 @@ const configured = apiOrigin(
       : undefined),
 );
 
+function webOrigin() {
+  const meta = document.head.querySelector<HTMLMetaElement>(
+    'meta[name="reptile-api"]',
+  );
+  return meta ? apiOrigin(meta.content) : configured;
+}
+
 export function customOrigin(input: string) {
   const value = input.trim();
   if (!/^https:\/\/[^@/?#\\\s]+\/?$/i.test(value)) return null;
@@ -54,7 +61,7 @@ export const useAccountServer = () => useContext(AccountContext);
 export function AccountProvider({
   native,
   welcome,
-  defaultOrigin = configured,
+  defaultOrigin = native ? configured : webOrigin(),
   children,
 }: {
   native: boolean;

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DbProvider } from "../../db/react/DbProvider.tsx";
@@ -7,7 +7,11 @@ import { testContext } from "../../db/test/helpers.ts";
 import { initI18n } from "../../i18n/i18n.ts";
 import en from "../../i18n/en.json";
 import { AccountSettings } from "./AccountSettings.tsx";
-import { AccountProvider, customOrigin } from "./AccountProvider.tsx";
+import {
+  AccountProvider,
+  customOrigin,
+  useAccountServer,
+} from "./AccountProvider.tsx";
 import { WelcomeScreen } from "./WelcomeScreen.tsx";
 import { syncState } from "../../sync/diary.ts";
 
@@ -205,3 +209,33 @@ it("pauses sync before changing servers and never probes the new host with the o
   });
   expect(send).toHaveBeenCalledTimes(1);
 });
+
+it.each([
+  [false, origin, origin],
+  [false, "https://invalid.example/path", null],
+  [true, origin, null],
+] as const)(
+  "reads deployment metadata only on web (native %s, origin %s)",
+  async (native, content, expected) => {
+    const ctx = await testContext();
+    const meta = document.createElement("meta");
+    meta.name = "reptile-api";
+    meta.content = content;
+    document.head.append(meta);
+    try {
+      const { result } = renderHook(useAccountServer, {
+        wrapper: ({ children }) => (
+          <DbProvider ctx={ctx}>
+            <AccountProvider native={native} welcome>
+              {children}
+            </AccountProvider>
+          </DbProvider>
+        ),
+      });
+      expect(result.current.defaultOrigin).toBe(expected);
+      expect(result.current.session?.origin ?? null).toBe(expected);
+    } finally {
+      meta.remove();
+    }
+  },
+);

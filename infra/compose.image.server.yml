@@ -1,0 +1,4 @@
+services:
+  server:
+    build: !reset null
+    image: ${REPTILE_IMAGE_PREFIX:-ghcr.io/dev-reedus/rep-tile}/server:${REPTILE_IMAGE_TAG:?Set REPTILE_IMAGE_TAG}

@@ -23,3 +23,17 @@ case "$web_enabled:$api_enabled" in
   false:false) echo "Enable at least one of the web client and API." >&2; exit 2 ;;
   *) echo "REPTILE_WEB_ENABLED and REPTILE_API_ENABLED must be true or false." >&2; exit 2 ;;
 esac
+
+image_tag=$(compose_setting REPTILE_IMAGE_TAG)
+if [ -n "$image_tag" ]; then
+  if [[ ! $image_tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "Set REPTILE_IMAGE_TAG to a release such as v1.2.3 or leave it empty to build locally." >&2
+    exit 2
+  fi
+  if [ "$api_enabled" = true ]; then
+    compose+=(-f compose.image.server.yml)
+  fi
+  if [ "$web_enabled" = true ]; then
+    compose+=(-f compose.image.web.yml)
+  fi
+fi
