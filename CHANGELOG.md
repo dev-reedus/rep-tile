@@ -1,5 +1,12 @@
 # RepTile changelog
 
+## 0.9.1 beta
+
+- On phones, swipe left or right to switch between Workout, History, Exercises and Settings. Swipes leave open workouts and detail pages in place.
+- Fixed scroll jumps and a flashing back-to-top button after choosing a letter in the exercise library or workout picker.
+- Fixed scroll position corrections in the two-column exercise library on desktop.
+- Docker image publishing now retries failed pushes and lets each architecture finish independently.
+
 ## 0.9.0 beta
 
 The first RepTile beta includes an offline-first web app and an optional self-hosted API. You can [run the web app with Docker](README.md#self-hosting-with-docker) and start logging workouts without an account.
