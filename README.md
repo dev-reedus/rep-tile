@@ -1,4 +1,4 @@
-# RepTile
+# ![RepTile — Your training. Your progress.](.github/reptile-banner.png)
 
 **[v0.9.0 beta](CHANGELOG.md#090-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
 
