@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { ScrollParentProvider } from "../components/ScrollParent.tsx";
+import { useTabSwipe } from "./useTabSwipe.ts";
 import { Nav } from "./Nav.tsx";
 import { useLayoutMode } from "./useLayoutMode.ts";
 
@@ -22,6 +23,7 @@ export function AppShell({
 }) {
   const mode = useLayoutMode();
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
+  const swipe = useTabSwipe();
   if (mode === "phone") {
     return (
       <div className="flex h-dvh flex-col">
@@ -31,7 +33,9 @@ export function AppShell({
         >
           <ScrollParentProvider value={scroller}>
             <div className="flex min-h-full flex-col">
-              <div className="page-content flex-1">{children}</div>
+              <div className="page-content flex-1" {...swipe}>
+                {children}
+              </div>
               {overlay}
             </div>
           </ScrollParentProvider>

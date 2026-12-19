@@ -150,6 +150,7 @@ export function MonthCalendar({
 
   return (
     <div
+      data-no-tab-swipe
       className="@container flex touch-pan-y flex-col gap-2"
       onPointerDown={(e) => {
         swipeX.current = e.clientX;

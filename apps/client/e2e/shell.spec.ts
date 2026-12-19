@@ -297,3 +297,37 @@ test("mobile navigation follows the selected tab and the sheet handle dismisses 
   await pull(88);
   await expect(dialog).toBeHidden();
 });
+
+test("phone swipes switch tabs without interrupting a workout", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium-phone",
+    "Uses Chromium touch input",
+  );
+  await startWorkout(page);
+  const session = await page.context().newCDPSession(page);
+  async function swipe(from: number, to: number) {
+    for (let i = 0; i <= 6; i++) {
+      await session.send("Input.dispatchTouchEvent", {
+        type: i === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: from + ((to - from) * i) / 6, y: 310 }],
+      });
+    }
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  }
+  await swipe(300, 90);
+  await expect(surface(page)).toBeVisible();
+  await page.goBack();
+  await expect(bar(page)).toBeVisible();
+  await swipe(300, 90);
+  await expect(page).toHaveURL(/\/history$/);
+  await expect(bar(page)).toBeVisible();
+  await swipe(90, 300);
+  await expect(page).toHaveURL(/\/workout$/);
+  await bar(page).click();
+  await expect(surface(page)).toBeVisible();
+});

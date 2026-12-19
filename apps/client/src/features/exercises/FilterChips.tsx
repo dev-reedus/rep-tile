@@ -11,6 +11,7 @@ type Props<T extends string> = {
 export function FilterChips<T extends string>(p: Props<T>) {
   return (
     <div
+      data-no-tab-swipe
       role="group"
       aria-label={p.label}
       className="flex gap-2 overflow-x-auto pb-1 @3xl/page:flex-wrap"

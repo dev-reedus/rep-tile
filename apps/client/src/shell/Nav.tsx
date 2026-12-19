@@ -1,23 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import type { ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  DumbbellIcon,
-  HistoryIcon,
-  ListIcon,
-  SettingsIcon,
-} from "../components/icons.tsx";
-
-const ITEMS: {
-  to: string;
-  key: string;
-  Icon: ComponentType<{ className?: string }>;
-}[] = [
-  { to: "/workout", key: "nav.workout", Icon: DumbbellIcon },
-  { to: "/history", key: "nav.history", Icon: HistoryIcon },
-  { to: "/exercises", key: "nav.exercises", Icon: ListIcon },
-  { to: "/settings", key: "nav.settings", Icon: SettingsIcon },
-];
+import { tabs } from "./tabs.ts";
 
 /** Floating icon bar on phones, sidebar from 640 px. */
 export function Nav({ placement }: { placement: "bottom" | "side" }) {
@@ -44,7 +27,7 @@ export function Nav({ placement }: { placement: "bottom" | "side" }) {
         </p>
       )}
       <ul className={bottom ? "grid grid-cols-4" : "flex flex-col gap-1"}>
-        {ITEMS.map(({ to, key, Icon }) => (
+        {tabs.map(({ to, key, Icon }) => (
           <li key={to}>
             <Link
               to={to}

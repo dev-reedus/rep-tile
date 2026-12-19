@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../db/context.ts";
@@ -33,6 +39,12 @@ async function renderAt(url: string, width: number, given?: DbContext) {
   return router;
 }
 
+function pageContent() {
+  const page = screen.getByRole("main").querySelector(".page-content");
+  if (!page) throw new Error("Missing page content");
+  return page;
+}
+
 describe("AppShell", () => {
   it("phone renders the nav at the bottom", async () => {
     await renderAt("/workout", 390);
@@ -59,6 +71,51 @@ describe("AppShell", () => {
       "page",
     );
     expect(await screen.findByText(en.history.empty.title)).toBeInTheDocument();
+  });
+
+  it("leaves edge gestures, short drags, scrolling and multitouch alone", async () => {
+    const router = await renderAt("/workout", 390);
+    const page = pageContent();
+    const point = (clientX: number, clientY = 100) => ({ clientX, clientY });
+    const navigate = vi.spyOn(router, "navigate");
+    for (const [from, to] of [
+      [point(window.innerWidth - 10), point(180)],
+      [point(200), point(150)],
+      [point(200), point(80, 205)],
+      [point(120), point(250)],
+    ]) {
+      fireEvent.touchStart(page, { touches: [from] });
+      fireEvent.touchEnd(page, { touches: [], changedTouches: [to] });
+    }
+    fireEvent.touchStart(page, { touches: [point(250)] });
+    fireEvent.touchMove(page, { touches: [point(250, 160)] });
+    fireEvent.touchEnd(page, { touches: [], changedTouches: [point(70)] });
+    fireEvent.touchStart(page, { touches: [point(250), point(200)] });
+    fireEvent.touchEnd(page, { touches: [], changedTouches: [point(70)] });
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("swipes in bottom tab order and stops at Settings", async () => {
+    const router = await renderAt("/history", 390);
+    const page = pageContent();
+    const left = () => {
+      fireEvent.touchStart(page, { touches: [{ clientX: 260, clientY: 100 }] });
+      fireEvent.touchEnd(page, {
+        touches: [],
+        changedTouches: [{ clientX: 90, clientY: 120 }],
+      });
+    };
+    left();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/exercises");
+    });
+    left();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/settings");
+    });
+    const navigate = vi.spyOn(router, "navigate");
+    left();
+    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("workout=open survives tab navigation", async () => {
