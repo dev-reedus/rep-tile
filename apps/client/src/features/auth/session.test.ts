@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { apiOrigin, createSession } from "./session.ts";
+import { apiOrigin, createSession, discoverServer } from "./session.ts";
 import { nativeStore } from "../../platform/refreshStore.ts";
 
 const origin = "https://api.example.test";
@@ -12,6 +12,18 @@ const accessToken = "a".repeat(43),
   next = "c".repeat(43);
 const web = { accessToken, expiresIn: 600 };
 const session = { ...web, refreshToken };
+const info = {
+  service: "reptile",
+  name: "Home gym",
+  version: "0.1.0",
+  apiVersion: 1,
+  features: {
+    accounts: true,
+    sync: true,
+    registration: true,
+    accountDeletion: true,
+  },
+};
 const unauthorized = () => new Response(null, { status: 401 });
 
 describe("account session", () => {
@@ -64,8 +76,10 @@ describe("account session", () => {
     };
     const send = vi
       .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(info))
       .mockResolvedValueOnce(Response.json(session))
       .mockResolvedValueOnce(Response.json(profile))
+      .mockResolvedValueOnce(Response.json(info))
       .mockResolvedValueOnce(Response.json({ ...session, refreshToken: next }))
       .mockResolvedValueOnce(Response.json(profile))
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
@@ -77,13 +91,13 @@ describe("account session", () => {
     const restarted = createSession(origin, store, send);
     expect(await restarted.restore()).toEqual(profile);
     expect(value).toBe(next);
-    expect(send.mock.calls[2]?.[1]).toMatchObject({
+    expect(send.mock.calls[4]?.[1]).toMatchObject({
       credentials: "omit",
       headers: { "X-Reptile-Client": "native" },
       body: JSON.stringify({ refreshToken }),
     });
     await restarted.logout();
-    expect(send.mock.calls[4]?.[1]?.body).toBe(
+    expect(send.mock.calls[6]?.[1]?.body).toBe(
       JSON.stringify({ refreshToken: next }),
     );
     expect(value).toBeNull();
@@ -97,6 +111,7 @@ describe("account session", () => {
     const send = vi
       .fn<typeof fetch>()
       .mockRejectedValueOnce(Error("offline"))
+      .mockResolvedValueOnce(Response.json(info))
       .mockResolvedValueOnce(unauthorized());
     const auth = createSession(origin, store, send);
     await expect(auth.restore()).rejects.toThrow();
@@ -114,13 +129,14 @@ describe("account session", () => {
     const store = nativeStore("account", plugin);
     const send = vi
       .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(info))
       .mockResolvedValueOnce(Response.json(session))
       .mockResolvedValueOnce(new Response(null, { status: 204 }));
     const auth = createSession(origin, store, send);
     await expect(auth.login(profile.email, "example")).rejects.toMatchObject({
       problem: "storage",
     });
-    expect(send.mock.calls[1]).toMatchObject([
+    expect(send.mock.calls[2]).toMatchObject([
       origin + "/auth/logout",
       { body: JSON.stringify({ refreshToken }) },
     ]);
@@ -164,6 +180,7 @@ it("never sends a diary through a different or signed-out session", async () => 
 it("only clears the native credential after a confirmed deletion", async () => {
   const send = vi
     .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(info))
     .mockResolvedValueOnce(Response.json(session))
     .mockResolvedValueOnce(Response.json(profile))
     .mockResolvedValueOnce(new Response(null, { status: 403 }))
@@ -185,7 +202,7 @@ it("only clears the native credential after a confirmed deletion", async () => {
   await expect(auth.deleteAccount(expected, "test passphrase")).resolves.toBe(
     true,
   );
-  expect(send.mock.calls[4]).toMatchObject([
+  expect(send.mock.calls[5]).toMatchObject([
     origin + "/account/delete",
     {
       credentials: "omit",
@@ -197,4 +214,93 @@ it("only clears the native credential after a confirmed deletion", async () => {
     },
   ]);
   expect(write).toHaveBeenLastCalledWith(null);
+});
+
+it("checks native compatibility without credentials and retries failures", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ ...info, apiVersion: 2 }))
+    .mockResolvedValueOnce(Response.json(info))
+    .mockResolvedValueOnce(Response.json(session))
+    .mockResolvedValueOnce(Response.json(profile));
+  const store = { read: () => Promise.resolve(refreshToken), write: vi.fn() };
+  const auth = createSession(origin, store, send);
+  await expect(auth.restore()).rejects.toMatchObject({
+    problem: "incompatible",
+  });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0]).toMatchObject([
+    origin + "/server/info",
+    {
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+    },
+  ]);
+  expect(send.mock.calls[0]?.[1]?.headers).toBeUndefined();
+  expect(send.mock.calls[0]?.[1]?.body).toBeUndefined();
+  expect(store.write).not.toHaveBeenCalled();
+  expect(await auth.restore()).toEqual(profile);
+  expect(send).toHaveBeenCalledTimes(4);
+});
+
+it.each([
+  { ...info, service: "other" },
+  { ...info, features: { ...info.features, accounts: false } },
+  { ...info, features: { ...info.features, sync: false } },
+  { apiVersion: 1 },
+])("blocks login to an incompatible server", async (metadata) => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(metadata));
+  const auth = createSession(
+    origin,
+    { read: () => Promise.resolve(null), write: vi.fn() },
+    send,
+  );
+  await expect(auth.login(profile.email, "example")).rejects.toMatchObject({
+    problem: "incompatible",
+  });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0]?.[0]).toBe(origin + "/server/info");
+});
+
+it("checks addresses before discovery and handles missing or invalid metadata", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(new Response("", { status: 404 }))
+    .mockResolvedValueOnce(new Response("<html>"))
+    .mockResolvedValueOnce(new Response("", { status: 503 }));
+  await expect(
+    discoverServer("http://insecure.example", send),
+  ).rejects.toMatchObject({ problem: "incompatible" });
+  expect(send).not.toHaveBeenCalled();
+  for (const problem of ["incompatible", "incompatible", "unavailable"])
+    await expect(discoverServer(origin, send)).rejects.toMatchObject({
+      problem,
+    });
+});
+
+it("allows existing accounts when registration is closed", async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(
+      Response.json({
+        ...info,
+        features: { ...info.features, registration: false },
+      }),
+    )
+    .mockResolvedValueOnce(Response.json(session))
+    .mockResolvedValueOnce(Response.json(profile));
+  const auth = createSession(
+    origin,
+    { read: () => Promise.resolve(null), write: vi.fn() },
+    send,
+  );
+  await expect(
+    auth.code("register", profile.email, "en"),
+  ).rejects.toMatchObject({ problem: "registrationClosed" });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(await auth.login(profile.email, "example")).toEqual(profile);
 });

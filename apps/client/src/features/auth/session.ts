@@ -1,5 +1,7 @@
 import type { Transport } from "../../sync/diary.ts";
 import {
+  API_VERSION,
+  ServerInfo,
   AuthSession,
   DeleteAccount,
   CompleteChallenge,
@@ -13,6 +15,8 @@ import type { Language } from "../../i18n/language.ts";
 const Profile = z.object({ id: z.uuid(), email: z.email() });
 export type Profile = z.infer<typeof Profile>;
 export type Problem =
+  | "registrationClosed"
+  | "incompatible"
   | "invalid"
   | "credentials"
   | "expired"
@@ -46,6 +50,38 @@ export function apiOrigin(value: unknown) {
   return null;
 }
 
+// Only query the selected origin. Discovery never carries account or diary data.
+export async function discoverServer(
+  origin: string,
+  send: typeof fetch = fetch,
+) {
+  if (!apiOrigin(origin)) throw new AuthError("incompatible");
+  let response: Response;
+  try {
+    response = await send(origin + "/server/info", {
+      credentials: "omit",
+      redirect: "error",
+      cache: "no-store",
+      referrerPolicy: "no-referrer",
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw new AuthError("unavailable");
+  }
+  if (response.status === 404) throw new AuthError("incompatible");
+  if (response.status !== 200) throw new AuthError("unavailable");
+  const parsed = ServerInfo.safeParse(await response.json().catch(() => null));
+  if (
+    !parsed.success ||
+    parsed.data.apiVersion !== API_VERSION ||
+    !parsed.data.features.accounts ||
+    !parsed.data.features.sync ||
+    !parsed.data.features.accountDeletion
+  )
+    throw new AuthError("incompatible");
+  return parsed.data;
+}
+
 export function createSession(
   origin: string,
   store: RefreshStore | null,
@@ -64,7 +100,18 @@ export function createSession(
     return result;
   }
 
+  // Check once per native session, on first use. Never cache a failed probe.
+  let discovery: Promise<ServerInfo> | undefined;
   async function request(route: string, body: object, bearer?: string) {
+    if (store) {
+      discovery ??= discoverServer(origin, send).catch((error: unknown) => {
+        discovery = undefined;
+        throw error;
+      });
+      const info = await discovery;
+      if (route === "register" && !info.features.registration)
+        throw new AuthError("registrationClosed");
+    }
     const response = await send(origin + "/auth/" + route, {
       method: bearer ? "GET" : "POST",
       credentials: store ? "omit" : "include",

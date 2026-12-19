@@ -12,3 +12,4 @@ export * from "./settings.ts";
 export * from "./sync.ts";
 export * from "./backup.ts";
 export * from "./tables.ts";
+export * from "./serverInfo.ts";

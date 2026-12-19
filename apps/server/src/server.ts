@@ -1,9 +1,12 @@
+import { API_VERSION, ServerInfo } from "@reptile/shared";
+import manifest from "../package.json" with { type: "json" };
 import { authRoutes, type AuthOptions } from "./routes.ts";
 import Fastify from "fastify";
 
 export function createServer(
   checkDatabase: () => Promise<void>,
   auth?: AuthOptions,
+  serverName = "RepTile",
 ) {
   const server = Fastify({ logger: false, bodyLimit: 1024 * 1024 });
   server.addHook("onRequest", async (_req, reply) => {
@@ -12,6 +15,22 @@ export function createServer(
       .header("X-Content-Type-Options", "nosniff")
       .header("Referrer-Policy", "no-referrer");
   });
+  const accounts = auth !== undefined;
+  const info = ServerInfo.parse({
+    service: "reptile",
+    name: serverName,
+    version: manifest.version,
+    apiVersion: API_VERSION,
+    features: {
+      accounts,
+      registration: accounts,
+      sync: accounts,
+      accountDeletion: accounts,
+    },
+  });
+  server.get("/server/info", (_req, reply) =>
+    reply.header("Access-Control-Allow-Origin", "*").send(info),
+  );
   server.get("/health", async (_req, reply) => {
     try {
       await checkDatabase();

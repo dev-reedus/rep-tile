@@ -1,6 +1,8 @@
+import { ServerName } from "@reptile/shared";
 import { z } from "zod";
 
 const config = z.object({
+  REPTILE_SERVER_NAME: ServerName.default("RepTile"),
   WEB_ORIGIN: z.string().optional(),
   RESEND_API_KEY: z.string().trim().min(1).optional(),
   MAIL_FROM: z.email().optional(),
@@ -24,16 +26,27 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     const fields = result.error.issues.map((i) => i.path.join("."));
     throw new Error("Invalid server configuration for " + fields.join(", "));
   }
-  const { HOST: host, PORT: port, DATABASE_URL: databaseUrl } = result.data;
+  const {
+    REPTILE_SERVER_NAME: serverName,
+    HOST: host,
+    PORT: port,
+    DATABASE_URL: databaseUrl,
+  } = result.data;
   const {
     WEB_ORIGIN: origin,
     RESEND_API_KEY: key,
     MAIL_FROM: from,
   } = result.data;
   if (origin === undefined && key === undefined && from === undefined)
-    return { host, port, databaseUrl, auth: undefined };
+    return { serverName, host, port, databaseUrl, auth: undefined };
   if (origin === "native-only" && key && from)
-    return { host, port, databaseUrl, auth: { origin: null, key, from } };
+    return {
+      serverName,
+      host,
+      port,
+      databaseUrl,
+      auth: { origin: null, key, from },
+    };
   const web = origin ? URL.parse(origin) : null;
   if (
     !origin ||
@@ -48,5 +61,5 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     !from
   )
     throw Error("Configure WEB_ORIGIN, RESEND_API_KEY and MAIL_FROM together");
-  return { host, port, databaseUrl, auth: { origin, key, from } };
+  return { serverName, host, port, databaseUrl, auth: { origin, key, from } };
 }

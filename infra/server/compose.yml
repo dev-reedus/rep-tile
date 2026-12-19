@@ -21,6 +21,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      REPTILE_SERVER_NAME: ${REPTILE_SERVER_NAME:-RepTile}
       WEB_ORIGIN:
       RESEND_API_KEY:
       MAIL_FROM:

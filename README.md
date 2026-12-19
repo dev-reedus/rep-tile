@@ -144,6 +144,29 @@ In **Settings → Manage account**, choose **Export server data (JSON)** to down
 
 Both options keep the local diary by default. To erase it, select **Also remove the diary from this device** before confirming. This removes settings, unsynced changes and any active workout. The app restarts with a fresh diary. The option is unavailable if another account owns the local diary.
 
+### Server discovery
+
+`GET /server/info` publishes server metadata without authentication. Set `REPTILE_SERVER_NAME` in the server environment to customize the display name (default `RepTile`, up to 80 characters). This name is public. Verify the HTTPS address independently before trusting a server with credentials or a diary.
+
+```json
+{
+  "service": "reptile",
+  "name": "RepTile",
+  "version": "0.0.0",
+  "apiVersion": 1,
+  "features": {
+    "accounts": true,
+    "registration": true,
+    "sync": true,
+    "accountDeletion": true
+  }
+}
+```
+
+The server package supplies `version`. Compatibility depends on `apiVersion` and supported features. A server with accounts disabled reports all four flags as false. Use `GET /health` to check database availability separately.
+
+Upgrade the server before updating native clients. Android and iOS check for API version 1, accounts, sync and account deletion before sending credentials. Discovery sends no tokens, cookies or diary data and refuses redirects. If the check fails, the app keeps the local diary and saved session. Browser deployments continue using their configured origin.
+
 ### Optional account API
 
 Leave all three mail and origin settings unset to disable account routes. To enable them, set `WEB_ORIGIN` to the exact web origin without a trailing slash, `RESEND_API_KEY` to a Resend API key and `MAIL_FROM` to a verified sender address. Use the Compose environment file or export these variables for Node. Enabling this sends real emails when codes are requested. Never put the key in the client.

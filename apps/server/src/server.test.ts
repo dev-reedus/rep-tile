@@ -1,4 +1,5 @@
 import { Pool } from "pg";
+import manifest from "../package.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { createServer } from "./server.ts";
 import { parseConfig } from "./config.ts";
@@ -66,17 +67,35 @@ it("allows only native authentication requests in backend-only mode", async () =
   const config = parseConfig({
     DATABASE_URL: "postgres://localhost/reptile",
     WEB_ORIGIN: "native-only",
+    REPTILE_SERVER_NAME: "  Home gym  ",
     RESEND_API_KEY: "test",
     MAIL_FROM: "accounts@example.test",
   });
   expect(config.auth?.origin).toBeNull();
   const pool = new Pool();
-  const app = createServer(() => Promise.resolve(), {
-    pool,
-    origin: null,
-    send: () => Promise.resolve(),
-  });
+  const app = createServer(
+    () => Promise.resolve(),
+    {
+      pool,
+      origin: null,
+      send: () => Promise.resolve(),
+    },
+    config.serverName,
+  );
   try {
+    const info = await app.inject({
+      url: "/server/info",
+      headers: { origin: "capacitor://localhost" },
+    });
+    expect(info.json<unknown>()).toMatchObject({
+      name: "Home gym",
+      features: {
+        accounts: true,
+        registration: true,
+        sync: true,
+        accountDeletion: true,
+      },
+    });
     const login = (headers: Record<string, string>) =>
       app.inject({ method: "POST", url: "/auth/login", headers, payload: {} });
     const native = { "x-reptile-client": "native" };
@@ -95,5 +114,29 @@ it("allows only native authentication requests in backend-only mode", async () =
   } finally {
     await app.close();
     await pool.end();
+  }
+});
+
+it("reports public capabilities without credentials or database access", async () => {
+  const app = createServer(() => Promise.reject(Error("offline")));
+  try {
+    const response = await app.inject({ url: "/server/info" });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["cache-control"]).toBe("no-store");
+    expect(response.headers["access-control-allow-origin"]).toBe("*");
+    expect(response.json<unknown>()).toEqual({
+      service: "reptile",
+      name: "RepTile",
+      version: manifest.version,
+      apiVersion: 1,
+      features: {
+        accounts: false,
+        registration: false,
+        sync: false,
+        accountDeletion: false,
+      },
+    });
+  } finally {
+    await app.close();
   }
 });

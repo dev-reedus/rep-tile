@@ -10,6 +10,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      REPTILE_SERVER_NAME: ${REPTILE_SERVER_NAME:-RepTile}
       WEB_ORIGIN: native-only
       RESEND_API_KEY: ${RESEND_API_KEY:?Set RESEND_API_KEY}
       MAIL_FROM: ${MAIL_FROM:?Set MAIL_FROM}

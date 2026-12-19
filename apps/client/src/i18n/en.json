@@ -69,6 +69,8 @@
     "credentials": "Incorrect email or password.",
     "expired": "Your session has expired. Sign in again.",
     "limited": "Too many attempts. Try again in a minute.",
+    "incompatible": "This server is incompatible with this version of RepTile. Check the address and update the app or server.",
+    "registrationClosed": "Registration is closed on this server. You can still sign in.",
     "unavailable": "Couldn’t reach the account service. Check your connection and try again. Your diary is available offline.",
     "storage": "Secure storage is unavailable. Unlock your device and try again."
   },

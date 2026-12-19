@@ -6,7 +6,7 @@ import { parseConfig } from "./config.ts";
 import { migrate } from "./migrate.ts";
 import { createServer } from "./server.ts";
 
-const { host, port, databaseUrl, auth } = parseConfig(process.env);
+const { serverName, host, port, databaseUrl, auth } = parseConfig(process.env);
 const pool = new Pool({
   connectionString: databaseUrl,
   max: 5,
@@ -25,6 +25,7 @@ const server = createServer(
   auth
     ? { pool, origin: auth.origin, send: resend(auth.key, auth.from) }
     : undefined,
+  serverName,
 );
 server.addHook("onClose", () => pool.end());
 
