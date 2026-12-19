@@ -132,6 +132,25 @@
     "label": "Geco di RepTile"
   },
   "history": {
+    "compare": {
+      "title": "Confronto con la seduta precedente",
+      "volume": "Volume",
+      "sets": "Serie",
+      "time": "Durata",
+      "before": "Precedente",
+      "after": "Questa seduta"
+    },
+    "muscleSets": {
+      "title": "Serie per muscolo",
+      "week": "Settimana",
+      "month": "Mese",
+      "previous": "Periodo precedente",
+      "next": "Periodo successivo",
+      "current": "Torna a oggi",
+      "empty": "Nessuna serie registrata per i muscoli in questo periodo.",
+      "explain": "Ogni muscolo principale conta per 1 serie, ogni secondario per ½. Le zone più intense indicano più serie nel periodo.",
+      "none": "Nessuna serie registrata"
+    },
     "goToWorkout": "Vai all’allenamento",
     "note": "Nota",
     "empty": {

@@ -4,9 +4,11 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
-import { listRows, updateRow } from "../../db/repository.ts";
+import { localDate } from "../workout/startWorkout.ts";
+import { softDeleteRow, listRows, updateRow } from "../../db/repository.ts";
 import { syncCatalog } from "../../db/catalogSync.ts";
 import {
+  addExercise,
   addSet,
   addWorkout,
   addWorkoutExercise,
@@ -292,4 +294,72 @@ describe("from the summary to progress", () => {
       expect(router.state.location.pathname).toBe(`/history/${w.id}`);
     });
   });
+});
+
+it("compares the nearest earlier finished session by routine ID, ignoring titles, deleted and active workouts", async () => {
+  const ctx = await seeded();
+  const r = await createRoutine(ctx, "Push");
+  const opts = { routine_id: r.id };
+  const lifts = ["barbell-bench-press"];
+  await workout(ctx, 1, lifts, 50, opts);
+  const prior = await workout(ctx, 2, lifts, 100, opts);
+  await workout(ctx, 3, lifts, 70, { title: "Push" });
+  const deleted = await workout(ctx, 4, lifts, 75, opts);
+  await softDeleteRow(ctx, "workouts", deleted.id);
+  await workout(ctx, 5, lifts, 80, { ...opts, ended: false });
+  const current = await workout(ctx, 6, lifts, 110, opts);
+  await workout(ctx, 7, lifts, 130, opts);
+  await renderApp(`/history/${current.id}`, { ctx });
+  const comparison = await screen.findByRole("region", {
+    name: en.history.compare.title,
+  });
+  expect(comparison).toHaveTextContent("500 kg");
+  expect(comparison).toHaveTextContent("550 kg");
+  expect(comparison).toHaveTextContent("+10%");
+  expect(within(comparison).getByRole("link")).toHaveAttribute(
+    "href",
+    `/history/${prior.id}`,
+  );
+});
+
+it("shows weekly and monthly muscle sets by saved local date beyond the first history page", async () => {
+  const ctx = await seeded();
+  const ex = await addExercise(ctx, { is_custom: true });
+  const today = localDate(
+    new Date(),
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+  );
+  const w = await addWorkout(ctx, {
+    local_date: today,
+    started_at: "2020-01-01T10:00:00.000Z",
+  });
+  const we = await addWorkoutExercise(ctx, w.id, ex.id);
+  await addSet(ctx, we.id);
+  await addSet(ctx, we.id, { position: 1, set_type: "warmup" });
+  await addSet(ctx, we.id, { position: 2, completed_at: null });
+  for (let i = 0; i < 31; i++) await addWorkout(ctx, { local_date: today });
+  const live = await addWorkout(ctx, { local_date: today, ended_at: null });
+  await addSet(ctx, (await addWorkoutExercise(ctx, live.id, ex.id)).id);
+  await renderApp("/history", { ctx });
+  await userEvent.click(
+    await screen.findByRole("button", { name: en.history.muscleSets.title }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  const view = within(dialog);
+  expect(await view.findByText(en.muscles.chest)).toBeVisible();
+  expect(view.getByText("0.5")).toBeVisible();
+  expect(
+    view.getByRole("button", { name: en.history.muscleSets.next }),
+  ).toBeDisabled();
+  await userEvent.click(
+    view.getByRole("button", { name: en.history.muscleSets.previous }),
+  );
+  expect(await view.findByText(en.history.muscleSets.empty)).toBeVisible();
+  await userEvent.click(
+    view.getByRole("button", { name: en.history.muscleSets.next }),
+  );
+  await userEvent.click(
+    view.getByRole("button", { name: en.history.muscleSets.month }),
+  );
+  expect(await view.findByText("0.5")).toBeVisible();
 });

@@ -8,6 +8,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
+import { MuscleSetsButton } from "./MuscleSets.tsx";
 import { HistoryRow } from "./HistoryRow.tsx";
 import { useHistoryList } from "./useHistoryList.ts";
 
@@ -52,7 +53,10 @@ export function HistoryPage() {
       ref={rootRef}
       className="mx-auto flex max-w-2xl flex-col gap-3 p-4 @3xl/page:max-w-none @3xl/page:p-8 @3xl/page:gap-6"
     >
-      <h1 className="page-title">{t("nav.history")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="page-title">{t("nav.history")}</h1>
+        {data && data.rows.length > 0 && <MuscleSetsButton />}
+      </div>
       {!loaded && (
         <DelayedSkeleton>
           <div className="grid gap-2 @3xl/page:grid-cols-2 @3xl/page:gap-4">

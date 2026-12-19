@@ -132,6 +132,25 @@
     "label": "RepTile gecko"
   },
   "history": {
+    "compare": {
+      "title": "Compared with last session",
+      "volume": "Volume",
+      "sets": "Sets",
+      "time": "Duration",
+      "before": "Previous",
+      "after": "This session"
+    },
+    "muscleSets": {
+      "title": "Sets by muscle",
+      "week": "Week",
+      "month": "Month",
+      "previous": "Previous period",
+      "next": "Next period",
+      "current": "Back to today",
+      "empty": "No muscle sets logged for this period.",
+      "explain": "Each primary muscle gets 1 set and each secondary muscle gets ½. Brighter areas show more sets in this period.",
+      "none": "No sets recorded"
+    },
     "goToWorkout": "Go to workout",
     "note": "Note",
     "empty": {

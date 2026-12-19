@@ -78,6 +78,19 @@ test("start a starter routine, finish it, edit the routine, start again", async 
   ).toContainText("4");
   await page.getByRole("button", { name: "Start Pull" }).click();
   await expect(setsOf(page, "Pull-up")).toHaveCount(4);
+  await logFirstSet(page, "Barbell row", "66", "8");
+  await surface(page).getByRole("button", { name: en.workout.finish }).click();
+  await page
+    .getByRole("dialog", { name: en.workout.finishConfirm.title })
+    .getByRole("button", { name: en.workout.finishConfirm.confirm })
+    .click();
+  const comparison = summary(page).getByRole("region", {
+    name: en.history.compare.title,
+  });
+  await expect(comparison).toContainText("+10%");
+  await expect(comparison).toContainText("528 kg");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await fitsAt200(page);
 });
 
 test("copy a past workout through the calendar", async ({ page }) => {

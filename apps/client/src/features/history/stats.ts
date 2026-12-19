@@ -1,10 +1,10 @@
 import {
-  countsForStats,
+  countsForSummary,
   detectPrs,
   exerciseKindOf,
   mergePrRecords,
   prSetIds,
-  sessionVolumeKg,
+  workoutTotals,
   type Exercise,
   type Muscle,
   type PrEvent,
@@ -58,12 +58,6 @@ export function summarizeWorkout(
 
   const primary: Muscle[] = [];
   const secondary: Muscle[] = [];
-  const countsForSummary = (s: WorkoutSet) =>
-    countsForStats(s) ||
-    (s.deleted_at === null &&
-      s.completed_at !== null &&
-      s.set_type !== "warmup" &&
-      (s.duration_sec ?? 0) > 0);
   const trained = exercises.filter((e) => e.sets.some(countsForSummary));
   for (const { exercise } of trained) {
     for (const m of exercise.primary_muscles)
@@ -75,12 +69,7 @@ export function summarizeWorkout(
   }
 
   return {
-    durationMs:
-      workout.ended_at === null
-        ? 0
-        : Date.parse(workout.ended_at) - Date.parse(workout.started_at),
-    setsDone: allSets.filter(countsForSummary).length,
-    volumeKg: sessionVolumeKg(allSets),
+    ...workoutTotals(workout, allSets),
     records,
     prSetIds: stars,
     muscles: { primary, secondary },

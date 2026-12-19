@@ -12,6 +12,12 @@ Choose a starter under **New routine** or **Browse starter plans** to add an edi
 
 JSON backups use format 3. RepTile can still import formats 1 and 2. Use Merge to keep your plans when importing older files. Replace removes plans absent from the file.
 
+## Training history
+
+Open **History → Sets by muscle** to compare muscle groups for a Monday–Sunday week or a calendar month. The map and bars scale to the most trained muscle in the selected period. Each completed set counts once for each primary muscle and half for each secondary muscle. Timed sets count too. Warm-ups and workouts still in progress are excluded. RepTile uses the workout’s saved local date.
+
+After repeating a routine, the workout summary compares volume, completed sets and duration with the previous finished session of that routine. Tap the date to open the earlier workout. The comparison follows the routine even if you rename it.
+
 ## Strength trends
 
 Open a weighted exercise to see how your estimated one-rep max is changing. RepTile uses the best estimate from each of the last six qualifying completed workouts, starting once you have three. Only working and failure sets of 1–12 reps qualify. The chart range and metric controls leave this recent trend unchanged.
@@ -30,7 +36,7 @@ On the web, open **Settings → Exercise animations** to download videos for off
 
 ## Backup and recovery
 
-Use **Settings → Your data → Back up now** and keep a copy on another device. Check that the JSON file exists before confirming a browser download. CSV is for spreadsheets. Only JSON can restore a diary.
+Use **Settings → Your data → Back up now** and keep a copy on another device. Check that the JSON file exists before confirming a browser download. CSV is for spreadsheets. Only JSON can restore a diary. Strong and Hevy CSV imports are on the M4 nice-to-have list.
 
 - If saving fails, free space without clearing RepTile's data, then reload. Check the last workout before continuing. A change that failed to save may need to be entered again.
 - If the diary cannot open, keep the original app or browser profile intact. Avoid clearing site data or uninstalling the app. Try the latest compatible version. Restore a known good JSON backup into a separate empty profile or device first and check your history.

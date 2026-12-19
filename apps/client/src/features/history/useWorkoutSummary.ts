@@ -1,6 +1,15 @@
-import type { PrSession, WeightUnit, Workout } from "@reptile/shared";
+import {
+  workoutTotals,
+  type PrSession,
+  type WeightUnit,
+  type Workout,
+} from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
-import { getExerciseHistory, getWorkoutDetail } from "../../db/queries.ts";
+import {
+  getExerciseHistory,
+  getWorkoutDetail,
+  previousRoutineWorkout,
+} from "../../db/queries.ts";
 import { useDbQuery, type DbQueryResult } from "../../db/react/hooks.ts";
 import { getRow } from "../../db/repository.ts";
 import { getSetting } from "../../db/settings.ts";
@@ -17,6 +26,7 @@ export type WorkoutSummaryData = {
   workout: Workout;
   exercises: SummaryLine[];
   summary: WorkoutSummary;
+  previous: ({ workout: Workout } & ReturnType<typeof workoutTotals>) | null;
   unit: WeightUnit;
 };
 
@@ -46,7 +56,17 @@ export async function loadWorkoutSummary(
     if (!histories.has(exercise.id))
       histories.set(exercise.id, await getExerciseHistory(ctx, exercise.id));
   }
+  const prior = await previousRoutineWorkout(ctx, detail.workout);
   return {
+    previous: prior
+      ? {
+          workout: prior.workout,
+          ...workoutTotals(
+            prior.workout,
+            prior.exercises.flatMap((e) => e.sets),
+          ),
+        }
+      : null,
     workout: detail.workout,
     exercises,
     summary: summarizeWorkout(detail.workout, exercises, histories),

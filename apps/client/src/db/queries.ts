@@ -174,12 +174,11 @@ export async function listFinishedWorkouts(
 }
 
 /**
- * Runs `SELECT * FROM table WHERE deleted_at IS NULL AND column IN (…)` in
- * chunks, so long id lists stay under SQLite's 999 bound values.
+ * Load rows in chunks to stay under SQLite’s 999 bound values.
  */
 async function allIn(
   ctx: DbContext,
-  table: "workouts" | "workout_exercises" | "sets",
+  table: "workouts" | "workout_exercises" | "sets" | "exercises",
   column: string,
   ids: readonly string[],
   orderBy: string,
@@ -187,8 +186,10 @@ async function allIn(
   const out: unknown[] = [];
   for (let i = 0; i < ids.length; i += 500) {
     const chunk = ids.slice(i, i + 500);
+    // A deleted exercise still describes the sets logged against it.
+    const live = table === "exercises" ? "" : "deleted_at IS NULL AND ";
     const rows = await ctx.db.all(
-      `SELECT * FROM ${table} WHERE deleted_at IS NULL AND ${column} IN (${chunk.map(() => "?").join(", ")})${orderBy}`,
+      `SELECT * FROM ${table} WHERE ${live}${column} IN (${chunk.map(() => "?").join(", ")})${orderBy}`,
       chunk,
     );
     out.push(...decodeRows(TABLES[table], rows, ctx.onInvalidRow));
@@ -246,4 +247,50 @@ export async function getWorkoutsDetail(
 /** Every live exercise (library and custom), unsorted: the UI sorts by display name. */
 export function listExercises(ctx: DbContext): Promise<RowOf<"exercises">[]> {
   return listRows(ctx, "exercises");
+}
+
+export async function previousRoutineWorkout(ctx: DbContext, workout: Workout) {
+  if (!workout.routine_id) return null;
+  const [previous] = await ctx.db.all<{ id: string }>(
+    `SELECT id FROM workouts
+     WHERE routine_id = ? AND started_at < ? AND ended_at IS NOT NULL AND deleted_at IS NULL
+     ORDER BY started_at DESC, id DESC LIMIT 1`,
+    [workout.routine_id, workout.started_at],
+  );
+  if (!previous) return null;
+  const [detail] = await getWorkoutsDetail(ctx, [previous.id]);
+  return detail ?? null;
+}
+
+/** Query the entire local-date interval independently of History pagination. */
+export async function trainingExercises(
+  ctx: DbContext,
+  start: string,
+  end: string,
+) {
+  const ids = await ctx.db.all<{ id: string }>(
+    `SELECT id FROM workouts WHERE ended_at IS NOT NULL AND deleted_at IS NULL
+      AND local_date >= ? AND local_date < ?`,
+    [start, end],
+  );
+  const details = await getWorkoutsDetail(
+    ctx,
+    ids.map((w) => w.id),
+  );
+  const entries = details.flatMap((d) => d.exercises);
+  const exerciseIds = [
+    ...new Set(entries.map((e) => e.workoutExercise.exercise_id)),
+  ];
+  const exercises = (await allIn(
+    ctx,
+    "exercises",
+    "id",
+    exerciseIds,
+    "",
+  )) as RowOf<"exercises">[];
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  return entries.flatMap(({ workoutExercise, sets }) => {
+    const exercise = byId.get(workoutExercise.exercise_id);
+    return exercise ? [{ exercise, sets }] : [];
+  });
 }

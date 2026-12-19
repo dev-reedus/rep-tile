@@ -12,6 +12,7 @@ import {
   formatVolume,
   historyDateLabel,
 } from "./format.ts";
+import { RoutineComparison } from "./RoutineComparison.tsx";
 import type { WorkoutSummaryData } from "./useWorkoutSummary.ts";
 
 function Star() {
@@ -84,6 +85,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
         <p>{t("history.noSets")}</p>
       ) : (
         <>
+          <RoutineComparison data={data} />
           {summary.records.length > 0 && (
             <section
               aria-labelledby="summary-records"

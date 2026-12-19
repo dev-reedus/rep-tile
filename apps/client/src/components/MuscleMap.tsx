@@ -40,6 +40,8 @@ type Props = {
   secondary: readonly Muscle[];
   /** Lit as primary (the Body sheet's choice). */
   selected?: Muscle | null;
+  /** Relative set counts, scaled from zero to one. */
+  intensity?: ReadonlyMap<Muscle, number>;
   /** The colour behind the map, for the lines where shapes were split. */
   on?: "surface" | "bg";
   /** Label when nothing is lit. */
@@ -114,6 +116,13 @@ export function MuscleMap(p: Props) {
                 data-muscle={s.muscle ?? undefined}
                 points={s.points.map((pt) => pt.join(",")).join(" ")}
                 className={fill(s.muscle)}
+                style={
+                  s.muscle && p.intensity?.has(s.muscle)
+                    ? {
+                        fill: `color-mix(in srgb, var(--rt-muscle-primary) ${String(25 + 75 * (p.intensity.get(s.muscle) ?? 0))}%, var(--rt-muscle))`,
+                      }
+                    : undefined
+                }
               />
             ))}
             {CUT_LINES[view].map(([a, b], i) => (

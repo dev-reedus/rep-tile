@@ -158,3 +158,29 @@ test("Back from a summary returns to the same place in History", async ({
     .poll(() => page.locator("main").evaluate((m) => m.scrollTop))
     .toBe(before);
 });
+
+test("browse weekly and monthly sets by muscle at large text sizes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await finishOneSet(page);
+  await page
+    .getByRole("navigation", { name: en.nav.label })
+    .getByRole("link", { name: en.nav.history })
+    .click();
+  const labels = en.history.muscleSets;
+  await page.getByRole("button", { name: labels.title }).click();
+  const sheet = page.getByRole("dialog", { name: labels.title });
+  await expect(
+    sheet.getByText(en.muscles.chest, { exact: true }),
+  ).toBeVisible();
+  await sheet.getByRole("button", { name: labels.previous }).click();
+  await expect(sheet.getByText(labels.empty)).toBeVisible();
+  await sheet.getByRole("button", { name: labels.current }).click();
+  await sheet.getByRole("button", { name: labels.month }).click();
+  await expect(
+    sheet.getByText(en.muscles.chest, { exact: true }),
+  ).toBeVisible();
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  expect(await overflowsIn(page, '[role="dialog"]')).toBe(false);
+});
