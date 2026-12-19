@@ -20,6 +20,11 @@
     "other": "This diary is linked to another account or server. Sign in to the original account on its server to sync."
   },
   "server": {
+    "scan": "Scan QR code",
+    "aim": "Point the camera at the server QR code. Check the address before testing it.",
+    "cancelScan": "Cancel scan",
+    "cameraError": "Camera unavailable. Allow camera access or enter the address manually.",
+    "invalidQr": "This QR code must contain only an HTTPS server address.",
     "title": "Account server",
     "custom": "Use a custom server",
     "change": "Change server",

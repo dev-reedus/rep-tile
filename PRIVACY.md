@@ -18,6 +18,8 @@ There is no public web version yet. If you run the web version yourself, your da
 
 ## Optional accounts
 
+On mobile, you can scan a server QR code instead of typing the address. RepTile asks for camera access only when you choose to scan. It reads frames on this device without saving or uploading them. Scanning fills in the address. You decide whether to test the connection.
+
 On Android and iOS, you can choose your own account server. Testing a connection contacts the address you enter and reveals your IP address to that server. The test sends no credentials or diary data. The app saves the selected address on this device. Choose a trusted operator because the server receives your sign-in details and can read synced data. Its own privacy and retention policies may differ.
 
 Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. The server’s email provider (Resend or an SMTP relay) receives your address and the message to deliver verification and password reset codes. Codes expire after 15 minutes.
@@ -71,6 +73,8 @@ Se hai attivato il backup del telefono (iCloud o Google), può includere i dati 
 Non esiste ancora nessuna versione web pubblica. Se usi la versione web in proprio, i dati sono conservati nello spazio di archiviazione del browser per quel sito.
 
 ## Account facoltativi
+
+Sul telefono puoi scansionare un codice QR invece di digitare l’indirizzo del server. RepTile chiede l’accesso alla fotocamera solo quando scegli di eseguire la scansione. Analizza le immagini sul dispositivo senza salvarle né inviarle. La scansione compila il campo dell’indirizzo. Decidi tu se verificare la connessione.
 
 Su Android e iOS puoi scegliere il server dell’account. La verifica della connessione contatta l’indirizzo inserito e comunica al server il tuo indirizzo IP. La verifica non invia credenziali né dati del diario. L’app salva l’indirizzo scelto su questo dispositivo. Scegli un gestore di fiducia perché il server riceve le credenziali di accesso e può leggere i dati sincronizzati. Le sue regole sulla privacy e sulla conservazione dei dati possono essere diverse.
 

@@ -239,3 +239,47 @@ it.each([
     }
   },
 );
+
+vi.mock("../../platform/qrScanner.ts", () => ({ scanQr: vi.fn() }));
+it("fills the address from a QR code without contacting or selecting the server", async () => {
+  const { scanQr } = await import("../../platform/qrScanner.ts");
+  vi.mocked(scanQr).mockImplementationOnce((_, done) => {
+    done(origin + "/");
+    return vi.fn();
+  });
+  await mount(null, true);
+  await click(copy.custom);
+  await click(copy.scan);
+  expect(await screen.findByLabelText(copy.address)).toHaveValue(origin);
+  expect(send).not.toHaveBeenCalled();
+  expect(localStorage.getItem("reptile.customServer")).toBeNull();
+  send.mockResolvedValueOnce(metadata());
+  await click(copy.test);
+  expect(await screen.findByText("Home gym")).toBeVisible();
+  expect(localStorage.getItem("reptile.customServer")).toBeNull();
+  await click(copy.use);
+  expect(localStorage.getItem("reptile.customServer")).toBe(origin);
+});
+it.each([
+  null,
+  "http://example.test",
+  "https://user:pass@example.test",
+  "https://example.test?invite=secret",
+  "https://example.test/path",
+  "https://example.test\nhttps://other.test",
+])("preserves manual input after a failed scan (%s)", async (value) => {
+  const { scanQr } = await import("../../platform/qrScanner.ts");
+  vi.mocked(scanQr).mockImplementationOnce((_, done) => {
+    done(value);
+    return vi.fn();
+  });
+  await mount(null, true);
+  await click(copy.custom);
+  await userEvent.type(await screen.findByLabelText(copy.address), origin);
+  await click(copy.scan);
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    value === null ? copy.cameraError : copy.invalidQr,
+  );
+  expect(screen.getByLabelText(copy.address)).toHaveValue(origin);
+  expect(send).not.toHaveBeenCalled();
+});

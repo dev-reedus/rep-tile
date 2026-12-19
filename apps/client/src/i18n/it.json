@@ -20,6 +20,11 @@
     "other": "Il diario è collegato a un altro account o server. Per sincronizzarlo, accedi con l’account originale sul suo server."
   },
   "server": {
+    "scan": "Scansiona codice QR",
+    "aim": "Inquadra il codice QR del server. Controlla l’indirizzo prima di verificare la connessione.",
+    "cancelScan": "Annulla scansione",
+    "cameraError": "Fotocamera non disponibile. Consenti l’accesso o inserisci l’indirizzo manualmente.",
+    "invalidQr": "Il codice QR deve contenere solo l’indirizzo HTTPS del server.",
     "title": "Server dell’account",
     "custom": "Usa un server personalizzato",
     "change": "Cambia server",

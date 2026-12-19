@@ -120,7 +120,9 @@ For an API deployment, configure [encrypted PostgreSQL backups and monthly resto
 
 ### Choose a server on Android or iOS
 
-On the welcome screen or under **Settings → Account**, choose **Use a custom server** or **Change server**. Enter the HTTPS origin, for example `https://api.example.com`, without a path. Tap **Test connection**, check the displayed address and server name, then **Use this server**. The test contacts that address without credentials. A compatible response does not verify who runs the server. Choose an operator you trust with your credentials and any data you sync.
+On the welcome screen or under **Settings → Account**, choose **Use a custom server** or **Change server**. Tap **Scan QR code** or enter the HTTPS origin, for example `https://api.example.com`, without a path. Tap **Test connection**, check the displayed address and server name, then **Use this server**. The test contacts that address without credentials. A compatible response does not verify who runs the server. Choose an operator you trust with your credentials and any data you sync.
+
+To share your server address, encode just the API origin as a plain-text QR code. For example, with `qrencode` installed, run `qrencode -t ANSIUTF8 'https://api.example.com'` in a terminal. Keep invitation codes and credentials separate. The app decodes frames on the device and fills in the address for review. Manual entry works without camera access.
 
 Sign out before switching servers. The address stays on the device and is excluded from diary exports. Choose **Restore default server** to test and confirm the build's default, or **Remove custom server** if the build has no default. A failed connection never switches servers.
 

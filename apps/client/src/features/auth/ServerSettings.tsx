@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ServerInfo } from "@reptile/shared";
+import { scanQr } from "../../platform/qrScanner.ts";
 import { Popup } from "../../components/Popup.tsx";
 import { customOrigin, useAccountServer } from "./AccountProvider.tsx";
 import { AuthError, discoverServer } from "./session.ts";
@@ -15,11 +16,30 @@ export function ServerSettings({ close }: { close: () => void }) {
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [address, setAddress] = useState("");
   const [tested, setTested] = useState<{
     origin: string;
     info: ServerInfo;
   } | null>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    if (!scanning || !video.current) return;
+    return scanQr(video.current, (text) => {
+      setScanning(false);
+      if (text === null) {
+        setError("server.cameraError");
+        return;
+      }
+      const origin =
+        text.length <= 512 && !/\s/.test(text) ? customOrigin(text) : null;
+      if (!origin || origin.length > 512) {
+        setError("server.invalidQr");
+        return;
+      }
+      setAddress(origin);
+    });
+  }, [scanning]);
   useEffect(() => {
     if (!session) return;
     let live = true;
@@ -70,7 +90,8 @@ export function ServerSettings({ close }: { close: () => void }) {
     <Popup
       label={t("server.title")}
       onClose={() => {
-        if (!busy) close();
+        if (scanning) setScanning(false);
+        else if (!busy) close();
       }}
     >
       <div
@@ -98,7 +119,27 @@ export function ServerSettings({ close }: { close: () => void }) {
             {t(error)}
           </p>
         )}
-        {checking ? (
+        {scanning ? (
+          <>
+            <p role="status">{t("server.aim")}</p>
+            <video
+              ref={video}
+              muted
+              playsInline
+              aria-label={t("server.scan")}
+              className="mx-auto max-h-[42dvh] w-full rounded-2xl bg-black object-contain"
+            />
+            <button
+              type="button"
+              className={link}
+              onClick={() => {
+                setScanning(false);
+              }}
+            >
+              {t("server.cancelScan")}
+            </button>
+          </>
+        ) : checking ? (
           <p role="status">{t("auth.wait")}</p>
         ) : (
           !blocked && (
@@ -128,6 +169,17 @@ export function ServerSettings({ close }: { close: () => void }) {
                     }}
                   />
                 </label>
+                <button
+                  type="button"
+                  className={link}
+                  onClick={() => {
+                    setTested(null);
+                    setError("");
+                    setScanning(true);
+                  }}
+                >
+                  {t("server.scan")}
+                </button>
                 {tested ? (
                   <>
                     <div
