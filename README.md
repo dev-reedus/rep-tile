@@ -365,6 +365,23 @@ docker compose -f compose.api.yml -f compose.web.yml -f compose.network.yml up -
 
 For a backend-only deployment with a shared network, add `-f compose.network.yml` to the backend-only command. Use the same files with `ps`, `logs` or `down`. To switch back to web only, stop the full stack with `down`, keep the database volume by omitting `-v`, set `REPTILE_WEB_ENABLED=true` and `REPTILE_API_ENABLED=false`, and run `infra/run.sh`.
 
+### Account administration over SSH
+
+Run these commands from the checkout root on the API host, using the same Docker context and Compose project as the deployment. The CLI uses the running PostgreSQL container. It exposes no HTTP routes and needs Docker access. For the separate development stack in `infra/server`, put `--standalone` before the command.
+
+| Command                        | Result                                                                           |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| `./infra/admin.sh stats`       | Account, verification, session and sync totals                                   |
+| `./infra/admin.sh users`       | Newest accounts first, 50 per page. Use `users 2` for the next page.             |
+| `./infra/admin.sh user`        | Prompt for an email and show account metadata, session count and last sync write |
+| `./infra/admin.sh delete-user` | Prompt for an email, show the matching account and require explicit confirmation |
+
+Both single-account commands accept an address as the last argument. Omit it to keep the address out of shell history. Keep terminal output private. Session counts include unexpired sessions on devices that may be offline. Sync row counts include retained deletion records.
+
+For requests sent to `privacy@reedus.dev`, first verify that the account belongs to the requester and is on your server. Send a fresh confirmation request to the registered address and wait for an explicit reply. Never ask for a password, verification code or diary file. Explain that deletion is permanent and offer the user time to export their data.
+
+Run `./infra/admin.sh delete-user`, check the account and deployment, then type the exact confirmation shown. Any other answer cancels. The database checks the original account ID and email again before deleting the account, sessions, reset codes, synced diary and sync receipts in one operation. Local diaries and exported files stay on users’ devices. Encrypted [backups](infra/backup/README.md) expire separately. Confirm completion with the requester only after the command reports success.
+
 ## License
 
 The code is MIT, see [LICENSE](LICENSE).
