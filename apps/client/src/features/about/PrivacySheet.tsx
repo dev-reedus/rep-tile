@@ -19,7 +19,7 @@ function Paragraph({ text, external }: { text: string; external: string }) {
             rel="noreferrer"
             className="break-all text-accent underline"
           >
-            {part.url.replace(/^https:\/\//, "")}{" "}
+            {part.text.replace(/^https:\/\//, "")}{" "}
             <span className="sr-only">{external}</span>
           </a>
         ),

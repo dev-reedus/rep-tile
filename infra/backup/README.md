@@ -30,7 +30,11 @@ infra/backup/run.sh snapshots
 infra/backup/run.sh verify
 ```
 
-The job streams a PostgreSQL 17 custom archive into encrypted restic storage. [Command streaming](https://restic.readthedocs.io/en/stable/040_backup.html) prevents a failed dump from publishing a partial snapshot. After success, [retention](https://restic.readthedocs.io/en/stable/060_forget.html) keeps the last snapshot for each of 30 days and 12 months with backups, then prunes unused data. These periods overlap. Check the storage provider's object version retention separately.
+The job streams a PostgreSQL 17 custom archive into encrypted restic storage. [Command streaming](https://restic.readthedocs.io/en/stable/040_backup.html) prevents a failed dump from publishing a partial snapshot. After success, [retention](https://restic.readthedocs.io/en/stable/060_forget.html) keeps snapshots within 30 days of the newest snapshot and prunes unused data. There is no monthly archive. Rebuild the backup image to apply this policy. The first successful run can remove older monthly snapshots. If backups or pruning stop, old copies can remain longer. Check storage provider object versions and retention locks separately.
+
+## Logging
+
+Keep routine web and API request logging disabled. Configure any reverse proxy, host and security provider to keep only necessary security events for seven days, then delete them. Exclude credentials, codes, cookies and request bodies. Check the actual retention at each provider before publishing the policy. The backup job does not manage those logs.
 
 ## Schedule and monitor
 

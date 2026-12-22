@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { ISSUES_URL, linkParts, PRIVACY, privacyMarkdown } from "./privacy.ts";
+import { REPO_URL, linkParts, PRIVACY, privacyMarkdown } from "./privacy.ts";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "../../../../..");
 const file = join(repo, "PRIVACY.md");
@@ -23,13 +23,14 @@ describe("privacy policy", () => {
     });
   });
 
-  it("no email address", () => {
-    expect(privacyMarkdown()).not.toMatch(/[a-z0-9._-]+@[a-z0-9-]+\./i);
-  });
-
-  it("links the issues page for contact", () => {
-    expect(ISSUES_URL).toBe("https://github.com/dev-reedus/rep-tile/issues");
-    expect(privacyMarkdown()).toContain(ISSUES_URL);
+  it("links private contacts in each language without trailing punctuation", () => {
+    for (const policy of [PRIVACY.en, PRIVACY.it]) {
+      const links = policy.sections
+        .flatMap((section) => section.paragraphs.flatMap(linkParts))
+        .map((part) => part.url);
+      expect(links).toContain("mailto:privacy@reedus.dev");
+      expect(links).toContain("mailto:support@reedus.dev");
+    }
   });
 
   it("covers system backups, safety copies, the web version and vibration in both languages", () => {
@@ -48,9 +49,9 @@ describe("privacy policy", () => {
   });
 
   it("links stop before trailing punctuation", () => {
-    expect(linkParts(`See ${ISSUES_URL}. Thanks`)).toEqual([
+    expect(linkParts(`See ${REPO_URL}. Thanks`)).toEqual([
       { text: "See " },
-      { text: ISSUES_URL, url: ISSUES_URL },
+      { text: REPO_URL, url: REPO_URL },
       { text: ". Thanks" },
     ]);
     expect(linkParts("No links here")).toEqual([{ text: "No links here" }]);
@@ -67,4 +68,4 @@ describe("privacy policy", () => {
   });
 });
 
-const PINNED = "2026-12-22 be840c6cf4d8";
+const PINNED = "2026-12-23 cd9a1e889813";

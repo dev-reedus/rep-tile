@@ -16,7 +16,7 @@ case "$1" in
     # A failed pg_dump must never publish a partial snapshot or trigger pruning.
     restic backup --host reptile-postgres --stdin-filename reptile.dump \
       --stdin-from-command -- pg_dump -w -Fc --no-acl
-    repository forget --keep-daily 30 --keep-monthly 12 --prune
+    repository forget --keep-within 30d --prune
     ;;
   dump)
     case "$2" in

@@ -54,7 +54,7 @@ it("keeps the existing Resend configuration and shares templates with SMTP", asy
     }),
   );
   expect(smtp.send.mock.calls[0]?.[0]).toMatchObject({
-    from: base.MAIL_FROM,
+    from: `RepTile <${base.MAIL_FROM}>`,
     to: [message.email],
     subject: "Reimposta la password di RepTile",
     text: expect.stringContaining(message.token) as string,

@@ -26,6 +26,10 @@ for origin in '' https://api.example.com; do
   fi
   html=$(fetch '')
   [[ "$html" == "$(fetch history)" ]]
+  for page in privacy delete-account it/privacy it/delete-account; do
+    [[ "$(fetch "$page")" == "$(fetch "$page.html")" ]]
+    [[ "$(fetch "$page")" == *"<h1>"* ]]
+  done
   revision=$(docker exec "$container" md5sum /tmp/index.html | cut -d' ' -f1)
   [[ "$(fetch sw.js)" == *"$revision"* ]]
   if [ -n "$origin" ]; then

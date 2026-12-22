@@ -1,3 +1,4 @@
+import { publicPages } from "./build/publicPages.tsx";
 import { cpSync, createReadStream, existsSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { defineConfig, type Plugin } from "vite";
@@ -94,6 +95,7 @@ function devJsonImports(): Plugin {
 
 export default defineConfig({
   plugins: [
+    publicPages(resolve(import.meta.dirname, "build/publicPages.css")),
     react(),
     tailwindcss(),
     stillPacks(MEDIA),
@@ -103,6 +105,9 @@ export default defineConfig({
       registerType: "prompt",
       injectRegister: false,
       workbox: {
+        navigateFallbackDenylist: [
+          /^\/(?:it\/)?(?:privacy|delete-account)(?:[/?]|$)/,
+        ],
         // Exercise media is not precached. Web thumbnails are unpacked in
         // the background (prefetchStills.ts), videos cached as they play.
         globPatterns: ["**/*.{js,css,html,wasm,json,png,svg,webmanifest}"],

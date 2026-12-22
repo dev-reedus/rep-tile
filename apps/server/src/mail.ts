@@ -50,7 +50,7 @@ function compose(from: string, { email, language, purpose, token }: Challenge) {
     .replaceAll(">", "&gt;");
   // Inline styles and system fonts keep the code readable with remote content blocked.
   return {
-    from,
+    from: `RepTile <${from}>`,
     to: [email],
     subject,
     text: [instructions, token, copy.safety].join("\n\n"),

@@ -19,7 +19,15 @@ SELECT id, 'workouts', gen_random_uuid(), 1, 123, 'test', '{}' FROM users;
 SQL
 
 backup-job init
+# Gaps between snapshots must not extend the retention window.
+for age in 31 29; do
+  stamp=$(date -d "@$(($(date +%s) - age * 86400))" '+%Y-%m-%d %H:%M:%S')
+  restic backup --time "$stamp" --tag "age-$age" --host reptile-postgres \
+    --stdin-filename reptile.dump --stdin-from-command -- pg_dump -w -Fc --no-acl
+done
 backup-job backup
+test "$(restic snapshots --tag age-31 --json)" = '[]'
+test "$(restic snapshots --tag age-29 --json)" != '[]'
 backup-job snapshots
 backup-job dump latest | backup-job verify
 before=$(restic snapshots --json)

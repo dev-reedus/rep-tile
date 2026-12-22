@@ -1,6 +1,6 @@
 # RepTile privacy policy
 
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Who runs RepTile
 
@@ -18,7 +18,7 @@ On the web, your local diary stays in your browser’s storage for that site.
 
 ## Optional accounts
 
-On mobile, account and sync requests use HTTPS. If you delete an account, copies in server backups may remain until the operator rotates those backups. Contact your server operator about retention or to request deletion if you cannot use the app. Never post passwords, codes or diary data in a public issue.
+On mobile, account and sync requests use HTTPS. Deleting an account removes it from the active database immediately. The standard encrypted backup job keeps the last 30 days of snapshots. Copies can remain longer if the job fails or your server operator uses a different policy. Contact your server operator about retention or to request deletion if you cannot use the app. Never post passwords, codes or diary data in a public issue.
 
 On mobile, you can scan a server QR code instead of typing the address. RepTile asks for camera access only when you choose to scan. It reads frames on this device without saving or uploading them. Scanning fills in the address. You decide whether to test the connection.
 
@@ -30,7 +30,7 @@ Sessions last up to 30 days. The browser keeps a secure cookie and the mobile ap
 
 ## No tracking
 
-RepTile has no analytics, no ads and no crash reporting. The app stores may keep their own usual records, such as downloads, under their own policies. When a public web version starts, this policy will say what its server records and for how long.
+RepTile has no analytics, no ads and no crash reporting. The app stores may keep their own usual records, such as downloads, under their own policies. The web server and API supplied with RepTile disable routine access logging. Hosting providers and reverse proxies may log requests separately. Ask your server operator which records they keep and for how long.
 
 ## Your notes
 
@@ -52,13 +52,13 @@ RepTile asks only for what its features need: notifications and alarms for the r
 
 If this policy changes, the new version will be published here with a new date.
 
-Questions: open an issue at https://github.com/dev-reedus/rep-tile/issues
+For privacy questions or account deletion requests on the RepTile service operated by George Caliment, email privacy@reedus.dev. For general help, email support@reedus.dev. If you use another server, contact its operator. Never send passwords, verification codes or diary files.
 
 ---
 
 # Informativa sulla privacy di RepTile
 
-Ultimo aggiornamento: 2026-12-22
+Ultimo aggiornamento: 2026-12-23
 
 ## Chi gestisce RepTile
 
@@ -76,7 +76,7 @@ Sul web, il diario locale rimane nello spazio di archiviazione del browser per q
 
 ## Account facoltativi
 
-Sul telefono le richieste per l’account e la sincronizzazione usano HTTPS. Se elimini un account, le copie nei backup del server possono rimanere fino alla rotazione dei backup. Contatta il gestore del server per conoscere i tempi di conservazione o per richiedere l’eliminazione se non puoi usare l’app. Non pubblicare password, codici o dati del diario nelle segnalazioni pubbliche.
+Sul telefono le richieste per l’account e la sincronizzazione usano HTTPS. L’eliminazione di un account lo rimuove subito dal database attivo. La procedura standard di backup cifrato conserva le copie degli ultimi 30 giorni. Le copie possono rimanere più a lungo se la procedura non riesce o il gestore applica regole diverse. Contatta il gestore del server per conoscere i tempi di conservazione o per richiedere l’eliminazione se non puoi usare l’app. Non pubblicare password, codici o dati del diario nelle segnalazioni pubbliche.
 
 Sul telefono puoi scansionare un codice QR invece di digitare l’indirizzo del server. RepTile chiede l’accesso alla fotocamera solo quando scegli di eseguire la scansione. Analizza le immagini sul dispositivo senza salvarle né inviarle. La scansione compila il campo dell’indirizzo. Decidi tu se verificare la connessione.
 
@@ -88,7 +88,7 @@ Le sessioni durano fino a 30 giorni. Il browser conserva un cookie sicuro e l’
 
 ## Nessun tracciamento
 
-RepTile non usa analisi statistiche, pubblicità né segnalazioni degli arresti anomali. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Quando partirà una versione web pubblica, questa informativa dirà cosa registra il suo server e per quanto tempo.
+RepTile non usa analisi statistiche, pubblicità né segnalazioni degli arresti anomali. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Il server web e le API forniti con RepTile disattivano i normali registri di accesso. I fornitori di hosting e i proxy inversi possono registrare separatamente le richieste. Chiedi al gestore del server quali dati conserva e per quanto tempo.
 
 ## Le tue note
 
@@ -110,4 +110,4 @@ RepTile chiede solo ciò che serve alle sue funzioni: notifiche e "Sveglie e pro
 
 Se questa informativa cambia, la nuova versione sarà pubblicata qui con una nuova data.
 
-Domande: apri una segnalazione su https://github.com/dev-reedus/rep-tile/issues
+Per domande sulla privacy o per chiedere l’eliminazione di un account sul servizio RepTile gestito da George Caliment, scrivi a privacy@reedus.dev. Per assistenza, scrivi a support@reedus.dev. Se usi un altro server, contatta il suo gestore. Non inviare password, codici di verifica o file del diario.

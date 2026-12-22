@@ -6,6 +6,8 @@ Offline-first strength training log for web, Android and iOS. Self-hostable. The
 
 On first launch, choose **Continue offline** to open your diary immediately. Builds with accounts enabled also offer **Create account** and **Sign in**. Opening the welcome screen or reading the privacy policy makes no account request. Signing in or continuing offline dismisses the screen on this device. Existing installations skip it. The choice stays out of backups.
 
+The web build serves the [privacy policy](PRIVACY.md) at `/privacy` and account deletion instructions at `/delete-account`. Italian versions use `/it/privacy` and `/it/delete-account`. These pages work without JavaScript. If you use your own web server, serve the corresponding `.html` files before falling back to the app. For browser account deletion, enable the same account server used by your mobile clients.
+
 ## Training plans
 
 In **Workout → New plan**, name the plan, add existing routines or create new ones, then arrange them in training order. Select a plan to start any routine. Open a routine to edit its exercises. Changes apply everywhere that routine is used. Deleting a plan keeps its routines and past workouts.
@@ -231,6 +233,8 @@ Email delivery is best effort. A 202 response acknowledges the request without r
 ### Email delivery
 
 Choose one provider on the server in `infra/.env` (or `infra/server/.env` for the standalone API). Verification and password reset messages use the same provider. Keep all mail credentials out of client builds and source control. Restart the API with the updated environment.
+
+The hosted RepTile service uses `MAIL_FROM=noreply@reedus.dev`. Self-hosted deployments should use a sender on their own verified domain.
 
 **Resend** remains the default. Existing configurations with `MAIL_FROM` and `RESEND_API_KEY` continue working without changes.
 

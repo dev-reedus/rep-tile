@@ -2,7 +2,8 @@
 export type PolicySection = { heading: string; paragraphs: string[] };
 
 export const REPO_URL = "https://github.com/dev-reedus/rep-tile";
-export const ISSUES_URL = `${REPO_URL}/issues`;
+export const PRIVACY_EMAIL = "privacy@reedus.dev";
+export const SUPPORT_EMAIL = "support@reedus.dev";
 
 /**
  * The privacy policy, shown in the app and mirrored in /PRIVACY.md (a test
@@ -14,7 +15,7 @@ export const PRIVACY: {
   en: { title: string; sections: PolicySection[] };
   it: { title: string; sections: PolicySection[] };
 } = {
-  updated: "2026-12-22",
+  updated: "2026-12-23",
   en: {
     title: "RepTile privacy policy",
     sections: [
@@ -36,7 +37,7 @@ export const PRIVACY: {
       {
         heading: "Optional accounts",
         paragraphs: [
-          "On mobile, account and sync requests use HTTPS. If you delete an account, copies in server backups may remain until the operator rotates those backups. Contact your server operator about retention or to request deletion if you cannot use the app. Never post passwords, codes or diary data in a public issue.",
+          "On mobile, account and sync requests use HTTPS. Deleting an account removes it from the active database immediately. The standard encrypted backup job keeps the last 30 days of snapshots. Copies can remain longer if the job fails or your server operator uses a different policy. Contact your server operator about retention or to request deletion if you cannot use the app. Never post passwords, codes or diary data in a public issue.",
           "On mobile, you can scan a server QR code instead of typing the address. RepTile asks for camera access only when you choose to scan. It reads frames on this device without saving or uploading them. Scanning fills in the address. You decide whether to test the connection.",
           "On Android and iOS, you can choose your own account server. Testing a connection contacts the address you enter and reveals your IP address to that server. The test sends no credentials or diary data. The app saves the selected address on this device. Choose a trusted operator because the server receives your sign-in details and can read synced data. Its own privacy and retention policies may differ.",
           "Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. The server’s email provider (Resend or an SMTP relay) receives your address and the message to deliver verification and password reset codes. Registration codes expire after 10 minutes and password reset codes after 15 minutes.",
@@ -46,7 +47,7 @@ export const PRIVACY: {
       {
         heading: "No tracking",
         paragraphs: [
-          "RepTile has no analytics, no ads and no crash reporting. The app stores may keep their own usual records, such as downloads, under their own policies. When a public web version starts, this policy will say what its server records and for how long.",
+          "RepTile has no analytics, no ads and no crash reporting. The app stores may keep their own usual records, such as downloads, under their own policies. The web server and API supplied with RepTile disable routine access logging. Hosting providers and reverse proxies may log requests separately. Ask your server operator which records they keep and for how long.",
         ],
       },
       {
@@ -73,7 +74,7 @@ export const PRIVACY: {
         heading: "Changes and contact",
         paragraphs: [
           "If this policy changes, the new version will be published here with a new date.",
-          `Questions: open an issue at ${ISSUES_URL}`,
+          `For privacy questions or account deletion requests on the RepTile service operated by George Caliment, email ${PRIVACY_EMAIL}. For general help, email ${SUPPORT_EMAIL}. If you use another server, contact its operator. Never send passwords, verification codes or diary files.`,
         ],
       },
     ],
@@ -99,7 +100,7 @@ export const PRIVACY: {
       {
         heading: "Account facoltativi",
         paragraphs: [
-          "Sul telefono le richieste per l’account e la sincronizzazione usano HTTPS. Se elimini un account, le copie nei backup del server possono rimanere fino alla rotazione dei backup. Contatta il gestore del server per conoscere i tempi di conservazione o per richiedere l’eliminazione se non puoi usare l’app. Non pubblicare password, codici o dati del diario nelle segnalazioni pubbliche.",
+          "Sul telefono le richieste per l’account e la sincronizzazione usano HTTPS. L’eliminazione di un account lo rimuove subito dal database attivo. La procedura standard di backup cifrato conserva le copie degli ultimi 30 giorni. Le copie possono rimanere più a lungo se la procedura non riesce o il gestore applica regole diverse. Contatta il gestore del server per conoscere i tempi di conservazione o per richiedere l’eliminazione se non puoi usare l’app. Non pubblicare password, codici o dati del diario nelle segnalazioni pubbliche.",
           "Sul telefono puoi scansionare un codice QR invece di digitare l’indirizzo del server. RepTile chiede l’accesso alla fotocamera solo quando scegli di eseguire la scansione. Analizza le immagini sul dispositivo senza salvarle né inviarle. La scansione compila il campo dell’indirizzo. Decidi tu se verificare la connessione.",
           "Su Android e iOS puoi scegliere il server dell’account. La verifica della connessione contatta l’indirizzo inserito e comunica al server il tuo indirizzo IP. La verifica non invia credenziali né dati del diario. L’app salva l’indirizzo scelto su questo dispositivo. Scegli un gestore di fiducia perché il server riceve le credenziali di accesso e può leggere i dati sincronizzati. Le sue regole sulla privacy e sulla conservazione dei dati possono essere diverse.",
           "Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Il servizio email del server (Resend o un relay SMTP) riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici di registrazione scadono dopo 10 minuti e quelli di reimpostazione della password dopo 15 minuti.",
@@ -109,7 +110,7 @@ export const PRIVACY: {
       {
         heading: "Nessun tracciamento",
         paragraphs: [
-          "RepTile non usa analisi statistiche, pubblicità né segnalazioni degli arresti anomali. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Quando partirà una versione web pubblica, questa informativa dirà cosa registra il suo server e per quanto tempo.",
+          "RepTile non usa analisi statistiche, pubblicità né segnalazioni degli arresti anomali. Gli store delle app possono conservare i propri normali registri, come i download, secondo le proprie informative. Il server web e le API forniti con RepTile disattivano i normali registri di accesso. I fornitori di hosting e i proxy inversi possono registrare separatamente le richieste. Chiedi al gestore del server quali dati conserva e per quanto tempo.",
         ],
       },
       {
@@ -136,7 +137,7 @@ export const PRIVACY: {
         heading: "Modifiche e contatti",
         paragraphs: [
           "Se questa informativa cambia, la nuova versione sarà pubblicata qui con una nuova data.",
-          `Domande: apri una segnalazione su ${ISSUES_URL}`,
+          `Per domande sulla privacy o per chiedere l’eliminazione di un account sul servizio RepTile gestito da George Caliment, scrivi a ${PRIVACY_EMAIL}. Per assistenza, scrivi a ${SUPPORT_EMAIL}. Se usi un altro server, contatta il suo gestore. Non inviare password, codici di verifica o file del diario.`,
         ],
       },
     ],
@@ -163,10 +164,15 @@ export function linkParts(text: string): { text: string; url?: string }[] {
   const parts: { text: string; url?: string }[] = [];
   let rest = text;
   for (;;) {
-    const m = /https:\/\/\S*[^\s.,;:!?)]/.exec(rest);
+    const m = /(?:privacy|support)@reedus\.dev|https:\/\/\S*[^\s.,;:!?)]/.exec(
+      rest,
+    );
     if (m === null) break;
     if (m.index > 0) parts.push({ text: rest.slice(0, m.index) });
-    parts.push({ text: m[0], url: m[0] });
+    parts.push({
+      text: m[0],
+      url: m[0].startsWith("https://") ? m[0] : "mailto:" + m[0],
+    });
     rest = rest.slice(m.index + m[0].length);
   }
   if (rest !== "") parts.push({ text: rest });

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "../../i18n/en.json";
 import it_ from "../../i18n/it.json";
 import { initI18n } from "../../i18n/i18n.ts";
-import { ISSUES_URL, PRIVACY } from "./privacy.ts";
+import { REPO_URL, PRIVACY } from "./privacy.ts";
 import { PrivacySheet } from "./PrivacySheet.tsx";
 
 afterEach(cleanup);
@@ -34,12 +34,18 @@ describe("PrivacySheet", () => {
     ).toBeInTheDocument();
   });
 
-  it("the issues link opens in the browser", async () => {
+  it("the repository link opens in the browser", async () => {
     await initI18n("en");
     render(<PrivacySheet onClose={vi.fn()} />);
+    for (const address of ["privacy@reedus.dev", "support@reedus.dev"]) {
+      expect(screen.getByText(address)).toHaveAttribute(
+        "href",
+        "mailto:" + address,
+      );
+    }
     const link = screen
       .getAllByRole("link")
-      .find((a) => a.getAttribute("href") === ISSUES_URL);
+      .find((a) => a.getAttribute("href") === REPO_URL);
     expect(link).toHaveAttribute("target", "_blank");
   });
 });
