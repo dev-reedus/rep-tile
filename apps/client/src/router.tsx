@@ -56,9 +56,14 @@ const copyWorkoutRoute = createRoute({
   path: "/workout/copy",
   component: CopyWorkoutPage,
 });
-/** `pages` = how many pages of History are shown (Show more), kept for Back. */
+/** The month shown, or the day picked in it (which implies the month). */
 export const HistorySearchSchema = z.object({
-  pages: z.number().int().min(1).max(1000).optional().catch(undefined),
+  month: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional()
+    .catch(undefined),
+  day: z.iso.date().optional().catch(undefined),
 });
 const historyRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -117,5 +122,9 @@ export function createAppRouter(opts: { history?: RouterHistory } = {}) {
 declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
+  }
+  interface HistoryState {
+    /** Set on a summary opened from a History row: its link can go back. */
+    fromHistory?: boolean;
   }
 }

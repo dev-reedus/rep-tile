@@ -5,6 +5,7 @@ import {
   AuthSession,
   DeleteAccount,
   CompleteChallenge,
+  VerifyRegistration,
   EmailRequest,
   LoginRequest,
 } from "@reptile/shared";
@@ -369,13 +370,22 @@ export function createSession(
     },
     complete: (
       route: "verify" | "reset",
-      token: string,
-      password: string,
-      inviteCode?: string,
+      input: {
+        email: string;
+        token: string;
+        password: string;
+        inviteCode: string;
+      },
     ) =>
       serial(async () => {
+        const { email, token, password, inviteCode } = input;
+        const data =
+          route === "verify"
+            ? VerifyRegistration.safeParse({ token, password, email })
+            : CompleteChallenge.safeParse({ token, password });
+        if (!data.success) throw new AuthError("invalid");
         await request(route, {
-          ...CompleteChallenge.parse({ token, password }),
+          ...data.data,
           ...(route === "verify" && inviteCode ? { inviteCode } : {}),
         });
         if (route === "reset") access = undefined;

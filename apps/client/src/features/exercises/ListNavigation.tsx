@@ -165,7 +165,7 @@ export function BackToTop({
   }, [scroller, pendingJump, virtualizer]);
   if (!visible || !scroller) return null;
   return (
-    <div className="pointer-events-none sticky bottom-4 z-10 flex h-0 justify-center">
+    <div className="pointer-events-none sticky bottom-[calc(1rem+var(--dock-clearance,0px))] z-10 flex h-0 justify-center">
       <button
         type="button"
         aria-label={t("exercises.top")}

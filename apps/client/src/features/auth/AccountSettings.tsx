@@ -9,7 +9,7 @@ import { DbReactContext } from "../../db/react/context.ts";
 import { pauseSync } from "../../sync/run.ts";
 import { useContext, useState, useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { CompleteChallenge, EmailRequest, LoginRequest } from "@reptile/shared";
+import { EmailRequest, LoginRequest } from "@reptile/shared";
 import { Popup } from "../../components/Popup.tsx";
 import { useAccountServer } from "./AccountProvider.tsx";
 import { ServerSettings } from "./ServerSettings.tsx";
@@ -128,6 +128,19 @@ export function AccountSheet({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Problem | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [resendAt, setResendAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  useEffect(() => {
+    if (!resendAt) return;
+    const id = window.setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((resendAt - Date.now()) / 1000));
+      setRemaining(seconds);
+      if (!seconds) window.clearInterval(id);
+    }, 1000);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, [resendAt]);
   const challenge = step === "verify" || step === "reset";
   useEffect(() => {
     if (step !== "register") return;
@@ -270,6 +283,10 @@ export function AccountSheet({
       i18n.language === "it" ? "it" : "en",
       inviteCode.trim(),
     );
+    if (route === "register") {
+      setRemaining(60);
+      setResendAt(Date.now() + 60000);
+    }
     go(route === "register" ? "verify" : "reset", "sent");
   }
   async function submit(data: FormData) {
@@ -286,9 +303,12 @@ export function AccountSheet({
     else if (step === "verify" || step === "reset") {
       const code = data.get("token");
       const token = typeof code === "string" ? code.trim() : "";
-      if (!CompleteChallenge.safeParse({ token, password }).success)
-        throw new AuthError("invalid");
-      await session.complete(step, token, password, inviteCode.trim());
+      await session.complete(step, {
+        email,
+        token,
+        password,
+        inviteCode: inviteCode.trim(),
+      });
       go("login", step === "verify" ? "created" : "changed");
     }
   }
@@ -473,41 +493,48 @@ export function AccountSheet({
             }}
           >
             <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
-              {challenge ? (
+              {!challenge && step !== "login" && (
+                <p className="text-sm text-muted">{t("auth.delivery")}</p>
+              )}
+              {step !== "reset" && (
+                <label>
+                  {t("auth.email")}
+                  <input
+                    className={field}
+                    type="email"
+                    name="email"
+                    autoComplete="username"
+                    required
+                    maxLength={254}
+                    value={email}
+                    onChange={(event) => {
+                      setEmail(event.target.value);
+                    }}
+                  />
+                </label>
+              )}
+              {challenge && (
                 <>
                   <p className="text-sm break-words text-muted">
-                    {t("auth.instructions")}
+                    {t(
+                      step === "verify"
+                        ? "auth.verifyInstructions"
+                        : "auth.instructions",
+                    )}
                   </p>
                   <label>
                     {t("auth.code")}
                     <input
-                      className={field}
+                      key={step === "verify" ? resendAt : step}
+                      className={step === "verify" ? "signup-code" : field}
                       name="token"
                       autoComplete="one-time-code"
                       autoCapitalize="none"
                       spellCheck={false}
+                      inputMode={step === "verify" ? "numeric" : undefined}
+                      pattern={step === "verify" ? "[0-9]{6}" : undefined}
+                      maxLength={step === "verify" ? 6 : undefined}
                       required
-                    />
-                  </label>
-                </>
-              ) : (
-                <>
-                  {step !== "login" && (
-                    <p className="text-sm text-muted">{t("auth.delivery")}</p>
-                  )}
-                  <label>
-                    {t("auth.email")}
-                    <input
-                      className={field}
-                      type="email"
-                      name="email"
-                      autoComplete="username"
-                      required
-                      maxLength={254}
-                      value={email}
-                      onChange={(event) => {
-                        setEmail(event.target.value);
-                      }}
                     />
                   </label>
                 </>
@@ -599,13 +626,16 @@ export function AccountSheet({
                     <button
                       type="button"
                       className={link}
+                      disabled={step === "verify" && remaining > 0}
                       onClick={() => {
                         void run(() =>
                           sendCode(step === "verify" ? "register" : "forgot"),
                         );
                       }}
                     >
-                      {t("auth.resend")}
+                      {step === "verify" && remaining > 0
+                        ? t("auth.resendIn", { seconds: remaining })
+                        : t("auth.resend")}
                     </button>
                   )}
                   <button

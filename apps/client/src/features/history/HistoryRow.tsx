@@ -1,26 +1,29 @@
 import type { WeightUnit } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { AreaDot } from "../../components/AreaDot.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
-import { formatDuration, formatVolume, historyDateLabel } from "./format.ts";
-import type { HistoryRowData } from "./useHistoryList.ts";
+import { historyDateLabel, workoutStats } from "./format.ts";
+import type { HistoryRowData } from "./useHistoryMonth.ts";
 
 const SHOWN = 3;
 
 export function HistoryRow({
   row,
+  records,
   unit,
   now,
 }: {
   row: HistoryRowData;
+  records: number;
   unit: WeightUnit;
   now: Date;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const lang = isLanguage(locale) ? locale : "en";
-  const { workout, exercises, summary } = row;
+  const { workout, exercises, totals, areas } = row;
   const names = exercises.map((e) => exerciseDisplayName(e, lang));
   const exerciseLine =
     names.length === 0
@@ -29,16 +32,17 @@ export function HistoryRow({
         (names.length > SHOWN
           ? ` ${t("history.more", { count: names.length - SHOWN })}`
           : "");
-  const records = summary.records.length;
+  const stats = workoutStats(totals, unit, locale, t);
 
   return (
     <Link
       to="/history/$workoutId"
       params={{ workoutId: workout.id }}
-      className="card flex min-h-11 flex-col gap-1.5 hover:bg-raised @3xl/page:h-full @3xl/page:p-5"
+      state={{ fromHistory: true }}
+      className="flex min-h-11 flex-col gap-0.5 rounded-2xl bg-surface px-4 py-3 hover:bg-raised"
     >
       <span className="flex items-baseline gap-2">
-        <span className="min-w-0 flex-1 text-sm font-bold text-accent">
+        <span className="min-w-0 flex-1 text-sm text-muted">
           {historyDateLabel(
             workout.started_at,
             workout.timezone,
@@ -57,27 +61,27 @@ export function HistoryRow({
           </span>
         )}
       </span>
-      {workout.title === null ? (
-        <span className="text-lg leading-tight font-bold wrap-anywhere">
-          {exerciseLine}
-        </span>
-      ) : (
-        <>
-          <span className="text-lg leading-tight font-bold wrap-anywhere">
-            {workout.title}
-          </span>
-          <span className="text-sm text-muted">{exerciseLine}</span>
-        </>
-      )}
-      <span className="mt-auto pt-1 text-sm font-medium text-muted tabular-nums">
-        {summary.setsDone === 0
-          ? formatDuration(summary.durationMs, t)
-          : t("history.summary.stats", {
-              duration: formatDuration(summary.durationMs, t),
-              count: summary.setsDone,
-              volume: formatVolume(summary.volumeKg, unit, locale),
-            })}
+      <span className="leading-snug font-bold wrap-anywhere">
+        {workout.title ?? exerciseLine}
       </span>
+      {workout.title !== null && (
+        <span className="text-sm text-muted">{exerciseLine}</span>
+      )}
+      {stats !== "" && (
+        <span className="text-sm font-medium text-muted tabular-nums">
+          {stats}
+        </span>
+      )}
+      {areas.length > 0 && (
+        <span className="mt-1 flex flex-wrap gap-x-3 text-sm">
+          {areas.map((a) => (
+            <span key={a} className="flex items-center gap-1.5">
+              <AreaDot area={a} />
+              {t(`areas.${a}`)}
+            </span>
+          ))}
+        </span>
+      )}
     </Link>
   );
 }

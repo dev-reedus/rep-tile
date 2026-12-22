@@ -13,6 +13,10 @@ export const CompleteChallenge = z.strictObject({
     .max(256)
     .refine((value) => Array.from(value).length >= 15),
 });
+export const VerifyRegistration = CompleteChallenge.extend({
+  email,
+  token: z.string().regex(/^[0-9]{6}$/),
+});
 export const LoginRequest = z.strictObject({
   email,
   password: z.string().min(1).max(256),

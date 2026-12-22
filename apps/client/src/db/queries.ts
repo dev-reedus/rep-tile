@@ -6,6 +6,7 @@ import { NotFoundError } from "./errors.ts";
 import { getRow, listRows, type RowOf } from "./repository.ts";
 import { TABLES } from "./tables.ts";
 
+type Exercise = RowOf<"exercises">;
 type Workout = RowOf<"workouts">;
 type WorkoutExercise = RowOf<"workout_exercises">;
 type WorkoutSet = RowOf<"sets">;
@@ -160,19 +161,6 @@ function groupSessions(ctx: DbContext, rows: readonly Row[]): PrSession[] {
   return sessions.filter((session) => session.sets.length > 0);
 }
 
-/** Finished, live workouts, newest first. */
-export async function listFinishedWorkouts(
-  ctx: DbContext,
-  opts: { limit: number; offset: number },
-): Promise<Workout[]> {
-  const rows = await ctx.db.all(
-    `SELECT * FROM workouts WHERE ended_at IS NOT NULL AND deleted_at IS NULL
-     ORDER BY started_at DESC, id DESC LIMIT ? OFFSET ?`,
-    [opts.limit, opts.offset],
-  );
-  return decodeRows(TABLES.workouts, rows, ctx.onInvalidRow) as Workout[];
-}
-
 /**
  * Load rows in chunks to stay under SQLite’s 999 bound values.
  */
@@ -262,24 +250,34 @@ export async function previousRoutineWorkout(ctx: DbContext, workout: Workout) {
   return detail ?? null;
 }
 
-/** Query the entire local-date interval independently of History pagination. */
-export async function trainingExercises(
+export type FinishedWorkout = {
+  workout: Workout;
+  /** In workout order; deleted exercises keep their logged sets. */
+  exercises: { exercise: Exercise; sets: WorkoutSet[] }[];
+};
+
+/** Finished workouts with a local date in [start, end), newest first. */
+export async function finishedWorkouts(
   ctx: DbContext,
   start: string,
   end: string,
-) {
+): Promise<FinishedWorkout[]> {
   const ids = await ctx.db.all<{ id: string }>(
     `SELECT id FROM workouts WHERE ended_at IS NOT NULL AND deleted_at IS NULL
-      AND local_date >= ? AND local_date < ?`,
+      AND local_date >= ? AND local_date < ?
+      ORDER BY started_at DESC, id DESC`,
     [start, end],
   );
   const details = await getWorkoutsDetail(
     ctx,
     ids.map((w) => w.id),
   );
-  const entries = details.flatMap((d) => d.exercises);
   const exerciseIds = [
-    ...new Set(entries.map((e) => e.workoutExercise.exercise_id)),
+    ...new Set(
+      details.flatMap((d) =>
+        d.exercises.map((e) => e.workoutExercise.exercise_id),
+      ),
+    ),
   ];
   const exercises = (await allIn(
     ctx,
@@ -287,10 +285,22 @@ export async function trainingExercises(
     "id",
     exerciseIds,
     "",
-  )) as RowOf<"exercises">[];
+  )) as Exercise[];
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  return entries.flatMap(({ workoutExercise, sets }) => {
-    const exercise = byId.get(workoutExercise.exercise_id);
-    return exercise ? [{ exercise, sets }] : [];
-  });
+  return details.map(({ workout, exercises }) => ({
+    workout,
+    exercises: exercises.flatMap(({ workoutExercise, sets }) => {
+      const exercise = byId.get(workoutExercise.exercise_id);
+      return exercise ? [{ exercise, sets }] : [];
+    }),
+  }));
+}
+
+/** Every exercise trained in the local-date interval [start, end). */
+export async function trainingExercises(
+  ctx: DbContext,
+  start: string,
+  end: string,
+) {
+  return (await finishedWorkouts(ctx, start, end)).flatMap((w) => w.exercises);
 }

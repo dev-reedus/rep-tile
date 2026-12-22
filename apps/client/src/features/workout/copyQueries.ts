@@ -1,28 +1,57 @@
-import type { Exercise, Workout, WorkoutSet } from "@reptile/shared";
-import type { IsoDay, YearMonth } from "../../components/calendar.ts";
+import {
+  bodyAreas,
+  type Exercise,
+  type Workout,
+  type WorkoutSet,
+} from "@reptile/shared";
+import {
+  monthRange,
+  type DayMark,
+  type IsoDay,
+  type YearMonth,
+} from "../../components/calendar.ts";
 import { decodeRows } from "../../db/codec.ts";
 import type { DbContext } from "../../db/context.ts";
-import { getWorkoutsDetail } from "../../db/queries.ts";
+import {
+  finishedWorkouts,
+  getWorkoutsDetail,
+  type FinishedWorkout,
+} from "../../db/queries.ts";
 import { getRow } from "../../db/repository.ts";
 import { TABLES } from "../../db/tables.ts";
 
 /** Finished, live workouts only: the ones that can be copied. */
 const COPYABLE = "ended_at IS NOT NULL AND deleted_at IS NULL";
 
-const pad = (n: number) => String(n).padStart(2, "0");
+/** Each trained day: how many workouts, and the areas trained across all of them. */
+export function dayMarks(
+  /** Newest first, as `finishedWorkouts` returns them. */
+  workouts: readonly FinishedWorkout[],
+): Map<IsoDay, DayMark> {
+  const byDay = new Map<IsoDay, FinishedWorkout[]>();
+  for (const w of [...workouts].reverse()) {
+    const list = byDay.get(w.workout.local_date) ?? [];
+    list.push(w);
+    byDay.set(w.workout.local_date, list);
+  }
+  return new Map(
+    [...byDay].map(([day, list]) => [
+      day,
+      {
+        count: list.length,
+        areas: bodyAreas(list.flatMap((w) => w.exercises)),
+      },
+    ]),
+  );
+}
 
-/** Workouts per `local_date` in the month (days without one are absent). */
+/** The month's trained days (days without a workout are absent). */
 export async function workoutDaysInMonth(
   ctx: DbContext,
   ym: YearMonth,
-): Promise<Map<IsoDay, number>> {
-  const rows = await ctx.db.all<{ day: string; n: number }>(
-    `SELECT local_date AS day, COUNT(*) AS n FROM workouts
-     WHERE ${COPYABLE} AND local_date LIKE ?
-     GROUP BY local_date ORDER BY local_date`,
-    [`${String(ym.year)}-${pad(ym.month)}-%`],
-  );
-  return new Map(rows.map((r) => [r.day, r.n]));
+): Promise<Map<IsoDay, DayMark>> {
+  const { start, end } = monthRange(ym);
+  return dayMarks(await finishedWorkouts(ctx, start, end));
 }
 
 /** The day's workouts, earliest first. */

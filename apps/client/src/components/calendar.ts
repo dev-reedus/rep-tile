@@ -1,7 +1,11 @@
+import type { BodyArea } from "@reptile/shared";
+
 /** A calendar month; `month` is 1–12. */
 export type YearMonth = { year: number; month: number };
 /** A calendar day as YYYY-MM-DD (a workout's `local_date`). */
 export type IsoDay = string;
+/** What a trained day shows; `areas` is empty when no set counts. */
+export type DayMark = { count: number; areas: readonly BodyArea[] };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -28,6 +32,12 @@ export const dayOfMonth = (day: IsoDay): number => Number(day.slice(8, 10));
 export function daysInMonth(ym: YearMonth): number {
   return new Date(Date.UTC(ym.year, ym.month, 0)).getUTCDate();
 }
+
+/** The month as [first day, first day of the next month). */
+export const monthRange = (ym: YearMonth) => ({
+  start: isoDay(ym, 1),
+  end: isoDay(addMonths(ym, 1), 1),
+});
 
 export function addMonths(ym: YearMonth, n: number): YearMonth {
   const index = ym.year * 12 + (ym.month - 1) + n;

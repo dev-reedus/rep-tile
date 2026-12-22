@@ -6,12 +6,7 @@ import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
 import { setLabels, setWeightText } from "../workout/setLabels.ts";
-import {
-  formatDuration,
-  formatRecordValue,
-  formatVolume,
-  historyDateLabel,
-} from "./format.ts";
+import { formatRecordValue, historyDateLabel, workoutStats } from "./format.ts";
 import { RoutineComparison } from "./RoutineComparison.tsx";
 import type { WorkoutSummaryData } from "./useWorkoutSummary.ts";
 
@@ -65,13 +60,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
         <h1 className="page-title">{workout.title ?? date}</h1>
         {workout.title !== null && <p className="text-muted">{date}</p>}
         <p className="mt-2 font-semibold text-accent tabular-nums">
-          {summary.setsDone === 0
-            ? formatDuration(summary.durationMs, t)
-            : t("history.summary.stats", {
-                duration: formatDuration(summary.durationMs, t),
-                count: summary.setsDone,
-                volume: formatVolume(summary.volumeKg, unit, locale),
-              })}
+          {workoutStats(summary, unit, locale, t)}
         </p>
         {workout.notes !== null && (
           <p className="mt-2 break-words whitespace-pre-line">

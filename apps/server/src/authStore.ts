@@ -1,5 +1,5 @@
 import { transaction } from "./transaction.ts";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { hash, verify } from "@node-rs/argon2";
 import type { Pool, PoolClient } from "pg";
 import type { Challenge } from "./mail.ts";
@@ -13,34 +13,56 @@ const passwordHash = (password: string) =>
 export const ACCESS_SECONDS = 600;
 
 export async function issueCode(pool: Pool, request: Omit<Challenge, "token">) {
-  const value = token();
+  const registration = request.purpose === "verify";
+  const value = registration
+    ? String(randomInt(1_000_000)).padStart(6, "0")
+    : token();
+  // Short codes need a salted, expensive hash. Reset tokens retain 256 bits of entropy.
+  const key = registration ? await passwordHash(value) : digest(value);
   const result = await pool.query(
     `
  INSERT INTO auth_codes(email,purpose,token_hash,expires_at,user_id)
- SELECT $1::text,$2::text,$3,now()+interval '15 minutes',account.id
+ SELECT $1::text,$2::text,$3,now()+CASE WHEN $2='verify' THEN interval '10 minutes' ELSE interval '15 minutes' END,account.id
  FROM (SELECT (SELECT id FROM users WHERE lower(email)=$1) AS id) account
  WHERE (account.id IS NOT NULL) = ($2='reset')
  ON CONFLICT(email,purpose) DO UPDATE SET token_hash=excluded.token_hash,user_id=excluded.user_id,
- issued_at=now(),expires_at=excluded.expires_at
+ attempts=0,issued_at=now(),expires_at=excluded.expires_at
  WHERE auth_codes.issued_at <= now()-interval '1 minute'`,
-    [request.email, request.purpose, digest(value)],
+    [request.email, request.purpose, key],
   );
   return result.rowCount === 1 ? { ...request, token: value } : null;
 }
 
 export async function complete(
   pool: Pool,
-  purpose: Challenge["purpose"],
-  code: string,
-  password: string,
+  request:
+    | { purpose: "verify"; email: string; token: string; password: string }
+    | { purpose: "reset"; token: string; password: string },
 ) {
-  const key = digest(code);
-  // Avoid spending Argon2 work or holding a transaction for invalid codes.
-  const valid = await pool.query(
-    "SELECT FROM auth_codes WHERE token_hash=$1 AND purpose=$2 AND expires_at>now()",
-    [key, purpose],
-  );
-  if (!valid.rowCount) return false;
+  const { purpose, token: code, password } = request;
+  let key: string;
+  if (request.purpose === "verify") {
+    // Reserve a try atomically before doing any expensive work. A resend
+    // replaces the salted hash, so an in-flight check cannot consume a new code.
+    const {
+      rows: [attempt],
+    } = await pool.query<{ token_hash: string }>(
+      `UPDATE auth_codes SET attempts=attempts+1
+       WHERE email=$1 AND purpose='verify' AND expires_at>now() AND attempts<5
+         AND token_hash LIKE '$argon2id%'
+       RETURNING token_hash`,
+      [request.email],
+    );
+    if (!attempt || !(await verify(attempt.token_hash, code))) return false;
+    key = attempt.token_hash;
+  } else {
+    key = digest(code);
+    const valid = await pool.query(
+      "SELECT FROM auth_codes WHERE token_hash=$1 AND purpose=$2 AND expires_at>now()",
+      [key, purpose],
+    );
+    if (!valid.rowCount) return false;
+  }
   const encoded = await passwordHash(password);
   return transaction(pool, async (tx) => {
     const {

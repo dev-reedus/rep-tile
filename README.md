@@ -12,9 +12,9 @@ In **Workout → New plan**, name the plan, add existing routines or create new 
 
 Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets. Adjust weights and progression manually.
 
-JSON backups use format 3. RepTile can still import formats 1 and 2. Use Merge to keep your plans when importing older files. Replace removes plans absent from the file.
-
 ## Training history
+
+**History** shows one month at a time. Each training day has a coloured dot for every body area trained. Tap a day to see only its workouts.
 
 Open **History → Sets by muscle** to compare muscle groups for a Monday–Sunday week or a calendar month. The map and bars scale to the most trained muscle in the selected period. Each completed set counts once for each primary muscle and half for each secondary muscle. Timed sets count too. Warm-ups and workouts still in progress are excluded. RepTile uses the workout’s saved local date.
 
@@ -35,15 +35,6 @@ Enter whole seconds for timed sets. Distance exercises also require whole metres
 The web app automatically saves exercise thumbnails for offline use in the background. The first download uses eight packs (about 3.8 MB total). If interrupted, the app checks for missing thumbnails at the next launch. Small updates download individual images. Native builds made with `cap:sync` include the images and omit the packs.
 
 On the web, open **Settings → Exercise animations** to download videos for offline use. Stay on that screen while downloading. If interrupted, start again to fetch only missing files. Clearing animations keeps thumbnails and workouts. Native apps include all videos.
-
-## Backup and recovery
-
-Use **Settings → Your data → Back up now** and keep a copy on another device. Check that the JSON file exists before confirming a browser download. CSV is for spreadsheets. Only JSON can restore a diary. Strong and Hevy CSV imports are on the M4 nice-to-have list.
-
-- If saving fails, free space without clearing RepTile's data, then reload. Check the last workout before continuing. A change that failed to save may need to be entered again.
-- If the diary cannot open, keep the original app or browser profile intact. Avoid clearing site data or uninstalling the app. Try the latest compatible version. Restore a known good JSON backup into a separate empty profile or device first and check your history.
-- Before Replace, keep the safety copy and check that it downloaded. If needed, import that copy to recover the earlier diary. The app asks before reading files over 32 MiB because parsing them can exhaust device memory. Use a device with more memory if necessary.
-- Without a readable local database or a backup, recovery is not guaranteed. Sync propagates deletions and cannot replace a backup.
 
 ## Development
 
@@ -220,15 +211,16 @@ The app checks the policy when you open **Create account**. In invite mode, ente
 
 For the standalone API, leave the origin and mail settings unset to disable accounts. To enable them, set `WEB_ORIGIN` to the exact web origin without a trailing slash and configure [email delivery](#email-delivery). The self-hosting launcher sets the web origin or native-only mode for you.
 
-| Endpoint                                | JSON body                                    | Result                                                                                      |
-| --------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `POST /auth/register` or `/auth/forgot` | `email`, optional `language` (en or it)      | 202 for a valid request. Eligible addresses receive a single-use code valid for 15 minutes. |
-| `POST /auth/verify` or `/auth/reset`    | `token`, `password` (at least 15 characters) | 204 after creating the account or changing the password and revoking sessions.              |
-| `POST /auth/login`                      | `email`, `password`                          | An access token valid for 10 minutes and a device session lasting up to 30 days.            |
-| `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native        | Rotate the session credentials or end this session.                                         |
-| `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`   | The account ID and email.                                                                   |
-| `GET /account/export`                   | Bearer token                                 | Download a format 3 JSON backup. A 409 means the server is missing referenced rows.         |
-| `POST /account/delete`                  | Bearer token and current `password`          | Delete the authenticated account and revoke all sessions.                                   |
+| Endpoint                                | JSON body                                     | Result                                                                                             |
+| --------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `POST /auth/register` or `/auth/forgot` | `email`, optional `language` (en or it)       | 202 for a valid request. Single-use codes expire in 10 minutes for signup or 15 minutes for reset. |
+| `POST /auth/verify`                     | `email`, `token`, `password` (15+ characters) | 204 on signup. Six digits, five attempts per code. Wait 60 seconds to resend.                      |
+| `POST /auth/reset`                      | `token`, `password` (at least 15 characters)  | 204 after changing the password and revoking sessions.                                             |
+| `POST /auth/login`                      | `email`, `password`                           | An access token valid for 10 minutes and a device session lasting up to 30 days.                   |
+| `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native         | Rotate the session credentials or end this session.                                                |
+| `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`    | The account ID and email.                                                                          |
+| `GET /account/export`                   | Bearer token                                  | Download a format 3 JSON backup. A 409 means the server is missing referenced rows.                |
+| `POST /account/delete`                  | Bearer token and current `password`           | Delete the authenticated account and revoke all sessions.                                          |
 
 Web POSTs require the configured Origin. Serve the app and API over HTTPS on the same site and include credentials for the secure HttpOnly refresh cookie. Native apps send `X-Reptile-Client: native` and receive the refresh token in JSON for secure storage. Serialize refresh requests across tabs. Reusing an old refresh token revokes that device session.
 

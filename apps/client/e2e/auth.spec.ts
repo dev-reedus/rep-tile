@@ -232,3 +232,55 @@ for (const action of ["logout", "delete"] as const) {
     },
   );
 }
+
+test("signup accepts six digits including a leading zero on a narrow phone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.route("**/server/info", (route) =>
+    route.fulfill({
+      json: {
+        service: "reptile",
+        name: "Test",
+        version: "1",
+        apiVersion: 1,
+        features: {
+          accounts: true,
+          sync: true,
+          accountDeletion: true,
+          registration: true,
+          invitationRequired: false,
+        },
+      },
+    }),
+  );
+  await page.route("**/auth/refresh", (route) =>
+    route.fulfill({ status: 401 }),
+  );
+  await page.route("**/auth/register", (route) =>
+    route.fulfill({ status: 202 }),
+  );
+  await page.route("**/auth/verify", (route) => route.fulfill({ status: 204 }));
+  await openDiary(page, "/settings");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button(en.auth.open).click();
+  await button(en.auth.register).click();
+  const email = "athlete@example.test";
+  await page.getByLabel(en.auth.email, { exact: true }).fill(email);
+  await button(en.auth.send).click();
+  const input = page.getByLabel(en.auth.code, { exact: true });
+  await expect(input).toHaveAttribute("autocomplete", "one-time-code");
+  await input.fill("012345");
+  await expect(input).toHaveValue("012345");
+  const password = "long test password";
+  await page.getByLabel(/New password/).fill(password);
+  const request = page.waitForRequest("**/auth/verify");
+  await button(en.auth.verify).click();
+  expect((await request).postDataJSON()).toEqual({
+    email,
+    password,
+    token: "012345",
+  });
+  await expect(page.getByText(en.auth.created)).toBeVisible();
+});

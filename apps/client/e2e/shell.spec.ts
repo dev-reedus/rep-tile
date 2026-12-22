@@ -183,6 +183,8 @@ test("floating tabs keep accessible names and touch targets at 200% text size", 
   await openDiary(page, "/settings");
   await page.addStyleTag({ content: "html {font-size:200% !important}" });
   const nav = page.getByRole("navigation", { name: en.nav.label });
+  const main = page.getByRole("main");
+  await expect(main).toHaveCSS("height", "680px");
   const dock = await nav.boundingBox();
   expect(dock?.x).toBeGreaterThan(0);
   expect((dock?.y ?? 0) + (dock?.height ?? 0)).toBeLessThan(680);
@@ -196,7 +198,9 @@ test("floating tabs keep accessible names and touch targets at 200% text size", 
     await expect(link.getByText(en.nav[key])).toHaveCSS("position", "absolute");
   }
   const last = page.getByRole("button", { name: en.about.privacy });
-  await last.scrollIntoViewIfNeeded();
+  await main.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
   const row = await last.boundingBox();
   expect((row?.y ?? 0) + (row?.height ?? 0)).toBeLessThanOrEqual(dock?.y ?? 0);
 });
@@ -267,16 +271,15 @@ test("mobile navigation follows the selected tab and the sheet handle dismisses 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openDiary(page, "/workout");
-  const indicator = (name: string) =>
-    page
-      .getByRole("navigation")
-      .getByRole("link", { name })
-      .locator(".nav-indicator")
-      .evaluate((el) => getComputedStyle(el, "::before").opacity);
-  await expect.poll(() => indicator(en.nav.workout)).toBe("1");
+  const indicator = page.getByRole("navigation").locator("ul");
+  const position = () =>
+    indicator.evaluate((el) => getComputedStyle(el, "::before").translate);
+  await expect.poll(position).toBe("-50% -50%");
   await page.getByRole("link", { name: en.nav.settings }).click();
-  await expect.poll(() => indicator(en.nav.settings)).toBe("1");
-  expect(await indicator(en.nav.workout)).toBe("0");
+  await expect.poll(position).toContain("calc(");
+  await expect(
+    page.getByRole("link", { name: en.nav.settings }),
+  ).toHaveAttribute("data-status", "active");
   const opener = page.getByRole("button", { name: en.about.privacy });
   await opener.click();
   const dialog = page.getByRole("dialog", { name: en.about.privacy });

@@ -10,7 +10,7 @@ import {
   getWorkoutDetail,
   getWorkoutsDetail,
   listExercises,
-  listFinishedWorkouts,
+  finishedWorkouts,
 } from "./queries.ts";
 import { softDeleteRow } from "./repository.ts";
 import {
@@ -313,7 +313,7 @@ describe("listExercises", () => {
   });
 });
 
-describe("listFinishedWorkouts", () => {
+describe("finishedWorkouts", () => {
   test("lists finished workouts newest first, skipping deleted and in-progress", async () => {
     const ctx = await testContext();
     const ex = await addExercise(ctx);
@@ -323,18 +323,8 @@ describe("listFinishedWorkouts", () => {
     const gone = await session(ctx, ex.id, 4, [100]);
     await softDeleteRow(ctx, "workouts", gone.w.id);
     await session(ctx, ex.id, 5, [100], { ended: false });
-    const list = await listFinishedWorkouts(ctx, { limit: 10, offset: 0 });
-    expect(list.map((w) => w.id)).toEqual([c.w.id, b.w.id, a.w.id]);
-  });
-
-  test("pages with limit and offset", async () => {
-    const ctx = await testContext();
-    const ex = await addExercise(ctx);
-    const ids = [];
-    for (const d of [1, 2, 3, 4])
-      ids.push((await session(ctx, ex.id, d, [1])).w.id);
-    const page = await listFinishedWorkouts(ctx, { limit: 2, offset: 1 });
-    expect(page.map((w) => w.id)).toEqual([ids[2], ids[1]]);
+    const list = await finishedWorkouts(ctx, "2000-01-01", "2100-01-01");
+    expect(list.map((w) => w.workout.id)).toEqual([c.w.id, b.w.id, a.w.id]);
   });
 });
 

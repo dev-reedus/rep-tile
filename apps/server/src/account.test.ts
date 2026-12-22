@@ -27,7 +27,12 @@ it.skipIf(!process.env.TEST_DATABASE_URL)(
           language: "en",
         });
         if (!challenge) throw Error("no challenge");
-        await complete(pool, "verify", challenge.token, password);
+        await complete(pool, {
+          purpose: "verify",
+          email: address,
+          token: challenge.token,
+          password,
+        });
         return AuthSession.parse(await login(pool, address, password));
       }
       try {

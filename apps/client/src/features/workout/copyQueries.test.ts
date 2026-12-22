@@ -1,3 +1,4 @@
+import type { Muscle } from "@reptile/shared";
 import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { softDeleteRow } from "../../db/repository.ts";
@@ -37,7 +38,39 @@ describe("copy queries", () => {
       Object.fromEntries(
         await workoutDaysInMonth(ctx, { year: 2026, month: 12 }),
       ),
-    ).toEqual({ "2026-12-08": 1, "2026-12-09": 2 });
+    ).toEqual({
+      "2026-12-08": { count: 1, areas: [] },
+      "2026-12-09": { count: 2, areas: [] },
+    });
+  });
+
+  it("a day's areas add up all its workouts; ties keep the order trained", async () => {
+    const ctx = await testContext();
+    const log = async (
+      day: string,
+      time: string,
+      muscle: Muscle,
+      n: number,
+    ) => {
+      const w = await on(ctx, day, time);
+      const ex = await addExercise(ctx, { primary_muscles: [muscle] });
+      const we = await addWorkoutExercise(ctx, w.id, ex.id);
+      for (let i = 0; i < n; i++) await addSet(ctx, we.id, { position: i });
+    };
+    await log("2026-12-08", "08:00", "lats", 3);
+    await log("2026-12-08", "12:00", "chest", 4);
+    await log("2026-12-08", "18:00", "upper_back", 2);
+    await log("2026-12-09", "18:00", "quads", 2);
+    await log("2026-12-09", "08:00", "biceps", 2);
+    const days = await workoutDaysInMonth(ctx, { year: 2026, month: 12 });
+    expect(days.get("2026-12-08")).toEqual({
+      count: 3,
+      areas: ["back", "chest"],
+    });
+    expect(days.get("2026-12-09")).toEqual({
+      count: 2,
+      areas: ["arms", "legs"],
+    });
   });
 
   it("marks by local_date, not the UTC day", async () => {

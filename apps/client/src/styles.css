@@ -53,6 +53,14 @@
   --rt-muscle: #343d38;
   --rt-muscle-secondary: #39864d;
   --rt-muscle-primary: #7bd88f;
+  /* Body areas trained (calendar dots). Every pair stays distinct with red- or
+     green-blind vision; check new values with a palette validator. */
+  --rt-area-chest: #ea6a5c;
+  --rt-area-back: #1d67af;
+  --rt-area-legs: #8b6509;
+  --rt-area-shoulders: #a37cf7;
+  --rt-area-arms: #b7207b;
+  --rt-area-core: #23aab0;
 }
 
 .light {
@@ -70,6 +78,12 @@
   --rt-muscle: #c5cec9;
   --rt-muscle-secondary: #4db266;
   --rt-muscle-primary: #1a7a33;
+  --rt-area-chest: #ed5a52;
+  --rt-area-back: #1751a6;
+  --rt-area-legs: #8a5a08;
+  --rt-area-shoulders: #8d60e8;
+  --rt-area-arms: #940673;
+  --rt-area-core: #119e8f;
 }
 
 @theme inline {
@@ -129,6 +143,28 @@ html {
 }
 
 @layer components {
+  [data-area="chest"] {
+    --area: var(--rt-area-chest);
+  }
+  [data-area="back"] {
+    --area: var(--rt-area-back);
+  }
+  [data-area="legs"] {
+    --area: var(--rt-area-legs);
+  }
+  [data-area="shoulders"] {
+    --area: var(--rt-area-shoulders);
+  }
+  [data-area="arms"] {
+    --area: var(--rt-area-arms);
+  }
+  [data-area="core"] {
+    --area: var(--rt-area-core);
+  }
+  .area-dot {
+    background: var(--area);
+  }
+
   .page-title {
     font-size: clamp(1.75rem, 4vw, 2rem);
     font-weight: 750;
@@ -254,10 +290,16 @@ html {
       background-color 120ms ease-out;
   }
 
-  .nav-indicator::before {
-    transition:
-      scale var(--rt-move) var(--rt-spring),
-      opacity var(--rt-quick);
+  .phone-nav ul::before {
+    transition: translate 170ms var(--rt-ease);
+  }
+
+  nav[data-placement="side"] a > span:first-child {
+    transition: translate 150ms var(--rt-ease);
+  }
+
+  nav[data-placement="side"] a[data-status="active"] > span:first-child {
+    translate: 3px;
   }
 
   .switch-thumb {
@@ -294,13 +336,25 @@ html {
   }
 }
 
-/* Reserve the dock's height so scrolling controls, undo and a minimized
-   workout remain reachable. Keep the four touch targets inside the pill. */
+/* Keep the scrollport full height. Only the end of the list and sticky
+   controls need clearance for the dock and the optional workout bar. */
+.phone-shell {
+  --dock-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  --dock-space: calc(var(--dock-bottom) + 4rem + 2px);
+  --dock-clearance: var(--dock-space);
+}
+.phone-shell[data-minimized="true"] {
+  --dock-clearance: calc(var(--dock-space) + 3rem);
+}
+.phone-shell > main {
+  scroll-padding-bottom: var(--dock-clearance);
+}
 .phone-nav {
-  flex: none;
+  position: absolute;
+  bottom: var(--dock-bottom);
+  z-index: 20;
   align-self: center;
   width: min(84%, 21rem);
-  margin-block: 0.5rem max(0.75rem, env(safe-area-inset-bottom));
   padding: 0.25rem 0.375rem;
   background: var(--rt-surface);
   border: 1px solid var(--rt-border);
@@ -310,30 +364,42 @@ html {
     0 1px 3px rgb(0 0 0 / 6%);
 }
 
-.nav-indicator {
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  position: relative;
-  width: min(3.75rem, 92%);
-  height: 2.625rem;
+@supports (backdrop-filter: blur(1px)) {
+  .phone-nav {
+    background: color-mix(in srgb, var(--rt-surface) 88%, transparent);
+    backdrop-filter: blur(10px);
+  }
 }
-.nav-indicator::before {
+
+/* One pill travels between the four equal columns of the dock. */
+.phone-nav ul {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.phone-nav ul:has([data-status="active"])::before {
   content: "";
   position: absolute;
-  inset: 0;
   z-index: -1;
-  background: var(--rt-tonal);
+  top: 50%;
+  left: 12.5%;
+  width: min(3.75rem, 23%);
+  height: 2.625rem;
   border-radius: 2rem;
-  scale: 0.6 1;
-  opacity: 0;
+  background: var(--rt-tonal);
+  translate: calc(-50% + var(--tab-offset, 0cqw)) -50%;
+}
+.phone-nav ul:has(li:nth-child(2) [data-status="active"]) {
+  --tab-offset: 25cqw;
+}
+.phone-nav ul:has(li:nth-child(3) [data-status="active"]) {
+  --tab-offset: 50cqw;
+}
+.phone-nav ul:has(li:nth-child(4) [data-status="active"]) {
+  --tab-offset: 75cqw;
 }
 [data-status="active"] .nav-indicator {
   color: var(--rt-on-tonal);
-}
-[data-status="active"] .nav-indicator::before {
-  scale: 1;
-  opacity: 1;
 }
 
 @layer components {
@@ -379,4 +445,26 @@ html {
     rotate: -35deg;
     scale: 0.55;
   }
+}
+
+/* A single autofill target. Each digit takes one monospace cell plus a gap. */
+.signup-code {
+  display: block;
+  margin-top: 0.375rem;
+  font:
+    bold clamp(1rem, 6vw, 1.5rem)/1.8 ui-monospace,
+    monospace;
+  width: 12.5ch;
+  max-width: 100%;
+  padding-left: 0.5ch;
+  letter-spacing: 1ch;
+  background: linear-gradient(
+      to right,
+      transparent 4%,
+      var(--rt-raised) 4% 96%,
+      transparent 96%
+    )
+    left center / 2ch 100% repeat-x;
+  border-radius: 0.375rem;
+  color: var(--rt-accent);
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
+import { ChevronLeftIcon } from "../../components/icons.tsx";
 import { useBackHandler } from "../../platform/backHandlers.ts";
 import { loadLicenses, type LicenseEntry } from "./licenses.ts";
 
@@ -114,9 +115,9 @@ export function LicensesSheet({
               onClick={() => {
                 setOpen(null);
               }}
-              className="min-h-11 self-start rounded-lg pr-3 text-accent"
+              className="flex min-h-11 items-center gap-1 self-start rounded-lg pr-3 text-accent"
             >
-              <span aria-hidden="true">‹ </span>
+              <ChevronLeftIcon />
               {t("about.back")}
             </button>
             <h3

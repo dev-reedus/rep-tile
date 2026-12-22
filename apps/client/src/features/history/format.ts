@@ -29,6 +29,26 @@ export function formatVolume(
   return `${n} ${unit}`;
 }
 
+/** "52 min · 4 sets · 2,100 kg"; leaves out a zero duration and zero sets. */
+export function workoutStats(
+  totals: { durationMs: number; setsDone: number; volumeKg: number },
+  unit: WeightUnit,
+  locale: string,
+  t: TFunction,
+): string {
+  const parts: string[] = [];
+  // Imported workouts may have no times.
+  if (totals.durationMs > 0) parts.push(formatDuration(totals.durationMs, t));
+  if (totals.setsDone > 0)
+    parts.push(
+      t("history.summary.stats", {
+        count: totals.setsDone,
+        volume: formatVolume(totals.volumeKg, unit, locale),
+      }),
+    );
+  return parts.join(" · ");
+}
+
 /** A PR's value: reps for max_reps, otherwise weight in `unit`. */
 export function formatRecordValue(
   event: Pick<PrEvent, "type" | "value">,

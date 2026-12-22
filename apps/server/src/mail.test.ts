@@ -53,14 +53,31 @@ it("keeps the existing Resend configuration and shares templates with SMTP", asy
       auth: { user: "user", pass: "password" },
     }),
   );
-  expect(smtp.send).toHaveBeenCalledWith({
+  expect(smtp.send.mock.calls[0]?.[0]).toMatchObject({
     from: base.MAIL_FROM,
     to: [message.email],
     subject: "Reimposta la password di RepTile",
     text: expect.stringContaining(message.token) as string,
+    html: expect.stringContaining("15 minuti") as string,
   });
+  const { attachments, ...shared } = smtp.send.mock.calls[0]?.[0] as {
+    attachments: [{ filename: string; content: Buffer; cid: string }];
+    html: string;
+  };
+  const [logo] = attachments;
+  expect(shared.html).toContain(`src="cid:${logo.cid}"`);
+  expect(logo.content.toString("base64")).toMatch(/^iVBORw0KGgo/);
   expect(send.mock.calls[0]?.[1]?.body).toBe(
-    JSON.stringify(smtp.send.mock.calls[0]?.[0]),
+    JSON.stringify({
+      ...shared,
+      attachments: [
+        {
+          filename: logo.filename,
+          content: logo.content.toString("base64"),
+          content_id: logo.cid,
+        },
+      ],
+    }),
   );
   expect(send).toHaveBeenCalledTimes(1);
 });
@@ -70,6 +87,7 @@ it("supports implicit TLS with a custom timeout and unauthenticated relays", asy
     ...message,
     language: "en",
     purpose: "verify",
+    token: "012345",
   });
   expect(smtp.transport).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -82,6 +100,8 @@ it("supports implicit TLS with a custom timeout and unauthenticated relays", asy
   );
   expect(smtp.send.mock.calls[0]?.[0]).toMatchObject({
     subject: "Verify your RepTile email",
+    text: expect.stringMatching(/10 minutes[\s\S]*012345/) as string,
+    html: expect.stringMatching(/10 minutes[\s\S]*>012345</) as string,
   });
   mail({ ...relay, SMTP_PORT: "1025", SMTP_ALLOW_PLAINTEXT: "true" });
   expect(smtp.transport.mock.calls[1]?.[0]).toMatchObject({

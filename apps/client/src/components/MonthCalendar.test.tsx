@@ -21,8 +21,8 @@ function Harness({ start }: { start: YearMonth }) {
         selected={selected}
         marked={
           new Map([
-            ["2026-12-08", 1],
-            ["2026-12-09", 2],
+            ["2026-12-08", { count: 1, areas: ["chest", "shoulders"] }],
+            ["2026-12-09", { count: 2, areas: [] }],
           ])
         }
         min={{ year: 2025, month: 11 }}
@@ -60,14 +60,24 @@ describe("MonthCalendar", () => {
     render(<Harness start={{ year: 2026, month: 12 }} />);
     expect(
       screen.getByRole("button", {
-        name: "Tuesday, December 8, 2026, 1 workout",
+        name: "Tuesday, December 8, 2026, 1 workout: Chest, Shoulders",
       }),
-    ).toBeInTheDocument();
+    ).toHaveTextContent(/^8$/);
+    const dots = screen
+      .getByRole("button", { name: /December 8,/ })
+      .querySelectorAll("[data-area]");
+    expect([...dots].map((d) => d.getAttribute("data-area"))).toEqual([
+      "chest",
+      "shoulders",
+    ]);
+    // The legend names only the colours in view.
+    expect(screen.getByText("Shoulders")).toBeVisible();
+    expect(screen.queryByText("Legs")).toBeNull();
     expect(
       screen.getByRole("button", {
         name: "Wednesday, December 9, 2026, 2 workouts",
       }),
-    ).toBeInTheDocument();
+    ).toHaveTextContent(/^9$/);
     expect(
       screen.getByRole("button", { name: "Tuesday, December 15, 2026, today" }),
     ).toBeInTheDocument();

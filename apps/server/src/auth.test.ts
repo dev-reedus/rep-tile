@@ -45,16 +45,16 @@ dbTest(
           purpose: "verify",
         });
         const token = mail[0]?.token;
-        expect(token).toBeTruthy();
+        expect(token).toMatch(/^[0-9]{6}$/);
         expect(signup.body).not.toContain(token);
         expect((await login()).statusCode).toBe(401);
         expect((await post("reset", { token, password })).statusCode).toBe(400);
-        expect((await post("verify", { token, password })).statusCode).toBe(
-          204,
-        );
-        expect((await post("verify", { token, password })).statusCode).toBe(
-          400,
-        );
+        expect(
+          (await post("verify", { email, token, password })).statusCode,
+        ).toBe(204);
+        expect(
+          (await post("verify", { email, token, password })).statusCode,
+        ).toBe(400);
         expect((await post("register", { email })).body).toBe(signup.body);
         expect(mail).toHaveLength(1);
         expect(
@@ -136,7 +136,7 @@ dbTest(
             payload,
           });
         await post("register", { email });
-        await post("verify", { token: mail[0]?.token, password });
+        await post("verify", { email, token: mail[0]?.token, password });
         const login = async () => {
           const response = await post("login", { email, password });
           expect(response.statusCode).toBe(200);
@@ -241,9 +241,9 @@ dbTest(
       const message = await issueCode(pool, request);
       if (!message) throw Error("No verification code");
       expect(await issueCode(pool, request)).toBeNull();
-      expect(await complete(pool, "verify", message.token, password)).toBe(
-        true,
-      );
+      expect(
+        await complete(pool, { ...request, token: message.token, password }),
+      ).toBe(true);
       const first = await login(pool, email, password);
       const other = await login(pool, email, password);
       if (!first || !other) throw Error("Missing session");
@@ -317,7 +317,7 @@ dbTest(
         ).toBe(202);
         expect(mail).toHaveLength(1);
         expect(mail[0]).not.toHaveProperty("inviteCode");
-        const verify = { token: mail[0]?.token, password };
+        const verify = { email, token: mail[0]?.token, password };
         expect((await post(closed, "verify", verify)).statusCode).toBe(403);
         expect((await post(invite, "verify", verify)).statusCode).toBe(403);
         expect(
@@ -336,5 +336,34 @@ dbTest(
         await invite.close();
         await closed.close();
       }
+    }),
+);
+
+dbTest(
+  "registration binds codes to email, caps concurrent tries and resets on reissue",
+  () =>
+    withTestDb(async (pool) => {
+      await migrate(pool);
+      const { issueCode, complete } = await import("./authStore.ts");
+      const request = { email, language: "en", purpose: "verify" } as const;
+      const message = await issueCode(pool, request);
+      if (!message) throw Error("missing challenge");
+      const submit = (token: string, address = email) =>
+        complete(pool, { ...request, email: address, token, password });
+      expect(await submit(message.token, "different@example.test")).toBe(false);
+      const wrong = message.token === "000000" ? "000001" : "000000";
+      await Promise.all(Array.from({ length: 8 }, () => submit(wrong)));
+      expect(await submit(message.token)).toBe(false);
+      const result = await pool.query(
+        "SELECT attempts,expires_at-issued_at=interval '10 minutes' AS lifetime FROM auth_codes",
+      );
+      expect(result.rows).toEqual([{ attempts: 5, lifetime: true }]);
+      expect(await issueCode(pool, request)).toBeNull();
+      await pool.query(
+        "UPDATE auth_codes SET issued_at=now()-interval '61 seconds'",
+      );
+      const fresh = await issueCode(pool, request);
+      if (!fresh) throw Error("missing replacement");
+      expect(await submit(fresh.token)).toBe(true);
     }),
 );

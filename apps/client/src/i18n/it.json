@@ -76,6 +76,8 @@
     "length": "Usa almeno 15 caratteri.",
     "code": "Codice ricevuto via email",
     "send": "Invia codice",
+    "verifyInstructions": "Inserisci il codice di sei cifre ricevuto via email entro 10 minuti.",
+    "resendIn": "Invia di nuovo tra {{seconds}} s",
     "resend": "Richiedi un altro codice",
     "haveCode": "Ho già un codice",
     "back": "Torna all’accesso",
@@ -166,8 +168,8 @@
     "back": "Storico",
     "summary": {
       "title": "Riepilogo allenamento",
-      "stats_one": "{{duration}} · {{count}} serie · {{volume}}",
-      "stats_other": "{{duration}} · {{count}} serie · {{volume}}",
+      "stats_one": "{{count}} serie · {{volume}}",
+      "stats_other": "{{count}} serie · {{volume}}",
       "muscles": "Muscoli allenati",
       "secondary": "Anche:"
     },
@@ -190,7 +192,13 @@
     "listLabel": "Allenamenti passati",
     "more": "+{{count}}",
     "emptyWorkout": "Allenamento vuoto",
-    "showMore": "Mostra altri",
+    "month": {
+      "count_one": "{{count}} allenamento",
+      "count_other": "{{count}} allenamenti",
+      "showAll": "Mostra tutto il mese",
+      "emptyDay": "Nessun allenamento in questo giorno.",
+      "empty": "Nessun allenamento in questo mese."
+    },
     "edit": {
       "title": "Modifica allenamento",
       "edit": "Modifica",
@@ -505,7 +513,16 @@
     "inProgress": "Termina l'allenamento in corso per iniziarne un altro.",
     "notFoundBody": "Potrebbe essere stata eliminata."
   },
+  "areas": {
+    "chest": "Petto",
+    "back": "Schiena",
+    "legs": "Gambe",
+    "shoulders": "Spalle",
+    "arms": "Braccia",
+    "core": "Core"
+  },
   "calendar": {
+    "dayAreas": "{{day}}: {{areas}}",
     "prev": "Mese precedente",
     "next": "Mese successivo",
     "pickMonth": "Scegli mese e anno",

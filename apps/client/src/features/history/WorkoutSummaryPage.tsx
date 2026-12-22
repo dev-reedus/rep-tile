@@ -1,9 +1,17 @@
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import {
+  Link,
+  useCanGoBack,
+  useNavigate,
+  useParams,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { Menu } from "../../components/Popup.tsx";
+import { ChevronLeftIcon } from "../../components/icons.tsx";
 import { useDbAction } from "../../db/react/hooks.ts";
 import { deviceTimeZone, startFromWorkout } from "../workout/startWorkout.ts";
 import { useActiveWorkout } from "../workout/useActiveWorkout.ts";
@@ -24,6 +32,11 @@ export function WorkoutSummaryPage() {
   const editRef = useRef<HTMLButtonElement>(null);
   const action = useDbAction();
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const fromHistory = useRouterState({
+    select: (s) => s.location.state.fromHistory === true,
+  });
   const active = useActiveWorkout();
   const nav = useWorkoutNav();
 
@@ -55,8 +68,15 @@ export function WorkoutSummaryPage() {
               to="/history"
               activeOptions={{ exact: true }}
               className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg pr-3 text-accent"
+              onClick={(e) => {
+                // Back to the same month, day and scroll position.
+                if (fromHistory && canGoBack) {
+                  e.preventDefault();
+                  router.history.back();
+                }
+              }}
             >
-              <span aria-hidden>‹</span>
+              <ChevronLeftIcon />
               {t("history.back")}
             </Link>
             <span className="flex-1" />
@@ -147,7 +167,13 @@ export function WorkoutSummaryPage() {
             action.run(
               (ctx) => deleteWorkout(ctx, workoutId),
               () => {
-                void navigate({ to: "/history", replace: true });
+                void navigate({
+                  to: "/history",
+                  search: fromHistory
+                    ? { month: data.workout.local_date.slice(0, 7) }
+                    : {},
+                  replace: true,
+                });
               },
             );
           }}

@@ -68,3 +68,19 @@ export function PauseIcon({ className = "h-6 w-6" }: IconProps) {
     </svg>
   );
 }
+
+export function BackIcon({ className = "h-7 w-7" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M20 12H4M11 5l-7 7 7 7" />
+    </svg>
+  );
+}
+
+export function ChevronLeftIcon({ className = "h-6 w-6" }: IconProps) {
+  return (
+    <svg {...base} className={className}>
+      <path d="m15 5-7 7 7 7" />
+    </svg>
+  );
+}

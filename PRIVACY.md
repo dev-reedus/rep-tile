@@ -1,6 +1,6 @@
 # RepTile privacy policy
 
-Last updated: 2026-12-19
+Last updated: 2026-12-22
 
 ## Who runs RepTile
 
@@ -24,7 +24,7 @@ On mobile, you can scan a server QR code instead of typing the address. RepTile 
 
 On Android and iOS, you can choose your own account server. Testing a connection contacts the address you enter and reveals your IP address to that server. The test sends no credentials or diary data. The app saves the selected address on this device. Choose a trusted operator because the server receives your sign-in details and can read synced data. Its own privacy and retention policies may differ.
 
-Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. The server’s email provider (Resend or an SMTP relay) receives your address and the message to deliver verification and password reset codes. Codes expire after 15 minutes.
+Where available, opening Manage account contacts the configured server to check your session. If you create an account, that server stores your email address and a password hash. The server’s email provider (Resend or an SMTP relay) receives your address and the message to deliver verification and password reset codes. Registration codes expire after 10 minutes and password reset codes after 15 minutes.
 
 Sessions last up to 30 days. The browser keeps a secure cookie and the mobile app uses protected device storage. Sign out before uninstalling because iOS Keychain entries can survive removal. In Manage account, you can export the synced diary as JSON or confirm your password to permanently delete the account, server diary and all sessions. Signing out or deleting your account keeps the diary on this device unless you choose to remove it, including unsynced changes. Other devices, exported files and independent backups keep their copies.
 
@@ -58,7 +58,7 @@ Questions: open an issue at https://github.com/dev-reedus/rep-tile/issues
 
 # Informativa sulla privacy di RepTile
 
-Ultimo aggiornamento: 2026-12-19
+Ultimo aggiornamento: 2026-12-22
 
 ## Chi gestisce RepTile
 
@@ -82,7 +82,7 @@ Sul telefono puoi scansionare un codice QR invece di digitare l’indirizzo del 
 
 Su Android e iOS puoi scegliere il server dell’account. La verifica della connessione contatta l’indirizzo inserito e comunica al server il tuo indirizzo IP. La verifica non invia credenziali né dati del diario. L’app salva l’indirizzo scelto su questo dispositivo. Scegli un gestore di fiducia perché il server riceve le credenziali di accesso e può leggere i dati sincronizzati. Le sue regole sulla privacy e sulla conservazione dei dati possono essere diverse.
 
-Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Il servizio email del server (Resend o un relay SMTP) riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici scadono dopo 15 minuti.
+Dove disponibile, aprire Gestisci account contatta il server configurato per verificare la sessione. Se crei un account, il server conserva il tuo indirizzo email e un hash della password. Il servizio email del server (Resend o un relay SMTP) riceve il tuo indirizzo e il messaggio per consegnare i codici di verifica e di reimpostazione della password. I codici di registrazione scadono dopo 10 minuti e quelli di reimpostazione della password dopo 15 minuti.
 
 Le sessioni durano fino a 30 giorni. Il browser conserva un cookie sicuro e l’app usa l’archivio protetto del dispositivo. Esci prima di disinstallare l’app perché i dati nel portachiavi di iOS possono restare dopo la rimozione. In Gestisci account puoi esportare il diario sincronizzato in formato JSON o confermare la password per eliminare definitivamente l’account, il diario sul server e tutte le sessioni. Se esci o elimini l’account, il diario resta su questo dispositivo a meno che tu non scelga di rimuoverlo, incluse le modifiche non sincronizzate. Le copie sugli altri dispositivi, i file esportati e i backup indipendenti rimangono.
 

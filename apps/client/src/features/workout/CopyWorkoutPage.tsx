@@ -10,6 +10,7 @@ import {
   type IsoDay,
 } from "../../components/calendar.ts";
 import { MonthCalendar } from "../../components/MonthCalendar.tsx";
+import { BackIcon } from "../../components/icons.tsx";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { isLanguage } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "../exercises/names.ts";
@@ -208,7 +209,7 @@ export function CopyWorkoutPage() {
           aria-label={t("nav.workout")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
         >
-          <span aria-hidden="true">←</span>
+          <BackIcon />
         </Link>
         <h1 className="min-w-0 flex-1 text-2xl font-bold">
           {t("workout.copy.title")}

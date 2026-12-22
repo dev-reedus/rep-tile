@@ -179,10 +179,12 @@ test("the page undo message sits at the bottom of the content area", async ({
   const main = await page.locator("main").boundingBox();
   const box = await toast.boundingBox();
   if (main === null || box === null) throw new Error("no boxes");
+  const dock = page.locator('nav[data-placement="bottom"]');
+  const bottom = (await dock.isVisible())
+    ? (await dock.evaluate((el) => el.getBoundingClientRect().top)) - 8
+    : main.y + main.height;
   // The message keeps its own 8 px bottom margin.
-  expect(Math.abs(main.y + main.height - (box.y + box.height))).toBeLessThan(
-    12,
-  );
+  expect(Math.abs(bottom - (box.y + box.height))).toBeLessThan(12);
 });
 
 test("build, reorder and reuse a custom plan, then start a single routine", async ({

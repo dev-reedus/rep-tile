@@ -12,6 +12,7 @@ import {
   AuthToken,
   DeleteAccount,
   CompleteChallenge,
+  VerifyRegistration,
   EmailRequest,
   LoginRequest,
   NativeRefresh,
@@ -224,12 +225,15 @@ export async function authRoutes(
       },
     );
     app.post("/auth/" + purpose, options, async (req, reply) => {
-      const data = CompleteChallenge.safeParse(req.body);
-      if (
-        !data.success ||
-        !(await complete(pool, purpose, data.data.token, data.data.password))
-      )
-        return invalid(reply);
+      if (purpose === "verify") {
+        const data = VerifyRegistration.safeParse(req.body);
+        if (!data.success || !(await complete(pool, { purpose, ...data.data })))
+          return invalid(reply);
+      } else {
+        const data = CompleteChallenge.safeParse(req.body);
+        if (!data.success || !(await complete(pool, { purpose, ...data.data })))
+          return invalid(reply);
+      }
       return reply.code(204).send();
     });
   }

@@ -76,6 +76,8 @@
     "length": "Use at least 15 characters.",
     "code": "Email code",
     "send": "Send code",
+    "verifyInstructions": "Enter the six-digit code from your email within 10 minutes.",
+    "resendIn": "Resend in {{seconds}}s",
     "resend": "Request another code",
     "haveCode": "I already have a code",
     "back": "Back to sign in",
@@ -166,8 +168,8 @@
     "back": "History",
     "summary": {
       "title": "Workout summary",
-      "stats_one": "{{duration}} · {{count}} set · {{volume}}",
-      "stats_other": "{{duration}} · {{count}} sets · {{volume}}",
+      "stats_one": "{{count}} set · {{volume}}",
+      "stats_other": "{{count}} sets · {{volume}}",
       "muscles": "Muscles trained",
       "secondary": "Also:"
     },
@@ -190,7 +192,13 @@
     "listLabel": "Past workouts",
     "more": "+{{count}}",
     "emptyWorkout": "Empty workout",
-    "showMore": "Show more",
+    "month": {
+      "count_one": "{{count}} workout",
+      "count_other": "{{count}} workouts",
+      "showAll": "Show whole month",
+      "emptyDay": "No workouts on this day.",
+      "empty": "No workouts this month."
+    },
     "edit": {
       "title": "Edit workout",
       "edit": "Edit",
@@ -505,7 +513,16 @@
     "inProgress": "Finish the current workout to start another.",
     "notFoundBody": "It may have been deleted."
   },
+  "areas": {
+    "chest": "Chest",
+    "back": "Back",
+    "legs": "Legs",
+    "shoulders": "Shoulders",
+    "arms": "Arms",
+    "core": "Core"
+  },
   "calendar": {
+    "dayAreas": "{{day}}: {{areas}}",
     "prev": "Previous month",
     "next": "Next month",
     "pickMonth": "Choose month and year",

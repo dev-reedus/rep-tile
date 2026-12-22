@@ -29,7 +29,7 @@ export function usePageUndo(): Offer {
 /** Where the page undo message shows: the bottom of the content area. */
 export function PageUndoToast() {
   return (
-    <div className="sticky bottom-0 z-10">
+    <div className="sticky bottom-[var(--dock-clearance,0px)] z-10">
       {useContext(PageUndoContext).toast}
     </div>
   );

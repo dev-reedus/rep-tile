@@ -58,14 +58,28 @@ it.each([
       origin + "/auth/" + start,
       { body: JSON.stringify({ email, language: "en" }) },
     ]);
-    const token = "x".repeat(43),
+    const token = finish === "verify" ? "012345" : "x".repeat(43),
       password = "a long test passphrase";
-    await userEvent.type(await screen.findByLabelText(copy.code), token);
+    const input = await screen.findByLabelText(copy.code);
+    if (finish === "verify") {
+      expect(input).toHaveAttribute("inputmode", "numeric");
+      expect(screen.getByText(/Resend in/)).toBeDisabled();
+      const user = userEvent.setup();
+      await user.click(input);
+      await user.paste(token);
+      expect(input).toHaveValue(token);
+    } else await userEvent.type(input, token);
     await userEvent.type(screen.getByLabelText(/New password/), password);
     await click(copy[finish]);
     expect(send.mock.calls.at(-1)).toMatchObject([
       origin + "/auth/" + finish,
-      { body: JSON.stringify({ token, password }) },
+      {
+        body: JSON.stringify(
+          finish === "verify"
+            ? { token, password, email }
+            : { token, password },
+        ),
+      },
     ]);
     expect(await screen.findByRole("status")).toHaveTextContent(
       finish === "verify" ? copy.created : copy.changed,
@@ -149,13 +163,13 @@ it("keeps the invitation separate from the emailed code and supports correction"
   expect(send.mock.calls.at(-1)?.[1]?.body).toBe(
     JSON.stringify({ email, language: "en", inviteCode }),
   );
-  const token = "x".repeat(43),
+  const token = "001234",
     password = "a long test passphrase";
   await userEvent.type(await screen.findByLabelText(copy.code), token);
   await userEvent.type(screen.getByLabelText(/New password/), password);
   await click(copy.verify);
   expect(send.mock.calls.at(-1)?.[1]?.body).toBe(
-    JSON.stringify({ token, password, inviteCode }),
+    JSON.stringify({ token, password, email, inviteCode }),
   );
   expect(await screen.findByText(copy.created)).toBeVisible();
   expect(screen.queryByLabelText(copy.inviteCode)).toBeNull();

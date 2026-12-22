@@ -1,3 +1,4 @@
+import { BODY_AREAS } from "@reptile/shared";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,9 +12,12 @@ import {
   shiftDay,
   weekdayOf,
   weekStartFor,
+  type DayMark,
   type IsoDay,
   type YearMonth,
 } from "./calendar.ts";
+import { AreaDot } from "./AreaDot.tsx";
+import { ChevronLeftIcon } from "./icons.tsx";
 import { Popup } from "./Popup.tsx";
 
 const SWIPE_PX = 50;
@@ -22,8 +26,9 @@ const utc = (day: IsoDay) => new Date(`${day}T00:00:00Z`);
 const sameMonth = (a: YearMonth, b: YearMonth) => compareMonths(a, b) === 0;
 
 /**
- * One month as a grid of day buttons. Marked days (workouts) get a dot and
- * the count in their name. One tab stop; arrows, Home/End and
+ * One month as a grid of day buttons. Marked days (workouts) get a
+ * dot per body area trained, explained by a legend below; the count and areas
+ * are in their name. One tab stop; arrows, Home/End and
  * PageUp/PageDown move between days and months. ‹ ›, a horizontal swipe or
  * the month title (month list) change the month within `min`–`max`.
  */
@@ -39,7 +44,7 @@ export function MonthCalendar({
 }: {
   month: YearMonth;
   selected: IsoDay | null;
-  marked: ReadonlyMap<IsoDay, number>;
+  marked: ReadonlyMap<IsoDay, DayMark>;
   min: YearMonth;
   max: YearMonth;
   today: IsoDay;
@@ -130,10 +135,21 @@ export function MonthCalendar({
 
   const dayName = (day: IsoDay) => {
     const date = fullDate.format(utc(day));
-    const count = marked.get(day) ?? 0;
-    const base = count > 0 ? t("calendar.dayWorkouts", { date, count }) : date;
+    const mark = marked.get(day);
+    let base = date;
+    if (mark !== undefined) {
+      base = t("calendar.dayWorkouts", { date, count: mark.count });
+      if (mark.areas.length > 0)
+        base = t("calendar.dayAreas", {
+          day: base,
+          areas: mark.areas.map((a) => t(`areas.${a}`)).join(", "),
+        });
+    }
     return day === today ? `${base}, ${t("calendar.today")}` : base;
   };
+
+  const inView = new Set([...marked.values()].flatMap((m) => m.areas));
+  const legend = BODY_AREAS.filter((a) => inView.has(a));
 
   const title = monthName(month);
   const headers = monthGrid(month, weekStart)[0]?.map((_, i) =>
@@ -146,7 +162,7 @@ export function MonthCalendar({
     months.push(ym);
 
   const navClass =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-muted disabled:opacity-30";
+    "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted disabled:opacity-30";
 
   return (
     <div
@@ -176,7 +192,7 @@ export function MonthCalendar({
             goMonth(-1);
           }}
         >
-          <span aria-hidden="true">‹</span>
+          <ChevronLeftIcon />
         </button>
         <button
           type="button"
@@ -198,7 +214,7 @@ export function MonthCalendar({
             goMonth(1);
           }}
         >
-          <span aria-hidden="true">›</span>
+          <ChevronLeftIcon className="h-6 w-6 rotate-180" />
         </button>
       </div>
       <table
@@ -224,10 +240,11 @@ export function MonthCalendar({
         <tbody>
           {monthGrid(month, weekStart).map((week) => (
             <tr key={week.find((d) => d !== null) ?? ""}>
-              {week.map((day, i) =>
-                day === null ? (
-                  <td key={`pad-${String(i)}`} role="gridcell" />
-                ) : (
+              {week.map((day, i) => {
+                if (day === null)
+                  return <td key={`pad-${String(i)}`} role="gridcell" />;
+                const mark = marked.get(day);
+                return (
                   <td
                     key={day}
                     role="gridcell"
@@ -249,31 +266,50 @@ export function MonthCalendar({
                         setFocusDay(day);
                         onSelect(day);
                       }}
-                      className={`relative flex h-11 w-full flex-col items-center justify-center rounded-lg tabular-nums ${
+                      className={`flex h-11 w-full flex-col items-center justify-center gap-0.5 rounded-lg tabular-nums ${
                         day === selected
-                          ? "bg-accent font-semibold text-bg"
-                          : day === today
-                            ? "border border-accent"
-                            : ""
-                      }`}
+                          ? "bg-tonal font-bold ring-2 ring-accent"
+                          : ""
+                      } ${day === today ? "font-bold text-accent" : ""}`}
                     >
-                      <span aria-hidden="true">{dayOfMonth(day)}</span>
-                      {marked.has(day) && (
+                      <span aria-hidden="true" className="leading-tight">
+                        {dayOfMonth(day)}
+                      </span>
+                      {mark !== undefined && (
                         <span
                           aria-hidden="true"
-                          className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${
-                            day === selected ? "bg-bg" : "bg-accent"
-                          }`}
-                        />
+                          className="flex flex-wrap justify-center gap-0.5"
+                        >
+                          {mark.areas.map((a) => (
+                            <AreaDot key={a} area={a} />
+                          ))}
+                          {mark.areas.length === 0 && (
+                            <span className="size-[7px] rounded-full bg-muted" />
+                          )}
+                        </span>
                       )}
                     </button>
                   </td>
-                ),
-              )}
+                );
+              })}
             </tr>
           ))}
         </tbody>
       </table>
+      {legend.length > 0 && (
+        // Screen readers get the areas from each day's name.
+        <ul
+          aria-hidden="true"
+          className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-muted"
+        >
+          {legend.map((a) => (
+            <li key={a} className="flex items-center gap-1.5">
+              <AreaDot area={a} />
+              {t(`areas.${a}`)}
+            </li>
+          ))}
+        </ul>
+      )}
       {picking && (
         <Popup
           label={t("calendar.pickMonth")}

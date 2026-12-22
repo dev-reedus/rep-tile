@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { EmptyMessage, EmptyState } from "../../components/EmptyState.tsx";
 import { Menu, Popup } from "../../components/Popup.tsx";
+import { BackIcon } from "../../components/icons.tsx";
 import { useDbAction, useDbQuery } from "../../db/react/hooks.ts";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
 import { isLanguage } from "../../i18n/language.ts";
@@ -229,7 +230,7 @@ export function RoutineEditorPage() {
           aria-label={t("nav.workout")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-muted"
         >
-          <span aria-hidden="true">←</span>
+          <BackIcon />
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-2xl font-bold">
           {routine.name}

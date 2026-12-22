@@ -12,7 +12,7 @@ import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CATALOG_BY_ID } from "@reptile/exercise-data";
-import { InfoIcon } from "../../components/icons.tsx";
+import { ChevronLeftIcon, InfoIcon } from "../../components/icons.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
 import { EmptyMessage, EmptyState } from "../../components/EmptyState.tsx";
@@ -470,7 +470,7 @@ export function ExerciseProgressPage() {
             }
           }}
         >
-          <span aria-hidden="true">‹</span>
+          <ChevronLeftIcon />
           {canGoBack ? t("common.back") : t("nav.exercises")}
         </Link>
       </header>

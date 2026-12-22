@@ -16,6 +16,7 @@ COPY --from=deps /repo /repo
 COPY packages/exercise-data/src /repo/packages/exercise-data/src
 COPY packages/shared/src /repo/packages/shared/src
 COPY apps/server/src ./src
+COPY apps/client/public/icons/icon-192.png /repo/apps/client/public/icons/icon-192.png
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=6s --start-period=10s --start-interval=1s CMD wget -qO /dev/null http://127.0.0.1:3001/health || exit 1

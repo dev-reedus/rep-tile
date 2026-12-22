@@ -26,13 +26,16 @@ export function AppShell({
   const swipe = useTabSwipe();
   if (mode === "phone") {
     return (
-      <div className="flex h-dvh flex-col">
+      <div
+        className="phone-shell relative flex h-dvh flex-col"
+        data-minimized={!!bar}
+      >
         <main
           ref={setScroller}
           className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
         >
           <ScrollParentProvider value={scroller}>
-            <div className="flex min-h-full flex-col">
+            <div className="flex min-h-full flex-col pb-[var(--dock-clearance)]">
               <div className="page-content flex-1" {...swipe}>
                 {children}
               </div>
@@ -40,7 +43,11 @@ export function AppShell({
             </div>
           </ScrollParentProvider>
         </main>
-        {bar}
+        {bar && (
+          <div className="absolute inset-x-0 bottom-[var(--dock-space)] z-20">
+            {bar}
+          </div>
+        )}
         <Nav placement="bottom" />
         {surface}
       </div>

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { CATALOG } from "@reptile/exercise-data";
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { localDate } from "../workout/startWorkout.ts";
+import { notifyDbChanged } from "../../db/react/changes.ts";
 import { softDeleteRow, listRows, updateRow } from "../../db/repository.ts";
 import { syncCatalog } from "../../db/catalogSync.ts";
 import {
@@ -121,38 +122,125 @@ describe("history list", () => {
     ).toBe("page");
   });
 
-  it("shows more after 30", async () => {
+  const day = (name: RegExp) => screen.findByRole("button", { name });
+  const rowCount = async (n: number) => {
+    await waitFor(async () => {
+      expect(within(await list()).getAllByRole("link")).toHaveLength(n);
+    });
+  };
+
+  it("opens on the latest month; changing month lists that month", async () => {
     const ctx = await seeded();
-    for (let day = 1; day <= 31; day++)
-      await workout(ctx, day > 28 ? day - 28 : day, ["barbell-bench-press"]);
-    await renderApp("/history", { ctx });
-    expect(within(await list()).getAllByRole("link")).toHaveLength(30);
-    await userEvent.click(
-      screen.getByRole("button", { name: en.history.showMore }),
-    );
-    expect(await within(await list()).findAllByRole("link")).toHaveLength(31);
-    expect(
-      screen.queryByRole("button", { name: en.history.showMore }),
-    ).toBeNull();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 3, ["barbell-back-squat"]);
+    await addWorkout(ctx, {
+      started_at: "2025-09-10T10:00:00.000Z",
+      ended_at: "2025-09-10T11:00:00.000Z",
+      local_date: "2025-09-10",
+      title: "September",
+    });
+    const { router } = await renderApp("/history", { ctx });
+    await rowCount(2);
+    expect(screen.getByText("2 workouts · 1,000 kg")).toBeTruthy();
+    expect(await day(/November 1, 2025, 1 workout: Chest/)).toBeTruthy();
+    expect(await day(/November 3, 2025, 1 workout: Legs/)).toBeTruthy();
+    const prev = screen.getByRole("button", { name: en.calendar.prev });
+    await userEvent.click(prev);
+    expect(await screen.findByText(en.history.month.empty)).toBeTruthy();
+    await userEvent.click(prev);
+    await rowCount(1);
+    expect((await list()).textContent).toContain("September");
+    expect(router.state.location.search).toMatchObject({ month: "2025-09" });
   });
 
-  it("Back from a summary keeps the rows shown with Show more", async () => {
+  it("a day filters the list; tapping it again or the button clears it", async () => {
     const ctx = await seeded();
-    for (let day = 1; day <= 31; day++)
-      await workout(ctx, day > 28 ? day - 28 : day, ["barbell-bench-press"]);
-    const { router } = await renderApp("/history", { ctx });
-    await within(await list()).findAllByRole("link");
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 3, ["barbell-back-squat"]);
+    await renderApp("/history", { ctx });
+    await rowCount(2);
+    await userEvent.click(await day(/November 1, 2025/));
+    await rowCount(1);
+    expect((await list()).textContent).toContain("Barbell bench press");
+    await userEvent.click(await day(/November 1, 2025/));
+    await rowCount(2);
+    await userEvent.click(await day(/November 2, 2025/));
+    expect(await screen.findByText(en.history.month.emptyDay)).toBeTruthy();
     await userEvent.click(
-      screen.getByRole("button", { name: en.history.showMore }),
+      screen.getByRole("button", { name: en.history.month.showAll }),
     );
-    const links = await within(await list()).findAllByRole("link");
-    expect(links).toHaveLength(31);
-    await userEvent.click(links[30] as HTMLElement);
-    await screen.findByRole("region", { name: en.history.summary.title });
-    router.history.back();
-    await waitFor(async () => {
-      expect(await within(await list()).findAllByRole("link")).toHaveLength(31);
+    await rowCount(2);
+  });
+
+  it("a bad or out-of-range month or day in the URL still shows a month", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    for (const url of [
+      "/history?month=2025-13",
+      "/history?day=2025-02-31",
+      "/history?month=1999-01",
+      "/history?day=1999-01-05",
+    ]) {
+      await renderApp(url, { ctx });
+      await rowCount(1);
+      cleanup();
+    }
+  });
+
+  it("the summary's History link and Back return to the same day", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 3, ["barbell-back-squat"]);
+    const { router } = await renderApp("/history", { ctx });
+    await userEvent.click(await day(/November 1, 2025/));
+    for (const back of [
+      async () => {
+        const page = screen.getByRole("region", {
+          name: en.history.summary.title,
+        });
+        await userEvent.click(
+          within(page).getByRole("link", { name: en.history.back }),
+        );
+      },
+      () => {
+        router.history.back();
+        return Promise.resolve();
+      },
+    ]) {
+      await rowCount(1);
+      await userEvent.click(within(await list()).getByRole("link"));
+      await screen.findByRole("region", { name: en.history.summary.title });
+      await back();
+      await rowCount(1);
+      expect(router.state.location.search).toMatchObject({ day: "2025-11-01" });
+    }
+  });
+
+  it("deleting the only workout of the picked day stays in its month", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, ["barbell-bench-press"]);
+    await workout(ctx, 3, ["barbell-back-squat"]);
+    await renderApp("/history?day=2025-11-01", { ctx });
+    await rowCount(1);
+    await softDeleteRow(ctx, "workouts", w.id);
+    notifyDbChanged();
+    expect(await screen.findByText(en.history.month.emptyDay)).toBeTruthy();
+    expect(await day(/November 3, 2025, 1 workout/)).toBeTruthy();
+  });
+
+  it("a workout without times shows no duration, in the list or its summary", async () => {
+    const ctx = await seeded();
+    const w = await workout(ctx, 1, ["barbell-bench-press"]);
+    await updateRow(ctx, "workouts", w.id, { ended_at: w.started_at });
+    await renderApp("/history", { ctx });
+    const row = within(await list()).getByRole("link");
+    expect(row.textContent).toContain("1 set · 500 kg");
+    expect(row.textContent).not.toContain("min");
+    await userEvent.click(row);
+    const page = await screen.findByRole("region", {
+      name: en.history.summary.title,
     });
+    expect(within(page).getByText("1 set · 500 kg")).toBeTruthy();
   });
 
   it("empty state with no finished workouts", async () => {
@@ -185,8 +273,11 @@ describe("workout titles", () => {
       "Barbell bench press, Overhead press",
     ]);
     const plainLines = [...(plain?.children ?? [])].map((c) => c.textContent);
-    expect(plainLines[1]).toBe("Barbell bench press");
-    expect(plainLines).toHaveLength(3);
+    expect(plainLines.slice(1)).toEqual([
+      "Barbell bench press",
+      "1 h 00 min · 1 set · 500 kg",
+      "Chest",
+    ]);
   });
 
   it("the summary heading is the title, with the date below", async () => {
@@ -322,7 +413,7 @@ it("compares the nearest earlier finished session by routine ID, ignoring titles
   );
 });
 
-it("shows weekly and monthly muscle sets by saved local date beyond the first history page", async () => {
+it("shows weekly and monthly muscle sets by saved local date with many workouts in a day", async () => {
   const ctx = await seeded();
   const ex = await addExercise(ctx, { is_custom: true });
   const today = localDate(

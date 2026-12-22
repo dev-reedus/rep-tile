@@ -3,19 +3,22 @@ import { readFileSync } from "node:fs";
 import type { Pool } from "pg";
 
 // Append only. Keep the SQL alongside this module in the runtime image.
-const migrations = ["001-users.sql", "002-auth.sql", "003-sync.sql"].map(
-  (name, index) => {
-    const sql = readFileSync(new URL(name, import.meta.url), "utf8").replaceAll(
-      "\r\n",
-      "\n",
-    );
-    return {
-      version: index + 1,
-      sql,
-      checksum: createHash("sha256").update(sql).digest("hex"),
-    };
-  },
-);
+const migrations = [
+  "001-users.sql",
+  "002-auth.sql",
+  "003-sync.sql",
+  "004-registration.sql",
+].map((name, index) => {
+  const sql = readFileSync(new URL(name, import.meta.url), "utf8").replaceAll(
+    "\r\n",
+    "\n",
+  );
+  return {
+    version: index + 1,
+    sql,
+    checksum: createHash("sha256").update(sql).digest("hex"),
+  };
+});
 
 export async function migrate(pool: Pool) {
   const client = await pool.connect();
