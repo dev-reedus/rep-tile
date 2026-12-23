@@ -14,6 +14,27 @@ case "$1" in
   listen)
     exec socat UNIX-LISTEN:/drill/verify.sock,unlink-early,fork,max-children=1 EXEC:"backup-job verify"
     ;;
+  ensure)
+    # restic 0.17+ distinguishes a missing repository (10) from bad
+    # credentials, unreachable storage and other errors. Fail closed otherwise.
+    repo=$(printf '%s' "$RESTIC_REPOSITORY" | sha256sum | cut -d' ' -f1)
+    if restic cat config >/dev/null 2>/tmp/repository-error; then
+      echo 'Existing backup repository verified.'
+    else
+      status=$?
+      if [ "$status" -ne 10 ]; then
+        cat /tmp/repository-error >&2
+        exit "$status"
+      fi
+      if [ -e "/schedule/$repo.ready" ] || [ -e "/schedule/$repo.backup" ]; then
+        echo 'Previously used repository is missing. Check storage before redeploying.' >&2
+        exit 1
+      fi
+      echo 'Initializing a new encrypted backup repository.'
+      restic init
+    fi
+    touch "/schedule/$repo.ready"
+    ;;
   init) exec restic init ;;
   check) exec restic check ;;
   snapshots) repository snapshots ;;

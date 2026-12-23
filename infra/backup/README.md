@@ -16,36 +16,36 @@ Run the following commands from the checkout root on the Pi, as the same Linux u
 
 ### Configure the environment file
 
-Build the image and copy the template once. Use the dedicated backup file so the app does not receive the storage keys.
+Copy the template once. Use the dedicated backup file so the app does not receive the storage keys.
 
 ```sh
-docker build -t reptile-backup:17 infra/backup
 (umask 077 && cp -n infra/backup/.env.example infra/backup/.env)
 chmod 600 infra/backup/.env
 ```
 
-Edit `infra/backup/.env` privately. Use one unquoted value per line without spaces around the equals sign. Set `RESTIC_REPOSITORY` to the [restic S3 URL](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html) shown in the template with your own endpoint. Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` to the bucket credentials. For a new repository, generate a separate `RESTIC_PASSWORD` with `openssl rand -hex 32`. Save the repository address and encryption password in an off-host vault before continuing. For an existing repository, use the original password and skip initialization.
+Edit `infra/backup/.env` privately. Use one unquoted value per line without spaces around the equals sign. Set `RESTIC_REPOSITORY` to the [restic S3 URL](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html) shown in the template with your own endpoint. Set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` to the bucket credentials. For a new repository, generate a separate `RESTIC_PASSWORD` with `openssl rand -hex 32`. Save the repository address and encryption password in an off-host vault before continuing. For an existing repository, use the original password.
 
 ```sh
-./infra/backup/run.sh init       # Only for a new empty repository
-./infra/run.sh                  # Start the stack and schedule the first backup
+./infra/run.sh
 ```
 
 ### Alternative guided setup
 
-If you haven't created the file yet, the optional helper builds the image, prompts for the endpoint and keys, generates the encryption password and writes the same owner-only configuration. It refuses to overwrite an existing file.
+If you haven't created the file yet, the optional helper prompts for the endpoint and keys, generates the encryption password and writes the same owner-only configuration. It refuses to overwrite an existing file.
 
 ```sh
 ./infra/backup/setup-r2.sh
 ```
 
-When prompted, open `infra/backup/.env` privately in another terminal. Save `RESTIC_REPOSITORY` and `RESTIC_PASSWORD` in a secure vault outside the Pi. A replacement R2 key cannot recover a lost encryption password. Type `INIT` only for a new repository. This initializes the encrypted repository. Run `./infra/run.sh` from the checkout root to start the first backup and isolated restore drill.
+Save `RESTIC_REPOSITORY` and `RESTIC_PASSWORD` in a secure vault outside the Pi. A replacement R2 key cannot recover a lost encryption password. Then run `./infra/run.sh` from the checkout root.
 
-### Resume setup or use an existing repository
+### First deployment and redeploys
 
-Keep the existing `.env` and its encryption password. If interrupted before initialization, run `./infra/backup/run.sh init` once for the new empty repository. If unsure whether initialization succeeded, try `./infra/backup/run.sh snapshots` first. Resolve access errors before continuing. For an existing repository, confirm the repository identity and retention policy before running the next backup.
+The launcher builds the backup image and checks the configured repository before replacing running services. It initializes the repository only when restic reports [a missing repository (exit code 10)](https://restic.readthedocs.io/en/stable/075_scripting.html) at a location with no previous initialization or backup marker in the Compose state volume. The R2 bucket must already exist. Check the endpoint, bucket and prefix carefully, since a new prefix is a separate repository.
 
-Once initialized, run `./infra/run.sh`. For manual operations, use `./infra/backup/run.sh` with `backup`, `snapshots`, `check` or `verify`. A manual `verify` uses the latest snapshot unless you specify an ID.
+If access fails, correct the credentials or connectivity and rerun `./infra/run.sh`. Keep the original encryption password. If a previously used repository goes missing, investigate the storage and recovery options before proceeding. The local safeguard depends on preserving the backup state volume. Confirm the retention policy before connecting an existing repository.
+
+For manual operations, use `./infra/backup/run.sh` with `backup`, `snapshots`, `check` or `verify`. A manual `verify` uses the latest snapshot unless you specify an ID.
 
 The job streams a PostgreSQL 17 custom archive into encrypted restic storage. [Command streaming](https://restic.readthedocs.io/en/stable/040_backup.html) prevents a failed dump from publishing a partial snapshot. After success, [retention](https://restic.readthedocs.io/en/stable/060_forget.html) keeps snapshots within 30 days of the newest snapshot and prunes unused data. There is no monthly archive. The launcher rebuilds the backup image using the Docker build cache on each configured deployment. The first successful run can remove older monthly snapshots. If backups or pruning stop, old copies can remain longer. Check storage provider object versions and retention locks separately.
 
@@ -55,7 +55,7 @@ Keep routine web and API request logging disabled. Configure any reverse proxy, 
 
 ## Schedule and monitor
 
-No host cron or systemd timer is needed. Disable any earlier cron entry or user timer (`systemctl --user disable --now reptile-backup.timer`) to avoid duplicate jobs. Run `./infra/run.sh` with the API enabled and the repository initialized. The launcher includes two low-priority services. The scheduler sleeps between jobs. The restore helper waits on a private Unix socket, with no network or access to the production database, cloud credentials or Docker daemon.
+No host cron or systemd timer is needed. Disable any earlier cron entry or user timer (`systemctl --user disable --now reptile-backup.timer`) to avoid duplicate jobs. Run `./infra/run.sh` with the API enabled and the backup settings filled in. The launcher includes two low-priority services. The scheduler sleeps between jobs. The restore helper waits on a private Unix socket, with no network or access to the production database, cloud credentials or Docker daemon.
 
 The scheduler runs at **02:15 UTC**. On first startup or after missing a run it catches up once. A named volume records completed work per repository across deployments. The first cycle of each UTC month runs `restic check` and restores the latest archive. Failed steps get three retries 15 minutes apart. A failed drill or heartbeat does not repeat a completed upload. The app can start before the first backup finishes. Check for both `Restore verified` and `Backup cycle completed` in the logs.
 
@@ -70,7 +70,7 @@ For missed-run alerts, set `BACKUP_HEARTBEAT_URL` in `infra/backup/.env` to a pr
 ### Stop or disable backups
 
 - To take the whole deployment offline, run `./infra/run.sh --stop`. Restart with `./infra/run.sh`. With Docker running, active services restart after a reboot. Intentionally stopped services stay stopped.
-- To disable only remote backups, preserve the credentials securely, move `infra/backup/.env` to a protected location outside the checkout and rerun `./infra/run.sh`. The launcher removes the old backup containers and keeps the named volumes. Editing a file alone does not stop running containers.
+- To disable only remote backups, keep the credentials in place and set `BACKUP_ENABLED=false` in `infra/backup/.env` and rerun `./infra/run.sh`. The launcher removes the old backup containers and keeps the named volumes. Editing the file alone does not stop running containers. While disabled, `backup` is skipped, but `snapshots`, `check`, `verify` and `dump` still work for recovery. Set it back to `true` and rerun the launcher to resume. A missing or blank value counts as `true`. Pause any external heartbeat monitor while backups are off.
 - If managing Compose manually, include `-f backup/compose.yml` from `infra/` alongside the API files for both startup and shutdown. Stopping only the web or API container does not stop the scheduler. Pause external heartbeat monitoring during intentional downtime.
 - Stopping the stack does not delete R2 objects. Pruning runs only after a successful backup. When retiring a deployment, review the retention and deletion obligations for the remaining snapshots and storage provider versions separately.
 

@@ -133,7 +133,7 @@ For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database 
 
 Set `TEST_DATABASE_URL` to a separate disposable database to run migration, account and two-device sync integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
 
-For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). Remote backups are disabled by default. To enable them, configure `infra/backup/.env` on the API host manually or with `./infra/backup/setup-r2.sh`, save the encryption password off-host, initialize the repository once and run `./infra/run.sh`. The launcher starts the nightly backup and isolated restore services alongside the API. Use `./infra/run.sh --stop` to stop the stack, including backups.
+For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). Remote backups are disabled by default. To enable them, configure `infra/backup/.env` on the API host manually or with `./infra/backup/setup-r2.sh`, save the encryption password off-host and run `./infra/run.sh`. The launcher builds the backup image, initializes a new repository or verifies the existing one, then starts the nightly backup and isolated restore services alongside the API. Use `./infra/run.sh --stop` to stop the stack, including backups.
 
 ### Choose a server on Android or iOS
 

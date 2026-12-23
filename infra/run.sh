@@ -110,12 +110,15 @@ if [ "$api_enabled" = true ]; then
   # shellcheck source=backup/config.sh
   . ./backup/config.sh
 fi
-if [[ $backup_fields == 4 ]]; then
+if [[ $backup_fields == 4 && $backup_enabled == true ]]; then
   echo '==> Enabling nightly encrypted backups'
   "${docker[@]}" build -t reptile-backup:17 backup
   export REPTILE_BACKUP_ENV=backup/.env REPTILE_BACKUP_NETWORK=database
   compose+=(-f backup/compose.yml)
+  # Check storage before replacing any running services.
+  "${compose[@]}" run --rm --no-deps -T backup ensure
 else
+  if [[ $backup_fields == 4 ]]; then echo '==> Backups disabled by BACKUP_ENABLED=false'; fi
   stop_backups
 fi
 

@@ -15,6 +15,11 @@ if [[ $backup_fields == 0 ]]; then
   [[ $1 == backup ]] && exit 0
   exit 1
 fi
+# The switch pauses new backups only. Existing snapshots stay recoverable.
+if [[ $backup_enabled == false && $1 == backup ]]; then
+  echo 'Remote backups disabled by BACKUP_ENABLED=false in infra/backup/.env.' >&2
+  exit 0
+fi
 
 repository() {
   docker run --rm --env-file .env --cap-drop ALL --security-opt no-new-privileges \

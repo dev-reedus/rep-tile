@@ -18,7 +18,15 @@ INSERT INTO sync_rows (user_id, table_name, row_id, server_seq, ordered_at, muta
 SELECT id, 'workouts', gen_random_uuid(), 1, 123, 'test', '{}' FROM users;
 SQL
 
-backup-job init
+backup-job ensure
+original=$(restic cat config)
+backup-job ensure
+if RESTIC_PASSWORD=wrong backup-job ensure; then exit 1; fi
+test "$original" = "$(restic cat config)"
+mv /tmp/repo /tmp/hidden
+if backup-job ensure; then exit 1; fi
+test ! -e /tmp/repo/config
+mv /tmp/hidden /tmp/repo
 # Gaps between snapshots must not extend the retention window.
 for age in 31 29; do
   stamp=$(date -d "@$(($(date +%s) - age * 86400))" '+%Y-%m-%d %H:%M:%S')

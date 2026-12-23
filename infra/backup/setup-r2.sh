@@ -9,8 +9,6 @@ fail() { echo "$1" >&2; exit 1; }
 [[ ! -e .env && ! -L .env ]] || fail 'infra/backup/.env exists. Refusing to replace your recovery credentials. See README.md.'
 [[ -t 0 ]] || fail 'Run setup in an interactive terminal on the API host.'
 command -v openssl >/dev/null || fail 'Install openssl first.'
-docker compose version >/dev/null
-docker build -t reptile-backup:17 .
 read -r -p 'R2 S3 API endpoint (https://...r2.cloudflarestorage.com): ' endpoint
 endpoint=${endpoint%/}
 [[ $endpoint =~ ^https://[a-fA-F0-9]{32}(\.(eu|us|fedramp))?\.r2\.cloudflarestorage\.com$ ]] ||
@@ -34,8 +32,4 @@ password=$(openssl rand -hex 32)
 unset password access secret
 echo "Prepared $endpoint/$bucket/postgres in infra/backup/.env (mode 600)."
 echo 'Save the repository address and RESTIC_PASSWORD from this file in a secure off-host vault.'
-echo 'Use another private terminal. Losing the password makes the backups unrecoverable.'
-read -r -p 'Type INIT after saving the password to create the repository: ' answer
-[[ $answer == INIT ]] || fail 'Stopped before initialization. Your .env was saved. See README.md to resume.'
-./run.sh init
-echo 'Repository initialized. Run ./infra/run.sh from the repo root to start the scheduler and initial restore drill.'
+echo 'Losing the password makes the backups unrecoverable. Once saved, run ./infra/run.sh from the repo root.'
