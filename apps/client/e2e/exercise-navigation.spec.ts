@@ -7,6 +7,13 @@ for (const picker of [false, true]) {
     page,
   }) => {
     await openDiary(page, picker ? "/workout" : "/exercises");
+    // Exercise unequal card heights even when the CI font fits every name.
+    if (!picker) {
+      await page.addStyleTag({
+        content:
+          '[aria-posinset$="2"] strong::after { content: "Extra line"; display: block; }',
+      });
+    }
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     if (picker) {
@@ -25,7 +32,10 @@ for (const picker of [false, true]) {
       .getByRole("dialog", { name: en.exercises.jump })
       .getByRole("button", { name: "S", exact: true })
       .click();
-    const target = list.locator("li:has(:focus) strong");
+    const target = list
+      .getByRole("listitem")
+      .filter({ has: page.locator(":focus") })
+      .locator("strong");
     await expect(target).toHaveText(/^S/);
     await expect(search).toBeInViewport({ ratio: 1 });
     await expect

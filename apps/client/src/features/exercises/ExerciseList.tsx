@@ -107,7 +107,7 @@ export function ExerciseList({
   // memoize around: the compiler skips this component, which is intended.
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
-    count: exercises.length,
+    count: Math.ceil(exercises.length / lanes),
     getScrollElement: () => scrollParent,
     estimateSize: () => (lanes === 2 ? CARD_ESTIMATE : ROW_ESTIMATE),
     // A row not laid out (hidden, or no layout engine) keeps the estimate.
@@ -116,23 +116,15 @@ export function ExerciseList({
       (el as HTMLElement).offsetHeight ||
       ROW_ESTIMATE,
     overscan: 6,
-    lanes,
     scrollMargin: margin,
     scrollPaddingStart: padding,
-    getItemKey: (i) => exercises[i]?.id ?? i,
+    getItemKey: (i) =>
+      lanes === 2
+        ? JSON.stringify([exercises[i * 2]?.id, exercises[i * 2 + 1]?.id])
+        : (exercises[i]?.id ?? i),
     initialOffset: () =>
       restoreKey === undefined ? 0 : (offsets.get(restoreKey) ?? 0),
   });
-
-  // In the desktop grid both columns share one scroll offset. Compensating
-  // for both sides would shift the viewport twice for a single row.
-  useLayoutEffect(() => {
-    virtualizer.shouldAdjustScrollPositionOnItemSizeChange =
-      lanes === 2
-        ? (item, _delta, instance) =>
-            item.lane === 0 && item.start < (instance.scrollOffset ?? 0)
-        : undefined;
-  }, [lanes, virtualizer]);
 
   // A distant jump may need several layout passes as measured heights
   // replace estimates, especially in the two-column layout.
@@ -141,7 +133,7 @@ export function ExerciseList({
     const index = pendingJump.current;
     if (index === null) return;
     const target = listRef.current?.querySelector<HTMLElement>(
-      `[data-index="${String(index)}"] :is(button,a)`,
+      `[data-exercise-index="${String(index)}"] :is(button,a)`,
     );
     if (!target) return;
     pendingJump.current = null;
@@ -151,10 +143,10 @@ export function ExerciseList({
     jump,
     () => (index) => {
       pendingJump.current = index;
-      virtualizer.scrollToIndex(index, { align: "start" });
+      virtualizer.scrollToIndex(Math.floor(index / lanes), { align: "start" });
       focusJump();
     },
-    [virtualizer],
+    [virtualizer, lanes],
   );
   useLayoutEffect(() => {
     if (!virtualizer.isScrolling) {
@@ -201,108 +193,129 @@ export function ExerciseList({
       style={{ height: virtualizer.getTotalSize() }}
     >
       {items.map((item) => {
-        const e = exercises[item.index];
-        if (e === undefined) return null;
-        const name = exerciseDisplayName(e, lang);
-        const muscles = e.primary_muscles
-          .map((m) => t(`muscles.${m}`))
-          .join(", ");
-        const body = (
-          <>
-            <strong className="block font-semibold">{name}</strong>
-            <span
-              id={`${idPrefix}-${e.id}`}
-              className="block text-sm text-muted"
-            >
-              {muscles} · {t(`equipment.${e.equipment}`)}
-            </span>
-          </>
-        );
-        const twoLanes = lanes === 2;
-        const style = {
-          transform: `translateY(${String(item.start - margin)}px)`,
-          left: twoLanes && item.lane === 1 ? "50%" : 0,
-          width: twoLanes ? "50%" : "100%",
-        };
-        const common = {
+        // Both cards move together when either name wraps. Measure the
+        // taller card once so there is only one scroll correction per row.
+        const row = {
           "data-index": item.index,
           ref: virtualizer.measureElement,
-          "aria-posinset": item.index + 1,
-          "aria-setsize": exercises.length,
-          style,
+          style: { transform: `translateY(${String(item.start - margin)}px)` },
         };
-        const border =
-          !twoLanes && item.index > 0 ? "border-t border-border" : "";
-        const star = stars && (
-          <button
-            type="button"
-            aria-label={t("shortcuts.favorite", { name })}
-            aria-pressed={stars.saved.has(e.id)}
-            className="min-h-11 w-11 shrink-0 self-center text-xl text-muted aria-pressed:text-accent"
-            onClick={() => {
-              stars.toggle(e.id);
-            }}
-          >
-            <span aria-hidden="true">{stars.saved.has(e.id) ? "★" : "☆"}</span>
-          </button>
-        );
-        if (onSelect === undefined) {
+        function renderExercise(index: number) {
+          const e = exercises[index];
+          if (e === undefined) return null;
+          const name = exerciseDisplayName(e, lang);
+          const muscles = e.primary_muscles
+            .map((m) => t(`muscles.${m}`))
+            .join(", ");
+          const body = (
+            <>
+              <strong className="block font-semibold">{name}</strong>
+              <span
+                id={`${idPrefix}-${e.id}`}
+                className="block text-sm text-muted"
+              >
+                {muscles} · {t(`equipment.${e.equipment}`)}
+              </span>
+            </>
+          );
+          const twoLanes = lanes === 2;
+          const Item = twoLanes ? "div" : "li";
+          const common = {
+            ...(twoLanes ? { role: "listitem" } : row),
+            "data-exercise-index": index,
+            "aria-posinset": index + 1,
+            "aria-setsize": exercises.length,
+          };
+          const border = index > 0 ? "border-t border-border" : "";
+          const star = stars && (
+            <button
+              type="button"
+              aria-label={t("shortcuts.favorite", { name })}
+              aria-pressed={stars.saved.has(e.id)}
+              className="min-h-11 w-11 shrink-0 self-center text-xl text-muted aria-pressed:text-accent"
+              onClick={() => {
+                stars.toggle(e.id);
+              }}
+            >
+              <span aria-hidden="true">
+                {stars.saved.has(e.id) ? "★" : "☆"}
+              </span>
+            </button>
+          );
+          if (onSelect === undefined) {
+            return (
+              <Item
+                key={e.id}
+                {...common}
+                className={
+                  twoLanes
+                    ? "flex min-w-0"
+                    : `absolute top-0 flex w-full ${border}`
+                }
+              >
+                <Link
+                  to="/exercises/$exerciseId"
+                  params={{ exerciseId: e.id }}
+                  className={`flex min-w-0 flex-1 min-h-11 items-center gap-3 px-4 py-2 ${twoLanes ? "h-full rounded-2xl bg-surface py-4 hover:bg-accent/10" : ""}`}
+                >
+                  <ExerciseThumb exercise={e} />
+                  <span className="min-w-0 flex-1">{body}</span>
+                </Link>
+                {star}
+              </Item>
+            );
+          }
+          const on = selectedIds.includes(e.id);
           return (
             <li
               key={item.key}
               {...common}
-              className={`absolute top-0 flex ${border} ${twoLanes ? (item.lane === 0 ? "pr-1.5 pb-3" : "pl-1.5 pb-3") : ""}`}
+              className={`absolute top-0 flex w-full ${border} ${on ? "bg-tonal text-on-tonal" : ""}`}
             >
-              <Link
-                to="/exercises/$exerciseId"
-                params={{ exerciseId: e.id }}
-                className={`flex min-w-0 flex-1 min-h-11 items-center gap-3 px-4 py-2 ${twoLanes ? "h-full rounded-2xl bg-surface py-4 hover:bg-accent/10" : ""}`}
+              <button
+                type="button"
+                aria-pressed={on}
+                aria-label={name}
+                aria-describedby={`${idPrefix}-${e.id}`}
+                onClick={() => {
+                  onSelect(e);
+                }}
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left"
               >
                 <ExerciseThumb exercise={e} />
                 <span className="min-w-0 flex-1">{body}</span>
-              </Link>
+                {on && (
+                  <span className="text-accent" aria-hidden="true">
+                    ✓
+                  </span>
+                )}
+              </button>
               {star}
+              {onInfo !== undefined && (
+                <button
+                  type="button"
+                  aria-label={t("howTo.open", { name })}
+                  onClick={() => {
+                    onInfo(e);
+                  }}
+                  className="flex min-h-11 min-w-11 shrink-0 items-center justify-center text-muted"
+                >
+                  <InfoIcon className="h-5 w-5" />
+                </button>
+              )}
             </li>
           );
         }
-        const on = selectedIds.includes(e.id);
+        if (lanes === 1) return renderExercise(item.index);
         return (
           <li
             key={item.key}
-            {...common}
-            className={`absolute top-0 flex ${border} ${on ? "bg-tonal text-on-tonal" : ""}`}
+            role="presentation"
+            {...row}
+            className="absolute top-0 grid w-full grid-cols-2 gap-3 pb-3"
           >
-            <button
-              type="button"
-              aria-pressed={on}
-              aria-label={name}
-              aria-describedby={`${idPrefix}-${e.id}`}
-              onClick={() => {
-                onSelect(e);
-              }}
-              className="flex min-h-11 min-w-0 flex-1 items-center gap-3 px-4 py-2 text-left"
-            >
-              <ExerciseThumb exercise={e} />
-              <span className="min-w-0 flex-1">{body}</span>
-              {on && (
-                <span className="text-accent" aria-hidden="true">
-                  ✓
-                </span>
-              )}
-            </button>
-            {star}
-            {onInfo !== undefined && (
-              <button
-                type="button"
-                aria-label={t("howTo.open", { name })}
-                onClick={() => {
-                  onInfo(e);
-                }}
-                className="flex min-h-11 min-w-11 shrink-0 items-center justify-center text-muted"
-              >
-                <InfoIcon className="h-5 w-5" />
-              </button>
-            )}
+            {renderExercise(item.index * 2)}
+            {renderExercise(item.index * 2 + 1)}
           </li>
         );
       })}
