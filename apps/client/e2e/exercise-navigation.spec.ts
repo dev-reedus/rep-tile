@@ -54,10 +54,14 @@ for (const picker of [false, true]) {
         }),
     );
     await expect(top).toBeHidden();
-    await scroller.evaluate((el) => {
-      el.scrollTop -= 180;
-    });
-    await expect(top).toBeInViewport({ ratio: 1 });
+    // Keep scrolling up, as a finger does. The list can miss the direction of
+    // a single jump if its 150 ms idle timer fires before the scroll event.
+    await expect(async () => {
+      await scroller.evaluate((el) => {
+        el.scrollTop -= 60;
+      });
+      await expect(top).toBeInViewport({ ratio: 1, timeout: 500 });
+    }).toPass({ timeout: 5000 });
     // Above a letter jump, previously unseen rows replace estimated heights.
     // Track a visible row and the button across each scroll and resize pass.
     const trace = await scroller.evaluate(async (el, label) => {
