@@ -17,7 +17,8 @@ import { updateWorkoutNote } from "../workout/notes.ts";
 
 // Fills the content area (main is its positioning box) and scrolls on its
 // own, so the picker never depends on the page's scroll; the tab bar and
-// the live workout's bar stay reachable.
+// the live workout's bar stay reachable. No z-index here: it would cover the
+// phone dock, or trap the picker and dialogs below it.
 /** Edits a finished workout in place; every change is saved at once. */
 export function EditWorkoutLayer({
   workout,
@@ -66,7 +67,7 @@ export function EditWorkoutLayer({
   return (
     <section
       aria-label={t("history.edit.title")}
-      className="absolute inset-0 z-30 flex flex-col bg-surface pt-[env(safe-area-inset-top)]"
+      className="absolute inset-0 flex flex-col bg-surface pt-[env(safe-area-inset-top)] pb-[var(--dock-clearance,env(safe-area-inset-bottom))]"
     >
       <header className="flex flex-col gap-2 border-b border-border p-3">
         <div className="flex items-center gap-2">
@@ -111,7 +112,7 @@ export function EditWorkoutLayer({
           }}
         />
       </header>
-      <div className="flex-1 overflow-y-auto p-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]">
+      <div className="flex-1 overflow-y-auto p-1.5">
         <WorkoutEditor
           workoutId={workout.id}
           queue={queue}

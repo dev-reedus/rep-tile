@@ -34,7 +34,15 @@ for age in 31 29; do
     --stdin-filename reptile.dump --stdin-from-command -- pg_dump -w -Fc --no-acl
 done
 # The first run performs the drill over the same socket as the Compose helper.
-env -i PATH="$PATH" backup-job listen &
+# Keep the restore busy after the dump ends. The reply must still get through.
+mkdir /tmp/slow-bin
+cat > /tmp/slow-bin/pg_restore <<SH
+#!/bin/sh
+$(command -v pg_restore) "\$@" || exit 1
+sleep 3
+SH
+chmod +x /tmp/slow-bin/pg_restore
+env -i PATH="/tmp/slow-bin:$PATH" backup-job listen &
 listener=$!
 backup-job schedule &
 scheduler=$!

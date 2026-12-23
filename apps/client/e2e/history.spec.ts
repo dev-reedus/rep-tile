@@ -123,13 +123,43 @@ test("tabs and the live workout stay reachable while editing", async ({
     .getByRole("button", { name: en.workout.minimize })
     .click();
   await editFirstWorkout(page);
-  await expect(
-    page.getByRole("button", { name: en.workout.open }),
-  ).toBeVisible();
+  // The page's enter fade briefly changes the stacking order. Check the
+  // settled layout, not whatever a fast click happens to hit.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) =>
+          !(a instanceof CSSAnimation) || a.animationName !== "content-enter",
+      ),
+  );
   await page
+    .getByRole("button", { name: en.workout.open })
+    .click({ trial: true });
+  const exercises = page
     .getByRole("navigation", { name: en.nav.label })
-    .getByRole("link", { name: en.nav.exercises })
+    .getByRole("link", { name: en.nav.exercises });
+  await exercises.click({ trial: true });
+  // The last control scrolls clear of the dock, and the picker covers it.
+  await editLayer(page)
+    .getByRole("button", { name: en.log.addExercise })
     .click();
+  const picker = page.getByRole("dialog", { name: en.picker.title });
+  await expect(picker).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    const box = await exercises.boundingBox();
+    expect(
+      await picker.evaluate(
+        (el, [x, y]) => el.contains(document.elementFromPoint(x, y)),
+        [
+          (box?.x ?? 0) + (box?.width ?? 0) / 2,
+          (box?.y ?? 0) + (box?.height ?? 0) / 2,
+        ] as const,
+      ),
+    ).toBe(true);
+  }
+  await picker.getByRole("button", { name: en.picker.close }).click();
+  await exercises.click();
   await expect(editLayer(page)).toBeHidden();
   await expect(page).toHaveURL(/\/exercises/);
 });

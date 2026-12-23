@@ -12,7 +12,9 @@ repository() {
 case "$1" in
   schedule) exec backup-schedule ;;
   listen)
-    exec socat UNIX-LISTEN:/drill/verify.sock,unlink-early,fork,max-children=1 EXEC:"backup-job verify"
+    # By default socat hangs up 0.5 seconds after the dump ends, even if the
+    # restore is still running. Match the scheduler's three-hour limit.
+    exec socat -t 10800 UNIX-LISTEN:/drill/verify.sock,unlink-early,fork,max-children=1 EXEC:"backup-job verify"
     ;;
   ensure)
     # restic 0.17+ distinguishes a missing repository (10) from bad
