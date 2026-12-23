@@ -1,5 +1,6 @@
 FROM postgres:17-alpine
-RUN apk add --no-cache restic
+RUN apk add --no-cache restic socat curl && mkdir /schedule /drill && chown postgres /schedule /drill
+COPY --chmod=755 schedule.sh /usr/local/bin/backup-schedule
 COPY --chmod=755 job.sh /usr/local/bin/backup-job
 USER postgres
 WORKDIR /tmp

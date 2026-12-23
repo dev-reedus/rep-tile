@@ -26,6 +26,14 @@ bundletool validate --bundle=release-local/RepTile-signed.aab
 
 Check the actual certificate against your upload certificate. Inspect the merged manifest, packaged permissions, native libraries and offline assets. Save the checksum and mapping for this build. Never upload your keystore or password as a release asset.
 
+## Hosted release checks
+
+After deploying the matching web client and API, run `node apps/client/scripts/check-public.mjs` from the repository root with the workspace dependencies installed. This checks the hosted RepTile service without signing in. It reports the registration mode and rejects HTML that returns HTTP 200 but contains the app shell instead of a public page.
+
+Use [Privacy policy](https://reptile.reedus.dev/privacy) and [Account deletion](https://reptile.reedus.dev/delete-account) for the Play listing once both pages pass. Test actual delivery to `support@reedus.dev` and `privacy@reedus.dev` separately. For invitation-only signup, provide testers with the current invitation through a private channel.
+
+The six-digit registration flow requires a client that sends the email address with the code and a server that accepts it. The 0.9.1 bundle predates that change. Verify signup with the exact build distributed to testers.
+
 ## Closed testing
 
 - Complete the store listing, [health declaration](https://support.google.com/googleplay/android-developer/answer/14738291), Data safety, app access, audience, ads and content rating. Review data flows for the actual deployment, including optional sync, email, backups and custom servers.

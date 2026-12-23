@@ -3,13 +3,15 @@
 # An optional web port is remembered in infra/.env.
 set -euo pipefail
 
+stop=0
 pull=0
 port=
 for arg in "$@"; do
   case $arg in
+    --stop) stop=1 ;;
     --pull) pull=1 ;;
     --no-pull) pull=0 ;;
-    *[!0-9]*|"") echo "usage: $0 [--pull|--no-pull] [port]" >&2; exit 2 ;;
+    *[!0-9]*|"") echo "usage: $0 [--stop|--pull|--no-pull] [port]" >&2; exit 2 ;;
     *) port=$arg ;;
   esac
 done
@@ -31,6 +33,10 @@ if ! "${docker[@]}" compose version >/dev/null 2>&1; then
   exit 1
 fi
 
+if [[ $stop == 1 && ( $pull == 1 || -n $port ) ]]; then
+  echo "Use --stop by itself." >&2; exit 2
+fi
+
 if [ "$pull" = 1 ]; then
   echo "==> Pulling the latest commit"
   git pull --ff-only
@@ -41,6 +47,28 @@ env_file=.env
 [ -f "$env_file" ] || (umask 077 && cp .env.example "$env_file")
 # shellcheck source=compose.sh
 . ./compose.sh
+
+# When a deployment drops the backup overlay, stop only this project's
+# labeled workers. Never remove unrelated orphans or their volumes.
+stop_backups() {
+  local project ids
+  project=$("${compose[@]}" config | sed -n 's/^name: //p')
+  [[ -n $project ]] || { echo 'Missing Compose project name.' >&2; exit 1; }
+  ids=$("${docker[@]}" ps -aq --filter "label=com.docker.compose.project=$project" \
+    --filter label=dev.reedus.reptile.backup=true --filter label=com.docker.compose.oneoff=False)
+  if [[ -n $ids ]]; then
+    while read -r id; do
+      "${docker[@]}" stop "$id"
+      # Discard stale environment variables when disabling backups. Keep named volumes.
+      if [[ $stop == 0 ]]; then "${docker[@]}" rm -v "$id"; fi
+    done <<< "$ids"
+  fi
+}
+
+if [ "$stop" = 1 ]; then
+  stop_backups
+  exec "${compose[@]}" stop
+fi
 
 if [ -n "$port" ]; then
   if [ "$web_enabled" = false ]; then
@@ -75,6 +103,20 @@ if [ "$api_enabled" = true ] && [ "$web_enabled" = true ]; then
     echo "Set distinct web and API hosts." >&2
     exit 2
   fi
+fi
+
+backup_fields=0
+if [ "$api_enabled" = true ]; then
+  # shellcheck source=backup/config.sh
+  . ./backup/config.sh
+fi
+if [[ $backup_fields == 4 ]]; then
+  echo '==> Enabling nightly encrypted backups'
+  "${docker[@]}" build -t reptile-backup:17 backup
+  export REPTILE_BACKUP_ENV=backup/.env REPTILE_BACKUP_NETWORK=database
+  compose+=(-f backup/compose.yml)
+else
+  stop_backups
 fi
 
 if [ -n "$image_tag" ]; then

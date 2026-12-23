@@ -1,15 +1,44 @@
-# Overlay for self-hosted and standalone API deployments. Allow outbound storage traffic.
+# Compose resolves paths from the first file (infra/ or infra/server/).
+x-backup: &backup
+  image: reptile-backup:17
+  restart: unless-stopped
+  init: true
+  cpu_shares: 256
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  labels:
+    dev.reedus.reptile.backup: "true"
+
 services:
   backup:
-    image: reptile-backup:17
-    env_file: ${REPTILE_BACKUP_ENV:-../backup/.env}
-    networks: ["${REPTILE_BACKUP_NETWORK:-default}", backup-egress]
+    <<: *backup
+    command: ["schedule"]
+    depends_on:
+      server:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      backup-verify:
+        condition: service_started
+    env_file: ${REPTILE_BACKUP_ENV:-backup/.env}
+    networks: ["${REPTILE_BACKUP_NETWORK:-database}", backup-egress]
     environment:
+      GOMAXPROCS: "2"
       PGHOST: postgres
       PGUSER: reptile
       PGDATABASE: reptile
       PGPASSWORD: ${REPTILE_DB_PASSWORD:?Set a hex password in the environment}
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
+    volumes:
+      - backup-state:/schedule
+      - backup-drill:/drill:ro
+  backup-verify:
+    <<: *backup
+    command: ["listen"]
+    network_mode: none
+    volumes:
+      - backup-drill:/drill
 networks:
   backup-egress: {}
+volumes:
+  backup-state:
+  backup-drill:

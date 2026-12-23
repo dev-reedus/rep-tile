@@ -43,6 +43,12 @@ else:
     assert str(api["published"]) == "3001" and api["target"] == 3001
 assert set(services["postgres"]["networks"]) == {"database"}
 assert set(services["backup"]["networks"]) == {"database", "backup-egress"}
+assert services["backup"]["command"] == ["schedule"]
+assert services["backup"]["restart"] == "unless-stopped"
+verifier = services["backup-verify"]
+assert verifier["network_mode"] == "none"
+assert not verifier.get("environment")
+assert all("docker.sock" not in str(s) for s in services.values())
 assert set(services["server"]["networks"]) == {"database", "frontend"}
 assert services["server"]["environment"]["REPTILE_REGISTRATION"] == "invite"
 assert services["server"]["environment"]["REPTILE_INVITE_CODE"] == "test-only-invite-code"

@@ -52,6 +52,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: bash infra/test-compose.sh
       - run: bash infra/test-admin.sh
+      - run: bash infra/backup/test-schedule.sh
       - run: docker build -t reptile-backup:17 infra/backup
       - run: |
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \

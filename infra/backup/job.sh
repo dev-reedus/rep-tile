@@ -10,7 +10,12 @@ repository() {
 }
 
 case "$1" in
+  schedule) exec backup-schedule ;;
+  listen)
+    exec socat UNIX-LISTEN:/drill/verify.sock,unlink-early,fork,max-children=1 EXEC:"backup-job verify"
+    ;;
   init) exec restic init ;;
+  check) exec restic check ;;
   snapshots) repository snapshots ;;
   backup)
     # A failed pg_dump must never publish a partial snapshot or trigger pruning.
@@ -28,9 +33,15 @@ case "$1" in
   verify)
     # Only run in a disposable, offline container. Never inherit a DB target.
     work=$(mktemp -d)
+    cleanup() {
+      if [ -f "$work/data/postmaster.pid" ]; then
+        pg_ctl -D "$work/data" -m immediate -w stop >/dev/null || return 1
+      fi
+      rm -rf "$work"
+    }
+    trap cleanup EXIT
     initdb -D "$work/data" --auth=trust --no-locale -E UTF8 >/dev/null
     pg_ctl -D "$work/data" -l "$work/log" -o "-h '' -k $work" -w start >/dev/null
-    trap 'pg_ctl -D "$work/data" -m immediate -w stop >/dev/null' EXIT
     # Keep errors containing restored row values out of scheduler logs.
     if ! pg_restore -h "$work" -U postgres -d postgres --single-transaction \
       --no-owner --no-acl 2>"$work/restore.log"; then

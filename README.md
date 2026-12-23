@@ -133,7 +133,7 @@ For a local Node process, set `DATABASE_URL` to a dedicated PostgreSQL database 
 
 Set `TEST_DATABASE_URL` to a separate disposable database to run migration, account and two-device sync integration tests with `pnpm test`. Each test creates and removes its own schema and uses a fake inbox when needed. CI supplies PostgreSQL automatically.
 
-For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). The backup guide includes an S3-compatible storage example. Configure credentials and scheduling on the API host.
+For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). Remote backups are disabled by default. To enable them, configure `infra/backup/.env` on the API host manually or with `./infra/backup/setup-r2.sh`, save the encryption password off-host, initialize the repository once and run `./infra/run.sh`. The launcher starts the nightly backup and isolated restore services alongside the API. Use `./infra/run.sh --stop` to stop the stack, including backups.
 
 ### Choose a server on Android or iOS
 
@@ -291,7 +291,7 @@ Leave `REPTILE_IMAGE_TAG` empty to keep building from source. Once a release is 
 REPTILE_IMAGE_TAG=v1.2.3
 ```
 
-Run `infra/run.sh`. The launcher pulls missing images for Linux AMD64 or ARM64 and skips compilation. It selects only the services you enabled, so a backend-only installation needs no web image. Keep the same deployment directory, Compose project name and database credentials when switching. The optional backup utility still has its own build.
+Run `infra/run.sh`. The launcher pulls missing images for Linux AMD64 or ARM64 and skips compilation. It selects only the services you enabled, so a backend-only installation needs no web image. Keep the same deployment directory, Compose project name and database credentials when switching. The launcher builds the optional backup image locally when configured, even with prebuilt web and API images.
 
 The default packages are `ghcr.io/dev-reedus/rep-tile/web` and `ghcr.io/dev-reedus/rep-tile/server`. Set `REPTILE_IMAGE_PREFIX` to a fork or mirror's registry path without the service name or trailing slash. To upgrade, back up your data, update the deployment files and change the pinned tag. The launcher's `--pull` option updates the Git checkout only.
 
@@ -363,7 +363,7 @@ docker compose -f compose.api.yml -f compose.web.yml up -d --build --wait
 docker compose -f compose.api.yml -f compose.web.yml -f compose.network.yml up -d --build --wait
 ```
 
-For a backend-only deployment with a shared network, add `-f compose.network.yml` to the backend-only command. Use the same files with `ps`, `logs` or `down`. To switch back to web only, stop the full stack with `down`, keep the database volume by omitting `-v`, set `REPTILE_WEB_ENABLED=true` and `REPTILE_API_ENABLED=false`, and run `infra/run.sh`.
+For a backend-only deployment with a shared network, add `-f compose.network.yml` to the backend-only command. For a stack with backups, append `-f backup/compose.yml` to include the scheduler and restore helper. Use the same files with `ps`, `logs` or `down`. To switch back to web only, stop the full stack with `down`, keep the database volume by omitting `-v`, set `REPTILE_WEB_ENABLED=true` and `REPTILE_API_ENABLED=false`, and run `infra/run.sh`.
 
 ### Account administration over SSH
 

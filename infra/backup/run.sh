@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+umask 077
 image=reptile-backup:17
+# Inspect only the required fields. Never source the env file or print its values.
+case "${1:-}" in
+  init|snapshots|check|backup|verify|dump) ;;
+  *) echo 'Usage: run.sh init | backup | snapshots | check | verify [ID] | dump ID' >&2; exit 2 ;;
+esac
+# shellcheck source=config.sh
+. ./config.sh
+if [[ $backup_fields == 0 ]]; then
+  echo 'Remote backups disabled. No storage configured in infra/backup/.env.' >&2
+  [[ $1 == backup ]] && exit 0
+  exit 1
+fi
 
 repository() {
   docker run --rm --env-file .env --cap-drop ALL --security-opt no-new-privileges \
@@ -9,7 +22,7 @@ repository() {
 }
 
 case "${1:-}" in
-  init|snapshots) repository "$1" ;;
+  init|snapshots|check) repository "$1" ;;
   backup)
     cd ..
     if [ -f .env ]; then
@@ -22,6 +35,7 @@ case "${1:-}" in
       fi
     fi
     cd server
+    export REPTILE_BACKUP_ENV=../backup/.env REPTILE_BACKUP_NETWORK=default
     docker compose -f compose.yml -f ../backup/compose.yml run --rm -T --no-deps backup backup
     ;;
   verify)
@@ -36,5 +50,4 @@ case "${1:-}" in
     fi
     repository dump "${2:?Specify a snapshot ID}"
     ;;
-  *) echo 'Usage: run.sh init | backup | snapshots | verify [ID] | dump ID' >&2; exit 2 ;;
 esac

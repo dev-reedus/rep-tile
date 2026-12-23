@@ -25,7 +25,19 @@ for age in 31 29; do
   restic backup --time "$stamp" --tag "age-$age" --host reptile-postgres \
     --stdin-filename reptile.dump --stdin-from-command -- pg_dump -w -Fc --no-acl
 done
-backup-job backup
+# The first run performs the drill over the same socket as the Compose helper.
+env -i PATH="$PATH" backup-job listen &
+listener=$!
+backup-job schedule &
+scheduler=$!
+for i in $(seq 1 90); do
+  if test -s /schedule/*.done; then break; fi
+  sleep 1
+done
+test -s /schedule/*.done
+test -s /schedule/*.drill
+kill "$scheduler" "$listener"
+wait "$scheduler"
 test "$(restic snapshots --tag age-31 --json)" = '[]'
 test "$(restic snapshots --tag age-29 --json)" != '[]'
 backup-job snapshots
@@ -44,3 +56,58 @@ psql -v ON_ERROR_STOP=1 -c 'UPDATE users SET sync_cursor = 0'
 pg_dump -Fc >/tmp/bad.dump
 if backup-job verify </tmp/bad.dump; then exit 1; fi
 test "$(psql -Atc 'SELECT sync_cursor FROM users')" = 0
+
+# Exercise retry timing without waiting overnight. Replace only the scheduler's
+# external commands in this disposable container and stop at its final sleep.
+mkdir /tmp/scheduler-bin
+cd /tmp/scheduler-bin
+cat > date <<'SH'
+#!/bin/sh
+if [ "$2" = +%s ]; then echo 1800000000; else /bin/date "$@"; fi
+SH
+cat > backup-job <<'SH'
+#!/bin/sh
+echo "$1" >> /tmp/events
+case "$1" in
+  dump) echo archive ;;
+  backup) [ "${FAIL_BACKUP:-}" != yes ] ;;
+esac
+SH
+cat > socat <<'SH'
+#!/bin/sh
+grep -qx archive
+if [ ! -e /tmp/first-attempt ]; then touch /tmp/first-attempt; exit 1; fi
+echo 'Restore verified'
+SH
+cat > sleep <<'SH'
+#!/bin/sh
+if [ "$1" = 900 ]; then echo retry >> /tmp/events; else exit 42; fi
+SH
+cat > curl <<'SH'
+#!/bin/sh
+grep -qx 'url = "https://example.test/monitor"' || exit 1
+echo ping >> /tmp/events
+echo 200
+SH
+chmod +x date backup-job socat sleep curl
+export PATH="/tmp/scheduler-bin:$PATH" BACKUP_HEARTBEAT_URL=https://example.test/monitor
+export RESTIC_REPOSITORY=test-retry
+run_cycle() {
+  result=0
+  backup-schedule || result=$?
+  test "$result" = 42
+}
+run_cycle
+test "$(grep -cx backup /tmp/events)" = 1
+test "$(grep -cx retry /tmp/events)" = 1
+test "$(grep -cx dump /tmp/events)" = 2
+test "$(grep -cx ping /tmp/events)" = 1
+: > /tmp/events
+run_cycle
+test ! -s /tmp/events
+export FAIL_BACKUP=yes RESTIC_REPOSITORY=test-failure
+run_cycle
+test "$(grep -cx backup /tmp/events)" = 4
+test "$(grep -cx retry /tmp/events)" = 3
+if grep -qx ping /tmp/events; then exit 1; fi
+echo 'Scheduler retry and restart checks passed'
