@@ -13,13 +13,15 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
     logo: t("credits.logoWork"),
   });
   return (
-    <Popup label={t("credits.open")} onClose={onClose}>
-      <div className="flex flex-col gap-3 p-2">
-        <h2 className="text-lg font-semibold">{t("credits.open")}</h2>
+    <Popup size="document" label={t("credits.open")} onClose={onClose}>
+      <div className="flex flex-col gap-3 p-2 sm:gap-5">
+        <h2 className="text-lg font-semibold sm:text-xl">
+          {t("credits.open")}
+        </h2>
         <ul className="flex flex-col gap-3">
           {credits.map((c, i) => (
             // A fixed list: the index is a stable key.
-            <li key={i} className="text-sm">
+            <li key={i} className="text-sm sm:text-base sm:leading-relaxed">
               <span className="block font-medium">{c.work}</span>
               <span className="block text-muted">
                 {c.license === undefined

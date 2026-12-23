@@ -43,3 +43,29 @@ test("a license far down the list opens at its top", async ({ page }) => {
     sheet.getByRole("button", { name: en.about.back }),
   ).toBeInViewport({ ratio: 1 });
 });
+
+test("About dialogs fit the viewport and give long text more space on desktop", async ({
+  page,
+}) => {
+  await openDiary(page, "/settings");
+  for (const name of [en.about.privacy, en.credits.open, en.about.licenses]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.getByRole("button", { name }).click();
+    const dialog = page.getByRole("dialog", { name });
+    await expect(dialog).toBeVisible();
+    for (const width of [1280, 700, 320]) {
+      await page.setViewportSize({ width, height: 600 });
+      const bounds = await dialog.evaluate((el: HTMLElement) => ({
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+        overflow: el.scrollWidth > el.clientWidth,
+      }));
+      expect(bounds.width).toBeGreaterThanOrEqual(Math.min(width, 600));
+      expect(bounds.width).toBeLessThanOrEqual(width);
+      expect(bounds.height).toBeLessThanOrEqual(600);
+      expect(bounds.overflow).toBe(false);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
+});

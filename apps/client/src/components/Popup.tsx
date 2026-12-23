@@ -4,7 +4,7 @@ import { useBackHandler } from "../platform/backHandlers.ts";
 const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea";
 
 /**
- * A small modal bottom sheet for menus and pickers. Tapping the backdrop or
+ * A modal bottom sheet that centers on larger screens. Tapping the backdrop or
  * pressing Escape closes it. Focus starts on the control marked
  * data-autofocus, else the first enabled one,
  * stays inside while open (Tab wraps), and goes back to whatever had it
@@ -13,11 +13,13 @@ const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea";
 export function Popup({
   label,
   onClose,
+  size = "compact",
   onKeyDown: onKeyDownExtra,
   children,
 }: {
   label: string;
   onClose: () => void;
+  size?: "compact" | "document";
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
@@ -83,7 +85,11 @@ export function Popup({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className="sheet-enter relative max-h-[90dvh] w-full max-w-sm overflow-y-auto overscroll-contain rounded-t-[var(--rt-sheet-radius)] bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-[var(--rt-sheet-radius)]"
+        className={`sheet-enter relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--rt-sheet-radius)] bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-[var(--rt-sheet-radius)] ${
+          size === "document"
+            ? "max-w-3xl sm:w-[calc(100%-3rem)] sm:p-5 [overflow-wrap:anywhere]"
+            : "max-w-sm"
+        }`}
       >
         <div
           aria-hidden="true"

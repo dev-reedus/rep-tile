@@ -7,7 +7,7 @@ import { linkParts, PRIVACY } from "./privacy.ts";
 /** A paragraph with its URLs as links that open in the browser. */
 function Paragraph({ text, external }: { text: string; external: string }) {
   return (
-    <p className="text-sm">
+    <p className="text-sm sm:text-base sm:leading-relaxed">
       {linkParts(text).map((part, i) =>
         part.url === undefined ? (
           <Fragment key={i}>{part.text}</Fragment>
@@ -34,13 +34,13 @@ export function PrivacySheet({ onClose }: { onClose: () => void }) {
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
   const policy = PRIVACY[lang];
   return (
-    <Popup label={t("about.privacy")} onClose={onClose}>
-      <div className="flex flex-col gap-3 p-2">
+    <Popup size="document" label={t("about.privacy")} onClose={onClose}>
+      <div className="flex flex-col gap-3 p-2 sm:gap-5">
         {/* Focus starts at the top, not on Close at the bottom. */}
         <h2
           data-autofocus
           tabIndex={-1}
-          className="text-lg font-semibold outline-none"
+          className="text-lg font-semibold sm:text-xl outline-none"
         >
           {policy.title}
         </h2>

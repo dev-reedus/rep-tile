@@ -24,51 +24,33 @@ export function AppShell({
   const mode = useLayoutMode();
   const [scroller, setScroller] = useState<HTMLElement | null>(null);
   const swipe = useTabSwipe();
-  if (mode === "phone") {
-    return (
+  // Keep the page mounted when resizing across the phone breakpoint so
+  // open dialogs and in-progress edits survive a layout change.
+  const phone = mode === "phone";
+  return (
+    <div className="flex h-dvh">
+      {!phone && <Nav placement="side" />}
       <div
-        className="phone-shell relative flex h-dvh flex-col"
-        data-minimized={!!bar}
+        className={`relative flex min-w-0 flex-1 flex-col ${phone ? "phone-shell" : ""}`}
+        data-minimized={phone ? !!bar : undefined}
       >
         <main
           ref={setScroller}
           className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
         >
           <ScrollParentProvider value={scroller}>
-            <div className="flex min-h-full flex-col pb-[var(--dock-clearance)]">
-              <div className="page-content flex-1" {...swipe}>
-                {children}
-              </div>
-              {overlay}
-            </div>
-          </ScrollParentProvider>
-        </main>
-        {bar && (
-          <div className="absolute inset-x-0 bottom-[var(--dock-space)] z-20">
-            {bar}
-          </div>
-        )}
-        <Nav placement="bottom" />
-        {surface}
-      </div>
-    );
-  }
-  return (
-    <div className="flex h-dvh">
-      <Nav placement="side" />
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <main
-          ref={setScroller}
-          className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
-        >
-          <ScrollParentProvider value={scroller}>
-            <div className="flex min-h-full flex-col">
+            <div
+              className={`flex min-h-full flex-col ${phone ? "pb-[var(--dock-clearance)]" : ""}`}
+            >
               <div
                 className={
                   mode === "desktop"
                     ? "page-content @container/page mx-auto w-full max-w-6xl flex-1"
-                    : "page-content mx-auto w-full max-w-2xl flex-1"
+                    : phone
+                      ? "page-content flex-1"
+                      : "page-content mx-auto w-full max-w-2xl flex-1"
                 }
+                {...(phone ? swipe : {})}
               >
                 {children}
               </div>
@@ -76,8 +58,15 @@ export function AppShell({
             </div>
           </ScrollParentProvider>
         </main>
-        {bar}
-        {mode === "tablet" && surface}
+        {phone && bar ? (
+          <div className="absolute inset-x-0 bottom-[var(--dock-space)] z-20">
+            {bar}
+          </div>
+        ) : (
+          bar
+        )}
+        {phone && <Nav placement="bottom" />}
+        {mode !== "desktop" && surface}
       </div>
       {mode === "desktop" && surface}
     </div>

@@ -65,13 +65,13 @@ export function LicensesSheet({
   const entry = open === null ? undefined : entries?.[open];
 
   return (
-    <Popup label={t("about.licenses")} onClose={onClose}>
+    <Popup size="document" label={t("about.licenses")} onClose={onClose}>
       <div ref={body} className="flex flex-col gap-3 p-2">
         {/* Focus starts at the top, not on Close at the bottom. */}
         <h2
           data-autofocus
           tabIndex={-1}
-          className="text-lg font-semibold outline-none"
+          className="text-lg font-semibold sm:text-xl outline-none"
         >
           {t("about.licenses")}
         </h2>
@@ -133,12 +133,12 @@ export function LicensesSheet({
             {entry.text === null ? (
               <p className="text-sm">{t("about.noText")}</p>
             ) : (
-              <div className="text-xs break-words whitespace-pre-wrap">
+              <div className="text-xs break-words whitespace-pre-wrap sm:text-sm sm:leading-relaxed">
                 {entry.text}
               </div>
             )}
             {entry.notice !== null && (
-              <div className="border-t border-border pt-2 text-xs break-words whitespace-pre-wrap">
+              <div className="border-t border-border pt-2 text-xs break-words whitespace-pre-wrap sm:text-sm sm:leading-relaxed">
                 {entry.notice}
               </div>
             )}
