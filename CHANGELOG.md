@@ -1,5 +1,17 @@
 # RepTile changelog
 
+## 0.10.0 beta
+
+**Upgrading a server with accounts:** signup now uses six-digit codes, so new accounts need this version of both the app and the server. Signing in and resetting a password still work with the 0.9.1 app. The database migrates when the new server starts. Back it up first.
+
+- History shows one month at a time. Coloured dots mark the body areas trained each day. Tap a day to see its workouts.
+- Going back from a workout returns to the same month, day and scroll position in History.
+- Signup codes have six digits, expire after 10 minutes and allow five attempts. You can request another after 60 seconds.
+- On phones, content scrolls behind the floating tab bar.
+- The privacy policy and account deletion instructions have public web pages in English and Italian. The policy now covers backup retention and server logs.
+- Self-hosted servers can run encrypted nightly backups to S3-compatible storage such as Cloudflare R2, with a monthly restore test. Backups are off until configured. Set `BACKUP_ENABLED=false` to pause them. See the [backup guide](infra/backup/README.md).
+- Server administrators can view account totals, look up accounts and delete them over SSH with `infra/admin.sh`.
+
 ## 0.9.1 beta
 
 - On phones, swipe left or right to switch between Workout, History, Exercises and Settings. Swipes leave open workouts and detail pages in place.

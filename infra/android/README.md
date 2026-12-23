@@ -32,7 +32,7 @@ After deploying the matching web client and API, run `node apps/client/scripts/c
 
 Use [Privacy policy](https://reptile.reedus.dev/privacy) and [Account deletion](https://reptile.reedus.dev/delete-account) for the Play listing once both pages pass. Test actual delivery to `support@reedus.dev` and `privacy@reedus.dev` separately. For invitation-only signup, provide testers with the current invitation through a private channel.
 
-The six-digit registration flow requires a client that sends the email address with the code and a server that accepts it. The 0.9.1 bundle predates that change. Verify signup with the exact build distributed to testers.
+The six-digit registration flow requires a client that sends the email address with the code and a server that accepts it. Both need version 0.10.0 or later. The 0.9.1 bundle predates that change. Verify signup with the exact build distributed to testers.
 
 ## Closed testing
 
