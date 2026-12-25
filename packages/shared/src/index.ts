@@ -16,3 +16,4 @@ export * from "./tables.ts";
 export * from "./serverInfo.ts";
 export * from "./training.ts";
 export * from "./bodyArea.ts";
+export * from "./workoutCsv.ts";

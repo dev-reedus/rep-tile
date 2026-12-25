@@ -621,6 +621,29 @@
       "converted": "(≈ {{weight}})"
     }
   },
+  "csvImport": {
+    "review": "Anteprima dei primi 20 allenamenti",
+    "formats": "Importa un backup JSON di RepTile o un CSV degli allenamenti di Strong o Hevy.",
+    "title": "Controlla l’importazione da {{source}}",
+    "summary": "Nuovi allenamenti · {{workouts}}. Ignorati perché l’orario di inizio esiste già · {{duplicates}}. Fuso orario · {{zone}}.",
+    "invalid": "Righe non valide ignorate · {{number}}. Controlla le prime righe interessate nel file ({{rows}}).",
+    "ignored": "Righe con timer o note escluse dal conteggio delle serie · {{number}}.",
+    "unsupported": "L’RPE e i raggruppamenti in superserie non verranno importati. Le serie saranno mantenute.",
+    "weight": "Unità di peso nel file",
+    "distance": "Unità di distanza nel file",
+    "choose": "Scegli unità",
+    "help": "Verifica le corrispondenze. Tocca un esercizio per cambiarlo, associarlo o ignorare tutte le sue serie.",
+    "match": "Associa esercizio",
+    "skip": "Ignora esercizio",
+    "skipped": "Ignorato",
+    "noMatch": "Nessun esercizio compatibile. Prova un altro nome o ignora questo esercizio.",
+    "refine": "Prime 40 corrispondenze. Scrivi per restringere i risultati.",
+    "safety": "Prima verrà salvata una copia di sicurezza. Gli allenamenti esistenti non cambieranno. Se la sincronizzazione è attiva, includerà le note importate.",
+    "confirm": "Importa allenamenti ({{workouts}}) · {{sets}} serie",
+    "check": "Prima di importare, controlla che {{name}} sia nei download.",
+    "continue": "Continua e importa",
+    "done": "Allenamenti importati · {{workouts}}. Serie · {{sets}}."
+  },
   "data": {
     "backingUp": "Backup in corso…",
     "exportingCsv": "Esportazione CSV in corso…",
@@ -633,7 +656,7 @@
     "backup": "Fai il backup",
     "csv": "Esporta CSV",
     "import": "Importa",
-    "chooseFile": "Scegli un file di backup",
+    "chooseFile": "Scegli un backup o un CSV degli allenamenti",
     "aboutBackup": "Informazioni su Fai il backup",
     "aboutCsv": "Informazioni su Esporta CSV",
     "backupInfo": "Tutto: allenamenti, piani, routine, esercizi personalizzati, note, impostazioni e dischi. Serve per passare a un nuovo telefono o ripristinare in seguito.",
@@ -662,10 +685,10 @@
       "exercises_one": "{{count}} esercizio personalizzato",
       "exercises_other": "{{count}} esercizi personalizzati"
     },
-    "safetyFailed": "Non è stato possibile salvare una copia dei dati attuali, quindi non è stato sostituito nulla.",
+    "safetyFailed": "Impossibile salvare la copia di sicurezza. Nessuna modifica effettuata.",
     "failed": "Qualcosa è andato storto. Non è stato modificato nulla.",
     "errors": {
-      "notBackup": "Questo non è un backup di RepTile, oppure è danneggiato. Non è stato modificato nulla.",
+      "notBackup": "Scegli un backup JSON di RepTile o un CSV degli allenamenti di Strong o Hevy valido. Nessuna modifica effettuata.",
       "newer": "Questo backup viene da una versione più recente di RepTile. Aggiorna prima l'app.",
       "workout": "Termina o scarta prima l'allenamento in corso."
     },
@@ -703,7 +726,7 @@
       "sets_other": "{{count}} serie"
     },
     "large": {
-      "title": "Backup di grandi dimensioni",
+      "title": "File di grandi dimensioni",
       "body": "Il file supera {{limit}} MiB. Per aprirlo potrebbe servire più memoria di quella disponibile. Continua solo se conosci la provenienza del file.",
       "continue": "Apri file"
     },

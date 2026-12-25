@@ -621,6 +621,29 @@
       "converted": "(≈ {{weight}})"
     }
   },
+  "csvImport": {
+    "review": "Preview up to 20 workouts",
+    "formats": "Import a RepTile JSON backup or a Strong or Hevy workout CSV.",
+    "title": "Review {{source}} import",
+    "summary": "New workouts · {{workouts}}. Skipped because the start time already exists · {{duplicates}}. Time zone · {{zone}}.",
+    "invalid": "Invalid rows skipped · {{number}}. Check the first affected records in your file ({{rows}}).",
+    "ignored": "Timer or note rows excluded from set counts · {{number}}.",
+    "unsupported": "RPE and superset groups won’t transfer. The sets are kept.",
+    "weight": "Weight unit in the file",
+    "distance": "Distance unit in the file",
+    "choose": "Select unit",
+    "help": "Check each match. Tap an exercise to change it, find a match or skip all its sets.",
+    "match": "Match exercise",
+    "skip": "Skip exercise",
+    "skipped": "Skipped",
+    "noMatch": "No compatible exercise found. Try another name or skip this exercise.",
+    "refine": "Showing the first 40 matches. Type to narrow the results.",
+    "safety": "A safety backup will be saved first. Existing workouts stay unchanged. Imported notes are included in sync if enabled.",
+    "confirm": "Import workouts ({{workouts}}) · Sets ({{sets}})",
+    "check": "Check that {{name}} is in your downloads before importing.",
+    "continue": "Continue and import",
+    "done": "Workouts imported · {{workouts}}. Sets · {{sets}}."
+  },
   "data": {
     "backingUp": "Backing up…",
     "exportingCsv": "Exporting CSV…",
@@ -633,7 +656,7 @@
     "backup": "Back up now",
     "csv": "Export CSV",
     "import": "Import",
-    "chooseFile": "Choose a backup file",
+    "chooseFile": "Choose a backup or workout CSV",
     "aboutBackup": "About Back up now",
     "aboutCsv": "About Export CSV",
     "backupInfo": "Everything: workouts, plans, routines, custom exercises, notes, settings and plates. Use it to move to a new phone or restore later.",
@@ -662,10 +685,10 @@
       "exercises_one": "{{count}} custom exercise",
       "exercises_other": "{{count}} custom exercises"
     },
-    "safetyFailed": "Couldn't save a copy of your current data, so nothing was replaced.",
+    "safetyFailed": "Couldn’t save a safety copy. Nothing changed.",
     "failed": "Something went wrong. Nothing was changed.",
     "errors": {
-      "notBackup": "This isn't a RepTile backup, or it's damaged. Nothing was changed.",
+      "notBackup": "Choose a valid RepTile JSON backup or Strong or Hevy workout CSV. Nothing changed.",
       "newer": "This backup comes from a newer RepTile. Update the app first.",
       "workout": "Finish or discard your workout first."
     },
@@ -703,7 +726,7 @@
       "sets_other": "{{count}} sets"
     },
     "large": {
-      "title": "Large backup",
+      "title": "Large file",
       "body": "This file is over {{limit}} MiB. Opening it may use more memory than this device has. Continue only if you trust the file.",
       "continue": "Open file"
     },

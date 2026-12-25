@@ -23,7 +23,7 @@ export function normalizeForSearch(s: string): string {
 // contents (a renamed custom exercise gets a fresh entry).
 const cache = new Map<string, { key: string; terms: readonly string[] }>();
 
-function searchTerms(e: Exercise): readonly string[] {
+export function searchTerms(e: Exercise): readonly string[] {
   const key = `${e.name}\u0000${e.aliases.join("\u0000")}`;
   const hit = cache.get(e.id);
   if (hit?.key === key) return hit.terms;

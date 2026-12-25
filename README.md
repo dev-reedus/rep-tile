@@ -44,6 +44,16 @@ The web app automatically saves exercise thumbnails for offline use in the backg
 
 On the web, open **Settings → Storage → Exercise animations** to download videos for offline use. Stay on that screen while downloading. If interrupted, start again to fetch only missing files. Clearing animations keeps thumbnails and workouts. Native apps include all videos.
 
+## Importing from Strong or Hevy
+
+Open **Settings → Your data → Import** and choose a UTF-8 workout CSV. RepTile recognizes Strong’s comma and semicolon layouts and Hevy’s workout export. Choose the units if the file leaves them out. Dates without a time zone use the importing device’s local time zone.
+
+Review the workout preview and any invalid rows. Tap an exercise to change the suggested match, search the library and your custom exercises, or skip all its sets. Unmatched exercises appear first. RepTile saves a JSON safety copy before adding workouts. On the web, check that it downloaded before continuing.
+
+Workouts with an existing start time are skipped. Rows with the same start time and exercise name are grouped together. If you skip an exercise or import a workout with invalid rows, importing that workout again won’t fill in the missing sets. Check the preview before importing.
+
+The importer reads the file on this device. Imported sets and notes follow your usual sync settings. Timed sets require positive seconds. Distances are rounded to whole metres. Assisted exercises store assistance as negative load. RPE, rest timers, superset links and routine templates are omitted.
+
 ## Development
 
 Needs Node (see `.nvmrc`) and pnpm.

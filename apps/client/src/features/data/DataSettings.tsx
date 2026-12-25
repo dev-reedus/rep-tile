@@ -1,3 +1,11 @@
+import { readWorkoutCsv } from "@reptile/shared";
+import {
+  previewCsv,
+  importCsv,
+  type CsvPreview,
+  type CsvPlan,
+} from "./importCsv.ts";
+import { CsvPreviewSheet } from "./CsvPreviewSheet.tsx";
 import { useRef, useState, type ChangeEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
@@ -37,14 +45,17 @@ const LARGE_BACKUP_MIB = 32;
 
 type Job = "backup" | "csv" | "import" | "purge";
 
+type SafetyAction =
+  { kind: "replace"; file: ExportFile } | { kind: "csv"; plan: CsvPlan };
 type Step =
+  | { kind: "preview"; preview: CsvPreview }
   | { kind: "large"; file: File }
   | { kind: "idle" }
   | { kind: "purge"; preview: PurgePreview }
   | { kind: "choose"; file: ExportFile }
   | { kind: "confirmReplace"; file: ExportFile }
   // Web only: the download can't be confirmed, so the user checks it.
-  | { kind: "copyCheck"; file: ExportFile; name: string };
+  | { kind: "copyCheck"; action: SafetyAction; name: string };
 
 const button =
   "min-h-11 flex-1 rounded-xl border border-border px-4 text-left font-medium text-accent disabled:opacity-50";
@@ -53,11 +64,14 @@ const button =
  * The safety copy's name, dated to the second: two replaces never overwrite
  * each other's copy, and a file left by an earlier install can't clash.
  */
-function safetyName(now: Date): string {
+function safetyName(now: Date, kind: SafetyAction["kind"]): string {
   const p = (n: number) => String(n).padStart(2, "0");
   const time = `${p(now.getHours())}${p(now.getMinutes())}${p(now.getSeconds())}`;
   return exportFileName("json", now)
-    .replace(/^reptile-/, "reptile-before-replace-")
+    .replace(
+      /^reptile-/,
+      kind === "csv" ? "reptile-before-import-" : "reptile-before-replace-",
+    )
     .replace(/\.json$/, `-${time}.json`);
 }
 
@@ -160,7 +174,15 @@ export function DataSettings() {
 
   const readFile = (picked: File) => {
     task("import", async () => {
-      const read = readExport(await picked.text());
+      const text = (await picked.text()).replace(/^\uFEFF/, "");
+      if (!text.trimStart().startsWith("{")) {
+        const diary = readWorkoutCsv(text);
+        if (diary) {
+          setStep({ kind: "preview", preview: await previewCsv(ctx, diary) });
+          return;
+        }
+      }
+      const read = readExport(text);
       if (!read.ok) {
         setMessage(
           t(
@@ -177,14 +199,19 @@ export function DataSettings() {
     });
   };
 
-  const replace = (file: ExportFile) => {
+  const apply = async (action: SafetyAction) => {
+    if (action.kind === "replace") return runImport(action.file, "replace");
+    const result = await write((c) => importCsv(c, action.plan));
+    setMessage(result ? t("csvImport.done", result) : t("data.errors.workout"));
+  };
+  const withSafetyCopy = (action: SafetyAction) => {
     setStep({ kind: "idle" });
     task("import", async () => {
       let where: "documents" | "downloads";
       let name: string;
       try {
         const current = await buildExport(ctx);
-        name = safetyName(new Date(current.exported_at));
+        name = safetyName(new Date(current.exported_at), action.kind);
         const text = checkedBackupText(current);
         where = await files.keep({
           name,
@@ -196,8 +223,8 @@ export function DataSettings() {
         setMessage(t("data.safetyFailed"));
         return;
       }
-      if (where === "downloads") setStep({ kind: "copyCheck", file, name });
-      else await runImport(file, "replace");
+      if (where === "downloads") setStep({ kind: "copyCheck", action, name });
+      else await apply(action);
     });
   };
 
@@ -294,6 +321,7 @@ export function DataSettings() {
           {/* Keeps the rows' buttons the same width. */}
           <span aria-hidden="true" className="min-w-11 shrink-0" />
         </div>
+        <p className="px-4 text-sm text-muted">{t("csvImport.formats")}</p>
         <button
           type="button"
           className="min-h-11 rounded-xl px-4 text-left font-medium text-danger disabled:opacity-50"
@@ -395,6 +423,17 @@ export function DataSettings() {
         />
       )}
 
+      {step.kind === "preview" && (
+        <CsvPreviewSheet
+          preview={step.preview}
+          close={() => {
+            setStep({ kind: "idle" });
+          }}
+          confirm={(plan) => {
+            withSafetyCopy({ kind: "csv", plan });
+          }}
+        />
+      )}
       {step.kind === "choose" && (
         <Popup
           label={t("data.importTitle")}
@@ -454,14 +493,23 @@ export function DataSettings() {
       {step.kind === "copyCheck" && (
         <ConfirmDialog
           title={t("data.copyCheck.title")}
-          body={t("data.copyCheck.body", { name: step.name })}
-          confirmLabel={t("data.copyCheck.continue")}
+          body={t(
+            step.action.kind === "csv"
+              ? "csvImport.check"
+              : "data.copyCheck.body",
+            { name: step.name },
+          )}
+          confirmLabel={t(
+            step.action.kind === "csv"
+              ? "csvImport.continue"
+              : "data.copyCheck.continue",
+          )}
           cancelLabel={t("data.cancel")}
-          danger
+          danger={step.action.kind === "replace"}
           onConfirm={() => {
-            const { file } = step;
+            const { action } = step;
             setStep({ kind: "idle" });
-            task("import", () => runImport(file, "replace"));
+            task("import", () => apply(action));
           }}
           onCancel={() => {
             setStep({ kind: "idle" });
@@ -481,7 +529,7 @@ export function DataSettings() {
           cancelLabel={t("data.cancel")}
           danger
           onConfirm={() => {
-            replace(step.file);
+            withSafetyCopy({ kind: "replace", file: step.file });
           }}
           onCancel={() => {
             setStep({ kind: "idle" });

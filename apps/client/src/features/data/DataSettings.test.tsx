@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { insertRow, listRows } from "../../db/repository.ts";
 import { getSetting, setSetting } from "../../db/settings.ts";
-import { addWorkout, testContext } from "../../db/test/helpers.ts";
+import { addExercise, addWorkout, testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import type { Files, OutFile } from "../../platform/files.ts";
@@ -453,4 +453,43 @@ describe("Your data in Settings", () => {
     expect(await screen.findByText(en.data.errors.workout)).toBeTruthy();
     expect(click).not.toHaveBeenCalled();
   });
+});
+
+it("reviews a Strong file, requires units and mapping, then waits for the safety download", async () => {
+  const ctx = await testContext();
+  await addExercise(ctx, { name: "Curl", is_custom: true, source: "user" });
+  const { files, kept } = fakeFiles("shared", "downloads");
+  await renderApp("/settings", { ctx, files });
+  const file = new File(
+    [
+      "Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps\n2025-03-01 08:15:00,Push,40m,My curl,1,25,10",
+    ],
+    "strong.csv",
+    { type: "text/csv" },
+  );
+  await choose(file);
+  const review = await screen.findByRole("dialog", {
+    name: "Review Strong import",
+  });
+  expect(
+    within(review).getByRole("button", { name: /Import workouts/ }),
+  ).toBeDisabled();
+  await userEvent.selectOptions(within(review).getByRole("combobox"), "lb");
+  await userEvent.click(
+    within(review).getByRole("button", { name: /My curl/ }),
+  );
+  await userEvent.click(await screen.findByRole("button", { name: "Curl" }));
+  await userEvent.click(
+    await screen.findByRole("button", { name: /Import workouts/ }),
+  );
+  await screen.findByRole("dialog", { name: en.data.copyCheck.title });
+  expect(kept[0]?.name).toMatch(/^reptile-before-import-/);
+  expect(await liveWorkouts(ctx)).toBe(0);
+  await userEvent.click(
+    screen.getByRole("button", { name: en.csvImport.continue }),
+  );
+  expect(await screen.findByText(/Workouts imported/)).toBeVisible();
+  expect(await listRows(ctx, "sets")).toMatchObject([
+    { weight_unit: "lb", weight_value: 25 },
+  ]);
 });

@@ -216,3 +216,80 @@ test("clearing deleted data requires confirmation and leaves a readable marker",
     }),
   );
 });
+
+test("Hevy CSV saves a safety copy, persists sets and skips repeated workouts", async ({
+  page,
+}) => {
+  await openDiary(page, "/settings");
+  const file = {
+    name: "hevy.csv",
+    mimeType: "text/csv",
+    buffer:
+      Buffer.from(`title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_kg,reps,distance_km,duration_seconds,rpe
+Upper,"8 Jan 2025, 09:00","8 Jan 2025, 09:45",Morning,Bench Press (Barbell),,Steady,0,normal,70,8,,0,`),
+  };
+  await data(page).getByLabel(en.data.chooseFile).setInputFiles(file);
+  const dialog = page.getByRole("dialog", { name: "Review Hevy import" });
+  await expect(dialog).toContainText(BENCH);
+  const [copy] = await Promise.all([
+    page.waitForEvent("download"),
+    dialog.getByRole("button", { name: /Import workouts/ }).click(),
+  ]);
+  expect(copy.suggestedFilename()).toContain("reptile-before-import-");
+  await page.getByRole("button", { name: en.csvImport.continue }).click();
+  await expect(data(page)).toContainText("Workouts imported · 1");
+  await page.reload();
+  const { text } = await download(page, en.data.backup);
+  expect(JSON.parse(text)).toMatchObject({
+    data: {
+      workouts: [
+        { title: "Upper", notes: "Morning", local_date: "2025-01-08" },
+      ],
+      sets: [{ weight_value: 70, reps: 8 }],
+    },
+  });
+  await data(page).getByLabel(en.data.chooseFile).setInputFiles(file);
+  await expect(dialog).toContainText("New workouts · 0");
+  await expect(
+    dialog.getByRole("button", { name: /Import workouts/ }),
+  ).toHaveCount(0);
+});
+
+test("Strong CSV asks for missing units and lets the user map a lift", async ({
+  page,
+}) => {
+  await openDiary(page, "/settings");
+  await data(page)
+    .getByLabel(en.data.chooseFile)
+    .setInputFiles({
+      name: "strong.csv",
+      mimeType: "text/csv",
+      buffer:
+        Buffer.from(`Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
+2025-01-03 14:30:00,A,50m,My press,1,135,6,0,0,"Slow, steady",Good,
+2025-01-03 14:30:00,A,50m,My press,2,error,8,0,0,,,`),
+    });
+  const dialog = page.getByRole("dialog", { name: "Review Strong import" });
+  await expect(dialog.getByRole("alert")).toContainText("Invalid rows");
+  const confirm = dialog.getByRole("button", { name: /Import workouts/ });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("combobox").selectOption("lb");
+  await dialog.getByRole("button", { name: /My press/ }).click();
+  const match = page.getByRole("dialog", { name: "My press" });
+  await match.getByRole("searchbox").fill(BENCH);
+  await match.getByRole("button", { name: BENCH, exact: true }).click();
+  const [copy] = await Promise.all([
+    page.waitForEvent("download"),
+    confirm.click(),
+  ]);
+  expect(copy.suggestedFilename()).toContain("before-import");
+  await page.getByRole("button", { name: en.csvImport.continue }).click();
+  await expect(data(page)).toContainText("Workouts imported · 1");
+  const { text } = await download(page, en.data.backup);
+  expect(JSON.parse(text)).toMatchObject({
+    data: {
+      workout_exercises: [{ notes: "Slow, steady" }],
+      sets: [{ weight_unit: "lb", weight_value: 135, reps: 6 }],
+    },
+  });
+});
