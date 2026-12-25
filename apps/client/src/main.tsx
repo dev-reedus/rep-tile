@@ -80,6 +80,7 @@ window.addEventListener("load", () => {
           async () => (await import("virtual:exercise-still-packs")).default,
         ),
       )
+      .then(() => window.dispatchEvent(new Event("reptile:thumbnails")))
       .catch(() => undefined);
   }, 3000);
 });

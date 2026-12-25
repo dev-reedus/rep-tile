@@ -135,12 +135,13 @@ export async function pruneMediaCaches(
   }
 }
 
-export type VideoFile = { url: string; bytes: number };
-export async function videoUsage(
+export type MediaFile = { url: string; bytes: number };
+export async function mediaUsage(
   storage: CacheStorage,
-  files: readonly VideoFile[],
+  files: readonly MediaFile[],
+  cacheName: string,
 ) {
-  const cache = await storage.open(VIDEOS_CACHE);
+  const cache = await storage.open(cacheName);
   const saved = new Set(
     (await cache.keys()).map((req) => new URL(req.url).pathname),
   );
@@ -158,7 +159,7 @@ export async function videoUsage(
 
 export async function downloadVideos(
   deps: Deps,
-  files: readonly VideoFile[],
+  files: readonly MediaFile[],
   signal: AbortSignal,
   progress: (done: number) => void,
 ) {

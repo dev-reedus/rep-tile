@@ -1,6 +1,8 @@
+import { stillPacks } from "./apps/client/build/stillPacks.ts";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [stillPacks("packages/exercise-data/media")],
   test: {
     include: [
       "packages/*/src/**/*.test.{ts,tsx}",

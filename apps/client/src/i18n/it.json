@@ -788,8 +788,16 @@
     "noHistory": "Completa un allenamento per vedere qui gli esercizi."
   },
   "mediaStorage": {
-    "title": "Animazioni degli esercizi",
-    "native": "Tutte le animazioni sono incluse nell’app.",
+    "title": "Spazio di archiviazione",
+    "diary": "Database del diario",
+    "thumbnails": "Miniature",
+    "animations": "Animazioni degli esercizi",
+    "device": "Spazio sul dispositivo",
+    "quota": "Quota del browser disponibile",
+    "unknown": "Non disponibile",
+    "lowDevice": "Spazio sul dispositivo in esaurimento. Fai un backup del diario e libera spazio sul dispositivo.",
+    "lowQuota": "Spazio del browser in esaurimento. Fai un backup del diario ed elimina le animazioni salvate per liberare spazio.",
+    "native": "Incluse nell’app · {{size}} MB",
     "usage": "{{saved}} di {{total}} salvate offline · {{size}} MB",
     "all": "Scarica tutte ({{size}} MB rimanenti)",
     "progress": "Download · {{done}} di {{total}} verificate",

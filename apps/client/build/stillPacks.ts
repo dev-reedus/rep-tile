@@ -67,7 +67,12 @@ export function stillPacks(media: string): Plugin {
     },
     load(source) {
       if (source !== "\0" + id) return;
-      if (native) return "export default []";
+      const total = getParts().reduce(
+        (sum, part) => sum + part.bytes.length,
+        0,
+      );
+      const header = "export const totalBytes = " + String(total) + "; ";
+      if (native) return header + "export default []";
       const index = getParts().map(({ index, bytes }) => {
         if (!dev)
           this.emitFile({
@@ -77,7 +82,7 @@ export function stillPacks(media: string): Plugin {
           });
         return index;
       });
-      return "export default " + JSON.stringify(index);
+      return header + "export default " + JSON.stringify(index);
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

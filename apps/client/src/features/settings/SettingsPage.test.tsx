@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { Capacitor } from "@capacitor/core";
+import * as storage from "../../platform/storage.ts";
 import { ATTRIBUTION } from "@reptile/exercise-data";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -256,4 +258,71 @@ describe("Rest timer settings", () => {
     expect(screen.queryByText(en.settings.rest.notificationsOff)).toBeNull();
     expect(screen.queryByText(en.settings.rest.exactOff)).toBeNull();
   });
+});
+
+it("shows the diary and media breakdown and refreshes a low quota warning", async () => {
+  const estimate = vi.fn().mockResolvedValue({ usage: 95e6, quota: 100e6 });
+  const original = Object.getOwnPropertyDescriptor(navigator, "storage");
+  Object.defineProperty(navigator, "storage", {
+    configurable: true,
+    value: { estimate },
+  });
+  vi.stubGlobal("caches", {
+    open: () => Promise.resolve({ keys: () => Promise.resolve([]) }),
+  });
+  try {
+    await renderApp("/settings");
+    expect(await screen.findByText(en.mediaStorage.lowQuota)).toBeVisible();
+    await waitFor(() => {
+      expect(
+        screen.getByText(en.mediaStorage.diary).nextElementSibling,
+      ).toHaveTextContent(/MB/);
+    });
+    await waitFor(() => {
+      expect(
+        screen.getByText(en.mediaStorage.thumbnails).nextElementSibling,
+      ).toHaveTextContent("0 MB");
+    });
+    expect(
+      screen.getByText(en.mediaStorage.quota).nextElementSibling,
+    ).toHaveTextContent("5 MB");
+    estimate.mockResolvedValue({ usage: 10e6, quota: 100e6 });
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => {
+      expect(screen.queryByText(en.mediaStorage.lowQuota)).toBeNull();
+    });
+    expect(
+      screen.getByText(en.mediaStorage.quota).nextElementSibling,
+    ).toHaveTextContent("90 MB");
+    estimate.mockRejectedValue(new Error("blocked"));
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => {
+      expect(screen.queryByText(en.mediaStorage.quota)).toBeNull();
+    });
+    expect(screen.queryByText(en.mediaStorage.lowQuota)).toBeNull();
+  } finally {
+    if (original) Object.defineProperty(navigator, "storage", original);
+    else Reflect.deleteProperty(navigator, "storage");
+  }
+});
+
+it("shows bundled media and warns about low device space on native", async () => {
+  const native = vi.spyOn(Capacitor, "isNativePlatform").mockReturnValue(true);
+  const free = vi.spyOn(storage, "availableBytes").mockResolvedValue(400e6);
+  try {
+    await renderApp("/settings");
+    expect(await screen.findByText(en.mediaStorage.lowDevice)).toBeVisible();
+    expect(
+      screen.getByText(en.mediaStorage.device).nextElementSibling,
+    ).toHaveTextContent("400 MB");
+    await waitFor(() => {
+      expect(
+        screen.getByText(en.mediaStorage.thumbnails).nextElementSibling,
+      ).toHaveTextContent(/[1-9].*MB/);
+    });
+    expect(screen.getByText(/Included in the app/)).toHaveTextContent(/MB/);
+  } finally {
+    native.mockRestore();
+    free.mockRestore();
+  }
 });

@@ -2,12 +2,16 @@ import { Capacitor } from "@capacitor/core";
 import { CATALOG } from "@reptile/exercise-data";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { diaryBytes } from "../../db/queries.ts";
+import { useDbQuery } from "../../db/react/hooks.ts";
+import { availableBytes } from "../../platform/storage.ts";
 import { ConfirmDialog } from "../../components/ConfirmDialog.tsx";
 import { mediaUrl } from "../../components/ExerciseMedia.tsx";
 import {
   browserMediaDeps,
   downloadVideos,
-  videoUsage,
+  mediaUsage,
+  STILLS_CACHE,
   VIDEOS_CACHE,
 } from "../../platform/prefetchStills.ts";
 
@@ -17,9 +21,9 @@ const videos = CATALOG.flatMap((e) =>
 const button =
   "min-h-11 rounded-xl px-3 text-left font-medium text-accent disabled:opacity-50";
 
-function BrowserVideos() {
+function BrowserVideos({ refresh }: { refresh: () => void }) {
   const { t, i18n } = useTranslation();
-  const [usage, setUsage] = useState<Awaited<ReturnType<typeof videoUsage>>>();
+  const [usage, setUsage] = useState<Awaited<ReturnType<typeof mediaUsage>>>();
   const [done, setDone] = useState<number | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<"retry" | "error" | null>(null);
@@ -28,7 +32,7 @@ function BrowserVideos() {
     let live = true;
     async function load() {
       try {
-        const stats = await videoUsage(window.caches, videos);
+        const stats = await mediaUsage(window.caches, videos, VIDEOS_CACHE);
         if (live) setUsage(stats);
       } catch {
         if (live) setError("error");
@@ -58,13 +62,14 @@ function BrowserVideos() {
           job.signal,
           setDone,
         );
-      const stats = await videoUsage(window.caches, videos);
+      const stats = await mediaUsage(window.caches, videos, VIDEOS_CACHE);
       setUsage(stats);
       if (!clear && !job.signal.aborted && stats.remaining > 0)
         setError("retry");
     } catch {
       setError("error");
     } finally {
+      refresh();
       controller.current = null;
       setDone(null);
     }
@@ -151,18 +156,116 @@ function BrowserVideos() {
     </>
   );
 }
+async function thumbnailBytes(native: boolean) {
+  try {
+    const packs = await import("virtual:exercise-still-packs");
+    if (native) return packs.totalBytes;
+    const files = packs.default.flatMap((pack) =>
+      pack.entries.map(([url, , bytes]) => ({ url, bytes })),
+    );
+    return (await mediaUsage(window.caches, files, STILLS_CACHE)).bytes;
+  } catch {
+    return null;
+  }
+}
+
+function StorageSummary({
+  native,
+  revision,
+}: {
+  native: boolean;
+  revision: number;
+}) {
+  const { t, i18n } = useTranslation();
+  const { data: diary } = useDbQuery(diaryBytes, []);
+  const [free, setFree] = useState<number | null>(null);
+  const [stills, setStills] = useState<number | null>();
+  useEffect(() => {
+    let live = true;
+    function load() {
+      void availableBytes(native).then((bytes) => {
+        if (live) setFree(bytes);
+      });
+      void thumbnailBytes(native).then((bytes) => {
+        if (live) setStills(bytes);
+      });
+    }
+    load();
+    window.addEventListener("focus", load);
+    window.addEventListener("reptile:thumbnails", load);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", load);
+      window.removeEventListener("reptile:thumbnails", load);
+    };
+  }, [native, revision]);
+  const size = (n: number | null | undefined) =>
+    n == null
+      ? t("mediaStorage.unknown")
+      : new Intl.NumberFormat(i18n.language, {
+          style: "unit",
+          unit: n >= 1e9 ? "gigabyte" : "megabyte",
+          maximumFractionDigits: 2,
+        }).format(n / (n >= 1e9 ? 1e9 : 1e6));
+  const rows = [
+    [t("mediaStorage.diary"), size(diary)],
+    [t("mediaStorage.thumbnails"), size(stills)],
+  ];
+
+  if (free !== null)
+    rows.push([
+      t(native ? "mediaStorage.device" : "mediaStorage.quota"),
+      size(free),
+    ]);
+  return (
+    <>
+      <dl className="space-y-2 px-3 py-2 text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex flex-wrap justify-between gap-x-3">
+            <dt>{label}</dt>
+            <dd className="font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {free !== null && free < (native ? 500 : 50) * 1e6 && (
+        <p role="alert" className="px-3 py-2 text-sm font-medium text-danger">
+          {t(native ? "mediaStorage.lowDevice" : "mediaStorage.lowQuota")}
+        </p>
+      )}
+    </>
+  );
+}
+
 export function MediaSettings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const [revision, setRevision] = useState(0);
+  const native = Capacitor.isNativePlatform();
   return (
     <fieldset className="min-w-0 card p-2">
       <legend className="px-3 pt-2 text-sm font-bold text-accent">
         {t("mediaStorage.title")}
       </legend>
       <div className="flex flex-col gap-1">
-        {Capacitor.isNativePlatform() ? (
-          <p className="p-3 text-sm">{t("mediaStorage.native")}</p>
+        <StorageSummary native={native} revision={revision} />
+        <h3 className="px-3 pt-2 font-semibold">
+          {t("mediaStorage.animations")}
+        </h3>
+        {native ? (
+          <p className="p-3 text-sm">
+            {t("mediaStorage.native", {
+              size: new Intl.NumberFormat(i18n.language, {
+                maximumFractionDigits: 2,
+              }).format(
+                videos.reduce((sum, file) => sum + file.bytes, 0) / 1e6,
+              ),
+            })}
+          </p>
         ) : (
-          <BrowserVideos />
+          <BrowserVideos
+            refresh={() => {
+              setRevision((n) => n + 1);
+            }}
+          />
         )}
       </div>
     </fieldset>

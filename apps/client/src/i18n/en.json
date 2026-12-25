@@ -788,8 +788,16 @@
     "noHistory": "Complete a workout to see exercises here."
   },
   "mediaStorage": {
-    "title": "Exercise animations",
-    "native": "All animations are included in the app.",
+    "title": "Storage",
+    "diary": "Diary database",
+    "thumbnails": "Thumbnails",
+    "animations": "Exercise animations",
+    "device": "Available on device",
+    "quota": "Available browser quota",
+    "unknown": "Unavailable",
+    "lowDevice": "Device storage is low. Back up your diary and free up space on this device.",
+    "lowQuota": "Browser storage is low. Back up your diary and clear saved animations to free up space.",
+    "native": "Included in the app · {{size}} MB",
     "usage": "{{saved}} of {{total}} saved offline · {{size}} MB",
     "all": "Download all ({{size}} MB remaining)",
     "progress": "Downloading · {{done}} of {{total}} checked",

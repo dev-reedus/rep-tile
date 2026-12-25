@@ -295,3 +295,16 @@ export async function finishedWorkouts(
     }),
   }));
 }
+
+/** Allocated SQLite pages including reusable space, excluding journal files. */
+export async function diaryBytes(ctx: DbContext) {
+  try {
+    const [row] = await ctx.db.all<{ bytes: number }>(
+      "SELECT page_count * page_size AS bytes FROM pragma_page_count, pragma_page_size",
+    );
+    return row?.bytes ?? null;
+  } catch {
+    // Some platform SQLite builds may not expose table-valued pragmas.
+    return null;
+  }
+}
