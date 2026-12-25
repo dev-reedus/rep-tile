@@ -59,13 +59,14 @@ async function addExerciseWithSets(
   exerciseId: string,
   position: number,
   sets: readonly NewSet[],
+  group_id: string | null,
 ) {
   const we = await insertRow(tx, "workout_exercises", {
     workout_id: workoutId,
     exercise_id: exerciseId,
     position,
     notes: null,
-    group_id: null,
+    group_id,
   });
   for (const [i, s] of sets.entries()) {
     await insertRow(tx, "sets", {
@@ -129,7 +130,14 @@ export function startFromRoutine(
           timedMode(exercise.id) ? null : row.target_reps_min,
           await currentWeightUnit(tx, exercise),
         );
-        await addExerciseWithSets(tx, workout.id, exercise.id, position, sets);
+        await addExerciseWithSets(
+          tx,
+          workout.id,
+          exercise.id,
+          position,
+          sets,
+          row.group_id,
+        );
       }
     },
   );
@@ -180,6 +188,7 @@ export function startFromWorkout(
           exercise.id,
           position++,
           copied,
+          we.group_id,
         );
       }
     },

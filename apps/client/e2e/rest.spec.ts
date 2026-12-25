@@ -3,6 +3,7 @@ import en from "../src/i18n/en.json" with { type: "json" };
 import {
   openDiary,
   BENCH,
+  firstSet,
   logFirstSet,
   overflowsIn,
   startWith,
@@ -62,4 +63,28 @@ test("Settings has the rest timer switches", async ({ page }) => {
   await expect(
     page.getByRole("switch", { name: en.settings.rest.vibration }),
   ).toHaveAttribute("aria-checked", "false");
+});
+
+test("a superset advances to the partner, rests once and survives finishing", async ({
+  page,
+}) => {
+  const partner = "Barbell curl";
+  await startWith(page, [BENCH, partner]);
+  await surface(page)
+    .getByRole("button", { name: "Options for " + BENCH })
+    .click();
+  await page.getByRole("menuitem", { name: en.groups.create }).click();
+  const dialog = page.getByRole("dialog", { name: en.groups.create });
+  await dialog.getByRole("checkbox", { name: partner }).check();
+  await dialog.getByRole("button", { name: en.common.save }).click();
+  await expect(surface(page).getByText("Superset · A2")).toBeVisible();
+  await logFirstSet(page, BENCH, "60", "8");
+  await expect(firstSet(page, partner)).toBeFocused();
+  await expect(restBar(page)).toBeHidden();
+  await logFirstSet(page, partner, "20", "10");
+  await expect(restBar(page)).toContainText(partner);
+  await surface(page).getByRole("button", { name: en.workout.finish }).click();
+  const summary = page.getByRole("region", { name: en.history.summary.title });
+  await expect(summary.getByText("Superset · A1")).toBeVisible();
+  await expect(summary.getByText("Superset · A2")).toBeVisible();
 });

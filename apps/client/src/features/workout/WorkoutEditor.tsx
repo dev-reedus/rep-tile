@@ -1,3 +1,6 @@
+import { groupLabels } from "@reptile/shared";
+import { GroupSheet } from "./GroupSheet.tsx";
+import { saveGroup } from "./groups.ts";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { EmptyState } from "../../components/EmptyState.tsx";
@@ -45,9 +48,11 @@ export function WorkoutEditor({
 }) {
   const { t } = useTranslation();
   const [picking, setPicking] = useState<"add" | LoggedExercise | null>(null);
+  const [grouping, setGrouping] = useState<string | null>(null);
   const addExerciseRef = useRef<HTMLButtonElement>(null);
   const { data } = useWorkoutDetail(workoutId);
   const exercises = data?.exercises ?? [];
+  const labels = groupLabels(exercises.map((e) => e.workoutExercise));
 
   return (
     <>
@@ -76,10 +81,26 @@ export function WorkoutEditor({
           return (
             <ExerciseCard
               item={item}
+              groupLabel={labels.get(item.workoutExercise.id)}
               handle={handle}
               queue={queue}
               {...(onSetDone === undefined ? {} : { onSetDone })}
               extraMenu={[
+                ...(exercises.length >= 2
+                  ? [
+                      {
+                        kind: "item" as const,
+                        label: t(
+                          labels.has(item.workoutExercise.id)
+                            ? "groups.edit"
+                            : "groups.create",
+                        ),
+                        onSelect: () => {
+                          setGrouping(item.workoutExercise.id);
+                        },
+                      },
+                    ]
+                  : []),
                 ...(data?.workout.ended_at === null
                   ? [
                       {
@@ -152,6 +173,24 @@ export function WorkoutEditor({
       >
         {t("log.addExercise")}
       </button>
+      {grouping && (
+        <GroupSheet
+          anchor={grouping}
+          items={exercises.map((e) => ({
+            row: e.workoutExercise,
+            exercise: e.exercise,
+          }))}
+          close={() => {
+            setGrouping(null);
+          }}
+          save={(ids) => {
+            queue((ctx) =>
+              saveGroup(ctx, "workout_exercises", workoutId, grouping, ids),
+            );
+            setGrouping(null);
+          }}
+        />
+      )}
       {picking && (
         <ExercisePicker
           {...(picking === "add"

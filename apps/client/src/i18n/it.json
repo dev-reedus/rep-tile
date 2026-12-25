@@ -110,6 +110,14 @@
     "exercises": "Esercizi",
     "settings": "Impostazioni"
   },
+  "groups": {
+    "create": "Raggruppa esercizi",
+    "edit": "Modifica gruppo",
+    "pair": "Superserie",
+    "circuit": "Circuito",
+    "help": "Seleziona almeno due esercizi. Ogni giro comprende una serie per esercizio, nell’ordine indicato. Il recupero parte dopo l’ultima serie del giro.",
+    "ungroup": "Sciogli il gruppo"
+  },
   "common": {
     "loading": "Caricamento…",
     "retry": "Riprova",
@@ -628,7 +636,7 @@
     "summary": "Nuovi allenamenti · {{workouts}}. Ignorati perché l’orario di inizio esiste già · {{duplicates}}. Fuso orario · {{zone}}.",
     "invalid": "Righe non valide ignorate · {{number}}. Controlla le prime righe interessate nel file ({{rows}}).",
     "ignored": "Righe con timer o note escluse dal conteggio delle serie · {{number}}.",
-    "unsupported": "L’RPE e i raggruppamenti in superserie non verranno importati. Le serie saranno mantenute.",
+    "unsupported": "L’RPE non verrà importato. Le serie saranno mantenute.",
     "weight": "Unità di peso nel file",
     "distance": "Unità di distanza nel file",
     "choose": "Scegli unità",

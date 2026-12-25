@@ -144,3 +144,55 @@ describe("reordering exercises", () => {
     });
   });
 });
+
+it("creates a circuit, advances focus, rests after the round and cancels rest on undo", async () => {
+  const ctx = await setup();
+  await openMenu("Deadlift");
+  await userEvent.click(
+    screen.getByRole("menuitem", { name: en.groups.create }),
+  );
+  const dialog = within(screen.getByRole("dialog", { name: en.groups.create }));
+  const save = dialog.getByRole("button", { name: en.common.save });
+  expect(save).toBeDisabled();
+  for (const name of NAMES.slice(1))
+    await userEvent.click(dialog.getByRole("checkbox", { name }));
+  await userEvent.click(save);
+  await screen.findByText("Circuit · A3");
+  const cards = NAMES.map((name) =>
+    within(within(surface()).getByRole("article", { name })),
+  );
+  for (const card of cards)
+    await userEvent.click(card.getByRole("button", { name: en.log.repsUp }));
+  const done = cards.map((card) =>
+    card.getByRole("button", { name: en.log.done }),
+  );
+  const rest = () => screen.queryByRole("region", { name: en.rest.title });
+  for (const [i, button] of done.entries()) {
+    await userEvent.click(button);
+    const next = cards[i + 1];
+    if (next) {
+      await waitFor(() => {
+        expect(next.getByRole("group", { name: /^Set 1/ })).toHaveFocus();
+      });
+      expect(rest()).toBeNull();
+    }
+  }
+  await waitFor(() => {
+    expect(rest()).toBeVisible();
+  });
+  await userEvent.click(done[0] as HTMLElement);
+  await waitFor(() => {
+    expect(rest()).toBeNull();
+  });
+  await openMenu("Deadlift");
+  await userEvent.click(screen.getByRole("menuitem", { name: en.groups.edit }));
+  await userEvent.click(
+    screen.getByRole("button", { name: en.groups.ungroup }),
+  );
+  await waitFor(() => {
+    expect(screen.queryByText("Circuit · A3")).toBeNull();
+  });
+  expect(
+    (await listRows(ctx, "sets")).filter((s) => s.completed_at),
+  ).toHaveLength(2);
+});

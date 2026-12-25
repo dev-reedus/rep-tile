@@ -123,6 +123,15 @@ export function importCsv(ctx: DbContext, plan: CsvPlan) {
         notes: w.notes.join("\n") || null,
         routine_id: null,
       };
+      // Hevy group identifiers are local to the source workout.
+      const groups = new Map<string, string>();
+      const counts = new Map<string, number>();
+      for (const ex of w.exercises.values()) {
+        if (ex.group && plan.mapping.get(ex.name) !== "skip")
+          counts.set(ex.group, (counts.get(ex.group) ?? 0) + 1);
+      }
+      for (const [group, count] of counts)
+        if (count >= 2) groups.set(group, tx.newId());
       let position = 0;
       for (const ex of w.exercises.values()) {
         const id = plan.mapping.get(ex.name);
@@ -134,7 +143,7 @@ export function importCsv(ctx: DbContext, plan: CsvPlan) {
           exercise_id: id,
           notes: ex.notes.join("\n") || null,
           position: position++,
-          group_id: null,
+          group_id: ex.group ? (groups.get(ex.group) ?? null) : null,
         };
         cards.push(card);
         const assisted = CATALOG_BY_ID.get(id)?.tracking === "assisted_reps";

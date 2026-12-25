@@ -20,7 +20,11 @@ import {
 } from "./stats.ts";
 
 /** An exercise of the workout with that session's note. */
-export type SummaryLine = SummaryExercise & { note: string | null };
+export type SummaryLine = SummaryExercise & {
+  note: string | null;
+  id: string;
+  group_id: string | null;
+};
 
 export type WorkoutSummaryData = {
   workout: Workout;
@@ -52,7 +56,13 @@ export async function loadWorkoutSummary(
       { includeDeleted: true },
     );
     if (exercise === null) continue;
-    exercises.push({ exercise, sets, note: workoutExercise.notes });
+    exercises.push({
+      exercise,
+      sets,
+      note: workoutExercise.notes,
+      id: workoutExercise.id,
+      group_id: workoutExercise.group_id,
+    });
     if (!histories.has(exercise.id))
       histories.set(exercise.id, await getExerciseHistory(ctx, exercise.id));
   }

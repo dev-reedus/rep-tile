@@ -14,6 +14,14 @@ In **Workout → New plan**, name the plan, add existing routines or create new 
 
 Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets. Adjust weights and progression manually.
 
+## Supersets and circuits
+
+Choose **Group exercises** on a routine card or in an exercise’s options during a workout. Select two exercises for a superset or three or more for a circuit. Save to see labels such as **A1** and **A2**. Reorder the cards to change the order within each round. Use **Edit group** to add or remove members, or **Ungroup all** to keep the sets and train separately.
+
+A round includes one set from each exercise that still has a set at that position. For example, with three sets of presses and two sets of rows, the third round is presses only. Ticking a set takes you to the next unfinished set. The exercise that completes the round determines the rest time, including the usual warm-up and drop-set rules. Unticking a set in that round cancels its rest.
+
+Workouts started from a routine or copied from History keep their groups. Changing a group during a session leaves the original routine and past workouts unchanged.
+
 ## Training history
 
 During a workout, open an exercise’s options and choose **Swap exercise**. Completed sets stay with the original exercise. The replacement uses its own previous performance for prefill. The saved routine stays unchanged.
@@ -52,7 +60,7 @@ Review the workout preview and any invalid rows. Tap an exercise to change the s
 
 Workouts with an existing start time are skipped. Rows with the same start time and exercise name are grouped together. If you skip an exercise or import a workout with invalid rows, importing that workout again won’t fill in the missing sets. Check the preview before importing.
 
-The importer reads the file on this device. Imported sets and notes follow your usual sync settings. Timed sets require positive seconds. Distances are rounded to whole metres. Assisted exercises store assistance as negative load. RPE, rest timers, superset links and routine templates are omitted.
+The importer reads the file on this device. Imported sets and notes follow your usual sync settings. Timed sets require positive seconds. Distances are rounded to whole metres. Assisted exercises store assistance as negative load. Hevy superset links are preserved when at least two members are imported. RPE, rest timers and routine templates are omitted.
 
 ## Development
 

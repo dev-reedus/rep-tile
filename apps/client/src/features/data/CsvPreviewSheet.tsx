@@ -150,9 +150,7 @@ export function CsvPreviewSheet({
         {diary.ignored > 0 && (
           <p>{t("csvImport.ignored", { number: diary.ignored })}</p>
         )}
-        {(diary.hasGroups || diary.hasRpe) && (
-          <p>{t("csvImport.unsupported")}</p>
-        )}
+        {diary.hasRpe && <p>{t("csvImport.unsupported")}</p>}
         {workouts.length > 0 && (
           <>
             <details className="rounded-xl bg-bg px-3">

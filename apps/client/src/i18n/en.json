@@ -110,6 +110,14 @@
     "exercises": "Exercises",
     "settings": "Settings"
   },
+  "groups": {
+    "create": "Group exercises",
+    "edit": "Edit group",
+    "pair": "Superset",
+    "circuit": "Circuit",
+    "help": "Select at least two exercises. Each round uses one set per exercise, in the order shown. Rest starts after the last set in the round.",
+    "ungroup": "Ungroup all"
+  },
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
@@ -628,7 +636,7 @@
     "summary": "New workouts · {{workouts}}. Skipped because the start time already exists · {{duplicates}}. Time zone · {{zone}}.",
     "invalid": "Invalid rows skipped · {{number}}. Check the first affected records in your file ({{rows}}).",
     "ignored": "Timer or note rows excluded from set counts · {{number}}.",
-    "unsupported": "RPE and superset groups won’t transfer. The sets are kept.",
+    "unsupported": "RPE won’t transfer. The sets are kept.",
     "weight": "Weight unit in the file",
     "distance": "Distance unit in the file",
     "choose": "Select unit",

@@ -3,6 +3,8 @@ import {
   exerciseKindOf,
   type Exercise,
   type SetType,
+  type GroupRound,
+  type GroupLabel,
   type WeightUnit,
   type WorkoutSet,
 } from "@reptile/shared";
@@ -21,6 +23,7 @@ import { PlatesPanel } from "../plates/PlatesPanel.tsx";
 import { NoteField } from "./NoteField.tsx";
 import { updateExerciseNote } from "./notes.ts";
 import { formatLastLine, setLabels } from "./setLabels.ts";
+import { GroupBadge } from "./GroupSheet.tsx";
 import { SetRow, type Queue } from "./SetRow.tsx";
 import { cardUnit, type LoggedExercise } from "./useWorkoutDetail.ts";
 
@@ -31,6 +34,7 @@ export type SetDoneEvent = {
   setId: string;
   setType: SetType;
   done: boolean;
+  round: GroupRound | null;
 };
 
 export function ExerciseCard({
@@ -41,10 +45,12 @@ export function ExerciseCard({
   onRemove,
   onUnit,
   extraMenu = [],
+  groupLabel,
   handle,
   onSetDone,
 }: {
   item: LoggedExercise;
+  groupLabel?: GroupLabel | undefined;
   queue: Queue;
   onAddSet: () => void;
   onDeleteSet: (set: WorkoutSet) => void;
@@ -85,6 +91,7 @@ export function ExerciseCard({
       <header className="flex items-start gap-1">
         {handle}
         <div className="min-w-0 flex-1 py-2">
+          <GroupBadge label={groupLabel} />
           <h3 className="font-bold break-words hyphens-auto">{name}</h3>
           {item.previous.length > 0 && (
             <p className="text-sm text-muted">
@@ -174,13 +181,18 @@ export function ExerciseCard({
             {...(onSetDone === undefined
               ? {}
               : {
-                  onDoneChange: (done: boolean, setType: SetType) => {
+                  onDoneChange: (
+                    done: boolean,
+                    setType: SetType,
+                    round: GroupRound | null,
+                  ) => {
                     onSetDone({
                       exercise: item.exercise,
                       exerciseName: name,
                       setId: set.id,
                       setType,
                       done,
+                      round,
                     });
                   },
                 })}

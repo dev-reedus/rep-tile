@@ -2,6 +2,7 @@ import {
   SetTypeSchema,
   type ExerciseKind,
   type SetType,
+  type GroupRound,
   type WorkoutSet,
 } from "@reptile/shared";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -95,7 +96,11 @@ export function SetRow({
   mode?: "duration" | "distance_duration" | null;
   pr?: boolean;
   /** The user ticked (true) or unticked (false) this set. */
-  onDoneChange?: (done: boolean, setType: SetType) => void;
+  onDoneChange?: (
+    done: boolean,
+    setType: SetType,
+    round: GroupRound | null,
+  ) => void;
 }) {
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
@@ -166,8 +171,10 @@ export function SetRow({
   return (
     <div
       role="group"
+      id={"workout-set-" + set.id}
+      tabIndex={-1}
       aria-label={t("log.set", { label })}
-      className={`@container/set flex flex-wrap items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
+      className={`@container/set focus:outline-2 focus:outline-accent flex flex-wrap items-center gap-1 rounded-xl px-0.5 ${shown.done ? "bg-accent/10" : ""}`}
     >
       <button
         type="button"
@@ -299,8 +306,11 @@ export function SetRow({
         disabled={!shown.done && !canFinish}
         onClick={() => {
           const next = !latest.current.done;
-          write({ done: next }, (ctx) => setDone(ctx, set.id, next));
-          onDoneChange?.(next, latest.current.set_type);
+          const type = latest.current.set_type;
+          write({ done: next }, async (ctx) => {
+            const round = await setDone(ctx, set.id, next);
+            onDoneChange?.(next, type, round);
+          });
         }}
         className={`set-complete ml-auto flex h-11 w-11 shrink-0 items-center justify-center text-lg font-bold disabled:opacity-30 ${
           shown.done

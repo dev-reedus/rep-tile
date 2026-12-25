@@ -9,9 +9,9 @@ import { buildExport, checkedBackupText } from "./exportJson.ts";
 import { importCsv, previewCsv } from "./importCsv.ts";
 
 const text = `title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,set_index,set_type,weight_lbs,reps,distance_miles,duration_seconds,rpe
-A,"2 Jan 2024, 09:10","2 Jan 2024, 10:30",Solid,Bench Press (Barbell),,Steady,0,normal,135,5,,0,8
-A,"2 Jan 2024, 09:10","2 Jan 2024, 10:30",Solid,Bench Press (Barbell),,,1,dropset,125,7,,0,
-A,"2 Jan 2024, 09:10","2 Jan 2024, 10:30",Solid,Panca speciale,,,0,failure,75,10,,0,`;
+A,"2 Jan 2024, 09:10","2 Jan 2024, 10:30",Solid,Bench Press (Barbell),0,Steady,0,normal,135,5,,0,8
+A,"2 Jan 2024, 09:10","2 Jan 2024, 10:30",Solid,Bench Press (Barbell),0,,1,dropset,125,7,,0,
+A,"2 Jan 2024, 09:10","2 Jan 2024, 10:30",Solid,Panca speciale,0,,0,failure,75,10,,0,`;
 async function setup() {
   const ctx = await testContext();
   await syncCatalog(ctx);
@@ -45,6 +45,9 @@ it("matches reordered names and aliases, writes a portable diary and outbox, rec
   expect(file.data.workouts).toMatchObject([
     { local_date: "2024-01-02", title: "A", notes: "Solid" },
   ]);
+  const group = file.data.workout_exercises[0]?.group_id;
+  expect(group).toBeTruthy();
+  expect(file.data.workout_exercises[1]?.group_id).toBe(group);
   expect(file.data.workout_exercises).toMatchObject([
     { notes: "Steady", position: 0 },
     { exercise_id: custom.id, position: 1 },

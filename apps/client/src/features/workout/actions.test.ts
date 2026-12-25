@@ -1,3 +1,5 @@
+import { saveGroup } from "./groups.ts";
+import { startFromWorkout, finishWorkout } from "./startWorkout.ts";
 import { describe, expect, it } from "vitest";
 import type { DbContext } from "../../db/context.ts";
 import { getRow, listRows, updateRow } from "../../db/repository.ts";
@@ -547,3 +549,49 @@ it.each([true, false])(
     ]);
   },
 );
+
+it("keeps groups scoped across reordering, copying and swaps without changing completed sets", async () => {
+  const ctx = await testContext();
+  const a = await addExercise(ctx),
+    b = await addExercise(ctx),
+    c = await addExercise(ctx);
+  const w = await active(ctx);
+  await addExercises(ctx, w.id, [a.id, b.id]);
+  const [first, second] = await liveExercises(ctx, w.id);
+  if (!first || !second) throw Error();
+  await saveGroup(ctx, "workout_exercises", w.id, first.id, [
+    first.id,
+    second.id,
+  ]);
+  const [s1] = await liveSets(ctx, first.id),
+    [s2] = await liveSets(ctx, second.id);
+  if (!s1 || !s2) throw Error();
+  for (const s of [s1, s2]) await updateSet(ctx, s.id, { reps: 8 });
+  expect(await setDone(ctx, s1.id, true)).toMatchObject({
+    next: s2.id,
+    complete: false,
+  });
+  await moveExercise(ctx, w.id, second.id, 0);
+  expect(await setDone(ctx, s2.id, true)).toMatchObject({
+    ids: [s2.id, s1.id],
+    complete: true,
+  });
+  await finishWorkout(ctx, w.id);
+  const copy = await startFromWorkout(ctx, w.id, new Date(), "UTC");
+  const [x, y] = await liveExercises(ctx, copy.id);
+  if (!x || !y) throw Error();
+  expect(x.group_id).toBeTruthy();
+  expect(y.group_id).toBe(x.group_id);
+  await swapExercise(ctx, x.id, c.id);
+  const [replacement] = await liveExercises(ctx, copy.id);
+  if (!replacement) throw Error();
+  expect(replacement.group_id).toBe(y.group_id);
+  await saveGroup(ctx, "workout_exercises", copy.id, y.id, []);
+  expect(
+    (await liveExercises(ctx, copy.id)).every((e) => e.group_id === null),
+  ).toBe(true);
+  expect((await liveExercises(ctx, w.id)).every((e) => !!e.group_id)).toBe(
+    true,
+  );
+  expect((await liveSets(ctx, first.id))[0]?.completed_at).toBeTruthy();
+});

@@ -1,5 +1,11 @@
 import { timedText } from "../workout/setLabels.ts";
-import { exerciseKindOf, type Exercise, type PrRecord } from "@reptile/shared";
+import { GroupBadge } from "../workout/GroupSheet.tsx";
+import {
+  groupLabels,
+  exerciseKindOf,
+  type Exercise,
+  type PrRecord,
+} from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
@@ -24,6 +30,11 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
   const locale = i18n.language;
   const lang = isLanguage(locale) ? locale : "en";
   const { workout, exercises, summary, unit } = data;
+  const groups = groupLabels(
+    exercises.filter(
+      (e) => e.note !== null || e.sets.some((s) => s.completed_at !== null),
+    ),
+  );
   const exerciseOfSet = new Map<string, Exercise>();
   for (const { exercise, sets } of exercises)
     for (const s of sets) exerciseOfSet.set(s.id, exercise);
@@ -121,7 +132,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
             </p>
           </section>
 
-          {exercises.map(({ exercise, sets, note }, i) => {
+          {exercises.map(({ exercise, sets, note, id }, i) => {
             const done = sets.filter((s) => s.completed_at !== null);
             if (done.length === 0 && note === null) return null;
             const kind = exerciseKindOf(exercise.equipment);
@@ -133,6 +144,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
                 aria-label={name}
                 className="card"
               >
+                <GroupBadge label={groups.get(id)} />
                 <h3 className="font-semibold">
                   <Link
                     to="/exercises/$exerciseId"

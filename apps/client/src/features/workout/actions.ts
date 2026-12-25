@@ -1,6 +1,9 @@
 import { timedMode } from "@reptile/exercise-data";
 import {
   convertWeight,
+  groupRound,
+  type GroupRound,
+  type RoundSet,
   type Exercise,
   type WeightUnit,
   type WorkoutSet,
@@ -80,6 +83,7 @@ async function insertExercise(
   exerciseId: string,
   position: number,
   notes: string | null = null,
+  group_id: string | null = null,
 ) {
   const exercise = await mustGet(tx, "exercises", exerciseId);
   const we = await insertRow(tx, "workout_exercises", {
@@ -87,7 +91,7 @@ async function insertExercise(
     exercise_id: exerciseId,
     position,
     notes,
-    group_id: null,
+    group_id,
   });
   const previous = await getPreviousPerformance(tx, exerciseId, workoutId);
   const sets = initialSetsFor(previous, await currentWeightUnit(tx, exercise));
@@ -108,6 +112,8 @@ export function swapExercise(ctx: DbContext, id: string, replacement: string) {
     });
     const keep = sets.some((set) => set.completed_at !== null);
     if (keep) {
+      if (original.group_id)
+        await updateRow(tx, "workout_exercises", id, { group_id: null });
       for (const set of sets)
         if (set.completed_at === null) await softDeleteRow(tx, "sets", set.id);
     } else await softDeleteRow(tx, "workout_exercises", id);
@@ -125,6 +131,7 @@ export function swapExercise(ctx: DbContext, id: string, replacement: string) {
           replacement,
           position++,
           keep ? null : original.notes,
+          original.group_id,
         );
     }
   });
@@ -218,15 +225,15 @@ export function setDone(
   ctx: DbContext,
   setId: string,
   done: boolean,
-): Promise<void> {
+): Promise<GroupRound | null> {
   return withTransaction(ctx, async (tx) => {
     const set = await mustGet(tx, "sets", setId);
+    const parent = await mustGet(
+      tx,
+      "workout_exercises",
+      set.workout_exercise_id,
+    );
     if (done) {
-      const parent = await mustGet(
-        tx,
-        "workout_exercises",
-        set.workout_exercise_id,
-      );
       const mode = timedMode(parent.exercise_id);
       if (!canComplete(set, mode))
         throw new RangeError(
@@ -238,6 +245,17 @@ export function setDone(
     await updateRow(tx, "sets", setId, {
       completed_at: done ? tx.now() : null,
     });
+    if (!parent.group_id) return null;
+    // Read the committed order and completion flags in the same transaction.
+    // Rapid taps may arrive before the previous React render catches up.
+    const sets = await tx.db.all<RoundSet>(
+      `SELECT s.id,s.workout_exercise_id,s.completed_at FROM workout_exercises we
+     JOIN sets s ON s.workout_exercise_id=we.id
+     WHERE we.workout_id=? AND we.group_id=? AND we.deleted_at IS NULL AND s.deleted_at IS NULL
+     ORDER BY we.position,we.id,s.position,s.id`,
+      [parent.workout_id, parent.group_id],
+    );
+    return groupRound(sets, setId);
   });
 }
 

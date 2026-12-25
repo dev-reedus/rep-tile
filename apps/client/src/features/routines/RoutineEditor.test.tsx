@@ -273,3 +273,24 @@ describe("routine editor", () => {
     );
   });
 });
+
+it("starts a grouped routine with its member order intact", async () => {
+  const { ctx } = await setup([BENCH, OHP]);
+  await userEvent.click(
+    within(row("Barbell bench press")).getByRole("button", {
+      name: en.groups.create,
+    }),
+  );
+  const dialog = within(screen.getByRole("dialog", { name: en.groups.create }));
+  await userEvent.click(
+    dialog.getByRole("checkbox", { name: /Overhead press/i }),
+  );
+  await userEvent.click(dialog.getByRole("button", { name: en.common.save }));
+  await screen.findByText("Superset · A2");
+  await userEvent.click(screen.getByRole("button", { name: "Start Push" }));
+  const workout = await screen.findByRole("region", { name: en.workout.title });
+  expect(await within(workout).findByText("Superset · A1")).toBeVisible();
+  const rows = await listRows(ctx, "workout_exercises");
+  expect(rows[0]?.group_id).toBeTruthy();
+  expect(rows[0]?.group_id).toBe(rows[1]?.group_id);
+});

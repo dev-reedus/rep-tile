@@ -10,7 +10,12 @@ export type CsvSet = {
   seconds: number | null;
   distance: number | null;
 };
-export type CsvExercise = { name: string; notes: string[]; sets: CsvSet[] };
+export type CsvExercise = {
+  group: string | null;
+  name: string;
+  notes: string[];
+  sets: CsvSet[];
+};
 export type CsvWorkout = {
   start: string;
   end: string;
@@ -27,7 +32,6 @@ export type CsvDiary = {
   invalid: number[];
   ignored: number;
   hasRpe: boolean;
-  hasGroups: boolean;
 };
 
 // Parse quoted fields (including embedded line breaks) without splitting notes
@@ -245,7 +249,6 @@ export function readWorkoutCsv(input: string): CsvDiary | null {
       invalid: [],
       ignored: 0,
       hasRpe: false,
-      hasGroups: false,
     };
     const sessions = new Map<string, CsvWorkout>();
     let index = 1;
@@ -297,7 +300,9 @@ export function readWorkoutCsv(input: string): CsvDiary | null {
       }
       sessions.set(iso, w);
       addNote(w.notes, get(hevy ? "description" : "workout notes"));
-      const ex = w.exercises.get(name) ?? { name, notes: [], sets: [] };
+      const group = hevy ? get("superset_id") || null : null;
+      const ex = w.exercises.get(name) ?? { name, group, notes: [], sets: [] };
+      if (ex.group !== group) ex.group = null;
       w.exercises.set(name, ex);
       addNote(ex.notes, get(hevy ? "exercise_notes" : "notes"));
       if (order === "note") {
@@ -342,7 +347,7 @@ export function readWorkoutCsv(input: string): CsvDiary | null {
         continue;
       }
       if (get("rpe")) result.hasRpe = true;
-      if (get("superset_id")) result.hasGroups = true;
+
       ex.sets.push({
         type,
         unit,

@@ -56,10 +56,22 @@ export function WorkoutSurface({
   const feedback = useDbQuery((ctx) => getRestFeedback(ctx), []);
   const onSetDone = (e: SetDoneEvent) => {
     if (!e.done) {
-      rest.cancelFor(e.setId);
+      for (const id of e.round?.ids ?? [e.setId]) rest.cancelFor(id);
       return;
     }
     if (feedback.data?.vibration !== false) void haptics.tap();
+    if (e.round) {
+      if (e.round.next) {
+        const row = document.getElementById("workout-set-" + e.round.next);
+        row?.focus({ preventScroll: true });
+        if (row && typeof row.scrollIntoView === "function")
+          row.scrollIntoView({ block: "center" });
+      }
+      if (!e.round.complete) {
+        rest.skip();
+        return;
+      }
+    }
     const durationSec = restDurationFor(e.setType, e.exercise.default_rest_sec);
     if (durationSec === null) return;
     rest.start({
