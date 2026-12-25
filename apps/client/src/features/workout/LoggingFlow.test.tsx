@@ -786,3 +786,41 @@ it("replaces an unstarted exercise from its options", async () => {
   ).toBeVisible();
   expect(within(surface()).queryByRole("article", { name: BENCH })).toBeNull();
 });
+
+it("previews warm-ups from the working load, edits reps and undoes only the generated rows", async () => {
+  const ctx = await seeded();
+  await lastTime(ctx, "barbell-bench-press", [{ weight_value: 100, reps: 5 }]);
+  const [card] = await startAndAdd(ctx, [BENCH]);
+  if (!card) throw Error();
+  await userEvent.click(
+    within(card).getByRole("button", { name: "Options for " + BENCH }),
+  );
+  await userEvent.click(
+    screen.getByRole("menuitem", { name: en.warmups.title }),
+  );
+  const sheet = within(
+    await screen.findByRole("dialog", { name: en.warmups.title }),
+  );
+  expect(sheet.getByRole("textbox", { name: /Working weight/ })).toHaveValue(
+    "100",
+  );
+  const field = await sheet.findByRole("textbox", { name: "Reps at 40 kg" });
+  const add = sheet.getByRole("button", { name: en.warmups.add });
+  await userEvent.clear(field);
+  expect(add).toBeDisabled();
+  await userEvent.type(field, "9");
+  await userEvent.click(sheet.getByRole("checkbox", { name: /60 kg/ }));
+  await userEvent.click(add);
+  await waitFor(() => {
+    expect(rows(card)).toHaveLength(3);
+  });
+  expect(repsValue(rows(card)[0] as HTMLElement)).toHaveTextContent("9");
+  expect(weightValue(rows(card)[1] as HTMLElement)).toHaveTextContent("80");
+  await userEvent.click(
+    within(undoToast()).getByRole("button", { name: en.log.undo }),
+  );
+  await waitFor(() => {
+    expect(rows(card)).toHaveLength(1);
+  });
+  expect(weightValue(rows(card)[0] as HTMLElement)).toHaveTextContent("100");
+});

@@ -110,6 +110,19 @@
     "exercises": "Esercizi",
     "settings": "Impostazioni"
   },
+  "warmups": {
+    "title": "Calcolo del riscaldamento",
+    "weight": "Peso di lavoro ({{unit}})",
+    "hint": "Gli obiettivi sono il 40%, il 60% e l’80%, arrotondati ai carichi disponibili. Modifica le ripetizioni o deseleziona una serie. Le serie di lavoro non cambiano.",
+    "bar": "Usa il bilanciere da {{bar}} e i dischi selezionati.",
+    "enter": "Inserisci un peso di lavoro maggiore di 0 e fino a 5.000.",
+    "light": "Con questi incrementi non è disponibile un carico più leggero.",
+    "present": "Già presente",
+    "reps": "Ripetizioni con {{load}}",
+    "invalid": "Inserisci da 1 a 999 ripetizioni per ogni serie selezionata.",
+    "add": "Aggiungi serie di riscaldamento",
+    "added": "Serie di riscaldamento aggiunte"
+  },
   "groups": {
     "create": "Raggruppa esercizi",
     "edit": "Modifica gruppo",

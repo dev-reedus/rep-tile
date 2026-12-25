@@ -187,3 +187,42 @@ test("plate settings group the switches and custom removal into full-width rows"
   expect(corners[0]?.[0]).toBeGreaterThan(corners[1]?.[0] ?? 0);
   expect(corners.at(-1)?.[1]).toBeGreaterThan(corners[1]?.[1] ?? 0);
 });
+
+test("warm-up calculator adds a loadable ramp, persists it and avoids duplicates", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await startWith(page, [BENCH]);
+  await typeWeight(page, "100");
+  const open = async () => {
+    await card(page, BENCH)
+      .getByRole("button", { name: "Options for " + BENCH })
+      .click();
+    await page.getByRole("menuitem", { name: en.warmups.title }).click();
+    return page.getByRole("dialog", { name: en.warmups.title });
+  };
+  const panel = await open();
+  await expect(panel.getByRole("checkbox")).toHaveCount(3);
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  expect(await overflowsIn(page, '[role="dialog"]')).toBe(false);
+  await panel.getByRole("button", { name: en.warmups.add }).click();
+  const warmups = card(page, BENCH).getByRole("group", {
+    name: "Set W",
+    exact: true,
+  });
+  await expect(warmups).toHaveCount(3);
+  await page.reload();
+  await expect(warmups).toHaveCount(3);
+  for (const [i, weight] of [40, 60, 80].entries()) {
+    await expect(
+      warmups
+        .nth(i)
+        .getByRole("button", { name: "Weight, " + String(weight) + " kg" }),
+    ).toBeVisible();
+  }
+  const again = await open();
+  await expect(again.getByText(en.warmups.present)).toHaveCount(3);
+  await expect(
+    again.getByRole("button", { name: en.warmups.add }),
+  ).toBeDisabled();
+});

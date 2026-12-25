@@ -110,6 +110,19 @@
     "exercises": "Exercises",
     "settings": "Settings"
   },
+  "warmups": {
+    "title": "Warm-up calculator",
+    "weight": "Working weight ({{unit}})",
+    "hint": "Targets are 40%, 60% and 80%, rounded to available loads. Adjust the reps or untick a set. Your working sets stay unchanged.",
+    "bar": "Uses your {{bar}} bar and selected plates.",
+    "enter": "Enter a working weight above 0 and up to 5,000.",
+    "light": "No lighter load is available with these increments.",
+    "present": "Already added",
+    "reps": "Reps at {{load}}",
+    "invalid": "Enter 1 to 999 reps for each selected set.",
+    "add": "Add warm-up sets",
+    "added": "Warm-up sets added"
+  },
   "groups": {
     "create": "Group exercises",
     "edit": "Edit group",

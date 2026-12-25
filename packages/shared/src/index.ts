@@ -18,3 +18,4 @@ export * from "./training.ts";
 export * from "./bodyArea.ts";
 export * from "./workoutCsv.ts";
 export * from "./groups.ts";
+export * from "./warmups.ts";

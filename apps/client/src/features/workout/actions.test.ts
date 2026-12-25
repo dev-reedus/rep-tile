@@ -13,6 +13,8 @@ import {
 } from "../../db/test/helpers.ts";
 import {
   addExercises,
+  addWarmups,
+  undoWarmups,
   swapExercise,
   addSet,
   countNotDone,
@@ -594,4 +596,70 @@ it("keeps groups scoped across reordering, copying and swaps without changing co
     true,
   );
   expect((await liveSets(ctx, first.id))[0]?.completed_at).toBeTruthy();
+});
+
+it("merges a ramp without duplicate loads and keeps completed warm-ups on undo", async () => {
+  const ctx = await testContext();
+  const w = await active(ctx);
+  const ex = await addExercise(ctx);
+  const card = await addWorkoutExercise(ctx, w.id, ex.id);
+  const original = await addSetRow(ctx, card.id, {
+    set_type: "warmup",
+    weight_value: 60,
+    reps: 6,
+  });
+  const working = await addSetRow(ctx, card.id, {
+    position: 1,
+    weight_value: 100,
+    reps: 8,
+    completed_at: null,
+  });
+  const loads = [
+    { weight: 40, reps: 8 },
+    { weight: 60, reps: 5 },
+    { weight: 80, reps: 3 },
+  ];
+  const ids = await addWarmups(ctx, card.id, "kg", loads);
+  expect(ids).toHaveLength(2);
+  expect(await addWarmups(ctx, card.id, "kg", loads)).toEqual([]);
+  expect(await liveSets(ctx, card.id)).toMatchObject([
+    {
+      set_type: "warmup",
+      weight_value: 40,
+      reps: 8,
+      rir: null,
+      completed_at: null,
+    },
+    { id: original.id, reps: 6, completed_at: original.completed_at },
+    { set_type: "warmup", weight_value: 80, reps: 3 },
+    { id: working.id, weight_value: 100, reps: 8, completed_at: null },
+  ]);
+  await setDone(ctx, ids[0] ?? "", true);
+  await undoWarmups(ctx, ids);
+  expect((await liveSets(ctx, card.id)).map((s) => s.id)).toEqual([
+    ids[0],
+    original.id,
+    working.id,
+  ]);
+});
+
+it("keeps uneven warm-ups separate from the first working round", async () => {
+  const ctx = await testContext();
+  const w = await active(ctx);
+  const a = await addExercise(ctx),
+    b = await addExercise(ctx);
+  await addExercises(ctx, w.id, [a.id, b.id]);
+  const [one, two] = await liveExercises(ctx, w.id);
+  if (!one || !two) throw Error();
+  await saveGroup(ctx, "workout_exercises", w.id, one.id, [one.id, two.id]);
+  const [work] = await liveSets(ctx, one.id),
+    [partner] = await liveSets(ctx, two.id);
+  if (!work || !partner) throw Error();
+  const [warm] = await addWarmups(ctx, one.id, "kg", [{ weight: 40, reps: 8 }]);
+  expect(await setDone(ctx, warm ?? "", true)).toBeNull();
+  await updateSet(ctx, work.id, { reps: 5 });
+  expect(await setDone(ctx, work.id, true)).toMatchObject({
+    next: partner.id,
+    complete: false,
+  });
 });

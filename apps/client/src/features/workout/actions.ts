@@ -2,6 +2,9 @@ import { timedMode } from "@reptile/exercise-data";
 import {
   convertWeight,
   groupRound,
+  hasWarmup,
+  exerciseKindOf,
+  type WarmupLoad,
   type GroupRound,
   type RoundSet,
   type Exercise,
@@ -246,14 +249,16 @@ export function setDone(
       completed_at: done ? tx.now() : null,
     });
     if (!parent.group_id) return null;
+    // Warm-ups have separate rounds so they never offset working sets.
     // Read the committed order and completion flags in the same transaction.
     // Rapid taps may arrive before the previous React render catches up.
     const sets = await tx.db.all<RoundSet>(
       `SELECT s.id,s.workout_exercise_id,s.completed_at FROM workout_exercises we
      JOIN sets s ON s.workout_exercise_id=we.id
      WHERE we.workout_id=? AND we.group_id=? AND we.deleted_at IS NULL AND s.deleted_at IS NULL
+     AND (s.set_type = 'warmup') = ?
      ORDER BY we.position,we.id,s.position,s.id`,
-      [parent.workout_id, parent.group_id],
+      [parent.workout_id, parent.group_id, set.set_type === "warmup" ? 1 : 0],
     );
     return groupRound(sets, setId);
   });
@@ -456,6 +461,65 @@ export function restoreSetWeights(
           weight_unit: back,
         });
       }
+    }
+  });
+}
+
+/** Merge missing warm-up loads into the leading warm-ups. Preserve all
+ * existing row IDs, notes, completion state and relative ordering. */
+export function addWarmups(
+  ctx: DbContext,
+  cardId: string,
+  unit: WeightUnit,
+  loads: readonly WarmupLoad[],
+) {
+  return withTransaction(ctx, async (tx) => {
+    const card = await mustGet(tx, "workout_exercises", cardId);
+    const workout = await mustGet(tx, "workouts", card.workout_id);
+    const exercise = await mustGet(tx, "exercises", card.exercise_id);
+    if (
+      workout.ended_at !== null ||
+      timedMode(exercise.id) ||
+      exerciseKindOf(exercise.equipment) !== "weighted"
+    )
+      return [];
+    const sets = await listRows(tx, "sets", {
+      where: { workout_exercise_id: cardId },
+    });
+    const added: string[] = [];
+    for (const { weight, reps } of loads) {
+      if (hasWarmup(sets, weight, unit)) continue;
+      const before = sets.findIndex(
+        (s) =>
+          s.set_type !== "warmup" ||
+          (convertWeight(s.weight_value, s.weight_unit, unit) ?? 0) > weight,
+      );
+      const position = before < 0 ? sets.length : before;
+      const row = await insertSet(tx, cardId, position, {
+        set_type: "warmup",
+        weight_value: weight,
+        weight_unit: unit,
+        reps,
+        rir: null,
+      });
+      sets.splice(position, 0, row);
+      added.push(row.id);
+    }
+    if (added.length)
+      for (const [position, set] of sets.entries()) {
+        if (set.position !== position)
+          await updateRow(tx, "sets", set.id, { position });
+      }
+    return added;
+  });
+}
+
+export function undoWarmups(ctx: DbContext, ids: readonly string[]) {
+  return withTransaction(ctx, async (tx) => {
+    for (const id of ids) {
+      const set = await getRow(tx, "sets", id);
+      if (set?.set_type === "warmup" && set.completed_at === null)
+        await softDeleteRow(tx, "sets", id);
     }
   });
 }

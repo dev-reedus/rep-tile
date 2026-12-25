@@ -1,4 +1,6 @@
-import { groupLabels } from "@reptile/shared";
+import { timedMode } from "@reptile/exercise-data";
+import { WarmupSheet } from "./WarmupSheet.tsx";
+import { exerciseKindOf, groupLabels } from "@reptile/shared";
 import { GroupSheet } from "./GroupSheet.tsx";
 import { saveGroup } from "./groups.ts";
 import { useRef, useState, type ReactNode } from "react";
@@ -7,6 +9,8 @@ import { EmptyState } from "../../components/EmptyState.tsx";
 import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
 import {
   swapExercise,
+  addWarmups,
+  undoWarmups,
   addExercises,
   addSet,
   deleteSet,
@@ -48,10 +52,12 @@ export function WorkoutEditor({
 }) {
   const { t } = useTranslation();
   const [picking, setPicking] = useState<"add" | LoggedExercise | null>(null);
+  const [warming, setWarming] = useState<string | null>(null);
   const [grouping, setGrouping] = useState<string | null>(null);
   const addExerciseRef = useRef<HTMLButtonElement>(null);
   const { data } = useWorkoutDetail(workoutId);
   const exercises = data?.exercises ?? [];
+  const warmupItem = exercises.find((e) => e.workoutExercise.id === warming);
   const labels = groupLabels(exercises.map((e) => e.workoutExercise));
 
   return (
@@ -86,6 +92,22 @@ export function WorkoutEditor({
               queue={queue}
               {...(onSetDone === undefined ? {} : { onSetDone })}
               extraMenu={[
+                ...(data?.workout.ended_at === null &&
+                !timedMode(item.exercise.id) &&
+                exerciseKindOf(item.exercise.equipment) === "weighted"
+                  ? [
+                      {
+                        kind: "item" as const,
+                        label: t("warmups.title"),
+                        onSelect: () => {
+                          queue(() => {
+                            setWarming(item.workoutExercise.id);
+                            return Promise.resolve();
+                          });
+                        },
+                      },
+                    ]
+                  : []),
                 ...(exercises.length >= 2
                   ? [
                       {
@@ -173,6 +195,29 @@ export function WorkoutEditor({
       >
         {t("log.addExercise")}
       </button>
+      {warmupItem && (
+        <WarmupSheet
+          item={warmupItem}
+          close={() => {
+            setWarming(null);
+          }}
+          add={(unit, loads) => {
+            setWarming(null);
+            queue(async (ctx) => {
+              const ids = await addWarmups(
+                ctx,
+                warmupItem.workoutExercise.id,
+                unit,
+                loads,
+              );
+              if (ids.length)
+                undo.offer(t("warmups.added"), () => {
+                  queue((c) => undoWarmups(c, ids));
+                });
+            });
+          }}
+        />
+      )}
       {grouping && (
         <GroupSheet
           anchor={grouping}

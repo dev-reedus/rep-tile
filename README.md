@@ -14,6 +14,14 @@ In **Workout → New plan**, name the plan, add existing routines or create new 
 
 Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets. Adjust weights and progression manually.
 
+## Warm-up calculator
+
+During a workout, open a weighted exercise’s options and choose **Warm-up calculator**. It starts with the first unfinished working set that has a weight, falling back to the first weighted working set. You can enter a different weight for the calculation without changing the workout.
+
+The calculator targets 40%, 60% and 80% for 8, 5 and 3 reps. Barbell loads use your bar and enabled plates. Other exercises round to 2.5 kg or 5 lb. The preview omits repeated loads and anything at or above the working weight. Adjust reps or uncheck a suggestion, then choose **Add warm-up sets**.
+
+Existing warm-ups are kept. Undo removes only the newly added sets you haven’t completed. Warm-ups have separate rounds in supersets and circuits and don’t count toward records or training volume.
+
 ## Supersets and circuits
 
 Choose **Group exercises** on a routine card or in an exercise’s options during a workout. Select two exercises for a superset or three or more for a circuit. Save to see labels such as **A1** and **A2**. Reorder the cards to change the order within each round. Use **Edit group** to add or remove members, or **Ungroup all** to keep the sets and train separately.
