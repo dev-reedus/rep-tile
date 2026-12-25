@@ -64,3 +64,25 @@ export function trainingPeriod(
   };
   return { start: boundary(offset), end: boundary(offset + 1) };
 }
+
+export function trainingFrequency(
+  workouts: readonly {
+    workout: Pick<Workout, "local_date">;
+    exercises: Parameters<typeof muscleSets>[0];
+  }[],
+) {
+  const days = new Set<string>();
+  const byMuscle = new Map<Muscle, Set<string>>();
+  for (const { workout, exercises } of workouts) {
+    for (const muscle of muscleSets(exercises).keys()) {
+      days.add(workout.local_date);
+      const dates = byMuscle.get(muscle) ?? new Set<string>();
+      dates.add(workout.local_date);
+      byMuscle.set(muscle, dates);
+    }
+  }
+  return {
+    days: days.size,
+    byMuscle: new Map([...byMuscle].map(([m, dates]) => [m, dates.size])),
+  };
+}

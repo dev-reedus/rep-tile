@@ -295,12 +295,3 @@ export async function finishedWorkouts(
     }),
   }));
 }
-
-/** Every exercise trained in the local-date interval [start, end). */
-export async function trainingExercises(
-  ctx: DbContext,
-  start: string,
-  end: string,
-) {
-  return (await finishedWorkouts(ctx, start, end)).flatMap((w) => w.exercises);
-}

@@ -16,9 +16,11 @@ Choose a starter under **New routine** or **Browse starter plans** to add an edi
 
 ## Training history
 
+During a workout, open an exercise’s options and choose **Swap exercise**. Completed sets stay with the original exercise. The replacement uses its own previous performance for prefill. The saved routine stays unchanged.
+
 **History** shows one month at a time. Each training day has a coloured dot for every body area trained. Tap a day to see only its workouts.
 
-Open **History → Sets by muscle** to compare muscle groups for a Monday–Sunday week or a calendar month. The map and bars scale to the most trained muscle in the selected period. Each completed set counts once for each primary muscle and half for each secondary muscle. Timed sets count too. Warm-ups and workouts still in progress are excluded. RepTile uses the workout’s saved local date.
+Open **History → Sets by muscle** to compare muscle groups for a Monday–Sunday week or a calendar month. Training days count each local date once overall and once per muscle trained, including secondary muscles. The map and bars scale to the most trained muscle in the selected period. Each completed set counts once for each primary muscle and half for each secondary muscle. Timed sets count too. Warm-ups and workouts still in progress are excluded. RepTile uses the workout’s saved local date.
 
 After repeating a routine, the workout summary compares volume, completed sets and duration with the previous finished session of that routine. Tap the date to open the earlier workout. The comparison follows the routine even if you rename it.
 

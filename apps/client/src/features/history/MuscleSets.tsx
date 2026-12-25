@@ -1,6 +1,7 @@
 import {
   MuscleSchema,
   muscleSets,
+  trainingFrequency,
   trainingPeriod,
   type TrainingPeriod,
 } from "@reptile/shared";
@@ -9,22 +10,29 @@ import { useTranslation } from "react-i18next";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { Popup } from "../../components/Popup.tsx";
 import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
-import { trainingExercises } from "../../db/queries.ts";
+import { finishedWorkouts } from "../../db/queries.ts";
 import { useDbQuery } from "../../db/react/hooks.ts";
 import { localDate } from "../workout/startWorkout.ts";
 
 function Breakdown({ start, end }: { start: string; end: string }) {
   const { t, i18n } = useTranslation();
-  const { data } = useDbQuery(
-    async (ctx) => muscleSets(await trainingExercises(ctx, start, end)),
+  const { data: result } = useDbQuery(
+    async (ctx) => {
+      const workouts = await finishedWorkouts(ctx, start, end);
+      return {
+        data: muscleSets(workouts.flatMap((w) => w.exercises)),
+        frequency: trainingFrequency(workouts),
+      };
+    },
     [start, end],
   );
-  if (!data)
+  if (!result)
     return (
       <DelayedSkeleton>
         <div className="h-48 rounded-2xl bg-bg" />
       </DelayedSkeleton>
     );
+  const { data, frequency } = result;
   if (!data.size)
     return (
       <p className="py-8 text-center text-muted" role="status">
@@ -42,6 +50,9 @@ function Breakdown({ start, end }: { start: string; end: string }) {
   const untrained = MuscleSchema.options.filter((m) => !data.has(m));
   return (
     <>
+      <p className="text-center text-lg font-semibold">
+        {t("history.muscleSets.trainingDays")} · {frequency.days}
+      </p>
       <MuscleMap
         primary={[...data.keys()]}
         secondary={[]}
@@ -56,7 +67,15 @@ function Breakdown({ start, end }: { start: string; end: string }) {
             key={m}
             className="grid grid-cols-[1fr_auto] items-baseline gap-x-2 gap-y-1"
           >
-            <dt>{t(`muscles.${m}`)}</dt>
+            <dt>
+              <span>{t(`muscles.${m}`)}</span>{" "}
+              <span className="text-sm text-muted">
+                ·{" "}
+                {t("history.muscleSets.days", {
+                  count: frequency.byMuscle.get(m) ?? 0,
+                })}
+              </span>
+            </dt>
             <dd className="font-semibold tabular-nums">{fmt.format(n)}</dd>
             <div
               aria-hidden

@@ -22,9 +22,11 @@ import { useExercises } from "./useExercises.ts";
 
 /** Sheet over the workout surface (whole screen on phones, the panel on desktop) to pick one or more exercises (in tap order) or create a custom one. */
 export function ExercisePicker({
+  replaceId,
   onAdd,
   onClose,
 }: {
+  replaceId?: string;
   onAdd: (exerciseIds: string[]) => void;
   onClose: () => void;
 }) {
@@ -46,7 +48,11 @@ export function ExercisePicker({
   });
 
   const [view, setView] = useState<View>("all");
-  const { pool, compare, stars } = useShortcuts(data, view);
+  const { pool: all, compare, stars } = useShortcuts(data, view);
+  const pool = useMemo(
+    () => (replaceId ? all.filter((e) => e.id !== replaceId) : all),
+    [all, replaceId],
+  );
   const results = useMemo(
     () => filterExercises(pool, { query, muscle, equipment }, lang, compare),
     [pool, query, muscle, equipment, lang, compare],
@@ -66,7 +72,11 @@ export function ExercisePicker({
 
   const toggle = (e: Exercise) => {
     setSelected((s) =>
-      s.includes(e.id) ? s.filter((x) => x !== e.id) : [...s, e.id],
+      s.includes(e.id)
+        ? s.filter((x) => x !== e.id)
+        : replaceId
+          ? [e.id]
+          : [...s, e.id],
     );
   };
 
@@ -96,7 +106,7 @@ export function ExercisePicker({
           <span aria-hidden="true">×</span>
         </button>
         <h2 id="picker-title" className="flex-1 text-lg font-semibold">
-          {t("picker.title")}
+          {t(replaceId ? "log.swap" : "picker.title")}
         </h2>
         {!creating && (
           <button
@@ -125,7 +135,7 @@ export function ExercisePicker({
             setView("all");
             setEquipment(null);
             setMuscle(null);
-            setSelected((s) => [...s, e.id]);
+            toggle(e);
           }}
         />
       ) : (
@@ -208,6 +218,9 @@ export function ExercisePicker({
             )}
           </div>
           <div className="border-t border-border p-3">
+            {replaceId && (
+              <p className="mb-2 text-sm text-muted">{t("log.swapHint")}</p>
+            )}
             <button
               type="button"
               disabled={selected.length === 0}
@@ -216,7 +229,9 @@ export function ExercisePicker({
               }}
               className="action action-primary w-full disabled:opacity-40"
             >
-              {t("picker.add", { count: selected.length })}
+              {replaceId
+                ? t("log.swap")
+                : t("picker.add", { count: selected.length })}
             </button>
           </div>
         </>

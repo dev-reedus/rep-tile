@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { EmptyState } from "../../components/EmptyState.tsx";
 import { ExercisePicker } from "../exercises/ExercisePicker.tsx";
 import {
+  swapExercise,
   addExercises,
   addSet,
   deleteSet,
@@ -43,7 +44,7 @@ export function WorkoutEditor({
   onSetDone?: (event: SetDoneEvent) => void;
 }) {
   const { t } = useTranslation();
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<"add" | LoggedExercise | null>(null);
   const addExerciseRef = useRef<HTMLButtonElement>(null);
   const { data } = useWorkoutDetail(workoutId);
   const exercises = data?.exercises ?? [];
@@ -79,6 +80,17 @@ export function WorkoutEditor({
               queue={queue}
               {...(onSetDone === undefined ? {} : { onSetDone })}
               extraMenu={[
+                ...(data?.workout.ended_at === null
+                  ? [
+                      {
+                        kind: "item" as const,
+                        label: t("log.swap"),
+                        onSelect: () => {
+                          setPicking(item);
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   kind: "item",
                   label: t("log.moveUp"),
@@ -134,7 +146,7 @@ export function WorkoutEditor({
         ref={addExerciseRef}
         type="button"
         onClick={() => {
-          setPicking(true);
+          setPicking("add");
         }}
         className="mt-3 min-h-11 w-full rounded-xl border border-dashed border-border font-medium text-accent"
       >
@@ -142,12 +154,23 @@ export function WorkoutEditor({
       </button>
       {picking && (
         <ExercisePicker
+          {...(picking === "add"
+            ? {}
+            : { replaceId: picking.workoutExercise.exercise_id })}
           onClose={() => {
-            setPicking(false);
+            setPicking(null);
           }}
           onAdd={(ids) => {
-            setPicking(false);
-            queue((ctx) => addExercises(ctx, workoutId, ids));
+            setPicking(null);
+            if (picking === "add")
+              queue((ctx) => addExercises(ctx, workoutId, ids));
+            else {
+              const [id] = ids;
+              if (id)
+                queue((ctx) =>
+                  swapExercise(ctx, picking.workoutExercise.id, id),
+                );
+            }
           }}
         />
       )}

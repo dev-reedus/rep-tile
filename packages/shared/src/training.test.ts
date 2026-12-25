@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
 import { mkSet } from "./test/fixtures.ts";
-import { muscleSets, trainingPeriod, workoutTotals } from "./training.ts";
+import {
+  muscleSets,
+  trainingFrequency,
+  trainingPeriod,
+  workoutTotals,
+} from "./training.ts";
 
 it("uses Monday through Sunday across ISO year boundaries", () => {
   expect(trainingPeriod("2027-01-03", "week")).toEqual({
@@ -59,4 +64,28 @@ it("includes completed timed sets in counts only and ignores deleted sets", () =
       { exercise: { primary_muscles: ["abs"], secondary_muscles: [] }, sets },
     ]).get("abs"),
   ).toBe(2);
+});
+
+it("counts distinct training dates overall and per muscle", () => {
+  const session = (local_date: string, secondary = true, warmup = false) => ({
+    workout: { local_date },
+    exercises: [
+      {
+        exercise: {
+          primary_muscles: ["chest" as const],
+          secondary_muscles: secondary ? ["triceps" as const] : [],
+        },
+        sets: [mkSet({ set_type: warmup ? "warmup" : "working" })],
+      },
+    ],
+  });
+  const result = trainingFrequency([
+    session("2026-12-01"),
+    session("2026-12-01"),
+    session("2026-12-02", false),
+    session("2026-12-03", true, true),
+  ]);
+  expect(result.days).toBe(2);
+  expect(result.byMuscle.get("chest")).toBe(2);
+  expect(result.byMuscle.get("triceps")).toBe(1);
 });

@@ -11,6 +11,7 @@ import {
 } from "../../db/test/helpers.ts";
 import {
   addExercises,
+  swapExercise,
   addSet,
   countNotDone,
   deleteSet,
@@ -521,3 +522,28 @@ describe("switching a card's unit", () => {
     expect(cardUnit({ sets: [], unit: "kg" })).toBe("kg");
   });
 });
+
+it.each([true, false])(
+  "swaps in place with completed sets = %s",
+  async (done) => {
+    const ctx = await testContext();
+    const a = await addExercise(ctx),
+      b = await addExercise(ctx),
+      c = await addExercise(ctx);
+    await history(ctx, b.id, [{ weight_value: 42, reps: 7 }]);
+    const w = await active(ctx);
+    await addExercises(ctx, w.id, [a.id, c.id]);
+    const [first] = await liveExercises(ctx, w.id);
+    if (!first) throw Error();
+    if (done) await addSetRow(ctx, first.id, { position: 1 });
+    await swapExercise(ctx, first.id, b.id);
+    const cards = await liveExercises(ctx, w.id);
+    expect(cards.map((card) => card.exercise_id)).toEqual(
+      done ? [a.id, b.id, c.id] : [b.id, c.id],
+    );
+    if (done) expect(await liveSets(ctx, first.id)).toHaveLength(1);
+    expect(await liveSets(ctx, cards[done ? 1 : 0]?.id ?? "")).toMatchObject([
+      { weight_value: 42, reps: 7, completed_at: null },
+    ]);
+  },
+);

@@ -69,20 +69,63 @@ export function addExercises(
     });
     let position = Math.max(-1, ...existing.map((we) => we.position)) + 1;
     for (const exerciseId of exerciseIds) {
-      const exercise = await mustGet(tx, "exercises", exerciseId);
-      const we = await insertRow(tx, "workout_exercises", {
-        workout_id: workoutId,
-        exercise_id: exerciseId,
-        position: position++,
-        notes: null,
-        group_id: null,
-      });
-      const previous = await getPreviousPerformance(tx, exerciseId, workoutId);
-      const sets = initialSetsFor(
-        previous,
-        await currentWeightUnit(tx, exercise),
-      );
-      for (const [i, s] of sets.entries()) await insertSet(tx, we.id, i, s);
+      await insertExercise(tx, workoutId, exerciseId, position++);
+    }
+  });
+}
+
+async function insertExercise(
+  tx: DbContext,
+  workoutId: string,
+  exerciseId: string,
+  position: number,
+  notes: string | null = null,
+) {
+  const exercise = await mustGet(tx, "exercises", exerciseId);
+  const we = await insertRow(tx, "workout_exercises", {
+    workout_id: workoutId,
+    exercise_id: exerciseId,
+    position,
+    notes,
+    group_id: null,
+  });
+  const previous = await getPreviousPerformance(tx, exerciseId, workoutId);
+  const sets = initialSetsFor(previous, await currentWeightUnit(tx, exercise));
+  for (const [i, s] of sets.entries()) await insertSet(tx, we.id, i, s);
+}
+
+export function swapExercise(ctx: DbContext, id: string, replacement: string) {
+  return withTransaction(ctx, async (tx) => {
+    const original = await mustGet(tx, "workout_exercises", id);
+    const workout = await mustGet(tx, "workouts", original.workout_id);
+    if (workout.ended_at !== null || original.exercise_id === replacement)
+      return;
+    const cards = await listRows(tx, "workout_exercises", {
+      where: { workout_id: workout.id },
+    });
+    const sets = await listRows(tx, "sets", {
+      where: { workout_exercise_id: id },
+    });
+    const keep = sets.some((set) => set.completed_at !== null);
+    if (keep) {
+      for (const set of sets)
+        if (set.completed_at === null) await softDeleteRow(tx, "sets", set.id);
+    } else await softDeleteRow(tx, "workout_exercises", id);
+    let position = 0;
+    for (const card of cards) {
+      if (card.id !== id || keep) {
+        if (card.position !== position)
+          await updateRow(tx, "workout_exercises", card.id, { position });
+        position++;
+      }
+      if (card.id === id)
+        await insertExercise(
+          tx,
+          workout.id,
+          replacement,
+          position++,
+          keep ? null : original.notes,
+        );
     }
   });
 }

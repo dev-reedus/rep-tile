@@ -143,6 +143,9 @@
       "after": "This session"
     },
     "muscleSets": {
+      "trainingDays": "Training days",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
       "title": "Sets by muscle",
       "week": "Week",
       "month": "Month",
@@ -390,6 +393,8 @@
     "exerciseRemoved": "Exercise removed",
     "undo": "Undo",
     "invalid": "Not a valid number",
+    "swap": "Swap exercise",
+    "swapHint": "Only this workout changes. Completed sets stay with the original exercise. Unfinished sets will be replaced.",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "reorder": "Reorder {{name}}",

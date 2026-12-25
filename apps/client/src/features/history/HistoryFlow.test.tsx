@@ -439,6 +439,7 @@ it("shows weekly and monthly muscle sets by saved local date with many workouts 
   const view = within(dialog);
   expect(await view.findByText(en.muscles.chest)).toBeVisible();
   expect(view.getByText("0.5")).toBeVisible();
+  expect(view.getByText("Training days · 1")).toBeVisible();
   expect(
     view.getByRole("button", { name: en.history.muscleSets.next }),
   ).toBeDisabled();

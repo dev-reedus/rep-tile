@@ -768,3 +768,21 @@ describe("the card's weight unit", () => {
     expect(within(m).queryByRole("menuitemradio")).toBeNull();
   });
 });
+
+it("replaces an unstarted exercise from its options", async () => {
+  const ctx = await seeded();
+  await startAndAdd(ctx, [BENCH]);
+  await userEvent.click(
+    within(surface()).getByRole("button", { name: `Options for ${BENCH}` }),
+  );
+  await userEvent.click(screen.getByRole("menuitem", { name: en.log.swap }));
+  const picker = await screen.findByRole("dialog", { name: en.log.swap });
+  await pickExercise(picker, "Barbell curl");
+  await userEvent.click(
+    within(picker).getByRole("button", { name: en.log.swap }),
+  );
+  expect(
+    await within(surface()).findByRole("article", { name: "Barbell curl" }),
+  ).toBeVisible();
+  expect(within(surface()).queryByRole("article", { name: BENCH })).toBeNull();
+});

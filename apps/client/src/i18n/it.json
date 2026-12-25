@@ -143,6 +143,9 @@
       "after": "Questa seduta"
     },
     "muscleSets": {
+      "trainingDays": "Giorni di allenamento",
+      "days_one": "{{count}} giorno",
+      "days_other": "{{count}} giorni",
       "title": "Serie per muscolo",
       "week": "Settimana",
       "month": "Mese",
@@ -390,6 +393,8 @@
     "exerciseRemoved": "Esercizio rimosso",
     "undo": "Annulla",
     "invalid": "Numero non valido",
+    "swap": "Sostituisci esercizio",
+    "swapHint": "Cambia solo questo allenamento. Le serie completate restano con l’esercizio originale. Le serie incomplete verranno sostituite.",
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
     "reorder": "Riordina {{name}}",

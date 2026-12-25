@@ -284,3 +284,84 @@ test("signup accepts six digits including a leading zero on a narrow phone", asy
   });
   await expect(page.getByText(en.auth.created)).toBeVisible();
 });
+
+test("switching accounts keeps the original diary private from the second account's sync and deletion", async ({
+  page,
+}) => {
+  const first = {
+    id: "11111111-1111-4111-8111-111111111111",
+    email: "first@example.test",
+  };
+  const second = {
+    id: "22222222-2222-4222-8222-222222222222",
+    email: "second@example.test",
+  };
+  let profile = first;
+  await page.route("**/auth/*", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/auth/logout") return route.fulfill({ status: 204 });
+    if (path === "/auth/login") {
+      const { email } = route.request().postDataJSON() as { email: string };
+      profile = email === first.email ? first : second;
+    }
+    return route.fulfill({
+      json:
+        path === "/auth/me"
+          ? profile
+          : {
+              accessToken: (profile === first ? "a" : "b").repeat(43),
+              expiresIn: 600,
+            },
+    });
+  });
+  await page.route("**/account/*", (route) => {
+    expect(profile).toBe(second);
+    return route.fulfill({ status: 204 });
+  });
+  const synced: string[] = [];
+  await page.route("**/sync/**", (route) => {
+    synced.push(profile.email);
+    const req = route.request();
+    if (req.method() === "POST") {
+      const { changes } = req.postDataJSON() as {
+        changes: { mutation: string }[];
+      };
+      return route.fulfill({
+        json: { accepted: changes.map((c) => c.mutation), conflicts: [] },
+      });
+    }
+    return route.fulfill({ json: { cursor: 0, changes: [], more: false } });
+  });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const password = page.getByLabel(en.auth.password, { exact: true });
+  async function login(email: string) {
+    await page.getByLabel(en.auth.email, { exact: true }).fill(email);
+    await password.fill("test passphrase");
+    await button(en.auth.login).click();
+    await expect(page.getByText(email)).toBeVisible();
+  }
+  await openDiary(page, "/settings");
+  await button(en.auth.open).click();
+  await button(en.sync.enable).click();
+  await expect(page.getByText(en.sync.enabled)).toBeVisible();
+  await button(en.auth.logout).click();
+  await button(en.auth.logoutKeep).click();
+  await login(second.email);
+  await page.reload();
+  await button(en.auth.open).click();
+  await expect(page.getByText(en.sync.other)).toBeVisible();
+  await expect(button(en.sync.enable)).toHaveCount(0);
+  await button(en.auth.delete).click();
+  await password.fill("test passphrase");
+  await expect(page.getByRole("checkbox", { name: en.auth.wipe })).toHaveCount(
+    0,
+  );
+  await button(en.auth.deleteConfirm).click();
+  await expect(page.getByText(en.auth.deleted)).toBeVisible();
+  await login(first.email);
+  await expect(page.getByText(en.sync.consent)).toBeVisible();
+  await expect(button(en.sync.enable)).toBeVisible();
+  expect(synced).toContain(first.email);
+  expect(synced).not.toContain(second.email);
+});
