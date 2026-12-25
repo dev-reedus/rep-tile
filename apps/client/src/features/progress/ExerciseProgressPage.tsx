@@ -2,6 +2,7 @@ import { timedText } from "../workout/setLabels.ts";
 import {
   fromKg,
   liftTrend,
+  recordsByReps,
   type ExerciseKind,
   type PrType,
   type StatsSet,
@@ -32,7 +33,7 @@ import {
   type ProgressSession,
 } from "./progressData.ts";
 import { useExerciseProgress } from "./queries.ts";
-import { defaultRange, inRange, type Range } from "./ranges.ts";
+import { RANGES, defaultRange, inRange, type Range } from "./ranges.ts";
 
 function ChartSkeleton() {
   return (
@@ -55,7 +56,7 @@ const ProgressChart = lazy(() => import("./ProgressChart.tsx"));
 
 const PAGE = 20;
 const CHART_HEIGHT = 220;
-const RANGES: readonly Range[] = ["3m", "1y", "all"];
+
 const PR_OF: Record<Exclude<Metric, "volume">, PrType> = {
   e1rm: "max_e1rm",
   topSet: "max_weight",
@@ -217,6 +218,7 @@ function Body({
         )
       : null;
   const bests = currentRecords(kind, sessions);
+  const repRecords = recordsByReps(sessions, kind);
   const beaten = recordHistory(kind, sessions);
   const newestFirst = [...sessions].reverse();
 
@@ -342,6 +344,43 @@ function Body({
               : `${date(chosen.localDate)} · ${setsText(chosen.sets, unit, kind, locale)}`}
           </p>
         </>
+      )}
+      {repRecords.length > 0 && (
+        <details className="rounded-2xl bg-surface px-3">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+            {t("progress.byReps")}
+          </summary>
+          <dl className="divide-y divide-border pb-2 tabular-nums">
+            {repRecords.map(({ reps, value, workoutId }) => {
+              const session = byId.get(workoutId);
+              if (!session) return null;
+              return (
+                <div
+                  key={reps}
+                  className="flex flex-wrap items-baseline gap-x-3 py-2"
+                >
+                  <dt className="min-w-16">
+                    {t("progress.repCount", { count: reps })}
+                  </dt>
+                  <dd className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="font-semibold">
+                      {recordValue(
+                        kind === "weighted" ? "max_weight" : "max_added_load",
+                        value,
+                      )}
+                    </span>
+                    <time
+                      className="text-sm text-muted"
+                      dateTime={session.localDate}
+                    >
+                      {date(session.localDate)}
+                    </time>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </details>
       )}
       {beaten.length > 0 && (
         <section className="flex flex-col gap-1">

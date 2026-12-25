@@ -559,14 +559,21 @@
       "reps": "Reps",
       "addedLoad": "Added load"
     },
+    "byReps": "Records by rep count",
+    "repCount_one": "{{count}} rep",
+    "repCount_other": "{{count}} reps",
     "rangeLabel": "Range",
     "range": {
+      "1m": "1M",
       "3m": "3M",
+      "6m": "6M",
       "1y": "1Y",
       "all": "All"
     },
     "rangeName": {
+      "1m": "last month",
       "3m": "last 3 months",
+      "6m": "last 6 months",
       "1y": "last year",
       "all": "all time"
     },

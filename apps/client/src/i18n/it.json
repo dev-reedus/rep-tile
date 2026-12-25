@@ -559,14 +559,21 @@
       "reps": "Ripetizioni",
       "addedLoad": "Zavorra"
     },
+    "byReps": "Record per numero di ripetizioni",
+    "repCount_one": "{{count}} ripetizione",
+    "repCount_other": "{{count}} ripetizioni",
     "rangeLabel": "Periodo",
     "range": {
+      "1m": "1M",
       "3m": "3M",
+      "6m": "6M",
       "1y": "1A",
       "all": "Tutto"
     },
     "rangeName": {
+      "1m": "ultimo mese",
       "3m": "ultimi 3 mesi",
+      "6m": "ultimi 6 mesi",
       "1y": "ultimo anno",
       "all": "tutto il periodo"
     },

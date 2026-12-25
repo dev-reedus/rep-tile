@@ -1,9 +1,12 @@
 import type { Point } from "./progressData.ts";
 
-export type Range = "3m" | "1y" | "all";
+export const RANGES = ["1m", "3m", "6m", "1y", "all"] as const;
+export type Range = (typeof RANGES)[number];
 
 const RANGE_DAYS: Record<Exclude<Range, "all">, number> = {
+  "1m": 30,
   "3m": 91,
+  "6m": 182,
   "1y": 365,
 };
 

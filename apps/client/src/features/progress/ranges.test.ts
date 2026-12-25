@@ -71,3 +71,12 @@ describe("ranges follow the training day", () => {
     expect(inRange(pts, "3m", today).map((x) => x.workoutId)).toEqual(["edge"]);
   });
 });
+
+it.each([
+  ["1m", 30],
+  ["6m", 182],
+] as const)("includes the %s boundary", (range, days) => {
+  expect(inRange([daysAgo(days + 1), daysAgo(days)], range, now)).toEqual([
+    daysAgo(days),
+  ]);
+});

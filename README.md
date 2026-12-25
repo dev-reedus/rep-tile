@@ -26,6 +26,8 @@ After repeating a routine, the workout summary compares volume, completed sets a
 
 ## Strength trends
 
+On an exercise page, expand **Records by rep count** to see the heaviest load for each exact number of reps and the date you first lifted it. Bodyweight exercises show added load or assistance. Records cover all sessions regardless of the chart period (1M, 3M, 6M, 1Y or All).
+
 Open a weighted exercise to see how your estimated one-rep max is changing. RepTile uses the best estimate from each of the last six qualifying completed workouts, starting once you have three. Only working and failure sets of 1–12 reps qualify. The chart range and metric controls leave this recent trend unchanged.
 
 RepTile fits a straight line through the estimates and divides its slope by their average. Changes within ±0.5% per workout count as steady. For a steady trend, a plateau hint appears if the last four qualifying workouts span at least 21 days and none of the last three beats the first.

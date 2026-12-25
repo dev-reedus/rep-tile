@@ -156,3 +156,27 @@ export function mergePrRecords(events: readonly PrEvent[]): PrRecord[] {
   }
   return [...bySet.values()];
 }
+
+/** Heaviest load at each exact rep count. Ties keep the first workout. */
+export function recordsByReps(
+  sessions: readonly PrSession[],
+  kind: ExerciseKind,
+) {
+  const best = new Map<
+    number,
+    { reps: number; value: number; workoutId: string }
+  >();
+  for (const { sets, workoutId } of chronological(sessions)) {
+    for (const set of sets) {
+      const reps = set.reps;
+      if (!countsForStats(set) || reps === null || set.duration_sec != null)
+        continue;
+      if (kind === "weighted" && set.weight_value === null) continue;
+      const value = toKg(set.weight_value ?? 0, set.weight_unit);
+      const previous = best.get(reps);
+      if (!previous || value > previous.value + PR_EPSILON)
+        best.set(reps, { reps, value, workoutId });
+    }
+  }
+  return [...best.values()].sort((a, b) => a.reps - b.reps);
+}

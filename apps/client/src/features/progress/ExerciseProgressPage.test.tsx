@@ -24,6 +24,7 @@ beforeAll(async () => {
   await initI18n("en");
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -74,6 +75,8 @@ const historyList = () =>
 
 describe("exercise progress page", () => {
   it("shows the name, current bests and the chart switches", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 11, 16, 12));
     const ctx = await seeded();
     await session(ctx, BENCH, "2026-12-01", [{ w: 100, reps: 5 }]);
     await session(ctx, BENCH, "2026-12-08", [{ w: 105, reps: 5 }]);
@@ -110,6 +113,23 @@ describe("exercise progress page", () => {
         name: /^e1RM, last 3 months: from 116\.67 to 122\.5 kg over 2 workouts$/,
       }),
     ).toBeInTheDocument();
+    await userEvent.click(screen.getByText(en.progress.byReps));
+    const row = screen.getByText("5 reps").closest("div");
+    expect(row).toHaveTextContent("105 kg");
+    expect(row?.querySelector("time")).toHaveAttribute(
+      "datetime",
+      "2026-12-08",
+    );
+    for (const range of ["1m", "6m"] as const) {
+      const radio = screen.getByRole("radio", {
+        name: en.progress.rangeName[range],
+      });
+      await userEvent.click(radio);
+      expect(radio).toBeChecked();
+      expect(screen.getByRole("figure")).toHaveAccessibleName(
+        new RegExp(en.progress.rangeName[range]),
+      );
+    }
   });
 
   it("shows the exercise's muscles, with or without history", async () => {

@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import { exerciseKindOf } from "./exercise-kind.ts";
 import {
   detectPrs,
+  recordsByReps,
   mergePrRecords,
   prSetIds,
   type PrEvent,
@@ -347,4 +348,29 @@ describe("mergePrRecords", () => {
     ]);
     expect(mergePrRecords(events)[0]?.events).toHaveLength(2);
   });
+});
+
+test("exact rep bests compare units, keep first ties and include high reps", () => {
+  const first = session(
+    kg(80, 15),
+    kg(100),
+    mkSet({ weight_value: 200, set_type: "warmup", reps: 5 }),
+  );
+  const later = session(
+    kg(80, 15),
+    mkSet({ weight_value: 225, weight_unit: "lb", reps: 5 }),
+    mkSet({ completed_at: null, reps: 2 }),
+    mkSet({ deleted_at: first.startedAt, reps: 3 }),
+    mkSet({ weight_value: null, reps: 4 }),
+  );
+  expect(recordsByReps([later, first], "weighted")).toEqual([
+    { reps: 5, value: toKg(225, "lb"), workoutId: later.workoutId },
+    { reps: 15, value: 80, workoutId: first.workoutId },
+  ]);
+});
+test("bodyweight beats assisted at the same reps", () => {
+  const s = session(kg(-10), mkSet({ weight_value: null, reps: 5 }));
+  expect(recordsByReps([s], "bodyweight")).toEqual([
+    { reps: 5, value: 0, workoutId: s.workoutId },
+  ]);
 });
