@@ -50,7 +50,12 @@ function fakes(over: Partial<Notifications> = {}) {
     alert: vi.fn(() => Promise.resolve()),
   };
   const sound = { play: vi.fn() };
-  return { notifications, haptics, sound };
+  return {
+    notifications,
+    haptics,
+    sound,
+    liveRest: vi.fn<typeof silentPlatform.liveRest>(() => Promise.resolve()),
+  };
 }
 type Fakes = ReturnType<typeof fakes>;
 
@@ -181,6 +186,53 @@ function setVisibility(v: "visible" | "hidden", dispatch = true) {
 }
 
 describe("RestProvider", () => {
+  it("mirrors only the active deadline on the lock screen, including after reload", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    const ids = { workoutId: w.id, setId: set.id };
+    const app = mount(ctx, f, ids);
+    click("start");
+    const check = async () => {
+      const endsAt = Date.parse(text("state").split(" ")[1] ?? "");
+      await waitFor(() => {
+        expect(f.liveRest).toHaveBeenLastCalledWith({
+          endsAt,
+          title: en.settings.rest.title,
+          finished: en.rest.notification.title,
+        });
+      });
+    };
+    await check();
+    click("plus");
+    await check();
+    click("chip");
+    await check();
+    app.unmount();
+    f.liveRest.mockClear();
+    mount(ctx, f, ids);
+    await check();
+    click("untick");
+    expect(f.liveRest).toHaveBeenLastCalledWith(null);
+  });
+
+  it("clears the countdown at background expiry without withdrawing the end alert", async () => {
+    const { ctx, w, set } = await seed();
+    const f = fakes();
+    mount(ctx, f, { workoutId: w.id, setId: set.id });
+    click("start");
+    await waitFor(() => {
+      expect(f.liveRest).toHaveBeenCalledWith(
+        expect.objectContaining({ title: en.settings.rest.title }),
+      );
+    });
+    act(() => {
+      setVisibility("hidden");
+    });
+    await advance(92000);
+    expect(f.liveRest).toHaveBeenLastCalledWith(null);
+    expect(f.notifications.cancel).not.toHaveBeenCalled();
+  });
+
   it("start persists, asks permission and schedules the notification", async () => {
     const { ctx, w, set } = await seed();
     const f = fakes();
@@ -213,6 +265,7 @@ describe("RestProvider", () => {
     });
     await advance(10);
     expect(f.notifications.schedule).not.toHaveBeenCalled();
+    expect(f.liveRest.mock.calls.every(([timer]) => timer === null)).toBe(true);
     expect(text("state")).not.toBe("none");
   });
 

@@ -38,6 +38,14 @@ A round includes one set from each exercise that still has a set at that positio
 
 Workouts started from a routine or copied from History keep their groups. Changing a group during a session leaves the original routine and past workouts unchanged.
 
+## Lock-screen rest countdown
+
+Allow notifications in the native app, complete a set that starts a rest and lock your phone. The countdown follows changes you make in the app. Skipping the rest, unticking the triggering set or ending the workout clears it. The countdown shows no exercise details. The separate **Rest over** alert can still show the exercise name.
+
+- **Android 16 and later** can show the countdown as a Live Update on the lock screen and in the status bar. Allow notifications, **Live Updates** and the **Live rest countdown** channel in RepTile’s system notification settings. The phone controls placement. On older Android versions or when promotion is unavailable, the same silent ongoing notification counts down and expires at the end of the rest. The **Rest timer** channel controls the completion alert separately.
+- **iOS 16.2 and later** uses a Live Activity and shows the timer in the Dynamic Island on supported phones. Allow Live Activities for RepTile. If iOS suspends RepTile, the finished activity can stay visible until you reopen the app or dismiss it.
+- **Web and earlier iOS versions** keep the countdown in the app.
+
 ## Training history
 
 During a workout, open an exercise’s options and choose **Swap exercise**. Completed sets stay with the original exercise. The replacement uses its own previous performance for prefill. The saved routine stays unchanged.

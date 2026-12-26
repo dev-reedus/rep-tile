@@ -19,6 +19,11 @@
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
+		ADA6BC481F46EF8300000010 = {isa = PBXBuildFile; fileRef = ADA6BC481F46EF8300000000; };
+		ADA6BC481F46EF8300000011 = {isa = PBXBuildFile; fileRef = ADA6BC481F46EF8300000001; };
+		ADA6BC481F46EF8300000012 = {isa = PBXBuildFile; fileRef = ADA6BC481F46EF8300000001; };
+		ADA6BC481F46EF8300000013 = {isa = PBXBuildFile; fileRef = ADA6BC481F46EF8300000002; };
+		ADA6BC481F46EF8300000014 = {isa = PBXBuildFile; fileRef = ADA6BC481F46EF8300000004; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +41,11 @@
 		9575E844302683A6004C1ED7 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		9575E846302683BC004C1ED7 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		ADA6BC481F46EF8300000000 /* LiveRest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveRest.swift; sourceTree = "<group>"; };
+		ADA6BC481F46EF8300000001 /* RestAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestAttributes.swift; sourceTree = "<group>"; };
+		ADA6BC481F46EF8300000002 /* RestCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestCountdown.swift; sourceTree = "<group>"; };
+		ADA6BC481F46EF8300000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		ADA6BC481F46EF8300000004 /* RestCountdown.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; includeInIndex = 0; path = RestCountdown.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -54,6 +64,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
+				ADA6BC481F46EF8300000020 /* RestCountdown */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -62,6 +73,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				ADA6BC481F46EF8300000004 /* RestCountdown.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +82,7 @@
 			isa = PBXGroup;
 			children = (
 				9575E846302683BC004C1ED7 /* CapacitorView.swift */,
+				ADA6BC481F46EF8300000000 /* LiveRest.swift */,
 				9575E844302683A6004C1ED7 /* App.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -85,6 +98,7 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		ADA6BC481F46EF8300000020 /* RestCountdown */ = {isa = PBXGroup; children = (ADA6BC481F46EF8300000001, ADA6BC481F46EF8300000002, ADA6BC481F46EF8300000003, ); path = RestCountdown; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -95,10 +109,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				ADA6BC481F46EF8300000028 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				ADA6BC481F46EF8300000027,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -108,7 +124,30 @@
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
 		};
+		ADA6BC481F46EF8300000022 /* RestCountdown */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ADA6BC481F46EF8300000023;
+			buildPhases = (ADA6BC481F46EF8300000021, );
+			buildRules = ();
+			dependencies = ();
+			name = RestCountdown;
+			productName = RestCountdown;
+			productReference = ADA6BC481F46EF8300000004;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		ADA6BC481F46EF8300000026 = {isa = PBXContainerItemProxy; containerPortal = 504EC2FC1FED79650016851F; proxyType = 1; remoteGlobalIDString = ADA6BC481F46EF8300000022; remoteInfo = RestCountdown; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		ADA6BC481F46EF8300000027 = {isa = PBXTargetDependency; target = ADA6BC481F46EF8300000022; targetProxy = ADA6BC481F46EF8300000026; };
+/* End PBXTargetDependency section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		ADA6BC481F46EF8300000028 /* Embed App Extensions */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (ADA6BC481F46EF8300000014, ); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXProject section */
 		504EC2FC1FED79650016851F /* Project object */ = {
@@ -142,6 +181,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				ADA6BC481F46EF8300000022 /* RestCountdown */,
 			);
 		};
 /* End PBXProject section */
@@ -171,10 +211,13 @@
 				9575E845302683A8004C1ED7 /* App.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
+				ADA6BC481F46EF8300000010 /* LiveRest.swift */,
+				ADA6BC481F46EF8300000011 /* RestAttributes.swift */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		ADA6BC481F46EF8300000021 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (ADA6BC481F46EF8300000012, ADA6BC481F46EF8300000013, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXVariantGroup section */
@@ -349,6 +392,44 @@
 			};
 			name = Release;
 		};
+		ADA6BC481F46EF8300000024 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RestCountdown/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.reedus.reptile.RestCountdown;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		ADA6BC481F46EF8300000025 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RestCountdown/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.reedus.reptile.RestCountdown;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -370,6 +451,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		ADA6BC481F46EF8300000023 = {isa = XCConfigurationList; buildConfigurations = (ADA6BC481F46EF8300000024, ADA6BC481F46EF8300000025, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */

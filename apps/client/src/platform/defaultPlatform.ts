@@ -1,3 +1,4 @@
+import { createLiveRest } from "./liveRest.ts";
 import { Capacitor } from "@capacitor/core";
 import i18next from "i18next";
 import { KeepAwake as KeepAwakePlugin } from "@capacitor-community/keep-awake";
@@ -21,6 +22,7 @@ export function defaultPlatform(): Platform {
       ...("wakeLock" in navigator ? { wakeLock: navigator.wakeLock } : {}),
       doc: document,
     }),
+    liveRest: createLiveRest(native),
     notifications: createNotifications({
       native,
       android: Capacitor.getPlatform() === "android",

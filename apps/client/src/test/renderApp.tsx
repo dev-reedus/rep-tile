@@ -47,6 +47,7 @@ export async function renderApp(
     <PlatformProvider
       value={{
         keepAwake,
+        liveRest: silentPlatform.liveRest,
         notifications: opts.notifications ?? silentPlatform.notifications,
         haptics: opts.haptics ?? silentPlatform.haptics,
         sound: opts.sound ?? silentPlatform.sound,

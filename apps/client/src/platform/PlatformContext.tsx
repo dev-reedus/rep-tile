@@ -1,3 +1,4 @@
+import { createLiveRest, type LiveRest } from "./liveRest.ts";
 import { createContext, useContext, type ReactNode } from "react";
 import type { Files } from "./files.ts";
 import { createHaptics, type Haptics } from "./haptics.ts";
@@ -7,6 +8,7 @@ import { createSound, type Sound } from "./sound.ts";
 
 export type Platform = {
   keepAwake: KeepAwake;
+  liveRest: LiveRest;
   notifications: Notifications;
   haptics: Haptics;
   sound: Sound;
@@ -17,6 +19,7 @@ const noop = () => Promise.resolve();
 /** Silent defaults: nothing native, no vibration, no sound. */
 export const silentPlatform: Platform = {
   keepAwake: { keepAwake: noop, allowSleep: noop },
+  liveRest: createLiveRest(false),
   notifications: createNotifications({ native: false, android: false }),
   haptics: createHaptics({ native: false }),
   sound: createSound(undefined),

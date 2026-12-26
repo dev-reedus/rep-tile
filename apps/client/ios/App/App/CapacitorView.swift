@@ -12,6 +12,7 @@ public struct CapacitorView: UIViewControllerRepresentable {
 private final class DiaryBridgeController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(DiaryStorage())
+        bridge?.registerPluginInstance(LiveRest())
     }
 }
 

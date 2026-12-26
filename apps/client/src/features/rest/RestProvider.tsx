@@ -87,7 +87,7 @@ export function RestProvider({
   storage?: Storage;
 }) {
   const { t } = useTranslation();
-  const { notifications, haptics, sound } = usePlatform();
+  const { notifications, haptics, sound, liveRest } = usePlatform();
   const feedback = useDbQuery((ctx) => getRestFeedback(ctx), []);
 
   // `current` is the source of truth for handlers and async work; `rest`
@@ -251,6 +251,32 @@ export function RestProvider({
       clearTimeout(id);
     };
   }, [invalid, rest, storage, cancelNotification]);
+
+  // Reconcile on launch and resume too. The OS renders the seconds while
+  // the web view sleeps. Never revive an expired or unverified saved rest.
+  useEffect(() => {
+    if (active && !checked) return;
+    const sync = () => {
+      const endsAt = active?.notified ? Date.parse(active.endsAt) : 0;
+      void liveRest(
+        endsAt > Date.now()
+          ? {
+              endsAt,
+              title: t("settings.rest.title"),
+              finished: t("rest.notification.title"),
+            }
+          : null,
+      );
+    };
+    sync();
+    const resume = () => {
+      if (document.visibilityState === "visible") sync();
+    };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [active, checked, liveRest, t]);
 
   // What the end-of-rest callback reads (refs: it runs outside render).
   const feedbackRef = useRef({ vibration: true, sound: false });
