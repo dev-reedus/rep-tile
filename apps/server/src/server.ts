@@ -1,3 +1,4 @@
+import { relyingParty } from "./passkeys.ts";
 import { API_VERSION, ServerInfo } from "@reptile/shared";
 import manifest from "../package.json" with { type: "json" };
 import { authRoutes, type AuthOptions } from "./routes.ts";
@@ -16,6 +17,7 @@ export function createServer(
       .header("Referrer-Policy", "no-referrer");
   });
   const accounts = auth !== undefined;
+  const rp = auth && relyingParty(auth.passkeyOrigin ?? auth.origin);
   const info = ServerInfo.parse({
     service: "reptile",
     name: serverName,
@@ -23,6 +25,9 @@ export function createServer(
     apiVersion: API_VERSION,
     features: {
       accounts,
+      ...(rp
+        ? { passkeys: { rp, android: !!auth.androidOrigins?.length } }
+        : {}),
       registration: accounts && auth.registration?.mode !== "closed",
       invitationRequired: auth?.registration?.mode === "invite",
       sync: accounts,

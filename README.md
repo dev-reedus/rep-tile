@@ -203,6 +203,43 @@ Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN
 
 Open **Settings → Manage account** to register, verify your address, sign in, reset a password or sign out. Account actions require connectivity. The diary works offline. Sessions are separate from diary backups. The client keeps access tokens in memory and stores refresh credentials in a browser HttpOnly cookie, iOS Keychain or Android Keystore-backed storage.
 
+### Passkeys
+
+After signing in with your password, open **Settings → Manage account → Passkeys → Add a passkey**. Give it a name, confirm your current password and follow the device prompt. Next time, choose **Sign in with a passkey** and pick your account. Email and password sign-in stays available.
+
+You can rename a passkey or confirm your password to remove it. Removal blocks future sign-ins with that credential. Existing sessions stay active. Resetting your password revokes all sessions and all registered passkeys. Your credential manager may still list removed keys. Diary backups and sync exclude passkeys.
+
+Upgrade the API first. The server applies migration 006 at startup. Web passkeys use the exact hostname of `WEB_ORIGIN` as the relying party ID. Use a stable HTTPS domain such as `https://app.example.com`. Chromium development on `http://localhost` also works. The controls appear when both the server and client support the domain.
+
+#### Signed Android and iOS builds
+
+Native passkeys are opt-in per build. Set `VITE_API_ORIGIN=https://api.example.com` and `VITE_PASSKEY_RP_ID=app.example.com` in `apps/client/.env.local` before running `pnpm --filter @reptile/client cap:sync`. The app uses passkeys only with that API and relying party. Other servers selected on the device use password sign-in. For a native-only API, keep `WEB_ORIGIN=native-only` and set `REPTILE_PASSKEY_ORIGIN=https://app.example.com` on the server.
+
+Serve the association files below as JSON over HTTPS without redirects on the relying party domain. Replace the examples with the identifiers and signing information for your build.
+
+- **Android** — Publish [Digital Asset Links](https://developer.android.com/identity/credential-manager/prerequisites) at `/.well-known/assetlinks.json`. Use the app signing certificate from Play App Signing for Play installations. Set the API variable `REPTILE_ANDROID_ORIGINS` to `android:apk-key-hash:` followed by the unpadded base64url encoding of the same 32 SHA-256 fingerprint bytes. Separate multiple trusted origins with commas. Restart the API after changing the value.
+
+```json
+[
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.reedus.reptile",
+      "sha256_cert_fingerprints": ["YOUR_COLON_SEPARATED_SHA256_FINGERPRINT"]
+    }
+  }
+]
+```
+
+- **iOS** — Enable [Associated Domains](https://developer.apple.com/documentation/xcode/supporting-associated-domains) for the App ID and provisioning profile. On the App target, set the Xcode build settings `REPTILE_PASSKEY_ENTITLEMENTS=App/Passkeys.entitlements` and `REPTILE_PASSKEY_RP_ID=app.example.com`. If you already use custom entitlements, merge the webcredentials entry into that file. Publish `/.well-known/apple-app-site-association` with your application identifier.
+
+```json
+{
+  "webcredentials": { "apps": ["TEAMID.dev.reedus.reptile"] }
+}
+```
+
 ### Sync across devices
 
 Update the sync server and all connected clients before enabling weight progression. Older versions can discard the rule when saving a routine. JSON backups now use format 4 and the app can still import formats 1–3.
@@ -263,16 +300,23 @@ The app checks the policy when you open **Create account**. In invite mode, ente
 
 For the standalone API, leave the origin and mail settings unset to disable accounts. To enable them, set `WEB_ORIGIN` to the exact web origin without a trailing slash and configure [email delivery](#email-delivery). The self-hosting launcher sets the web origin or native-only mode for you.
 
-| Endpoint                                | JSON body                                     | Result                                                                                             |
-| --------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `POST /auth/register` or `/auth/forgot` | `email`, optional `language` (en or it)       | 202 for a valid request. Single-use codes expire in 10 minutes for signup or 15 minutes for reset. |
-| `POST /auth/verify`                     | `email`, `token`, `password` (15+ characters) | 204 on signup. Six digits, five attempts per code. Wait 60 seconds to resend.                      |
-| `POST /auth/reset`                      | `token`, `password` (at least 15 characters)  | 204 after changing the password and revoking sessions.                                             |
-| `POST /auth/login`                      | `email`, `password`                           | An access token valid for 10 minutes and a device session lasting up to 30 days.                   |
-| `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native         | Rotate the session credentials or end this session.                                                |
-| `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`    | The account ID and email.                                                                          |
-| `GET /account/export`                   | Bearer token                                  | Download a format 4 JSON backup. A 409 means the server is missing referenced rows.                |
-| `POST /account/delete`                  | Bearer token and current `password`           | Delete the authenticated account and revoke all sessions.                                          |
+| Endpoint                                | JSON body                                        | Result                                                                                                    |
+| --------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `POST /auth/register` or `/auth/forgot` | `email`, optional `language` (en or it)          | 202 for a valid request. Single-use codes expire in 10 minutes for signup or 15 minutes for reset.        |
+| `POST /auth/verify`                     | `email`, `token`, `password` (15+ characters)    | 204 on signup. Six digits, five attempts per code. Wait 60 seconds to resend.                             |
+| `POST /auth/reset`                      | `token`, `password` (at least 15 characters)     | 204 after changing the password and revoking sessions and passkeys.                                       |
+| `POST /auth/login`                      | `email`, `password`                              | An access token valid for 10 minutes and a device session lasting up to 30 days.                          |
+| `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native            | Rotate the session credentials or end this session.                                                       |
+| `POST /auth/passkeys/login/options`     | Empty JSON object                                | Issue a three-minute, single-use challenge for discoverable sign-in.                                      |
+| `POST /auth/passkeys/login`             | `challenge`, `credential`                        | Verify user presence, user verification, domain, signature, account and counter. Issue the usual session. |
+| `GET /auth/passkeys`                    | Bearer token                                     | List passkey IDs, labels and creation dates.                                                              |
+| `POST /auth/passkeys/add/options`       | Bearer token and current `password`              | Issue registration options tied to this session.                                                          |
+| `POST /auth/passkeys/add`               | Bearer token, `challenge`, `label`, `credential` | Register a verified credential.                                                                           |
+| `POST /auth/passkeys/rename`            | Bearer token, `id`, `label`                      | Rename a passkey.                                                                                         |
+| `POST /auth/passkeys/remove`            | Bearer token, `id`, current `password`           | Revoke a passkey.                                                                                         |
+| `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`       | The account ID and email.                                                                                 |
+| `GET /account/export`                   | Bearer token                                     | Download a format 4 JSON backup. A 409 means the server is missing referenced rows.                       |
+| `POST /account/delete`                  | Bearer token and current `password`              | Delete the authenticated account and revoke all sessions.                                                 |
 
 Web POSTs require the configured Origin. Serve the app and API over HTTPS on the same site and include credentials for the secure HttpOnly refresh cookie. Native apps send `X-Reptile-Client: native` and receive the refresh token in JSON for secure storage. Serialize refresh requests across tabs. Reusing an old refresh token revokes that device session.
 

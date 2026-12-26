@@ -39,7 +39,26 @@
     "warning": "Usa solo server di cui ti fidi. Il gestore riceve le credenziali di accesso e può leggere i dati che sincronizzi.",
     "diary": "Se cambi server, il diario resta su questo dispositivo. Un diario già collegato si sincronizza solo con il server e l’account originali."
   },
+  "passkeys": {
+    "login": "Accedi con una passkey",
+    "add": "Aggiungi una passkey",
+    "label": "Nome della passkey",
+    "example": "Il mio telefono",
+    "create": "Crea passkey",
+    "remove": "Rimuovi",
+    "removeHelp": "Rimuovere “{{label}}” da questo account? Potresti doverla eliminare anche dal gestore delle password.",
+    "confirm": "Rimuovi passkey",
+    "rename": "Rinomina",
+    "help": "Accedi con il blocco schermo o una chiave di sicurezza. Conserva la password per il recupero e le modifiche all’account.",
+    "empty": "Nessuna passkey.",
+    "addDone": "Passkey aggiunta.",
+    "renameDone": "Passkey rinominata.",
+    "removeDone": "Passkey rimossa.",
+    "reset": "La reimpostazione della password rimuove anche tutte le passkey da questo account."
+  },
   "auth": {
+    "passkeys": "Passkey",
+    "passkeyFailed": "Richiesta passkey annullata o non riuscita. Riprova o usa la password.",
     "signOutFirst": "Prima di cambiare server, apri Gestisci account e seleziona Esci.",
     "cookie": "Il browser non ha potuto salvare la sessione. Usa HTTPS e consenti i cookie per questo sito.",
     "title": "Account",

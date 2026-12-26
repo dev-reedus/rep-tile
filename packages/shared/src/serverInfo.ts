@@ -15,6 +15,9 @@ export const ServerInfo = z.object({
   apiVersion: z.number().int().positive(),
   features: z.object({
     accounts: z.boolean(),
+    passkeys: z
+      .object({ rp: z.string().min(1), android: z.boolean() })
+      .optional(),
     registration: z.boolean(),
     invitationRequired: z.boolean().optional(),
     sync: z.boolean(),

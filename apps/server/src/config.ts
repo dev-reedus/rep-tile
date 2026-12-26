@@ -141,6 +141,26 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     )
       throw Error("Invalid WEB_ORIGIN");
   }
+  const passkeyOrigin =
+    origin === "native-only" ? env.REPTILE_PASSKEY_ORIGIN || null : origin;
+  if (
+    origin === "native-only" &&
+    passkeyOrigin &&
+    (URL.parse(passkeyOrigin)?.origin !== passkeyOrigin ||
+      !passkeyOrigin.startsWith("https://") ||
+      new URL(passkeyOrigin).port)
+  )
+    throw Error("Invalid REPTILE_PASSKEY_ORIGIN");
+  const androidOrigins = (env.REPTILE_ANDROID_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (
+    androidOrigins.some(
+      (s) => !/^android:apk-key-hash:[A-Za-z0-9_-]{43}$/.test(s),
+    )
+  )
+    throw Error("Invalid REPTILE_ANDROID_ORIGINS");
   return {
     serverName,
     host,
@@ -148,6 +168,8 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     databaseUrl,
     auth: {
       origin: origin === "native-only" ? null : origin,
+      passkeyOrigin,
+      androidOrigins,
       mail: mailConfig(env, result.data, from),
       registration,
     },

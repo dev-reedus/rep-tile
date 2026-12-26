@@ -1,6 +1,16 @@
+import {
+  passkeyDomain,
+  supportsPasskeys,
+  registerKey,
+  authenticateKey,
+} from "../../platform/passkeys.ts";
 import type { Transport } from "../../sync/diary.ts";
 import {
   API_VERSION,
+  PasskeyList,
+  PasskeyLabel,
+  PasskeyRename,
+  PasskeyRemove,
   ServerInfo,
   AuthSession,
   DeleteAccount,
@@ -16,6 +26,7 @@ import type { Language } from "../../i18n/language.ts";
 const Profile = z.object({ id: z.uuid(), email: z.email() });
 export type Profile = z.infer<typeof Profile>;
 export type Problem =
+  | "passkeyFailed"
   | "signOutFirst"
   | "invitationRequired"
   | "registrationClosed"
@@ -90,6 +101,18 @@ export function createSession(
   store: RefreshStore | null,
   send: typeof fetch = fetch,
 ) {
+  const rp = passkeyDomain(origin, !!store);
+  async function ceremony<T>(
+    operation: (domain: string, raw: unknown) => Promise<T>,
+    response: Response,
+  ) {
+    if (!rp) throw new AuthError("passkeyFailed");
+    try {
+      return await operation(rp, await response.json());
+    } catch {
+      throw new AuthError("passkeyFailed");
+    }
+  }
   let retired = false;
   let access: { token: string; until: number } | undefined;
   // Serialize all session mutations, including Strict Mode effects. Only the
@@ -123,8 +146,9 @@ export function createSession(
       )
         throw new AuthError("registrationClosed");
     }
+    const get = route === "me" || route === "passkeys";
     const response = await send(origin + "/auth/" + route, {
-      method: bearer ? "GET" : "POST",
+      method: get ? "GET" : "POST",
       credentials: store ? "omit" : "include",
       redirect: "error",
       cache: "no-store",
@@ -132,11 +156,10 @@ export function createSession(
       signal: AbortSignal.timeout(12000),
       headers: {
         ...(store ? { "X-Reptile-Client": "native" } : {}),
-        ...(bearer
-          ? { Authorization: "Bearer " + bearer }
-          : { "Content-Type": "application/json" }),
+        ...(bearer ? { Authorization: "Bearer " + bearer } : {}),
+        ...(get ? {} : { "Content-Type": "application/json" }),
       },
-      body: bearer ? undefined : JSON.stringify(body),
+      body: get ? undefined : JSON.stringify(body),
     });
     if (
       response.status === 403 &&
@@ -149,6 +172,18 @@ export function createSession(
         throw new AuthError("registrationClosed");
       if (result.data?.error === "invitation_required")
         throw new AuthError("invitationRequired");
+    }
+    if (route.startsWith("passkeys/")) {
+      if (
+        response.status === 403 &&
+        (route === "passkeys/add/options" || route === "passkeys/remove")
+      )
+        throw new AuthError("incorrectPassword");
+      if (
+        response.status === 400 ||
+        (response.status === 401 && route === "passkeys/login")
+      )
+        throw new AuthError("passkeyFailed");
     }
     if (!response.ok)
       throw new AuthError(
@@ -178,7 +213,10 @@ export function createSession(
     return refreshToken ? { refreshToken } : null;
   }
 
-  async function establish(route: "login" | "refresh", body: object) {
+  async function establish(
+    route: "login" | "refresh" | "passkeys/login",
+    body: object,
+  ) {
     const response = await request(route, body);
     const session = AuthSession.parse(await response.json());
     if (store) {
@@ -309,8 +347,81 @@ export function createSession(
       };
     });
   }
+  async function finishLogin() {
+    // An HttpOnly cookie cannot be inspected from JS. Prove the browser
+    // accepted it before reporting a persistent session.
+    if (!store) {
+      access = undefined;
+      try {
+        await establish("refresh", {});
+      } catch (error) {
+        if (error instanceof AuthError && error.problem === "expired")
+          throw new AuthError("cookie");
+        throw error;
+      }
+    }
+    return profile();
+  }
   return {
     origin,
+    async supportsPasskeys() {
+      if (!rp) return false;
+      try {
+        const { features } = await (discovery ?? registrationInfo());
+        return (
+          features.passkeys?.rp === rp &&
+          (await supportsPasskeys(features.passkeys.android))
+        );
+      } catch {
+        return false;
+      }
+    },
+    passkeyLogin: () =>
+      serial(async () => {
+        const options = await request("passkeys/login/options", {});
+        const proof = await ceremony(authenticateKey, options);
+        await establish("passkeys/login", proof);
+        return finishLogin();
+      }),
+    passkeys: (expected: string) =>
+      serial(async () => {
+        const { token } = await verified(expected);
+        return PasskeyList.parse(
+          await (await request("passkeys", {}, token)).json(),
+        );
+      }),
+    addPasskey: (expected: string, label: string, password: string) =>
+      serial(async () => {
+        const { token } = await verified(expected);
+        const name = PasskeyLabel.safeParse(label);
+        if (!name.success) throw new AuthError("invalid");
+        const options = await request(
+          "passkeys/add/options",
+          { password },
+          token,
+        );
+        const proof = await ceremony(registerKey, options);
+        await request("passkeys/add", { ...proof, label: name.data }, token);
+      }),
+    renamePasskey: (expected: string, id: string, label: string) =>
+      serial(async () => {
+        const { token } = await verified(expected);
+        await request(
+          "passkeys/rename",
+          PasskeyRename.parse({ id, label }),
+          token,
+        );
+      }),
+    removePasskey: (expected: string, id: string, password: string) =>
+      serial(async () => {
+        const { token } = await verified(expected);
+        await request(
+          "passkeys/remove",
+          PasskeyRemove.parse({ id, password }),
+          token,
+        );
+      }),
+
     // Check both the in-memory session and the device key inside the same
     // queue as login and refresh. Retire this session only after a saved switch.
     requireSignedOut: (commit?: () => void) =>
@@ -335,19 +446,7 @@ export function createSession(
     login: (email: string, password: string) =>
       serial(async () => {
         await establish("login", LoginRequest.parse({ email, password }));
-        // An HttpOnly cookie cannot be inspected from JS. Prove the browser
-        // accepted it before reporting a persistent session.
-        if (!store) {
-          access = undefined;
-          try {
-            await establish("refresh", {});
-          } catch (error) {
-            if (error instanceof AuthError && error.problem === "expired")
-              throw new AuthError("cookie");
-            throw error;
-          }
-        }
-        return profile();
+        return finishLogin();
       }),
     logout: () =>
       serial(async () => {

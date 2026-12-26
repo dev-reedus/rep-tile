@@ -39,7 +39,26 @@
     "warning": "Only use a server you trust. Its operator receives your sign-in details and can read anything you sync.",
     "diary": "Changing servers keeps your diary on this device. A linked diary can only sync with its original server and account."
   },
+  "passkeys": {
+    "login": "Sign in with a passkey",
+    "add": "Add a passkey",
+    "label": "Passkey name",
+    "example": "My phone",
+    "create": "Create passkey",
+    "remove": "Remove",
+    "removeHelp": "Remove “{{label}}” from this account? You may also need to delete it from your password manager.",
+    "confirm": "Remove passkey",
+    "rename": "Rename",
+    "help": "Use your screen lock or security key to sign in. Keep your password for recovery and account changes.",
+    "empty": "No passkeys yet.",
+    "addDone": "Passkey added.",
+    "renameDone": "Passkey renamed.",
+    "removeDone": "Passkey removed.",
+    "reset": "Resetting your password also removes all passkeys from this account."
+  },
   "auth": {
+    "passkeys": "Passkeys",
+    "passkeyFailed": "Passkey request cancelled or unsuccessful. Try again or use your password.",
     "signOutFirst": "Sign out in Manage account before changing servers.",
     "cookie": "This browser couldn’t save your session. Use HTTPS and allow cookies for this site.",
     "title": "Account",

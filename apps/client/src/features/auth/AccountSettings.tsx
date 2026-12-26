@@ -1,3 +1,4 @@
+import { PasskeyManager } from "./PasskeyManager.tsx";
 import { syncState } from "../../sync/diary.ts";
 import { usePlatform } from "../../platform/PlatformContext.tsx";
 import { clearRestStorage } from "../rest/restStore.ts";
@@ -34,6 +35,7 @@ type Step =
   | "verify"
   | "reset"
   | "signed"
+  | "passkeys"
   | "logout"
   | "delete";
 type Notice = "created" | "changed" | "sent" | "deleted" | "exported";
@@ -121,6 +123,19 @@ export function AccountSheet({
   const { files, notifications } = usePlatform();
   const [allowWipe, setAllowWipe] = useState(false);
   const [wipe, setWipe] = useState(false);
+  const [supported, setSupported] = useState(false);
+  const [keys, setKeys] = useState<Awaited<ReturnType<Session["passkeys"]>>>(
+    [],
+  );
+  useEffect(() => {
+    let live = true;
+    void session.supportsPasskeys().then((ok) => {
+      if (live) setSupported(ok);
+    });
+    return () => {
+      live = false;
+    };
+  }, [session]);
   const [owner, setOwner] = useState("");
   const [inviteCode, setInviteCode] = useState("");
   const [policy, setPolicy] = useState<"open" | "closed" | "invite">("open");
@@ -289,16 +304,18 @@ export function AccountSheet({
     }
     go(route === "register" ? "verify" : "reset", "sent");
   }
+  function signedIn(profile: Profile | null) {
+    if (!profile) throw new AuthError("expired");
+    if (onSignedIn) onSignedIn();
+    else show(profile);
+  }
   async function submit(data: FormData) {
     const entry = data.get("password");
     const password = typeof entry === "string" ? entry : "";
     if (step === "login") {
       if (!LoginRequest.safeParse({ email, password }).success)
         throw new AuthError("invalid");
-      const profile = await session.login(email, password);
-      if (!profile) throw new AuthError("expired");
-      if (onSignedIn) onSignedIn();
-      else show(profile);
+      signedIn(await session.login(email, password));
     } else if (step === "register" || step === "forgot") await sendCode(step);
     else if (step === "verify" || step === "reset") {
       const code = data.get("token");
@@ -356,9 +373,38 @@ export function AccountSheet({
               {t("auth.retry")}
             </button>
           )
+        ) : step === "passkeys" ? (
+          <PasskeyManager
+            session={session}
+            owner={owner}
+            initial={keys}
+            clearError={() => {
+              setError(null);
+            }}
+            busy={busy}
+            run={run}
+            back={() => {
+              go("signed");
+            }}
+          />
         ) : step === "signed" ? (
           <>
             <p className="break-all font-medium">{email}</p>
+            {supported && (
+              <button
+                type="button"
+                className="action action-tonal"
+                disabled={busy}
+                onClick={() => {
+                  void run(async () => {
+                    setKeys(await session.passkeys(owner));
+                    go("passkeys");
+                  });
+                }}
+              >
+                {t("auth.passkeys")}
+              </button>
+            )}
             {db && <SyncControls owner={owner} session={session} />}
             <div className="space-y-2 border-t border-border pt-3">
               <p className="text-sm text-muted">{t("auth.serverCopy")}</p>
@@ -493,6 +539,22 @@ export function AccountSheet({
             }}
           >
             <fieldset disabled={busy} className="flex min-w-0 flex-col gap-3">
+              {step === "login" && supported && (
+                <button
+                  type="button"
+                  className="action action-tonal"
+                  onClick={() => {
+                    void run(async () => {
+                      signedIn(await session.passkeyLogin());
+                    });
+                  }}
+                >
+                  {t("passkeys.login")}
+                </button>
+              )}
+              {step === "reset" && (
+                <p className="text-sm text-muted">{t("passkeys.reset")}</p>
+              )}
               {!challenge && step !== "login" && (
                 <p className="text-sm text-muted">{t("auth.delivery")}</p>
               )}

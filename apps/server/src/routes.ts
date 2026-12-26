@@ -1,7 +1,18 @@
 import { timingSafeEqual } from "node:crypto";
 import type { RegistrationPolicy } from "./config.ts";
 import { exportDiary } from "./export.ts";
-import { SyncPush } from "@reptile/shared";
+import {
+  beginLogin,
+  passkeyLogin,
+  beginEnrollment,
+  confirmed,
+  enroll,
+  listKeys,
+  assertion,
+  enrollment,
+  relyingParty,
+} from "./passkeys.ts";
+import { SyncPush, PasskeyRename, PasskeyRemove } from "@reptile/shared";
 import { push, pull } from "./syncStore.ts";
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import cookie from "@fastify/cookie";
@@ -20,6 +31,7 @@ import {
 } from "@reptile/shared";
 import type { SendMail } from "./mail.ts";
 import {
+  digest,
   deleteAccount,
   account,
   complete,
@@ -32,6 +44,8 @@ export type AuthOptions = {
   registration?: RegistrationPolicy;
   pool: Pool;
   origin: string | null;
+  passkeyOrigin?: string | null;
+  androidOrigins?: string[];
   send: SendMail;
 };
 const nativeOrigins = ["capacitor://localhost", "https://localhost"];
@@ -63,7 +77,14 @@ function respond(
 
 export async function authRoutes(
   app: FastifyInstance,
-  { pool, origin, send, registration = { mode: "open" } }: AuthOptions,
+  {
+    pool,
+    origin,
+    passkeyOrigin = origin,
+    androidOrigins = [],
+    send,
+    registration = { mode: "open" },
+  }: AuthOptions,
 ) {
   await app.register(cookie);
   await app.register(cors, {
@@ -235,6 +256,78 @@ export async function authRoutes(
           return invalid(reply);
       }
       return reply.code(204).send();
+    });
+  }
+  const rp = relyingParty(passkeyOrigin);
+  if (rp && passkeyOrigin) {
+    const expected = {
+      expectedRPID: rp,
+      expectedOrigin: [passkeyOrigin, ...androidOrigins],
+    };
+    const proof = { ...sensitive, bodyLimit: 65536 };
+    app.post("/auth/passkeys/login/options", sensitive, async (_req, reply) =>
+      reply.send(await beginLogin(pool, rp)),
+    );
+    app.post("/auth/passkeys/login", proof, async (req, reply) => {
+      const parsed = assertion.safeParse(req.body);
+      if (!parsed.success) return invalid(reply);
+      return respond(
+        req,
+        reply,
+        await passkeyLogin(pool, expected, parsed.data),
+      );
+    });
+    app.get("/auth/passkeys", async (req, reply) => {
+      const user = await authenticated(req);
+      if (!user) return unauthorized(reply);
+      return reply.send(await listKeys(pool, user.id, rp));
+    });
+    app.post("/auth/passkeys/add/options", sensitive, async (req, reply) => {
+      const token = bearer(req);
+      if (!token) return unauthorized(reply);
+      const parsed = DeleteAccount.safeParse(req.body);
+      if (!parsed.success) return invalid(reply);
+      const user = await confirmed(pool, token, parsed.data.password);
+      if (user === null) return unauthorized(reply);
+      if (!user) return reply.code(403).send({ error: "incorrect_password" });
+      const options = await beginEnrollment(pool, rp, user);
+      return options ? reply.send(options) : unauthorized(reply);
+    });
+    app.post("/auth/passkeys/add", proof, async (req, reply) => {
+      const token = bearer(req);
+      if (!token) return unauthorized(reply);
+      const parsed = enrollment.safeParse(req.body);
+      if (
+        !parsed.success ||
+        !(await enroll(pool, expected, token, parsed.data))
+      )
+        return invalid(reply);
+      return reply.code(204).send();
+    });
+    app.post("/auth/passkeys/rename", sensitive, async (req, reply) => {
+      const user = await authenticated(req);
+      if (!user) return unauthorized(reply);
+      const parsed = PasskeyRename.safeParse(req.body);
+      if (!parsed.success) return invalid(reply);
+      const result = await pool.query(
+        "UPDATE passkeys SET label=$1 WHERE id=$2 AND user_id=$3 AND rp_id=$4",
+        [parsed.data.label, parsed.data.id, user.id, rp],
+      );
+      return result.rowCount ? reply.code(204).send() : invalid(reply);
+    });
+    app.post("/auth/passkeys/remove", sensitive, async (req, reply) => {
+      const token = bearer(req);
+      if (!token) return unauthorized(reply);
+      const parsed = PasskeyRemove.safeParse(req.body);
+      if (!parsed.success) return invalid(reply);
+      const user = await confirmed(pool, token, parsed.data.password);
+      if (user === null) return unauthorized(reply);
+      if (!user) return reply.code(403).send({ error: "incorrect_password" });
+      const result = await pool.query(
+        "DELETE FROM passkeys WHERE id=$1 AND user_id=$2 AND rp_id=$3 AND EXISTS (SELECT FROM auth_sessions WHERE id=$4 AND access_hash=$5 AND access_expires_at>now() AND expires_at>now())",
+        [parsed.data.id, user.id, rp, user.session, digest(token)],
+      );
+      return result.rowCount ? reply.code(204).send() : invalid(reply);
     });
   }
   app.post("/auth/login", sensitive, async (req, reply) => {

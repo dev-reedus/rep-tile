@@ -5,7 +5,7 @@ import type { Pool, PoolClient } from "pg";
 import type { Challenge } from "./mail.ts";
 
 const token = () => randomBytes(32).toString("base64url");
-const digest = (value: string) =>
+export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 // @node-rs/argon2 defaults to Argon2id and generates an independent salt.
 const passwordHash = (password: string) =>
@@ -87,6 +87,7 @@ export async function complete(
     );
     if (!user) return false;
     await tx.query("DELETE FROM auth_sessions WHERE user_id=$1", [user.id]);
+    await tx.query("DELETE FROM passkeys WHERE user_id=$1", [user.id]);
     return true;
   });
 }
@@ -119,16 +120,20 @@ export async function login(pool: Pool, email: string, password: string) {
       [user.id, user.password_hash],
     );
     if (!current.rowCount) return null;
-    const access = token();
-    const {
-      rows: [session],
-    } = await tx.query<{ id: string }>(
-      "INSERT INTO auth_sessions(user_id,access_hash,access_expires_at) VALUES($1,$2,now()+$3 * interval '1 second') RETURNING id",
-      [user.id, digest(access), ACCESS_SECONDS],
-    );
-    if (!session) throw Error("Session insert failed");
-    return newRefresh(tx, session.id, access);
+    return createSession(tx, user.id);
   });
+}
+
+export async function createSession(tx: PoolClient, userId: string) {
+  const access = token();
+  const {
+    rows: [session],
+  } = await tx.query<{ id: string }>(
+    "INSERT INTO auth_sessions(user_id,access_hash,access_expires_at) VALUES($1,$2,now()+$3 * interval '1 second') RETURNING id",
+    [userId, digest(access), ACCESS_SECONDS],
+  );
+  if (!session) throw Error("Session insert failed");
+  return newRefresh(tx, session.id, access);
 }
 
 export function redeem(pool: Pool, refresh: string, logout: boolean) {
@@ -171,6 +176,7 @@ export async function account(pool: Pool, access: string) {
 }
 
 export async function pruneExpired(pool: Pool) {
+  await pool.query("DELETE FROM passkey_challenges WHERE expires_at<=now()");
   await pool.query("DELETE FROM auth_codes WHERE expires_at<=now()");
   await pool.query("DELETE FROM auth_sessions WHERE expires_at<=now()");
 }

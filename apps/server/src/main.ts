@@ -26,6 +26,8 @@ const server = createServer(
     ? {
         pool,
         origin: auth.origin,
+        passkeyOrigin: auth.passkeyOrigin,
+        androidOrigins: auth.androidOrigins,
         registration: auth.registration,
         send: createMailer(auth.mail),
       }
