@@ -10,6 +10,14 @@ The Android application ID is `dev.reedus.reptile`. Forks publishing their own a
 4. Run `REPTILE_ANDROID_API_ORIGIN=https://api.example.com pnpm release:android` with your own origin. Omitting the variable explicitly clears the default endpoint, including values from Vite environment files. Custom servers remain available.
 5. Inspect `apps/client/android/app/build/reports/lint-results-release.html`. The unsigned artifact is `apps/client/android/app/build/outputs/bundle/release/app-release.aab`.
 
+## RepTile Play passkeys
+
+For the official app, run `REPTILE_ANDROID_API_ORIGIN=https://reptile-api.reedus.dev pnpm release:android`. The release script sets the relying party ID to `reptile.reedus.dev`. The app requests credential sharing only. It does not claim links to website pages.
+
+On the deployment host, run the matching web and API release together with `REPTILE_WEB_ENABLED=true`, `REPTILE_API_ENABLED=true`, `REPTILE_WEB_HOST=reptile.reedus.dev` and `REPTILE_API_HOST=reptile-api.reedus.dev` in `infra/.env`. Leave `REPTILE_ANDROID_ORIGINS` unset to use all three Play certificates. With these hosts, `./infra/run.sh` includes [the Android overlay](../compose.android.yml). It mounts [assetlinks.json](assetlinks.json) read-only and configures the API with the corresponding signing origins. Forward the public Host header through the reverse proxy. The association URL must return JSON directly over HTTPS without redirects or login.
+
+When Play signing keys change, update both the certificate list and the API origins. Each origin uses the prefix `android:apk-key-hash:` followed by the unpadded base64url encoding of the fingerprint bytes. Run `bash infra/test-compose.sh` to verify they match. After deployment, run the hosted checks below and test adding a passkey, signing out and signing back in with a Play-installed build. Local debug and upload certificates are excluded.
+
 ## Sign and validate
 
 Keep the upload keystore outside the checkout. Back it up encrypted and store its password separately. Enroll in [Play App Signing](https://developer.android.com/studio/publish/app-signing.html) when creating the release. Use the same upload key for updates.

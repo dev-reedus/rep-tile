@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.reedus.reptile",
+      "sha256_cert_fingerprints": [
+        "E1:F8:40:CA:82:5F:5B:2C:FD:2A:0C:7D:02:91:93:4E:04:DE:AA:18:A2:44:98:EE:37:66:E8:7F:FB:76:CA:7E",
+        "9E:95:A2:B0:B3:FF:5D:71:9A:89:00:D8:16:46:76:53:F3:25:4A:6D:49:B7:D4:78:E5:EA:E9:24:77:3F:25:F7",
+        "76:0E:1C:84:C7:C5:DA:41:C1:77:BC:CF:03:BA:84:44:CE:D0:76:18:EC:F8:98:56:67:21:03:14:86:34:93:C0"
+      ]
+    }
+  }
+]

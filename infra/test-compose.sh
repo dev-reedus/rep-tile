@@ -57,10 +57,33 @@ web = services["web"]
 assert set(web["networks"]) == {"frontend"}
 assert "reptile-web" in web["networks"]["frontend"]["aliases"]
 assert "reptile-api" in services["server"]["networks"]["frontend"]["aliases"]
+assert not web.get("volumes")
 assert web["environment"] == {"REPTILE_API_ORIGIN": "https://api.example.com"}
 assert services["server"]["environment"]["WEB_ORIGIN"] == "https://web.example.com"
 '
 done
+
+# The official web/API pair should serve exactly the Play signing keys the API trusts.
+(
+  export REPTILE_WEB_HOST=reptile.reedus.dev REPTILE_API_HOST=reptile-api.reedus.dev
+  unset REPTILE_ANDROID_ORIGINS
+  . ./compose.sh
+  "${compose[@]}" config --format json | python3 -c '
+import base64, json, pathlib, sys
+services = json.load(sys.stdin)["services"]
+mount, = services["web"]["volumes"]
+assert mount["read_only"]
+assert mount["target"] == "/etc/nginx/passkeys/reptile.reedus.dev/.well-known/assetlinks.json"
+statement, = json.loads(pathlib.Path(mount["source"]).read_text())
+assert statement["relation"] == ["delegate_permission/common.get_login_creds"]
+target = statement["target"]
+assert target["package_name"] == "dev.reedus.reptile" and target["namespace"] == "android_app"
+keys = [bytes.fromhex(f.replace(":", "")) for f in target["sha256_cert_fingerprints"]]
+assert keys and all(len(k) == 32 for k in keys)
+origins = ["android:apk-key-hash:" + base64.urlsafe_b64encode(k).decode().rstrip("=") for k in keys]
+assert services["server"]["environment"]["REPTILE_ANDROID_ORIGINS"].split(",") == origins
+'
+)
 
 # Backend-only deployment should not require web build settings or a web host.
 export REPTILE_WEB_ENABLED=false REPTILE_WEB_HOST= REPTILE_API_HOST=

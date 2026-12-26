@@ -1,6 +1,7 @@
-/* global fetch, AbortSignal, console, process */
+/* global fetch, AbortSignal, URL, console, process */
 // Signed-out checks for the hosted Play release. No test accounts or email required.
 import assert from "node:assert/strict";
+import assetLinks from "../../../infra/android/assetlinks.json" with { type: "json" };
 import {
   API_VERSION,
   ServerInfo,
@@ -37,6 +38,11 @@ await check(api + "/server/info", async (response) => {
     await response.json(),
   );
   assert.equal(apiVersion, API_VERSION);
+  assert.deepEqual(
+    features.passkeys,
+    { rp: new URL(web).hostname, android: true },
+    "Android passkeys unavailable for the web domain",
+  );
   for (const name of ["accounts", "registration", "sync", "accountDeletion"])
     assert.ok(features[name], name + " disabled");
   return (
@@ -44,6 +50,17 @@ await check(api + "/server/info", async (response) => {
     (features.invitationRequired
       ? " (invitation required)"
       : " (open registration)")
+  );
+});
+await check(web + "/.well-known/assetlinks.json", async (response) => {
+  assert.match(
+    response.headers.get("content-type") ?? "",
+    /^application\/json(?:;|$)/i,
+  );
+  assert.deepEqual(
+    await response.json(),
+    assetLinks,
+    "Unexpected Play signing certificates or credential association",
   );
 });
 for (const language of ["en", "it"]) {

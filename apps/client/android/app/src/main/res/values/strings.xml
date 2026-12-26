@@ -1,8 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="rest_countdown_channel">Live rest countdown</string>
-    <string name="app_name">RepTile</string>
-    <string name="title_activity_main">RepTile</string>
-    <string name="package_name">dev.reedus.reptile</string>
-    <string name="custom_url_scheme">dev.reedus.reptile</string>
+    <string name="app_name" translatable="false">RepTile</string>
+    <string name="title_activity_main" translatable="false">RepTile</string>
+    <string name="package_name" translatable="false">dev.reedus.reptile</string>
+    <string name="custom_url_scheme" translatable="false">dev.reedus.reptile</string>
+    <string name="asset_statements" translatable="false">[{\"include\":\"https://reptile.reedus.dev/.well-known/assetlinks.json\"}]</string>
 </resources>

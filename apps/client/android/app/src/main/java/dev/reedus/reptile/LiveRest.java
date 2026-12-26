@@ -66,7 +66,7 @@ public class LiveRest extends Plugin {
             .setContentTitle(title)
             .setContentIntent(tap)
             .setCategory(Notification.CATEGORY_STATUS)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setWhen(end)

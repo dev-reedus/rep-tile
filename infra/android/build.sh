@@ -8,6 +8,9 @@ if [[ -z ${JAVA_HOME:-} && -x "$studio_java/bin/java" ]]; then
 fi
 # Explicitly override Vite's .env.local so a developer endpoint cannot leak in.
 export VITE_API_ORIGIN=${REPTILE_ANDROID_API_ORIGIN:-}
+if [[ $VITE_API_ORIGIN == https://reptile-api.reedus.dev ]]; then
+  export VITE_PASSKEY_RP_ID=reptile.reedus.dev
+fi
 node --input-type=module <<'JS'
 const url = process.env.VITE_API_ORIGIN;
 if (url && (!url.startsWith("https://") || new URL(url).origin !== url))

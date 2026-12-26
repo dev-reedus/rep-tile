@@ -15,6 +15,10 @@ case "$web_enabled:$api_enabled" in
     compose=("${docker[@]}" compose --env-file "${env_file:-.env}" -f compose.api.yml)
     if [ "$web_enabled" = true ]; then
       compose+=(-f compose.web.yml)
+      if [[ $(compose_setting REPTILE_WEB_HOST) == reptile.reedus.dev &&
+            $(compose_setting REPTILE_API_HOST) == reptile-api.reedus.dev ]]; then
+        compose+=(-f compose.android.yml)
+      fi
     fi
     if [ -n "$network" ]; then
       compose+=(-f compose.network.yml)

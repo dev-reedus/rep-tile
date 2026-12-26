@@ -1,0 +1,13 @@
+# Official Play builds only. The web and API hosts are checked in compose.sh.
+services:
+  web:
+    volumes:
+      - type: bind
+        source: ./android/assetlinks.json
+        target: /etc/nginx/passkeys/reptile.reedus.dev/.well-known/assetlinks.json
+        read_only: true
+        bind:
+          create_host_path: false
+  server:
+    environment:
+      REPTILE_ANDROID_ORIGINS: ${REPTILE_ANDROID_ORIGINS:-android:apk-key-hash:4fhAyoJfWyz9Kgx9ApGTTgTeqhiiRJjuN2bof_t2yn4,android:apk-key-hash:npWisLP_XXGaiQDYFkZ2U_MlSm1Jt9R45erpJHc_Jfc,android:apk-key-hash:dg4chMfF2kHBd7zPA7qERM7Qdhjs-JhWZyEDFIY0k8A}
