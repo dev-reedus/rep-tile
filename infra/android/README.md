@@ -12,7 +12,7 @@ The Android application ID is `dev.reedus.reptile`. Forks publishing their own a
 
 ## RepTile Play passkeys
 
-For the official app, run `REPTILE_ANDROID_API_ORIGIN=https://reptile-api.reedus.dev pnpm release:android`. The release script sets the relying party ID to `reptile.reedus.dev`. The app requests credential sharing only. It does not claim links to website pages.
+For the official app, run `REPTILE_ANDROID_API_ORIGIN=https://reptile-api.reedus.dev pnpm release:android`. The release script sets the relying party ID to `reptile.reedus.dev`. The domain publishes both credential sharing and App Links relations to match Play Console. The Android manifest currently has no intent filters for website links.
 
 On the deployment host, run the matching web and API release together with `REPTILE_WEB_ENABLED=true`, `REPTILE_API_ENABLED=true`, `REPTILE_WEB_HOST=reptile.reedus.dev` and `REPTILE_API_HOST=reptile-api.reedus.dev` in `infra/.env`. Leave `REPTILE_ANDROID_ORIGINS` unset to use all three Play certificates. With these hosts, `./infra/run.sh` includes [the Android overlay](../compose.android.yml). It mounts [assetlinks.json](assetlinks.json) read-only and configures the API with the corresponding signing origins. Forward the public Host header through the reverse proxy. The association URL must return JSON directly over HTTPS without redirects or login.
 

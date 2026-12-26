@@ -75,7 +75,10 @@ mount, = services["web"]["volumes"]
 assert mount["read_only"]
 assert mount["target"] == "/etc/nginx/passkeys/reptile.reedus.dev/.well-known/assetlinks.json"
 statement, = json.loads(pathlib.Path(mount["source"]).read_text())
-assert statement["relation"] == ["delegate_permission/common.get_login_creds"]
+assert statement["relation"] == [
+    "delegate_permission/common.get_login_creds",
+    "delegate_permission/common.handle_all_urls",
+]
 target = statement["target"]
 assert target["package_name"] == "dev.reedus.reptile" and target["namespace"] == "android_app"
 keys = [bytes.fromhex(f.replace(":", "")) for f in target["sha256_cert_fingerprints"]]
