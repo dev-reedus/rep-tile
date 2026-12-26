@@ -16,7 +16,7 @@ android {
         applicationId "dev.reedus.reptile"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdk rootProject.ext.targetSdkVersion
-        versionCode 3
+        versionCode 4
         versionName clientVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

@@ -1,5 +1,17 @@
 # RepTile changelog
 
+## 0.11.0 beta
+
+**Before upgrading**, back up your diary and server database. Update the API and all synced clients before enabling weight progression. Older versions can discard progression rules. This release writes format 4 backups and still imports formats 1–3.
+
+- Import workouts from Strong and Hevy CSV files. Review exercise matches and units before saving. RepTile skips duplicate start times and saves a safety copy.
+- Group exercises into supersets and circuits. Rest starts after the last set in each round.
+- Calculate warm-up sets from your working weight and available plates. Set optional weight increases for each exercise in a routine when all prescribed sets reach the target reps.
+- Swap exercises during a workout while keeping completed sets. Review training frequency, records by rep count and one-month or six-month chart ranges.
+- Follow the rest countdown on the lock screen. Android 16 and later can show a Live Update. Other Android devices use an ongoing notification. iOS 16.2 and later supports Live Activities.
+- Add, rename and revoke passkeys in Manage account on supported deployments. Email and password sign-in stays available. A password reset revokes all passkeys and sessions. See [passkey setup](README.md#passkeys) for mobile domain requirements.
+- Check storage usage and get low-space warnings. Settings dialogs adapt to smaller screens, and the two-column exercise library keeps its scroll position more reliably.
+
 ## 0.10.0 beta
 
 **Upgrading a server with accounts:** signup now uses six-digit codes, so new accounts need this version of both the app and the server. Signing in and resetting a password still work with the 0.9.1 app. The database migrates when the new server starts. Back it up first.
