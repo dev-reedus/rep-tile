@@ -12,7 +12,15 @@ The web build serves the [privacy policy](PRIVACY.md) at `/privacy` and account 
 
 In **Workout → New plan**, name the plan, add existing routines or create new ones, then arrange them in training order. Select a plan to start any routine. Open a routine to edit its exercises. Changes apply everywhere that routine is used. Deleting a plan keeps its routines and past workouts.
 
-Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets. Adjust weights and progression manually.
+Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets.
+
+## Weight progression
+
+Open **Workout**, select a routine and choose **Weight progression** on a weighted exercise. Set the starting reps, target reps and weight increase. Progression starts off for every exercise.
+
+For example, with three sets of 6–8 reps and an increase of 2.5, completing all three at 100 kg for at least 8 reps each prefills 102.5 kg for 6 reps next time. You can edit the suggestions. If you miss a target, the completed sets carry over without an increase.
+
+RepTile checks the last finished workout for that routine. The first prescribed working or failure sets count. Warm-ups, drop sets and extra sets don’t count. Each weight increases in its logged unit (kg or lb). Tap the progression summary to change the rule or turn it off.
 
 ## Warm-up calculator
 
@@ -189,6 +197,8 @@ Open **Settings → Manage account** to register, verify your address, sign in, 
 
 ### Sync across devices
 
+Update the sync server and all connected clients before enabling weight progression. Older versions can discard the rule when saving a routine. JSON backups now use format 4 and the app can still import formats 1–3.
+
 Make a JSON backup first. On each device, sign in to the same account and choose **Settings → Manage account → Enable sync**. This links that diary to one account and server. The first sync merges existing rows from both sides. A different account cannot upload that diary. The server operator can read the synced data, including notes and deleted records.
 
 Use **Sync now** to check for changes. Automatic sync runs at startup, on return to the app, when connectivity returns, after a workout and every five minutes while the app is visible and online. While a workout is open, sync waits until you finish or discard it. If a request fails, edits stay queued for the next attempt. **Pause** and sign-out stop automatic sync. Re-enable sync to resume.
@@ -253,7 +263,7 @@ For the standalone API, leave the origin and mail settings unset to disable acco
 | `POST /auth/login`                      | `email`, `password`                           | An access token valid for 10 minutes and a device session lasting up to 30 days.                   |
 | `POST /auth/refresh` or `/auth/logout`  | `{}` on web, `refreshToken` on native         | Rotate the session credentials or end this session.                                                |
 | `GET /auth/me`                          | Send `Authorization: Bearer <accessToken>`    | The account ID and email.                                                                          |
-| `GET /account/export`                   | Bearer token                                  | Download a format 3 JSON backup. A 409 means the server is missing referenced rows.                |
+| `GET /account/export`                   | Bearer token                                  | Download a format 4 JSON backup. A 409 means the server is missing referenced rows.                |
 | `POST /account/delete`                  | Bearer token and current `password`           | Delete the authenticated account and revoke all sessions.                                          |
 
 Web POSTs require the configured Origin. Serve the app and API over HTTPS on the same site and include credentials for the secure HttpOnly refresh cookie. Native apps send `X-Reptile-Client: native` and receive the refresh token in JSON for secure storage. Serialize refresh requests across tabs. Reusing an old refresh token revokes that device session.

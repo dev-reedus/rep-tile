@@ -59,7 +59,7 @@ test("back up, then merging the same backup changes nothing", async ({
     format_version: number;
     data: { workouts: unknown[]; sets: unknown[] };
   };
-  expect(backup.format_version).toBe(3);
+  expect(backup.format_version).toBe(4);
   expect(backup.data.workouts).toHaveLength(1);
   await expect(data(page)).toContainText("Last backup:");
 

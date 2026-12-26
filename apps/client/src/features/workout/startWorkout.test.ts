@@ -15,6 +15,7 @@ import {
   createRoutine,
   deleteRoutine,
   removeRoutineExercise,
+  saveProgression,
   updateRoutineExercise,
 } from "../routines/actions.ts";
 import {
@@ -126,6 +127,51 @@ async function shape(ctx: DbContext, workoutId: string) {
 }
 
 describe("startFromRoutine", () => {
+  it("progresses only the last matching routine and never compounds a discarded workout", async () => {
+    const ctx = await testContext();
+    const bench = await addExercise(ctx, { name: "Bench" });
+    const r = await createRoutine(ctx, "Push");
+    await addRoutineExercises(ctx, r.id, [bench.id], [{ sets: 2, reps: 6 }]);
+    const [row] = await listRows(ctx, "routine_exercises");
+    if (!row) throw Error("missing exercise");
+    await saveProgression(ctx, row.id, {
+      target_reps_min: 6,
+      target_reps_max: 8,
+      progression_step: 2.5,
+    });
+    const old = await past(
+      ctx,
+      [
+        {
+          exerciseId: bench.id,
+          sets: [
+            { type: "warmup", w: 60, reps: 3 },
+            { w: 100, reps: 8 },
+            { w: 95, reps: 9 },
+          ],
+        },
+      ],
+      { routine_id: r.id },
+    );
+    const other = await addWorkout(ctx, {
+      started_at: "2025-12-15T10:00:00.000Z",
+      ended_at: "2025-12-15T11:00:00.000Z",
+      local_date: "2025-12-15",
+    });
+    const ex = await addWorkoutExercise(ctx, other.id, bench.id);
+    await addSet(ctx, ex.id, {
+      weight_value: 80,
+      reps: 4,
+      completed_at: other.ended_at,
+    });
+    for (let i = 0; i < 2; i++) {
+      const w = await startFromRoutine(ctx, r.id, lateEvening, "Europe/Rome");
+      expect(await shape(ctx, w.id)).toEqual(["Bench: w60x3 102.5x6 97.5x6"]);
+      await discardWorkout(ctx, w.id);
+    }
+    expect(await shape(ctx, old.id)).toEqual(["Bench: w60x3! 100x8! 95x9!"]);
+  });
+
   it("creates the routine's exercises and sets, titled and linked", async () => {
     const ctx = await testContext();
     const bench = await addExercise(ctx, { name: "Bench" });

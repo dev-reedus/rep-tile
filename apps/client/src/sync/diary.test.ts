@@ -1,7 +1,12 @@
+import {
+  createRoutine,
+  addRoutineExercises,
+  saveProgression,
+} from "../features/routines/actions.ts";
 import { expect, it, vi } from "vitest";
 import type { SyncPush } from "@reptile/shared";
-import { addWorkout, testContext } from "../db/test/helpers.ts";
-import { getRow, updateRow } from "../db/repository.ts";
+import { addExercise, addWorkout, testContext } from "../db/test/helpers.ts";
+import { listRows, getRow, updateRow } from "../db/repository.ts";
 import { listOutbox } from "../db/outbox.ts";
 import { syncDiary, syncState, ActiveWorkout } from "./diary.ts";
 
@@ -76,4 +81,28 @@ it("commits a page and its cursor together and resumes on retry", async () => {
   const pull = vi.fn(empty);
   await syncDiary(ctx, "a", { ...api, pull });
   expect(pull).toHaveBeenCalledWith(5);
+});
+
+it("syncs a routine progression rule to another device", async () => {
+  const ctx = await testContext();
+  const ex = await addExercise(ctx, { is_custom: true, source: "user" });
+  const r = await createRoutine(ctx, "Push");
+  await addRoutineExercises(ctx, r.id, [ex.id]);
+  const [row] = await listRows(ctx, "routine_exercises");
+  if (!row) throw Error("missing exercise");
+  const patch = {
+    target_reps_min: 5,
+    target_reps_max: 8,
+    progression_step: 1.25,
+  };
+  await saveProgression(ctx, row.id, patch);
+  const push = vi.fn(accept);
+  await syncDiary(ctx, "a", { push, pull: empty });
+  const changes = push.mock.calls.flatMap(([b]) => b.changes);
+  const other = await testContext();
+  await syncDiary(other, "a", {
+    push: accept,
+    pull: () => Promise.resolve({ cursor: 1, more: false, changes }),
+  });
+  expect(await getRow(other, "routine_exercises", row.id)).toMatchObject(patch);
 });

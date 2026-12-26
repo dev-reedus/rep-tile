@@ -1,8 +1,12 @@
 import { timedMode } from "@reptile/exercise-data";
-import type { Workout } from "@reptile/shared";
+import { progressionSets, exerciseKindOf, type Workout } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { NotFoundError } from "../../db/errors.ts";
-import { getActiveWorkout, getPreviousPerformance } from "../../db/queries.ts";
+import {
+  getActiveWorkout,
+  getPreviousPerformance,
+  previousRoutineWorkout,
+} from "../../db/queries.ts";
 import {
   getRow,
   insertRow,
@@ -116,14 +120,25 @@ export function startFromRoutine(
       return { routine_id: detail.routine.id, title: detail.routine.name };
     },
     async (tx, workout) => {
-      for (const [position, { row, exercise }] of (
-        detail?.items ?? []
-      ).entries()) {
-        const previous = await getPreviousPerformance(
-          tx,
-          exercise.id,
-          workout.id,
-        );
+      const items = detail?.items ?? [];
+      const last = items.some((i) => i.row.progression_step)
+        ? await previousRoutineWorkout(tx, workout)
+        : null;
+      const occurrences = new Map<string, number>();
+      for (const [position, { row, exercise }] of items.entries()) {
+        const occurrence = occurrences.get(exercise.id) ?? 0;
+        occurrences.set(exercise.id, occurrence + 1);
+        const prior = last?.exercises.filter(
+          (e) => e.workoutExercise.exercise_id === exercise.id,
+        )[occurrence];
+        const enabled =
+          row.progression_step &&
+          !timedMode(exercise.id) &&
+          exerciseKindOf(exercise.equipment) === "weighted";
+        const previous =
+          enabled && prior
+            ? progressionSets(row, prior.sets).previous
+            : await getPreviousPerformance(tx, exercise.id, workout.id);
         const sets = routineSetsFor(
           previous,
           row.target_sets,

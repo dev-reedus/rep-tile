@@ -40,6 +40,12 @@ export const MIGRATIONS: readonly Migration[] = [
       "UPDATE sync_outbox SET mutation=lower(hex(randomblob(16)))",
     ],
   },
+  {
+    version: 9,
+    statements: [
+      "ALTER TABLE routine_exercises ADD COLUMN progression_step REAL CHECK (progression_step > 0)",
+    ],
+  },
 ];
 
 async function currentVersion(db: SqlDriver): Promise<number> {

@@ -18,6 +18,11 @@ import {
   addWorkoutExercise,
   testContext,
 } from "../../db/test/helpers.ts";
+import {
+  addRoutineExercises,
+  createRoutine,
+  saveProgression,
+} from "../routines/actions.ts";
 import { finishWorkout, startEmptyWorkout } from "../workout/startWorkout.ts";
 import { finishRemovingNotDone } from "../workout/actions.ts";
 import { buildExport } from "./exportJson.ts";
@@ -65,6 +70,38 @@ async function merge(into: DbContext, file: ExportFile) {
 }
 
 describe("readExport", () => {
+  it("restores progression and imports legacy routine targets with progression off", async () => {
+    const ctx = await seeded();
+    const r = await createRoutine(ctx, "Push");
+    await addRoutineExercises(ctx, r.id, [BENCH]);
+    const [row] = (await content(ctx)).routine_exercises;
+    if (!row) throw Error("missing exercise");
+    const patch = {
+      target_reps_min: 6,
+      target_reps_max: 8,
+      progression_step: 1.25,
+    };
+    await saveProgression(ctx, row.id, patch);
+    const file = await buildExport(ctx);
+    const other = await seeded();
+    await merge(other, file);
+    expect(await getRow(other, "routine_exercises", row.id)).toMatchObject(
+      patch,
+    );
+    for (const item of file.data.routine_exercises)
+      delete item.progression_step;
+    const legacy = readExport(
+      JSON.stringify({ ...file, format_version: 3, schema_version: 8 }),
+    );
+    if (!legacy.ok) throw Error(legacy.error);
+    const fresh = await seeded();
+    await merge(fresh, legacy.file);
+    expect(await getRow(fresh, "routine_exercises", row.id)).toMatchObject({
+      ...patch,
+      progression_step: null,
+    });
+  });
+
   it("bad files are refused with a reason", async () => {
     expect(readExport("{")).toEqual({ ok: false, error: "not_json" });
     expect(readExport("{}")).toEqual({ ok: false, error: "not_reptile" });

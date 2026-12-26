@@ -49,8 +49,8 @@ describe("JSON export", () => {
     const file = await buildExport(ctx);
     expect(file.app).toBe("reptile");
     expect(file.format_version).toBe(FORMAT_VERSION);
-    expect(FORMAT_VERSION).toBe(3);
-    expect(file.schema_version).toBe(8);
+    expect(FORMAT_VERSION).toBe(4);
+    expect(file.schema_version).toBe(9);
     expect(file.data.routines.find((x) => x.id === r.id)?.deleted_at).not.toBe(
       null,
     );
@@ -123,7 +123,7 @@ describe("JSON export", () => {
     expect({
       schema: MIGRATIONS.at(-1)?.version,
       format: FORMAT_VERSION,
-    }).toEqual({ schema: 8, format: 3 });
+    }).toEqual({ schema: 9, format: 4 });
   });
 
   it("file names use the local date", () => {

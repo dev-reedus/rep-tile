@@ -13,7 +13,7 @@ const clearFields: Record<TableName, string> = {
   plan_routines: "position = 0",
   routines: "name = '—', notes = NULL, position = 0",
   routine_exercises: `position = 0, target_sets = 0, target_reps_min = 0, target_reps_max = 0,
-    rest_sec = 0, group_id = NULL`,
+    rest_sec = 0, progression_step = NULL, group_id = NULL`,
   workouts: `title = NULL, notes = NULL, started_at = deleted_at, ended_at = deleted_at,
     timezone = 'UTC', local_date = substr(deleted_at,1,10), routine_id = NULL`,
   workout_exercises: "notes = NULL, position = 0, group_id = NULL",

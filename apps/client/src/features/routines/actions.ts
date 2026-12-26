@@ -180,3 +180,18 @@ export function createFromStarter(
     return made;
   });
 }
+
+export type ProgressionPatch = {
+  target_reps_min: number;
+  target_reps_max: number;
+  progression_step: number | null;
+};
+export async function saveProgression(
+  ctx: DbContext,
+  id: string,
+  patch: ProgressionPatch,
+) {
+  if (patch.target_reps_min < REPS_MIN || patch.target_reps_max > REPS_MAX)
+    throw new RangeError("Invalid progression target");
+  await updateRow(ctx, "routine_exercises", id, patch);
+}

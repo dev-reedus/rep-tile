@@ -14,7 +14,7 @@ describe("openDatabase", () => {
   test("migrates a fresh database and creates the device row", async () => {
     const ctx = await openDatabase(nodeConnection());
     expect(await ctx.db.all("PRAGMA user_version")).toEqual([
-      { user_version: 8 },
+      { user_version: 9 },
     ]);
     const devices = await ctx.db.all<{ id: string }>("SELECT id FROM device");
     expect(devices).toHaveLength(1);

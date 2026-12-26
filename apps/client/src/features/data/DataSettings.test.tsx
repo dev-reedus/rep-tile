@@ -409,7 +409,7 @@ describe("Your data in Settings", () => {
     expect(await screen.findByText(en.data.errors.notBackup)).toBeTruthy();
     const newer = JSON.stringify({
       ...(await buildExport(ctx)),
-      format_version: 4,
+      format_version: 5,
     });
     await choose(new File([newer], "new.json", { type: "application/json" }));
     expect(await screen.findByText(en.data.errors.newer)).toBeTruthy();

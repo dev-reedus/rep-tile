@@ -123,6 +123,17 @@
     "add": "Add warm-up sets",
     "added": "Warm-up sets added"
   },
+  "progression": {
+    "title": "Weight progression",
+    "help": "When every target set reaches the top of the range, the next workout in this routine starts heavier. The increase uses each set’s logged unit (kg or lb). Warm-ups and drop sets don’t count.",
+    "min": "Starting reps",
+    "max": "Target reps",
+    "step": "Weight increase",
+    "example": "After {{sets}} × {{max}} reps, add {{step}} to each weight and start again at {{min}} reps.",
+    "invalid": "Choose 1–50 reps in ascending order and a positive increase with up to two decimals.",
+    "off": "Turn off progression",
+    "summary": "Progression · {{min}}–{{max}} reps · +{{step}}"
+  },
   "groups": {
     "create": "Group exercises",
     "edit": "Edit group",

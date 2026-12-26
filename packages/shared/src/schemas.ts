@@ -131,6 +131,12 @@ export const RoutineExerciseBaseSchema = SyncColumns.extend({
   target_sets: nonNegInt,
   target_reps_min: nonNegInt,
   target_reps_max: nonNegInt,
+  progression_step: z
+    .number()
+    .positive()
+    .multipleOf(0.01)
+    .nullable()
+    .optional(),
   rest_sec: nonNegInt,
   group_id: z.uuid().nullable(),
 });

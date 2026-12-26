@@ -1,4 +1,5 @@
-import { groupLabels } from "@reptile/shared";
+import { ProgressionSheet } from "./ProgressionSheet.tsx";
+import { exerciseKindOf, groupLabels } from "@reptile/shared";
 import { GroupSheet, GroupBadge } from "../workout/GroupSheet.tsx";
 import { saveGroup } from "../workout/groups.ts";
 import { timedMode } from "@reptile/exercise-data";
@@ -30,6 +31,7 @@ import {
   moveRoutineExercise,
   removeRoutineExercise,
   renameRoutine,
+  saveProgression,
   REPS_MAX,
   REPS_MIN,
   restoreRoutine,
@@ -136,6 +138,7 @@ export function RoutineEditorPage() {
   const offerUndo = usePageUndo();
   const nav = useWorkoutNav();
   const navigate = useNavigate();
+  const [progressionId, setProgressionId] = useState<string | null>(null);
   const [grouping, setGrouping] = useState<string | null>(null);
   const [dialog, setDialog] = useState<
     "menu" | "rename" | "delete" | "picker" | null
@@ -165,6 +168,7 @@ export function RoutineEditorPage() {
     );
   }
   const { routine, items } = data;
+  const progression = items.find((i) => i.row.id === progressionId);
   const labels = groupLabels(items.map((i) => i.row));
   const canStart = (active.data ?? null) === null;
   const nameOf = (i: RoutineItem) => exerciseDisplayName(i.exercise, lang);
@@ -172,6 +176,10 @@ export function RoutineEditorPage() {
   const renderItem = (item: RoutineItem, handle: ReactNode) => {
     const name = nameOf(item);
     const reps = item.row.target_reps_min;
+    const eligible =
+      !timedMode(item.exercise.id) &&
+      exerciseKindOf(item.exercise.equipment) === "weighted";
+    const step = eligible ? item.row.progression_step : null;
     return (
       <article
         aria-label={name}
@@ -209,7 +217,7 @@ export function RoutineEditorPage() {
               queue((ctx) => updateRoutineExercise(ctx, item.row.id, { sets }));
             }}
           />
-          {!timedMode(item.exercise.id) && (
+          {!timedMode(item.exercise.id) && !step && (
             <Counter
               label={t("routines.editor.reps")}
               value={reps}
@@ -225,17 +233,36 @@ export function RoutineEditorPage() {
             />
           )}
         </div>
-        {items.length >= 2 && (
-          <button
-            type="button"
-            className="min-h-11 self-start px-2 text-sm font-medium text-accent"
-            onClick={() => {
-              setGrouping(item.row.id);
-            }}
-          >
-            {t(labels.has(item.row.id) ? "groups.edit" : "groups.create")}
-          </button>
-        )}
+        <div className="flex flex-wrap gap-x-2">
+          {eligible && (
+            <button
+              type="button"
+              className="min-h-11 rounded-xl bg-bg px-3 text-left text-sm font-medium text-accent [overflow-wrap:anywhere]"
+              onClick={() => {
+                setProgressionId(item.row.id);
+              }}
+            >
+              {step
+                ? t("progression.summary", {
+                    min: reps,
+                    max: item.row.target_reps_max,
+                    step: new Intl.NumberFormat(i18n.language).format(step),
+                  })
+                : t("progression.title")}
+            </button>
+          )}
+          {items.length >= 2 && (
+            <button
+              type="button"
+              className="min-h-11 self-start px-2 text-sm font-medium text-accent"
+              onClick={() => {
+                setGrouping(item.row.id);
+              }}
+            >
+              {t(labels.has(item.row.id) ? "groups.edit" : "groups.create")}
+            </button>
+          )}
+        </div>
       </article>
     );
   };
@@ -304,6 +331,19 @@ export function RoutineEditorPage() {
         </button>
       )}
 
+      {progression && (
+        <ProgressionSheet
+          item={progression}
+          name={nameOf(progression)}
+          close={() => {
+            setProgressionId(null);
+          }}
+          save={(patch) => {
+            queue((ctx) => saveProgression(ctx, progression.row.id, patch));
+            setProgressionId(null);
+          }}
+        />
+      )}
       {grouping && (
         <GroupSheet
           anchor={grouping}

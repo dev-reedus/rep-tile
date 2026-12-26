@@ -123,6 +123,17 @@
     "add": "Aggiungi serie di riscaldamento",
     "added": "Serie di riscaldamento aggiunte"
   },
+  "progression": {
+    "title": "Progressione del carico",
+    "help": "Quando tutte le serie previste raggiungono il limite superiore, il carico aumenta al prossimo allenamento di questa routine. L’aumento usa l’unità di ogni serie (kg o lb). Riscaldamento e serie a scalare non contano.",
+    "min": "Ripetizioni iniziali",
+    "max": "Ripetizioni obiettivo",
+    "step": "Aumento di peso",
+    "example": "Dopo {{sets}} × {{max}} ripetizioni, aggiungi {{step}} a ogni carico e riparti da {{min}} ripetizioni.",
+    "invalid": "Scegli da 1 a 50 ripetizioni in ordine crescente e un aumento positivo con al massimo due decimali.",
+    "off": "Disattiva progressione",
+    "summary": "Progressione · {{min}}–{{max}} rip. · +{{step}}"
+  },
   "groups": {
     "create": "Raggruppa esercizi",
     "edit": "Modifica gruppo",

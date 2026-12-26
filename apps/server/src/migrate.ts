@@ -8,6 +8,7 @@ const migrations = [
   "002-auth.sql",
   "003-sync.sql",
   "004-registration.sql",
+  "005-progression.sql",
 ].map((name, index) => {
   const sql = readFileSync(new URL(name, import.meta.url), "utf8").replaceAll(
     "\r\n",

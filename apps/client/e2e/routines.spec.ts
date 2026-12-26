@@ -285,3 +285,26 @@ test("starter plans stay available and each copy has its own routines", async ({
   await region.getByRole("button", { name: en.plans.all }).click();
   await expect(region.getByRole("link")).toHaveCount(11);
 });
+
+test("set a progression range, reload and turn it off", async ({ page }) => {
+  await addPushPullLegs(page);
+  await routines(page).getByRole("link", { name: /^Pull/ }).click();
+  const row = page.getByRole("article", { name: "Barbell row" });
+  const open = row.getByRole("button", { name: en.progression.title });
+  await open.click();
+  const sheet = page.getByRole("dialog", { name: en.progression.title });
+  const save = sheet.getByRole("button", { name: en.common.save });
+  await sheet.getByLabel(en.progression.min).fill("6");
+  await sheet.getByLabel(en.progression.max).fill("5");
+  await expect(save).toBeDisabled();
+  await sheet.getByLabel(en.progression.max).fill("8");
+  await sheet.getByLabel(en.progression.step).fill("1,25");
+  await save.click();
+  const edit = row.getByRole("button", { name: /6–8 reps · \+1.25/ });
+  await expect(edit).toBeVisible();
+  await page.reload();
+  await expect(edit).toBeVisible();
+  await edit.click();
+  await sheet.getByRole("button", { name: en.progression.off }).click();
+  await expect(open).toBeVisible();
+});

@@ -48,7 +48,7 @@ export async function exportDiary(pool: Pool, user: string) {
   return ExportFileSchema.parse({
     app: "reptile",
     format_version: FORMAT_VERSION,
-    schema_version: 8,
+    schema_version: 9,
     exported_at: new Date().toISOString(),
     data,
   });

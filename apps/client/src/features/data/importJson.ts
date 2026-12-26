@@ -31,6 +31,8 @@ const UPGRADES: Record<
   number,
   (file: Record<string, unknown>) => Record<string, unknown>
 > = {
+  // Missing routine progression steps are stored as NULL (off).
+  3: (file) => file,
   // Legacy sets have no time or distance. Missing optional fields encode as SQL NULL.
   2: (file) => file,
   1: (file) => ({

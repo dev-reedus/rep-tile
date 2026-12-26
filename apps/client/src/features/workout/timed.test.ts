@@ -99,7 +99,7 @@ it.each([1, 2])(
     }
     const raw = { ...file, format_version: version };
     const result = readExport(JSON.stringify(raw));
-    expect(result.ok && result.file.format_version).toBe(3);
+    expect(result.ok && result.file.format_version).toBe(4);
     if (!result.ok) throw Error("Invalid legacy backup");
     const restored = await testContext();
     expect((await importExport(restored, result.file, "merge")).ok).toBe(true);
