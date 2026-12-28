@@ -36,13 +36,6 @@ describe("MuscleMap", () => {
     expect(look(container, "chest")).toBe("fill-muscle-primary");
   });
 
-  it("selected lights a muscle", () => {
-    const { container } = render(
-      <MuscleMap primary={[]} secondary={[]} selected="lats" />,
-    );
-    expect(look(container, "lats")).toBe("fill-muscle-primary");
-  });
-
   it("FRONT and BACK are page text, so they follow the text size", () => {
     const { container } = render(<MuscleMap primary={[]} secondary={[]} />);
     expect(container.querySelector("svg text")).toBeNull();

@@ -1,3 +1,4 @@
+import { Select } from "../../components/Select.tsx";
 import type { Exercise } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
 import { useMemo } from "react";
@@ -7,8 +8,16 @@ import { withTransaction } from "../../db/transaction.ts";
 import { useDbQuery } from "../../db/react/hooks.ts";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
 
-const views = ["all", "favorites", "recent", "frequent"] as const;
+const views = ["all", "mine", "favorites", "recent", "frequent"] as const;
 export type View = (typeof views)[number];
+export type Usage = ReadonlyMap<string, { last: string; total: number }>;
+
+/** The message for a view with no exercises at all (search and chips aside). */
+export function emptyViewKey(view: Exclude<View, "all">) {
+  if (view === "mine") return "shortcuts.noMine" as const;
+  if (view === "favorites") return "shortcuts.noFavorites" as const;
+  return "shortcuts.noHistory" as const;
+}
 
 async function favorites(ctx: DbContext) {
   const value = await getSetting(ctx, "favorite_exercises");
@@ -34,16 +43,22 @@ export async function exerciseUsage(ctx: DbContext) {
  AND s.deleted_at IS NULL AND s.completed_at IS NOT NULL GROUP BY we.exercise_id`);
   return new Map(rows.map((row) => [row.id, row]));
 }
-export function useShortcuts(data: Exercise[] | undefined, view: View) {
+/** `withUsage` loads the workout counts in every view, not only to sort. */
+export function useShortcuts(
+  data: Exercise[] | undefined,
+  view: View,
+  withUsage = false,
+) {
   const queue = useQueuedWrite();
   const saved = useDbQuery(favorites, []).data;
-  const history = view === "recent" || view === "frequent";
+  const history = withUsage || view === "recent" || view === "frequent";
   const usage = useDbQuery(
     (ctx) => (history ? exerciseUsage(ctx) : Promise.resolve(undefined)),
     [history],
   ).data;
   const pool = useMemo(() => {
     if (view === "all") return data ?? [];
+    if (view === "mine") return (data ?? []).filter((e) => e.is_custom);
     return (data ?? []).filter((e) =>
       view === "favorites" ? saved?.has(e.id) : usage?.has(e.id),
     );
@@ -63,6 +78,7 @@ export function useShortcuts(data: Exercise[] | undefined, view: View) {
   return {
     pool,
     compare,
+    usage: usage as Usage | undefined,
     stars: {
       saved: saved ?? new Set<string>(),
       toggle: (id: string) => {
@@ -80,19 +96,12 @@ export function ViewSelect({
 }) {
   const { t } = useTranslation();
   return (
-    <select
-      aria-label={t("shortcuts.view")}
-      className="min-h-12 min-w-0 rounded-full border border-border bg-surface pl-3 text-sm font-medium"
+    <Select
+      label={t("shortcuts.view")}
+      className="min-h-12 min-w-0 rounded-full border border-border bg-surface px-4 text-sm font-medium"
       value={view}
-      onChange={(e) => {
-        onChange(e.target.value as View);
-      }}
-    >
-      {views.map((v) => (
-        <option key={v} value={v}>
-          {t(`shortcuts.${v}`)}
-        </option>
-      ))}
-    </select>
+      options={views.map((v) => ({ value: v, label: t(`shortcuts.${v}`) }))}
+      onChange={onChange}
+    />
   );
 }

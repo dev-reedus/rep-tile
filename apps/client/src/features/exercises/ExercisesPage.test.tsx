@@ -4,10 +4,17 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { syncCatalog } from "../../db/catalogSync.ts";
-import { testContext } from "../../db/test/helpers.ts";
+import {
+  addExercise,
+  addSet,
+  addWorkout,
+  addWorkoutExercise,
+  testContext,
+} from "../../db/test/helpers.ts";
 import { waitFor } from "@testing-library/react";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
+import { chooseOption } from "../../test/chooseOption.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { tapMap } from "../../test/tapMap.ts";
 
@@ -42,6 +49,48 @@ describe("Exercises tab", () => {
     expect(
       [...all].sort((a, b) => (a ?? "").localeCompare(b ?? "", "en")),
     ).toEqual(all);
+  });
+
+  it("My exercises lists only the ones the user added", async () => {
+    const ctx = await testContext();
+    await syncCatalog(ctx);
+    const mine = await addExercise(ctx, {
+      name: "My sled drag",
+      is_custom: true,
+    });
+    const workout = await addWorkout(ctx);
+    const logged = await addWorkoutExercise(ctx, workout.id, mine.id);
+    await addSet(ctx, logged.id);
+    await renderApp("/exercises", { ctx });
+    const list = await screen.findByRole("list", { name: en.exercises.title });
+    await within(list).findByText("Barbell Deadlift");
+    await chooseOption(
+      screen.getByRole("combobox", { name: en.shortcuts.view }),
+      en.shortcuts.mine,
+    );
+    await waitFor(() => {
+      expect(names(list)).toEqual(["My sled drag"]);
+    });
+    const row = within(list).getByRole("listitem");
+    expect(row).toHaveTextContent(en.exercises.mine);
+    await waitFor(() => {
+      expect(row).toHaveTextContent("1 workout ·");
+    });
+  });
+
+  it("My exercises explains itself when empty", async () => {
+    await open();
+    await chooseOption(
+      screen.getByRole("combobox", { name: en.shortcuts.view }),
+      en.shortcuts.mine,
+    );
+    expect(await screen.findByText(en.shortcuts.noMine)).toBeInTheDocument();
+  });
+
+  it("rows name the secondary muscles", async () => {
+    const list = await open();
+    const li = within(list).getByText("Barbell Deadlift").closest("li");
+    expect(li).toHaveTextContent(/Also works: \w+/);
   });
 
   it("search filters it, in either language", async () => {
@@ -102,6 +151,38 @@ describe("Exercises tab", () => {
       ]),
     );
     expect(hits).not.toContain("Barbell Bench Press");
+  });
+
+  it("several muscle chips narrow the list, and survive leaving the page", async () => {
+    const ctx = await testContext();
+    await syncCatalog(ctx);
+    // A link from before several muscles could be picked.
+    const { router } = await renderApp("/exercises?muscle=triceps", { ctx });
+    const list = await screen.findByRole("list", { name: en.exercises.title });
+    const chip = (name: string) =>
+      within(screen.getByRole("group", { name: en.picker.muscle })).getByRole(
+        "button",
+        { name },
+      );
+    await within(list).findByText("Cable Bar Pushdown");
+    expect(chip(en.muscles.triceps)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(chip(en.muscles.chest));
+    await waitFor(() => {
+      expect(names(list)).not.toContain("Cable Bar Pushdown");
+    });
+    await userEvent.click(
+      within(list).getByRole("link", { name: /^Barbell Bench Press/ }),
+    );
+    await screen.findByRole("heading", { name: "Barbell Bench Press" });
+    router.history.back();
+    await screen.findByRole("group", { name: en.picker.muscle });
+    for (const name of [en.muscles.chest, en.muscles.triceps])
+      expect(chip(name)).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(chip(en.muscles.chest));
+    await userEvent.click(chip(en.muscles.triceps));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({});
+    });
   });
 
   it("a row opens the exercise's progress", async () => {

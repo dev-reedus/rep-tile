@@ -38,8 +38,6 @@ export function muscleMapLabel(
 type Props = {
   primary: readonly Muscle[];
   secondary: readonly Muscle[];
-  /** Lit as primary (the Body sheet's choice). */
-  selected?: Muscle | null;
   /** Relative set counts, scaled from zero to one. */
   intensity?: ReadonlyMap<Muscle, number>;
   /** The colour behind the map, for the lines where shapes were split. */
@@ -48,6 +46,8 @@ type Props = {
   emptyLabel?: string;
   /** Hidden from screen readers (the Body sheet speaks through its own line). */
   decorative?: boolean;
+  /** Leaves out the FRONT/BACK text, for thumbnails too small for it. */
+  unlabelled?: boolean;
   /** Sizing of the whole map; the drawing fills its width. */
   className?: string;
   /** A tap, in shape units of the view it landed on (the Body sheet). */
@@ -63,7 +63,7 @@ export function MuscleMap(p: Props) {
   const fill = (m: Muscle | null) =>
     m === null
       ? "fill-muscle"
-      : m === p.selected || p.primary.includes(m)
+      : p.primary.includes(m)
         ? "fill-muscle-primary"
         : p.secondary.includes(m)
           ? "fill-muscle-secondary"
@@ -139,13 +139,15 @@ export function MuscleMap(p: Props) {
           </g>
         ))}
       </svg>
-      <div
-        aria-hidden="true"
-        className="grid grid-cols-2 text-center text-xs tracking-wide text-muted uppercase"
-      >
-        <span>{t("muscleMap.front")}</span>
-        <span>{t("muscleMap.back")}</span>
-      </div>
+      {p.unlabelled !== true && (
+        <div
+          aria-hidden="true"
+          className="grid grid-cols-2 text-center text-xs tracking-wide text-muted uppercase"
+        >
+          <span>{t("muscleMap.front")}</span>
+          <span>{t("muscleMap.back")}</span>
+        </div>
+      )}
     </div>
   );
 }

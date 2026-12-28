@@ -1,3 +1,4 @@
+import { Select } from "../../components/Select.tsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popup } from "../../components/Popup.tsx";
@@ -64,7 +65,7 @@ export function CsvPreviewSheet({
     const group = sets.get(editing) ?? [];
     const options = filterExercises(
       exercises,
-      { query, muscle: null, equipment: null },
+      { query, muscles: [], equipment: null },
       lang,
     ).filter((e) => group.every((s) => compatible(e.id, s)));
     return (
@@ -167,37 +168,33 @@ export function CsvPreviewSheet({
               </ul>
             </details>
             {needsWeight && (
-              <label className="flex flex-wrap items-center gap-2">
-                {t("csvImport.weight")}
-                <select
+              <div className="flex flex-wrap items-center gap-2">
+                <span aria-hidden="true">{t("csvImport.weight")}</span>
+                <Select
+                  label={t("csvImport.weight")}
+                  placeholder={t("csvImport.choose")}
                   className={control}
                   value={unit}
-                  onChange={(e) => {
-                    setUnit(e.target.value);
-                  }}
-                >
-                  <option value="">{t("csvImport.choose")}</option>
-                  <option>kg</option>
-                  <option>lb</option>
-                </select>
-              </label>
+                  options={["kg", "lb"].map((u) => ({ value: u, label: u }))}
+                  onChange={setUnit}
+                />
+              </div>
             )}
             {needsDistance && (
-              <label className="flex flex-wrap items-center gap-2">
-                {t("csvImport.distance")}
-                <select
+              <div className="flex flex-wrap items-center gap-2">
+                <span aria-hidden="true">{t("csvImport.distance")}</span>
+                <Select
+                  label={t("csvImport.distance")}
+                  placeholder={t("csvImport.choose")}
                   className={control}
                   value={distance}
-                  onChange={(e) => {
-                    setDistance(e.target.value);
-                  }}
-                >
-                  <option value="">{t("csvImport.choose")}</option>
-                  <option>m</option>
-                  <option>km</option>
-                  <option>mi</option>
-                </select>
-              </label>
+                  options={["m", "km", "mi"].map((u) => ({
+                    value: u,
+                    label: u,
+                  }))}
+                  onChange={setDistance}
+                />
+              </div>
             )}
             <p>{t("csvImport.help")}</p>
             {names.map((name) => {

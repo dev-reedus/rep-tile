@@ -1,5 +1,5 @@
 import { ExerciseSearch, type ListJump } from "./ListNavigation.tsx";
-import { useShortcuts, type View } from "./Shortcuts.tsx";
+import { emptyViewKey, useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { EquipmentSchema, type Equipment, type Muscle } from "@reptile/shared";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -14,6 +14,8 @@ import { FilterChips } from "./FilterChips.tsx";
 import { filterExercises } from "./search.ts";
 import { useExercises } from "./useExercises.ts";
 
+const NO_MUSCLES: readonly Muscle[] = [];
+
 /** Search the library or create a custom exercise without starting a workout. */
 export function ExercisesPage() {
   const { t, i18n } = useTranslation();
@@ -26,12 +28,12 @@ export function ExercisesPage() {
   // (and ExerciseList the scroll position).
   const search = useSearch({ from: "/exercises" });
   const navigate = useNavigate({ from: "/exercises" });
-  const muscle = search.muscle ?? null;
+  const muscles = search.muscle ?? NO_MUSCLES;
   const equipment = search.equipment ?? null;
   const [query, setQueryState] = useState(search.q ?? "");
   const setFilters = (next: {
     q?: string;
-    muscle?: Muscle | null;
+    muscle?: readonly Muscle[];
     equipment?: Equipment | null;
   }) => {
     void navigate({
@@ -40,7 +42,7 @@ export function ExercisesPage() {
         return {
           ...s,
           q: merged.q === "" ? undefined : merged.q,
-          muscle: merged.muscle ?? undefined,
+          muscle: merged.muscle?.length ? [...merged.muscle] : undefined,
           equipment: merged.equipment ?? undefined,
         };
       },
@@ -51,8 +53,8 @@ export function ExercisesPage() {
     setQueryState(q);
     setFilters({ q });
   };
-  const setMuscle = (m: Muscle | null) => {
-    setFilters({ muscle: m });
+  const setMuscles = (muscle: readonly Muscle[]) => {
+    setFilters({ muscle });
   };
   const view = search.view ?? "all";
   const setView = (v: View) => {
@@ -61,10 +63,10 @@ export function ExercisesPage() {
       replace: true,
     });
   };
-  const { pool, compare, stars } = useShortcuts(data, view);
+  const { pool, compare, stars, usage } = useShortcuts(data, view, true);
   const results = useMemo(
-    () => filterExercises(pool, { query, muscle, equipment }, lang, compare),
-    [pool, query, muscle, equipment, lang, compare],
+    () => filterExercises(pool, { query, muscles, equipment }, lang, compare),
+    [pool, query, muscles, equipment, lang, compare],
   );
 
   return (
@@ -98,7 +100,7 @@ export function ExercisesPage() {
             }}
             onSaved={(exercise) => {
               setQueryState(exercise.name);
-              setFilters({ q: exercise.name, muscle: null, equipment: null });
+              setFilters({ q: exercise.name, muscle: [], equipment: null });
               setCreating(false);
             }}
           />
@@ -119,10 +121,11 @@ export function ExercisesPage() {
         />
       </div>
       <MuscleFilter
-        muscle={muscle}
-        onChange={setMuscle}
-        countFor={(m) =>
-          filterExercises(pool, { query, muscle: m, equipment }, lang).length
+        muscles={muscles}
+        onChange={setMuscles}
+        countFor={(picked) =>
+          filterExercises(pool, { query, muscles: picked, equipment }, lang)
+            .length
         }
       />
       <FilterChips
@@ -138,9 +141,7 @@ export function ExercisesPage() {
         <EmptyMessage pose="search">
           {t(
             view !== "all" && pool.length === 0
-              ? view === "favorites"
-                ? "shortcuts.noFavorites"
-                : "shortcuts.noHistory"
+              ? emptyViewKey(view)
               : "picker.noResults",
           )}
         </EmptyMessage>
@@ -150,6 +151,7 @@ export function ExercisesPage() {
           jump={jump}
           stickyHeader={stickyHeader}
           stars={stars}
+          usage={usage}
           exercises={results}
           lang={lang}
           label={t("exercises.title")}

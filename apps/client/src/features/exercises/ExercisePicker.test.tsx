@@ -18,6 +18,7 @@ import { testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import { handleBack } from "../../platform/backHandlers.ts";
+import { chooseOption } from "../../test/chooseOption.ts";
 import { tapMap } from "../../test/tapMap.ts";
 import { ExercisePicker } from "./ExercisePicker.tsx";
 
@@ -204,9 +205,9 @@ describe("ExercisePicker", () => {
     ).toHaveValue("My landmine press");
     const save = within(form).getByRole("button", { name: en.custom.save });
     expect(save).toBeDisabled();
-    await userEvent.selectOptions(
+    await chooseOption(
       within(form).getByRole("combobox", { name: en.custom.equipment }),
-      "other",
+      en.equipment.other,
     );
     expect(save).toBeDisabled();
     const primary = within(form).getByRole("group", {
@@ -248,9 +249,9 @@ describe("ExercisePicker", () => {
     await userEvent.type(search(), "My landmine press");
     await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
     const form = screen.getByRole("form", { name: en.custom.title });
-    await userEvent.selectOptions(
+    await chooseOption(
       within(form).getByRole("combobox", { name: en.custom.equipment }),
-      "other",
+      en.equipment.other,
     );
     await userEvent.click(
       within(

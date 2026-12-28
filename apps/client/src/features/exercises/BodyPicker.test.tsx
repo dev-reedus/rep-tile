@@ -12,13 +12,15 @@ beforeAll(async () => {
   await initI18n("en");
 });
 
-function setup(selected: Muscle | null = null) {
-  const onApply = vi.fn<(m: Muscle | null) => void>();
+function setup(selected: readonly Muscle[] = []) {
+  const onApply = vi.fn<(muscles: readonly Muscle[]) => void>();
   const onClose = vi.fn<() => void>();
   render(
     <BodyPicker
       selected={selected}
-      countFor={(m) => (m === "chest" ? 5 : 1)}
+      countFor={(muscles) =>
+        muscles.reduce((n, m) => n + (m === "chest" ? 5 : 1), 0)
+      }
       onApply={onApply}
       onClose={onClose}
     />,
@@ -31,40 +33,56 @@ const show = (sheet: HTMLElement) =>
   within(sheet).getByRole("button", { name: /^Show/ });
 
 describe("BodyPicker", () => {
-  it("tapping a muscle shows its name and count", () => {
+  it("tapping muscles adds them, with the names and total", () => {
     const { sheet } = setup();
     expect(within(sheet).getByText(en.body.hint)).toBeTruthy();
     tapMap("front", 60, 50);
     expect(within(sheet).getByText("Chest · 5 exercises")).toBeTruthy();
     tapMap("back", 37, 59);
+    expect(within(sheet).getByText("Chest, Lats · 6 exercises")).toBeTruthy();
+    for (const m of ["chest", "lats"])
+      expect(
+        sheet.querySelector(`[data-muscle="${m}"]`)?.getAttribute("class"),
+      ).toBe("fill-muscle-primary");
+    tapMap("front", 60, 50);
     expect(within(sheet).getByText("Lats · 1 exercise")).toBeTruthy();
   });
 
-  it("Show exercises applies the muscle", async () => {
+  it("Clear drops every muscle", async () => {
+    const { sheet, onApply } = setup(["chest", "lats"]);
+    const clear = within(sheet).getByRole("button", { name: en.body.clear });
+    await userEvent.click(clear);
+    expect(within(sheet).getByText(en.body.hint)).toBeTruthy();
+    expect(clear).toBeDisabled();
+    expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it("Show exercises applies the muscles", async () => {
     const { sheet, onApply } = setup();
     tapMap("front", 60, 50);
+    tapMap("back", 37, 59);
     await userEvent.click(show(sheet));
-    expect(onApply).toHaveBeenCalledWith("chest");
+    expect(onApply).toHaveBeenCalledWith(["chest", "lats"]);
   });
 
   it("tapping the selected muscle clears it", async () => {
-    const { sheet, onApply } = setup("chest");
+    const { sheet, onApply } = setup(["chest"]);
     tapMap("front", 60, 50);
     expect(within(sheet).getByText(en.body.hint)).toBeTruthy();
     expect(show(sheet).textContent).toBe(en.body.showAll);
     await userEvent.click(show(sheet));
-    expect(onApply).toHaveBeenCalledWith(null);
+    expect(onApply).toHaveBeenCalledWith([]);
   });
 
   it("a tap outside the body changes nothing", () => {
-    const { sheet } = setup("chest");
+    const { sheet } = setup(["chest"]);
     tapMap("front", 5, 10);
     tapMap("front", 50, 13); // the head
     expect(within(sheet).getByText("Chest · 5 exercises")).toBeTruthy();
   });
 
   it("opens with the current filter lit", () => {
-    const { sheet } = setup("lats");
+    const { sheet } = setup(["lats"]);
     expect(within(sheet).getByText("Lats · 1 exercise")).toBeTruthy();
     expect(
       sheet.querySelector('[data-muscle="lats"]')?.getAttribute("class"),
@@ -72,7 +90,7 @@ describe("BodyPicker", () => {
   });
 
   it("the map is hidden from screen readers; the live line speaks", () => {
-    const { sheet } = setup("lats");
+    const { sheet } = setup(["lats"]);
     expect(within(sheet).queryByRole("img")).toBeNull();
   });
 

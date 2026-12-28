@@ -1,3 +1,4 @@
+import { Select } from "../../components/Select.tsx";
 import {
   EquipmentSchema,
   MuscleSchema,
@@ -75,24 +76,22 @@ export function CustomExerciseForm({
           className="min-h-11 min-w-0 rounded-xl border border-border bg-bg px-3"
         />
       </label>
-      <label className="flex flex-col gap-1">
-        <span className="text-sm text-muted">{t("custom.equipment")}</span>
-        <select
+      <div className="flex flex-col gap-1">
+        <span className="text-sm text-muted" aria-hidden="true">
+          {t("custom.equipment")}
+        </span>
+        <Select
+          label={t("custom.equipment")}
+          placeholder={t("custom.choose")}
           value={equipment}
-          onChange={(e) => {
-            const v = EquipmentSchema.safeParse(e.target.value);
-            setEquipment(v.success ? v.data : "");
-          }}
+          options={EquipmentSchema.options.map((q) => ({
+            value: q,
+            label: t(`equipment.${q}`),
+          }))}
+          onChange={setEquipment}
           className="min-h-11 min-w-0 rounded-xl border border-border bg-bg px-3"
-        >
-          <option value="">{t("custom.choose")}</option>
-          {EquipmentSchema.options.map((q) => (
-            <option key={q} value={q}>
-              {t(`equipment.${q}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <div className="flex flex-col gap-1">
         <span className="text-sm text-muted" aria-hidden="true">
           {t("custom.primary")}

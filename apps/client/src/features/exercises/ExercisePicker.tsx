@@ -1,5 +1,5 @@
 import { ExerciseSearch, type ListJump } from "./ListNavigation.tsx";
-import { useShortcuts, type View } from "./Shortcuts.tsx";
+import { emptyViewKey, useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
 import { ScrollParentProvider } from "../../components/ScrollParent.tsx";
 import {
@@ -35,7 +35,7 @@ export function ExercisePicker({
   const jump = useRef<ListJump>(null);
   const { data } = useExercises();
   const [query, setQuery] = useState("");
-  const [muscle, setMuscle] = useState<Muscle | null>(null);
+  const [muscles, setMuscles] = useState<readonly Muscle[]>([]);
   const [equipment, setEquipment] = useState<Equipment | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
@@ -54,19 +54,16 @@ export function ExercisePicker({
     [all, replaceId],
   );
   const results = useMemo(
-    () => filterExercises(pool, { query, muscle, equipment }, lang, compare),
-    [pool, query, muscle, equipment, lang, compare],
+    () => filterExercises(pool, { query, muscles, equipment }, lang, compare),
+    [pool, query, muscles, equipment, lang, compare],
   );
 
   // Offer to create only when the name itself matches nothing (not when a
   // chip hides the match), so it doesn't invite duplicates.
   const nameMatches = useMemo(
     () =>
-      filterExercises(
-        data ?? [],
-        { query, muscle: null, equipment: null },
-        lang,
-      ).length,
+      filterExercises(data ?? [], { query, muscles: [], equipment: null }, lang)
+        .length,
     [data, query, lang],
   );
 
@@ -134,7 +131,7 @@ export function ExercisePicker({
             setQuery("");
             setView("all");
             setEquipment(null);
-            setMuscle(null);
+            setMuscles([]);
             toggle(e);
           }}
         />
@@ -155,11 +152,14 @@ export function ExercisePicker({
           <div ref={setScroller} className="min-h-0 flex-1 overflow-y-auto">
             <div className="flex flex-col gap-2 px-3 pb-3">
               <MuscleFilter
-                muscle={muscle}
-                onChange={setMuscle}
-                countFor={(m) =>
-                  filterExercises(pool, { query, muscle: m, equipment }, lang)
-                    .length
+                muscles={muscles}
+                onChange={setMuscles}
+                countFor={(picked) =>
+                  filterExercises(
+                    pool,
+                    { query, muscles: picked, equipment },
+                    lang,
+                  ).length
                 }
               />
               <FilterChips
@@ -178,9 +178,7 @@ export function ExercisePicker({
                   <EmptyMessage pose="search">
                     {t(
                       view !== "all" && pool.length === 0
-                        ? view === "favorites"
-                          ? "shortcuts.noFavorites"
-                          : "shortcuts.noHistory"
+                        ? emptyViewKey(view)
                         : "picker.noResults",
                     )}
                   </EmptyMessage>

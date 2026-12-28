@@ -13,10 +13,12 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { ExerciseThumb } from "../../components/ExerciseMedia.tsx";
+import { MuscleChips } from "../../components/MuscleChips.tsx";
 import { InfoIcon } from "../../components/icons.tsx";
 import { useScrollParent } from "../../components/ScrollParent.tsx";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
+import type { Usage } from "./Shortcuts.tsx";
 
 type Props = {
   exercises: readonly Exercise[];
@@ -29,6 +31,8 @@ type Props = {
   /** Accessible name of the list. */
   label?: string;
   stars?: { saved: ReadonlySet<string>; toggle: (id: string) => void };
+  /** Without onSelect: how often and when each was last done. */
+  usage?: Usage;
   /** Remembers the scroll position under this key while the app runs. */
   restoreKey?: string;
   jump?: Ref<ListJump>;
@@ -36,14 +40,15 @@ type Props = {
 };
 
 const ROW_ESTIMATE = 64;
-const CARD_ESTIMATE = 88; // Two text lines, vertical padding and the grid gap.
+const DETAILED_ESTIMATE = 128;
+const CARD_ESTIMATE = 156; // Includes the grid gap.
 // Two columns once the list is this wide (the desktop page grid).
 const TWO_LANES_AT = 704;
 const offsets = new Map<string, number>();
 
 /**
- * Exercise rows: thumbnail, display name and muscles. Selectable in the
- * picker; in the tab each opens its progress. Only the rows near the
+ * Exercise rows. Compact and selectable in the picker; in the tab they are
+ * larger, with every muscle and past workouts, and open the progress. Only the rows near the
  * viewport are in the DOM; each announces its position in the whole list.
  */
 export function ExerciseList({
@@ -54,6 +59,7 @@ export function ExerciseList({
   selectedIds = [],
   label,
   stars,
+  usage,
   restoreKey,
   jump,
   stickyHeader,
@@ -103,18 +109,24 @@ export function ExerciseList({
     };
   }, [scrollParent, onSelect, stickyHeader]);
 
+  const estimate =
+    onSelect !== undefined
+      ? ROW_ESTIMATE
+      : lanes === 2
+        ? CARD_ESTIMATE
+        : DETAILED_ESTIMATE;
   // TanStack Virtual returns a mutable instance the React Compiler cannot
   // memoize around: the compiler skips this component, which is intended.
   // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: Math.ceil(exercises.length / lanes),
     getScrollElement: () => scrollParent,
-    estimateSize: () => (lanes === 2 ? CARD_ESTIMATE : ROW_ESTIMATE),
+    estimateSize: () => estimate,
     // A row not laid out (hidden, or no layout engine) keeps the estimate.
     measureElement: (el, entry) =>
       entry?.borderBoxSize[0]?.blockSize ||
       (el as HTMLElement).offsetHeight ||
-      ROW_ESTIMATE,
+      estimate,
     overscan: 6,
     scrollMargin: margin,
     scrollPaddingStart: padding,
@@ -249,17 +261,21 @@ export function ExerciseList({
                 {...common}
                 className={
                   twoLanes
-                    ? "flex min-w-0"
+                    ? "flex min-w-0 rounded-2xl bg-surface pr-2 hover:bg-accent/10"
                     : `absolute top-0 flex w-full ${border}`
                 }
               >
                 <Link
                   to="/exercises/$exerciseId"
                   params={{ exerciseId: e.id }}
-                  className={`flex min-w-0 flex-1 min-h-11 items-center gap-3 px-4 py-2 ${twoLanes ? "h-full rounded-2xl bg-surface py-4 hover:bg-accent/10" : ""}`}
+                  className={`flex min-w-0 flex-1 min-h-11 items-center gap-4 rounded-2xl p-4 ${twoLanes ? "h-full" : "pr-1"}`}
                 >
-                  <ExerciseThumb exercise={e} />
-                  <span className="min-w-0 flex-1">{body}</span>
+                  <ExerciseThumb exercise={e} large />
+                  <ExerciseDetails
+                    exercise={e}
+                    name={name}
+                    done={usage?.get(e.id)}
+                  />
                 </Link>
                 {star}
               </Item>
@@ -326,5 +342,48 @@ export function ExerciseList({
       {list}
       <BackToTop pendingJump={pendingJump} virtualizer={virtualizer} />
     </>
+  );
+}
+
+/** The text of a large row: muscles, equipment, origin and past workouts. */
+function ExerciseDetails({
+  exercise,
+  name,
+  done,
+}: {
+  exercise: Exercise;
+  name: string;
+  done: { last: string; total: number } | undefined;
+}) {
+  const { t, i18n } = useTranslation();
+  return (
+    <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <strong className="font-semibold break-words @3xl/page:text-lg @3xl/page:leading-snug">
+        {name}
+      </strong>
+      <MuscleChips exercise={exercise} className="mt-1" />
+      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        <span className="rounded-full border border-border px-2 py-0.5 font-medium">
+          {t(`equipment.${exercise.equipment}`)}
+        </span>
+        {exercise.is_custom && (
+          <span className="rounded-full border border-accent px-2 py-0.5 font-medium text-accent">
+            {t("exercises.mine")}
+          </span>
+        )}
+        {done !== undefined && (
+          <span>
+            {t("exercises.done", {
+              count: done.total,
+              date: new Intl.DateTimeFormat(i18n.language, {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }).format(new Date(done.last)),
+            })}
+          </span>
+        )}
+      </span>
+    </span>
   );
 }

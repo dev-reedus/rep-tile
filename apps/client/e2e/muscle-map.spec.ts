@@ -30,13 +30,18 @@ test("tapping the chest filters the exercises", async ({ page }) => {
   await bodyButton(page).click();
   await tapMap(page, "front", 60, 50);
   await expect(page.getByText(/^Chest · \d+ exercises$/)).toBeVisible();
+  await tapMap(page, "back", 20.7, 59.7);
+  await expect(
+    page.getByText(/^Chest, Triceps · \d+ exercises$/),
+  ).toBeVisible();
   await page.getByRole("button", { name: en.body.show }).click();
   await expect(page.getByRole("dialog", { name: en.body.title })).toBeHidden();
-  await expect(
-    page
-      .getByRole("group", { name: en.picker.muscle })
-      .getByRole("button", { name: en.muscles.chest }),
-  ).toHaveAttribute("aria-pressed", "true");
+  for (const name of [en.muscles.chest, en.muscles.triceps])
+    await expect(
+      page
+        .getByRole("group", { name: en.picker.muscle })
+        .getByRole("button", { name }),
+    ).toHaveAttribute("aria-pressed", "true");
   // The list renders only rows near the screen, and with a wide font long
   // names wrap: narrow to barbell lifts so the bench press is among them.
   await page.getByRole("searchbox", { name: en.picker.search }).fill("Barbell");

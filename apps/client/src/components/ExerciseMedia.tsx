@@ -1,4 +1,4 @@
-import { CATALOG_BY_ID } from "@reptile/exercise-data";
+import { CATALOG, CATALOG_BY_ID } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -26,16 +26,29 @@ export function mediaUrl(file: string): string {
 // The drawings are dark on white: a white card in both themes, no filters.
 const CARD = "overflow-hidden rounded-xl bg-white";
 
+// The wide clips of the official edition need a wide large thumbnail.
+const WIDE_STILLS = CATALOG.some((e) => e.media?.provider === "movekit");
+const LARGE_THUMB = WIDE_STILLS
+  ? "aspect-video w-28 @3xl/page:w-32 @5xl/page:w-44"
+  : "size-20 @3xl/page:size-24 @5xl/page:size-28";
+
 /**
- * A 40×40 list thumbnail: the exercise's still, or the muscle map for custom
- * exercises and when the still cannot load. Decorative: the row names it.
+ * A list thumbnail, 40×40 or `large`: the exercise's still, or the muscle map
+ * for custom exercises and when the still cannot load. Decorative: the row
+ * names it.
  */
-export function ExerciseThumb({ exercise }: { exercise: MediaExercise }) {
+export function ExerciseThumb({
+  exercise,
+  large = false,
+}: {
+  exercise: MediaExercise;
+  large?: boolean;
+}) {
   const media = CATALOG_BY_ID.get(exercise.id)?.media;
   const [failed, setFailed] = useState(false);
   return (
     <span
-      className={`flex h-10 w-10 shrink-0 items-center justify-center ${CARD}`}
+      className={`flex shrink-0 items-center justify-center ${large ? LARGE_THUMB : "h-10 w-10"} ${CARD}`}
     >
       {media !== undefined && !failed ? (
         <img
@@ -48,14 +61,15 @@ export function ExerciseThumb({ exercise }: { exercise: MediaExercise }) {
           onError={() => {
             setFailed(true);
           }}
-          className="h-10 w-10 object-contain"
+          className="h-full w-full object-contain"
         />
       ) : (
         <MuscleMap
           primary={exercise.primary_muscles}
           secondary={exercise.secondary_muscles}
           decorative
-          className="h-9 w-9"
+          unlabelled
+          className={large ? "aspect-[210/200] h-[90%]" : "w-9"}
         />
       )}
     </span>
@@ -70,9 +84,12 @@ export function ExerciseThumb({ exercise }: { exercise: MediaExercise }) {
 export function ExerciseAnimation({
   exercise,
   name,
+  large = false,
 }: {
   exercise: MediaExercise;
   name: string;
+  /** Fills more of a wide sheet. */
+  large?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const media = CATALOG_BY_ID.get(exercise.id)?.media;
@@ -124,7 +141,7 @@ export function ExerciseAnimation({
 
   if (media === undefined) return null;
   const wide = media.provider === "movekit";
-  const size = wide ? "max-w-lg" : "max-w-60";
+  const size = wide ? "max-w-lg" : large ? "max-w-60 md:max-w-80" : "max-w-60";
   const frame = wide
     ? "aspect-video h-auto w-full object-contain"
     : "aspect-square w-full";

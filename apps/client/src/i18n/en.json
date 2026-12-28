@@ -285,7 +285,12 @@
     "search": "Search",
     "jump": "Jump to letter",
     "top": "Back to top",
-    "title": "Exercises"
+    "title": "Exercises",
+    "secondary": "Also works:",
+    "mine": "Added by you",
+    "done_one": "{{count}} workout · {{date}}",
+    "done_other": "{{count}} workouts · last {{date}}",
+    "primary": "Primary muscles:"
   },
   "workout": {
     "title": "Workout",
@@ -802,12 +807,13 @@
   },
   "body": {
     "button": "Body",
-    "title": "Pick a muscle",
-    "hint": "Tap a muscle",
+    "title": "Pick muscles",
+    "hint": "Tap one or more muscles",
     "count_one": "{{muscle}} · {{count}} exercise",
     "count_other": "{{muscle}} · {{count}} exercises",
     "show": "Show exercises",
-    "showAll": "Show all exercises"
+    "showAll": "Show all exercises",
+    "clear": "Clear"
   },
   "howTo": {
     "open": "How to do {{name}}",
@@ -861,7 +867,9 @@
     "favorites": "Favorites",
     "favorite": "Favorite {{name}}",
     "noFavorites": "Tap the star beside an exercise to save it here.",
-    "noHistory": "Complete a workout to see exercises here."
+    "noHistory": "Complete a workout to see exercises here.",
+    "mine": "My exercises",
+    "noMine": "Exercises you create will appear here."
   },
   "mediaStorage": {
     "title": "Storage",
