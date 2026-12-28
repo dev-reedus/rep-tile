@@ -72,3 +72,21 @@ it("shows the nearest clip, labelled, where the public library lacks the exact c
   expect(close).toHaveLength(Object.keys(variants).length);
   expect(CATALOG.filter((e) => !e.media)).toEqual([]);
 });
+
+// MoveKit only says "Back", "Core" or "Glutes": these are curated by hand.
+it("names the specific muscles a movement family trains", () => {
+  const rules: [RegExp, RegExp | null, string][] = [
+    [/(^|-)rows?($|-)/, /upright|rear-delt/, "lats"],
+    [/pull-?ups?($|-)|pulldown|chin-ups/, null, "lats"],
+    [/chop|side-bend|side-plank|russian-twist/, null, "obliques"],
+    [/hip-abduction|clamshell|curtsy/, null, "abductors"],
+    [/hip-flexor/, null, "hip_flexors"],
+  ];
+  for (const [slug, e] of Object.entries(movekit)) {
+    const muscles = [...e.primary, ...e.secondary];
+    expect(new Set(muscles).size, slug).toBe(muscles.length);
+    for (const [match, except, muscle] of rules)
+      if (match.test(slug) && !except?.test(slug))
+        expect(muscles, slug).toContain(muscle);
+  }
+});
