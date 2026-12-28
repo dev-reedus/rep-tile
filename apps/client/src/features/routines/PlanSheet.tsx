@@ -1,3 +1,4 @@
+import { Select } from "../../components/Select.tsx";
 import type { Routine } from "@reptile/shared";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -147,23 +148,16 @@ export function PlanSheet({
           })}
         </ol>
         {routines.length > 0 && (
-          <select
+          <Select
             className={field}
-            aria-label={t("plans.addExisting")}
+            label={t("plans.addExisting")}
+            placeholder={t("plans.addExisting")}
             value=""
-            onChange={(e) => {
-              if (e.target.value) add({ routineId: e.target.value });
+            options={routines.map((r) => ({ value: r.id, label: r.name }))}
+            onChange={(routineId) => {
+              add({ routineId });
             }}
-          >
-            <option value="" disabled>
-              {t("plans.addExisting")}
-            </option>
-            {routines.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
+          />
         )}
         <button
           type="button"

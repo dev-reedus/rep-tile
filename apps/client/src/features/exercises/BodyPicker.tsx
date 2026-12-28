@@ -6,40 +6,55 @@ import { muscleAt } from "../../components/muscleMap/shapes.ts";
 import { Popup } from "../../components/Popup.tsx";
 import { FilterChips } from "./FilterChips.tsx";
 
+/** Adds the muscle at the end, or drops it when already there. */
+const toggled = (list: readonly Muscle[], m: Muscle) =>
+  list.includes(m) ? list.filter((x) => x !== m) : [...list, m];
+
 /**
- * A large body map in a sheet: tap a muscle (or near one) to pick it, tap
- * it again to clear, then Show exercises applies the choice. The muscle
+ * A large body map in a sheet: tap muscles (or near them) to pick them, tap
+ * one again to drop it, then Show exercises applies the choice. The muscle
  * chips stay the keyboard and screen-reader way to filter.
  */
 export function BodyPicker(p: {
-  selected: Muscle | null;
-  /** Exercises the list would show with this muscle picked. */
-  countFor: (m: Muscle) => number;
-  onApply: (m: Muscle | null) => void;
+  selected: readonly Muscle[];
+  /** Exercises the list would show with these muscles picked. */
+  countFor: (muscles: readonly Muscle[]) => number;
+  onApply: (muscles: readonly Muscle[]) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [pending, setPending] = useState<Muscle | null>(p.selected);
+  const [pending, setPending] = useState(p.selected);
   return (
     <Popup label={t("body.title")} onClose={p.onClose}>
       <div className="flex flex-col gap-2 p-2">
-        <h2 className="text-lg font-semibold">{t("body.title")}</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{t("body.title")}</h2>
+          <button
+            type="button"
+            disabled={pending.length === 0}
+            className="min-h-11 shrink-0 rounded-xl px-3 font-medium text-accent disabled:opacity-40"
+            onClick={() => {
+              setPending([]);
+            }}
+          >
+            {t("body.clear")}
+          </button>
+        </div>
         <MuscleMap
-          primary={[]}
+          primary={pending}
           secondary={[]}
-          selected={pending}
           decorative
           className="mx-auto w-[min(100%,calc(52dvh*1.05))] touch-manipulation"
           onPointer={(view, x, y) => {
             const m = muscleAt(view, x, y);
-            if (m !== null) setPending((cur) => (cur === m ? null : m));
+            if (m !== null) setPending((cur) => toggled(cur, m));
           }}
         />
-        <p aria-live="polite" className="min-h-6 text-center font-medium">
-          {pending === null
+        <p aria-live="polite" className="min-h-[48px] text-center font-medium">
+          {pending.length === 0
             ? t("body.hint")
             : t("body.count", {
-                muscle: t(`muscles.${pending}`),
+                muscle: pending.map((m) => t(`muscles.${m}`)).join(", "),
                 count: p.countFor(pending),
               })}
         </p>
@@ -59,7 +74,7 @@ export function BodyPicker(p: {
               p.onApply(pending);
             }}
           >
-            {pending === null ? t("body.showAll") : t("body.show")}
+            {pending.length === 0 ? t("body.showAll") : t("body.show")}
           </button>
         </div>
       </div>
@@ -69,26 +84,28 @@ export function BodyPicker(p: {
 
 /** The muscle chips with a Body button that opens the map sheet. */
 export function MuscleFilter(p: {
-  muscle: Muscle | null;
-  onChange: (m: Muscle | null) => void;
-  countFor: (m: Muscle) => number;
+  muscles: readonly Muscle[];
+  onChange: (muscles: readonly Muscle[]) => void;
+  countFor: (muscles: readonly Muscle[]) => number;
 }) {
   const { t } = useTranslation();
   const [body, setBody] = useState(false);
-  // After a pick on the body, bring its chip into view: the chip row
-  // scrolls sideways and the pressed chip may be off-screen.
-  const [reveal, setReveal] = useState<{ m: Muscle | null } | null>(null);
+  // After picks on the body, bring the first chip into view: the chip row
+  // scrolls sideways and the pressed chips may be off-screen.
+  const reveal = useRef<string | null>(null);
+  const current = p.muscles.join();
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    // Waits for the pick to arrive (the parent may apply it a tick later).
-    if (reveal?.m == null || reveal.m !== p.muscle) return;
+    // Waits for the picks to arrive (the parent may apply them a tick later).
+    if (reveal.current !== current) return;
+    reveal.current = null;
     const chip = row.current?.querySelector<HTMLElement>(
       '[aria-pressed="true"]',
     );
     // Not every engine has it (jsdom).
     if (typeof chip?.scrollIntoView === "function")
       chip.scrollIntoView({ inline: "nearest", block: "nearest" });
-  }, [reveal, p.muscle]);
+  });
   return (
     <div ref={row} className="flex items-start gap-2">
       <button
@@ -106,20 +123,20 @@ export function MuscleFilter(p: {
           label={t("picker.muscle")}
           options={MuscleSchema.options}
           labelOf={(m) => t(`muscles.${m}`)}
-          selected={p.muscle === null ? [] : [p.muscle]}
+          selected={p.muscles}
           onToggle={(m) => {
-            p.onChange(p.muscle === m ? null : m);
+            p.onChange(toggled(p.muscles, m));
           }}
         />
       </div>
       {body && (
         <BodyPicker
-          selected={p.muscle}
+          selected={p.muscles}
           countFor={p.countFor}
-          onApply={(m) => {
+          onApply={(muscles) => {
+            reveal.current = muscles.join();
             setBody(false);
-            p.onChange(m);
-            setReveal({ m });
+            p.onChange(muscles);
           }}
           onClose={() => {
             setBody(false);

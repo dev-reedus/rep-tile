@@ -5,7 +5,8 @@ import { exerciseDisplayName } from "./names.ts";
 
 export type ExerciseFilter = {
   query: string;
-  muscle: Muscle | null;
+  /** Works all of these; none means every exercise. */
+  muscles: readonly Muscle[];
   equipment: Equipment | null;
 };
 
@@ -53,7 +54,7 @@ function rank(terms: readonly string[], q: string): number | null {
 }
 
 /**
- * Search both languages and aliases; filter by muscle (primary or secondary)
+ * Search both languages and aliases; filter by muscles (all of them, primary or secondary)
  * and equipment. With a query: exact matches, then prefixes, then the rest,
  * each by display name. Without: by display name.
  */
@@ -69,9 +70,9 @@ export function filterExercises(
   for (const e of list) {
     if (filter.equipment !== null && e.equipment !== filter.equipment) continue;
     if (
-      filter.muscle !== null &&
-      !e.primary_muscles.includes(filter.muscle) &&
-      !e.secondary_muscles.includes(filter.muscle)
+      !filter.muscles.every(
+        (m) => e.primary_muscles.includes(m) || e.secondary_muscles.includes(m),
+      )
     )
       continue;
     const tier = q === "" ? 0 : rank(searchTerms(e), q);

@@ -1,15 +1,23 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
-import { openDiary, startWith, card, surface, BENCH } from "./helpers.ts";
+import {
+  choose,
+  openDiary,
+  startWith,
+  card,
+  surface,
+  BENCH,
+} from "./helpers.ts";
 
 async function saveExercise(page: Page, name: string) {
   const form = page.getByRole("form", { name: en.custom.title });
   await expect(form.getByRole("textbox", { name: en.custom.name })).toHaveValue(
     name,
   );
-  await form
-    .getByRole("combobox", { name: en.custom.equipment })
-    .selectOption("other");
+  await choose(
+    form.getByRole("combobox", { name: en.custom.equipment }),
+    en.equipment.other,
+  );
   await form
     .getByRole("group", { name: en.custom.primary })
     .getByRole("button", { name: en.muscles.chest })

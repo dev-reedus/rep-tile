@@ -19,7 +19,7 @@ export function Popup({
 }: {
   label: string;
   onClose: () => void;
-  size?: "compact" | "document";
+  size?: "compact" | "wide" | "document";
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
@@ -88,7 +88,9 @@ export function Popup({
         className={`sheet-enter relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--rt-sheet-radius)] bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-[var(--rt-sheet-radius)] ${
           size === "document"
             ? "max-w-3xl sm:w-[calc(100%-3rem)] sm:p-5 [overflow-wrap:anywhere]"
-            : "max-w-sm"
+            : size === "wide"
+              ? "max-w-sm sm:w-[calc(100%-3rem)] sm:max-w-2xl sm:p-5 md:max-w-5xl"
+              : "max-w-sm"
         }`}
       >
         <div

@@ -78,8 +78,18 @@ const workoutSummaryRoute = createRoute({
 });
 export const ExercisesSearchSchema = z.object({
   q: z.string().max(200).optional().catch(undefined),
-  muscle: MuscleSchema.optional().catch(undefined),
-  view: z.enum(["recent", "frequent", "favorites"]).optional().catch(undefined),
+  // One muscle in links from before several could be picked.
+  muscle: z
+    .union([
+      MuscleSchema.transform((m) => [m]),
+      z.array(MuscleSchema).nonempty(),
+    ])
+    .optional()
+    .catch(undefined),
+  view: z
+    .enum(["mine", "recent", "frequent", "favorites"])
+    .optional()
+    .catch(undefined),
   equipment: EquipmentSchema.optional().catch(undefined),
 });
 const exercisesRoute = createRoute({

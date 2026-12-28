@@ -9,6 +9,7 @@ import { addExercise, addWorkout, testContext } from "../../db/test/helpers.ts";
 import en from "../../i18n/en.json";
 import { initI18n } from "../../i18n/i18n.ts";
 import type { Files, OutFile } from "../../platform/files.ts";
+import { chooseOption } from "../../test/chooseOption.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { buildExport } from "./exportJson.ts";
 import type { ExportFile } from "./format.ts";
@@ -474,7 +475,7 @@ it("reviews a Strong file, requires units and mapping, then waits for the safety
   expect(
     within(review).getByRole("button", { name: /Import workouts/ }),
   ).toBeDisabled();
-  await userEvent.selectOptions(within(review).getByRole("combobox"), "lb");
+  await chooseOption(within(review).getByRole("combobox"), "lb");
   await userEvent.click(
     within(review).getByRole("button", { name: /My curl/ }),
   );

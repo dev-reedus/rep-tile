@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  choose,
   openDiary,
   BENCH,
   card,
@@ -198,8 +199,8 @@ test("build, reorder and reuse a custom plan, then start a single routine", asyn
   const save = sheet.getByRole("button", { name: en.common.save });
   await expect(save).toBeDisabled();
   const add = sheet.getByLabel(en.plans.addExisting);
-  await add.selectOption({ label: "Pull" });
-  await add.selectOption({ label: "Push" });
+  await choose(add, "Pull");
+  await choose(add, "Push");
   await sheet.getByRole("button", { name: "Move routine 2 up" }).click();
   await sheet.getByRole("button", { name: /New routine/ }).click();
   await sheet.getByLabel("Routine 3 name").fill("Mobility");

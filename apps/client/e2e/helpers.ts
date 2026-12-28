@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 
 /** Follow the normal offline path on a new install, keeping deep links intact. */
@@ -12,6 +12,12 @@ export async function openDiary(page: Page, path: string) {
     // Another navigation or reload must wait for the welcome write to commit.
     await nav.waitFor();
   }
+}
+
+/** Opens one of the app's dropdowns and picks the option with that text. */
+export async function choose(select: Locator, name: string) {
+  await select.click();
+  await select.page().getByRole("option", { name, exact: true }).click();
 }
 
 export const surface = (page: Page) =>

@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Download, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  choose,
   openDiary,
   BENCH,
   logFirstSet,
@@ -273,7 +274,7 @@ test("Strong CSV asks for missing units and lets the user map a lift", async ({
   await expect(dialog.getByRole("alert")).toContainText("Invalid rows");
   const confirm = dialog.getByRole("button", { name: /Import workouts/ });
   await expect(confirm).toBeDisabled();
-  await dialog.getByRole("combobox").selectOption("lb");
+  await choose(dialog.getByRole("combobox"), "lb");
   await dialog.getByRole("button", { name: /My press/ }).click();
   const match = page.getByRole("dialog", { name: "My press" });
   await match.getByRole("searchbox").fill(BENCH);

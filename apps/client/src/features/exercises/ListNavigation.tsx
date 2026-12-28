@@ -46,7 +46,7 @@ export function ExerciseSearch({
       />
       <div className="flex min-w-0 gap-2">
         <ViewSelect view={view} onChange={onView} />
-        {!query.trim() && (view === "all" || view === "favorites") && (
+        {!query.trim() && view !== "recent" && view !== "frequent" && (
           <AlphabetJump {...list} />
         )}
       </div>

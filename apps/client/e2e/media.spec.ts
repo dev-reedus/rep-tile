@@ -2,6 +2,7 @@ import { CATALOG, CATALOG_BY_SLUG, isLoggable } from "@reptile/exercise-data";
 import { expect, test, type Page } from "@playwright/test";
 import en from "../src/i18n/en.json" with { type: "json" };
 import {
+  choose,
   openDiary,
   BENCH,
   card,
@@ -147,9 +148,10 @@ test("favorites survive a reload and filter the library", async ({ page }) => {
   await page
     .getByRole("button", { name: "Favorite Barbell Hip Thrust", exact: true })
     .click();
-  await page
-    .getByRole("combobox", { name: en.shortcuts.view })
-    .selectOption("favorites");
+  await choose(
+    page.getByRole("combobox", { name: en.shortcuts.view }),
+    en.shortcuts.favorites,
+  );
   await expect(
     page.getByRole("button", {
       name: "Favorite Barbell Hip Thrust",

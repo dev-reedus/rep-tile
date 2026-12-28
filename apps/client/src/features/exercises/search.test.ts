@@ -44,7 +44,7 @@ const custom: Exercise = {
 const all = [...rows, custom];
 const f = (p: Partial<ExerciseFilter>): ExerciseFilter => ({
   query: "",
-  muscle: null,
+  muscles: [],
   equipment: null,
   ...p,
 });
@@ -132,10 +132,23 @@ describe("filterExercises", () => {
     );
   });
   it("muscle filter matches secondary muscles too", () => {
-    const hits = names(filterExercises(all, f({ muscle: "triceps" }), "en"));
+    const hits = names(filterExercises(all, f({ muscles: ["triceps"] }), "en"));
     expect(hits).toContain("Barbell Bench Press");
     expect(hits).toContain("Cable Bar Pushdown");
     expect(hits).not.toContain("Barbell Curl");
+  });
+  it("several muscles match only exercises that work all of them", () => {
+    const hits = filterExercises(
+      all,
+      f({ muscles: ["triceps", "chest"] }),
+      "en",
+    );
+    expect(names(hits)).toContain("Barbell Bench Press");
+    expect(names(hits)).not.toContain("Cable Bar Pushdown");
+    for (const e of hits)
+      expect([...e.primary_muscles, ...e.secondary_muscles]).toEqual(
+        expect.arrayContaining(["triceps", "chest"]),
+      );
   });
   it("combines equipment and query", () => {
     const hits = filterExercises(
