@@ -433,6 +433,11 @@
     "deleteSet": "Delete set",
     "weight": "Weight",
     "weightValue": "Weight, {{value}}",
+    "assistance": "Assistance",
+    "assistanceValue": "Assistance {{value}}",
+    "assistanceUp": "Increase assistance",
+    "assistanceDown": "Decrease assistance",
+    "assistanceHint": "Enter the weight the machine takes off your body weight.",
     "weightDown": "Decrease weight",
     "weightUp": "Increase weight",
     "reps": "Reps",
@@ -851,6 +856,8 @@
     "play": "Play",
     "pause": "Pause",
     "demo": "{{name}} demonstration",
+    "showRelated": "Show related exercise · {{name}}",
+    "related": "Related movement only · {{name}}",
     "variation": "Similar exercise shown: {{name}}"
   },
   "measures": {
@@ -869,6 +876,8 @@
     "noFavorites": "Tap the star beside an exercise to save it here.",
     "noHistory": "Complete a workout to see exercises here.",
     "mine": "My exercises",
+    "legacy": "Legacy",
+    "noLegacy": "Previously logged or saved exercises outside the current catalog appear here.",
     "noMine": "Exercises you create will appear here."
   },
   "mediaStorage": {

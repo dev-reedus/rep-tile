@@ -1,3 +1,4 @@
+import { canonicalId } from "@reptile/exercise-data";
 import { SEEDS_BY_ID, loadInstructions } from "@reptile/exercise-data";
 import { useEffect, useState } from "react";
 import type { Language } from "../../i18n/language.ts";
@@ -18,7 +19,7 @@ export function useInstructions(
     let live = true;
     loadInstructions(lang).then(
       (all) => {
-        if (live) setSteps({ key, steps: all[id] });
+        if (live) setSteps({ key, steps: all[canonicalId(id)] });
       },
       () => {
         // Offline before the chunk was cached: no steps; reopening retries.

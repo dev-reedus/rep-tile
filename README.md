@@ -66,13 +66,15 @@ RepTile fits a straight line through the estimates and divides its slope by thei
 
 ## Finding and logging exercises
 
-The library has 711 exercises, based on the [MoveKit](https://movekit.com/) exercise list. The official apps show MoveKit animations. Self-hosted copies have the same exercises with Gym visual animations, so several exercises may share one animation or show a similar variation. When that happens, a note under the animation names the exercise shown.
+The library has 711 exercises, based on the [MoveKit](https://movekit.com/) exercise list. The official apps show MoveKit animations. Self-hosted copies have the same exercises with Gym visual animations, so several exercises may share one animation or show a similar variation. A caption identifies each variation. For loosely related clips, review the instructions and muscle map first, then choose **Show related exercise** to watch the other movement.
 
-Use the menu beside search to show Favorites, Recent or Frequent. Tap a star in the library or workout picker to save an exercise. Recent and Frequent use finished workouts with at least one completed set of that exercise. Each workout counts once.
+Use the menu beside search to show Favorites, Recent, Frequent or Legacy. Legacy lists retired exercises used in workouts or routines. Equivalent older names are searchable and share progress, records and previous sets with the current exercise. Backups preserve the original IDs. Tap a star in the library or workout picker to save an exercise. Recent and Frequent use finished workouts with at least one completed set of that exercise. Each workout counts once.
+
+For assisted machine pull-ups and dips, enter the amount of assistance as a positive number. History treats it as a deduction. For carries, enter time and optionally weight. Older carry sets recorded in reps keep their original units.
 
 Enter whole seconds for timed sets. Distance exercises also require whole metres. For example, enter 90 seconds and 400 metres for a lap. The summary shows **1:30 · 400 m**. Timed sets count toward the workout and appear in history. Strength records and lifting volume use rep-based sets.
 
-The web app automatically saves exercise thumbnails for offline use in the background. The first download on self-hosted builds uses eight packs (about 1.5 MB total). If interrupted, the app checks for missing thumbnails at the next launch. Small updates download individual images. Native builds made with `cap:sync` include the images and omit the packs.
+The web app automatically saves exercise thumbnails for offline use in the background. The official web app loads visible images first and fetches the rest in small batches during idle time. It skips background downloads when the browser reports Data Saver or a 2G connection. The first download on self-hosted builds uses eight packs (about 1.5 MB total). If interrupted, the app checks for missing thumbnails at the next launch. Small updates download individual images. Native builds made with `cap:sync` include the images and omit the packs.
 
 **Settings → Storage** shows the allocated diary database size (including the exercise catalog), thumbnail and animation file sizes, and available space when reported. Settings warns below 50 MB of remaining browser quota or 500 MB of free device space. Browser quota is an estimate. Media sizes exclude cache overhead.
 
@@ -139,10 +141,9 @@ MoveKit animations and instructions instead.
 #### Official releases
 
 Both editions use the same 711 exercises, IDs, tracking modes and starter
-routines. Self-hosted builds show a Gym visual demonstration for every
-one: 238 exact matches, and 473 nearest similar exercises labelled with the
-movement they show. Some, such as swimming and rowing machines, are only loosely
-similar. `packages/exercise-data/src/variants.json` lists the
+routines. Self-hosted builds have 238 exact Gym visual matches and 473
+labelled alternatives. Of those alternatives, 39 loosely related clips require
+a tap to view, including swimming and rowing machines. `packages/exercise-data/src/variants.json` lists the
 variations. Check a clip by eye before adding one. Earlier exercises remain
 available when referenced by workouts or routines. Legacy IDs and instructions remain available for compatibility.
 The repository keeps the whole Gym visual library, but builds and thumbnail
@@ -150,7 +151,7 @@ packs include only the clips shown.
 
 The following commands require the private import above. They supply MoveKit
 demonstrations and instructions for all 711 exercises. Self-hosted builds also
-have instructions for all of them: 239 from the original library and 472 written
+have instructions for all of them: 238 from the original library and 473 written
 for RepTile.
 
 | Command                 | Result                                                                                        |

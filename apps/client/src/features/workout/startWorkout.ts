@@ -1,5 +1,7 @@
+import { forNewSet } from "./prefill.ts";
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import { timedMode } from "@reptile/exercise-data";
-import { progressionSets, exerciseKindOf, type Workout } from "@reptile/shared";
+import { progressionSets, type Workout } from "@reptile/shared";
 import type { DbContext } from "../../db/context.ts";
 import { NotFoundError } from "../../db/errors.ts";
 import {
@@ -76,7 +78,7 @@ async function addExerciseWithSets(
     await insertRow(tx, "sets", {
       workout_exercise_id: we.id,
       position: i,
-      ...s,
+      ...forNewSet(exerciseId, s),
       completed_at: null,
     });
   }
@@ -134,7 +136,7 @@ export function startFromRoutine(
         const enabled =
           row.progression_step &&
           !timedMode(exercise.id) &&
-          exerciseKindOf(exercise.equipment) === "weighted";
+          exerciseKindFor(exercise) === "weighted";
         const previous =
           enabled && prior
             ? progressionSets(row, prior.sets).previous

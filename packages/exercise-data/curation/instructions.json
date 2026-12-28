@@ -6693,6 +6693,20 @@
       "Tieni il corpo dritto."
     ]
   },
+  "treadmill-run": {
+    "en": [
+      "Start the treadmill at a walking pace.",
+      "Gradually increase the belt speed to a comfortable run.",
+      "Stay near the middle of the belt and let your arms swing naturally.",
+      "Slow to a walk, then stop the belt before stepping off."
+    ],
+    "it": [
+      "Avvia il tapis roulant a passo di camminata.",
+      "Aumenta gradualmente la velocità fino a correre a un ritmo comodo.",
+      "Resta al centro del nastro e lascia oscillare le braccia in modo naturale.",
+      "Rallenta fino a camminare, poi ferma il nastro prima di scendere."
+    ]
+  },
   "tuck-jump": {
     "en": [
       "Stand tall with your feet hip-width apart.",

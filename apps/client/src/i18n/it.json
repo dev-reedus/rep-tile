@@ -433,6 +433,11 @@
     "deleteSet": "Elimina serie",
     "weight": "Peso",
     "weightValue": "Peso, {{value}}",
+    "assistance": "Assistenza",
+    "assistanceValue": "Assistenza {{value}}",
+    "assistanceUp": "Aumenta assistenza",
+    "assistanceDown": "Riduci assistenza",
+    "assistanceHint": "Inserisci il peso che la macchina sottrae al tuo peso corporeo.",
     "weightDown": "Diminuisci peso",
     "weightUp": "Aumenta peso",
     "reps": "Ripetizioni",
@@ -851,6 +856,8 @@
     "play": "Riproduci",
     "pause": "Pausa",
     "demo": "Dimostrazione: {{name}}",
+    "showRelated": "Mostra esercizio correlato · {{name}}",
+    "related": "Solo movimento correlato · {{name}}",
     "variation": "Esercizio simile mostrato: {{name}}"
   },
   "measures": {
@@ -869,6 +876,8 @@
     "noFavorites": "Tocca la stella accanto a un esercizio per salvarlo qui.",
     "noHistory": "Completa un allenamento per vedere qui gli esercizi.",
     "mine": "I miei esercizi",
+    "legacy": "Archivio",
+    "noLegacy": "Qui trovi gli esercizi registrati o salvati che non fanno più parte del catalogo.",
     "noMine": "Qui trovi gli esercizi che crei."
   },
   "mediaStorage": {

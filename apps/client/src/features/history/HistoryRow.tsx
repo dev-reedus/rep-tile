@@ -1,8 +1,5 @@
-import {
-  exerciseKindOf,
-  type PrRecord,
-  type WeightUnit,
-} from "@reptile/shared";
+import { exerciseKindFor } from "../exercises/tracking.ts";
+import { type PrRecord, type WeightUnit } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { AreaDot } from "../../components/AreaDot.tsx";
@@ -133,12 +130,7 @@ export function HistoryRow({
                 )}
               </span>{" "}
               <span className="text-muted tabular-nums">
-                {formatLastLine(
-                  sets,
-                  unit,
-                  exerciseKindOf(exercise.equipment),
-                  locale,
-                )}
+                {formatLastLine(sets, unit, exerciseKindFor(exercise), locale)}
               </span>
             </span>
           ))}

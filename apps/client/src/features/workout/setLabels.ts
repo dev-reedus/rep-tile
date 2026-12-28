@@ -57,13 +57,16 @@ export function formatLastLine(
 }
 
 export function timedText(
-  s: Pick<WorkoutSet, "duration_sec" | "distance_m">,
+  s: Pick<WorkoutSet, "duration_sec" | "distance_m"> &
+    Partial<Pick<WorkoutSet, "weight_unit" | "weight_value">>,
 ): string {
   const sec = s.duration_sec ?? 0;
   const time =
     sec < 60
       ? String(sec) + " s"
       : String(Math.floor(sec / 60)) + ":" + String(sec % 60).padStart(2, "0");
+  if (s.weight_value != null && s.weight_unit && s.distance_m == null)
+    return String(s.weight_value) + " " + s.weight_unit + " · " + time;
   return s.distance_m == null
     ? time
     : time + " · " + String(s.distance_m) + " m";

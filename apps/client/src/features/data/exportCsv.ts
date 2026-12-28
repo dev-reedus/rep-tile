@@ -83,7 +83,9 @@ async function snapshot(ctx: DbContext, lang: Language): Promise<string> {
             labels[i] ?? "",
             s.set_type,
             s.weight_value,
-            s.duration_sec == null ? s.weight_unit : null,
+            s.duration_sec == null || s.weight_value != null
+              ? s.weight_unit
+              : null,
             s.reps,
             s.rir,
             workout.notes,

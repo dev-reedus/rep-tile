@@ -1,3 +1,5 @@
+import { historyExpression, historyBindings } from "../../db/queries.ts";
+import { canonicalId, CATALOG_BY_ID } from "@reptile/exercise-data";
 import { Select } from "../../components/Select.tsx";
 import type { Exercise } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
@@ -8,12 +10,20 @@ import { withTransaction } from "../../db/transaction.ts";
 import { useDbQuery } from "../../db/react/hooks.ts";
 import { useQueuedWrite } from "../../db/react/useQueuedWrite.ts";
 
-const views = ["all", "mine", "favorites", "recent", "frequent"] as const;
+const views = [
+  "all",
+  "mine",
+  "favorites",
+  "recent",
+  "frequent",
+  "legacy",
+] as const;
 export type View = (typeof views)[number];
 export type Usage = ReadonlyMap<string, { last: string; total: number }>;
 
 /** The message for a view with no exercises at all (search and chips aside). */
 export function emptyViewKey(view: Exclude<View, "all">) {
+  if (view === "legacy") return "shortcuts.noLegacy" as const;
   if (view === "mine") return "shortcuts.noMine" as const;
   if (view === "favorites") return "shortcuts.noFavorites" as const;
   return "shortcuts.noHistory" as const;
@@ -23,24 +33,27 @@ async function favorites(ctx: DbContext) {
   const value = await getSetting(ctx, "favorite_exercises");
   return new Set(
     Array.isArray(value)
-      ? value.filter((v): v is string => typeof v === "string")
+      ? value.filter((v): v is string => typeof v === "string").map(canonicalId)
       : [],
   );
 }
 export function toggleFavorite(ctx: DbContext, id: string) {
   return withTransaction(ctx, async (tx) => {
     const saved = await favorites(tx);
-    if (!saved.delete(id)) saved.add(id);
+    if (!saved.delete(canonicalId(id))) saved.add(canonicalId(id));
     await setSetting(tx, "favorite_exercises", [...saved]);
   });
 }
 export async function exerciseUsage(ctx: DbContext) {
-  const rows = await ctx.db.all<{ id: string; last: string; total: number }>(`
- SELECT we.exercise_id AS id, MAX(w.started_at) AS last, COUNT(DISTINCT w.id) AS total
+  const rows = await ctx.db.all<{ id: string; last: string; total: number }>(
+    `
+ SELECT ${historyExpression} AS id, MAX(w.started_at) AS last, COUNT(DISTINCT w.id) AS total
  FROM workouts w JOIN workout_exercises we ON we.workout_id=w.id
  JOIN sets s ON s.workout_exercise_id=we.id
  WHERE w.deleted_at IS NULL AND w.ended_at IS NOT NULL AND we.deleted_at IS NULL
- AND s.deleted_at IS NULL AND s.completed_at IS NOT NULL GROUP BY we.exercise_id`);
+ AND s.deleted_at IS NULL AND s.completed_at IS NOT NULL GROUP BY 1`,
+    historyBindings,
+  );
   return new Map(rows.map((row) => [row.id, row]));
 }
 /** `withUsage` loads the workout counts in every view, not only to sort. */
@@ -57,7 +70,11 @@ export function useShortcuts(
     [history],
   ).data;
   const pool = useMemo(() => {
-    if (view === "all") return data ?? [];
+    if (view === "all" || view === "legacy")
+      return (data ?? []).filter(
+        (e) =>
+          (!e.is_custom && !CATALOG_BY_ID.has(e.id)) === (view === "legacy"),
+      );
     if (view === "mine") return (data ?? []).filter((e) => e.is_custom);
     return (data ?? []).filter((e) =>
       view === "favorites" ? saved?.has(e.id) : usage?.has(e.id),

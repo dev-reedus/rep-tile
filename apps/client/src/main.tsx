@@ -14,6 +14,7 @@ import { CATALOG, OFFICIAL, isLoggable } from "@reptile/exercise-data";
 import { mediaUrl } from "./components/ExerciseMedia.tsx";
 import {
   browserMediaDeps,
+  idleThumbnailBatch,
   prefetchStills,
   pruneMediaCaches,
 } from "./platform/prefetchStills.ts";
@@ -81,6 +82,7 @@ window.addEventListener("load", () => {
             ? undefined
             : async () =>
                 (await import("virtual:exercise-still-packs")).default,
+          OFFICIAL ? idleThumbnailBatch : undefined,
         ),
       )
       .then(() => window.dispatchEvent(new Event("reptile:thumbnails")))

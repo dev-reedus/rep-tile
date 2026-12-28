@@ -1,9 +1,10 @@
+import { forNewSet } from "./prefill.ts";
+import { exerciseKindFor, setMode } from "../exercises/tracking.ts";
 import { timedMode } from "@reptile/exercise-data";
 import {
   convertWeight,
   groupRound,
   hasWarmup,
-  exerciseKindOf,
   type WarmupLoad,
   type GroupRound,
   type RoundSet,
@@ -98,7 +99,8 @@ async function insertExercise(
   });
   const previous = await getPreviousPerformance(tx, exerciseId, workoutId);
   const sets = initialSetsFor(previous, await currentWeightUnit(tx, exercise));
-  for (const [i, s] of sets.entries()) await insertSet(tx, we.id, i, s);
+  for (const [i, s] of sets.entries())
+    await insertSet(tx, we.id, i, forNewSet(exerciseId, s));
 }
 
 export function swapExercise(ctx: DbContext, id: string, replacement: string) {
@@ -167,7 +169,12 @@ export function addSet(
       includeDeleted: true,
     });
     const position = Math.max(-1, ...all.map((s) => s.position)) + 1;
-    return insertSet(tx, workoutExerciseId, position, next);
+    return insertSet(
+      tx,
+      workoutExerciseId,
+      position,
+      forNewSet(we.exercise_id, next),
+    );
   });
 }
 
@@ -237,7 +244,7 @@ export function setDone(
       set.workout_exercise_id,
     );
     if (done) {
-      const mode = timedMode(parent.exercise_id);
+      const mode = setMode(parent.exercise_id, set);
       if (!canComplete(set, mode))
         throw new RangeError(
           mode
@@ -480,7 +487,7 @@ export function addWarmups(
     if (
       workout.ended_at !== null ||
       timedMode(exercise.id) ||
-      exerciseKindOf(exercise.equipment) !== "weighted"
+      exerciseKindFor(exercise) !== "weighted"
     )
       return [];
     const sets = await listRows(tx, "sets", {

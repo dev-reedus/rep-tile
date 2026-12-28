@@ -1,3 +1,4 @@
+import { isCarry } from "@reptile/exercise-data";
 import { distanceMetres } from "@reptile/shared";
 import { SEEDS_BY_ID, timedMode } from "@reptile/exercise-data";
 import type {
@@ -30,7 +31,11 @@ export function compatible(id: string, set: CsvSet) {
     case "distance_duration":
       return !!set.seconds && !!set.distance;
     case "duration":
-      return !!set.seconds && !set.distance;
+      return (
+        !set.distance &&
+        ((!!set.seconds && !set.reps) ||
+          (isCarry(id) && !!set.reps && !set.seconds))
+      );
     default:
       return !!set.reps && !set.seconds && !set.distance;
   }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { CATALOG } from "@reptile/exercise-data";
+import { CATALOG, isWeakDemo } from "@reptile/exercise-data";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -222,4 +222,25 @@ describe("ExerciseAnimation", () => {
     expect(screen.getByRole("img", { name: label })).toBeTruthy();
     expect(screen.getByText(note)).toBeTruthy();
   });
+});
+
+it("requires an explicit choice for weak matches and resets it on change", async () => {
+  const weak = CATALOG.filter((e) => isWeakDemo(e.id));
+  expect(weak.every((e) => e.media?.variantOf)).toBe(true);
+  const [one, two] = weak;
+  if (!one || !two) throw Error("missing weak variants");
+  const demo = (id: string) => (
+    <>
+      <ExerciseThumb exercise={{ ...row, id }} />
+      <ExerciseAnimation exercise={{ ...row, id }} name="test" />
+    </>
+  );
+  const { container, rerender } = render(demo(one.id));
+  expect(container.querySelector("video,img")).toBeNull();
+  await userEvent.click(
+    screen.getByRole("button", { name: /Show related exercise/ }),
+  );
+  expect(container.querySelector("video")).not.toBeNull();
+  rerender(demo(two.id));
+  expect(container.querySelector("video")).toBeNull();
 });

@@ -1,5 +1,6 @@
+import { canonicalId } from "@reptile/exercise-data";
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import {
-  exerciseKindOf,
   prSetIds,
   type Exercise,
   type PrSession,
@@ -126,7 +127,11 @@ export async function loadLoggedWorkout(
     if (starred === undefined) {
       // This workout's sets of the exercise, in card then set order.
       const own = detail.exercises
-        .filter((e) => e.workoutExercise.exercise_id === exercise.id)
+        .filter(
+          (e) =>
+            canonicalId(e.workoutExercise.exercise_id) ===
+            canonicalId(exercise.id),
+        )
         .flatMap((e) => e.sets);
       const ownIds = new Set(own.map((x) => x.id));
       const all = prSetIds(
@@ -138,7 +143,7 @@ export async function loadLoggedWorkout(
             sets: own,
           },
         ],
-        exerciseKindOf(exercise.equipment),
+        exerciseKindFor(exercise),
       );
       starred = new Set([...all].filter((id) => ownIds.has(id)));
       stars.set(exercise.id, starred);

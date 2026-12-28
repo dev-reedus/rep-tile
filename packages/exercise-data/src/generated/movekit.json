@@ -7432,7 +7432,7 @@
       "calves"
     ],
     "unmappedMuscles": [],
-    "tracking": "weight_reps",
+    "tracking": "duration",
     "defaultRestSec": 90
   },
   "dumbbell-feet-elevated-glute-bridge": {
@@ -13750,7 +13750,7 @@
       "forearms"
     ],
     "unmappedMuscles": [],
-    "tracking": "weight_reps",
+    "tracking": "assisted_reps",
     "defaultRestSec": 150
   },
   "machine-back-extension": {

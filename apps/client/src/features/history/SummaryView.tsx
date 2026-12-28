@@ -1,11 +1,7 @@
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import { timedText } from "../workout/setLabels.ts";
 import { GroupBadge } from "../workout/GroupSheet.tsx";
-import {
-  groupLabels,
-  exerciseKindOf,
-  type Exercise,
-  type PrRecord,
-} from "@reptile/shared";
+import { groupLabels, type Exercise, type PrRecord } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
@@ -44,7 +40,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
     const exercise = exerciseOfSet.get(record.setId);
     const first = record.events[0];
     if (exercise === undefined || first === undefined) return "";
-    const kind = exerciseKindOf(exercise.equipment);
+    const kind = exerciseKindFor(exercise);
     const value = (v: number) =>
       formatRecordValue({ type: first.type, value: v }, unit, kind, locale);
     return t("history.recordLine", {
@@ -135,7 +131,7 @@ export function SummaryView({ data }: { data: WorkoutSummaryData }) {
           {exercises.map(({ exercise, sets, note, id }, i) => {
             const done = sets.filter((s) => s.completed_at !== null);
             if (done.length === 0 && note === null) return null;
-            const kind = exerciseKindOf(exercise.equipment);
+            const kind = exerciseKindFor(exercise);
             const labels = setLabels(done);
             const name = exerciseDisplayName(exercise, lang);
             return (

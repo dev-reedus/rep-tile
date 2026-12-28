@@ -1,6 +1,6 @@
-import { timedMode } from "@reptile/exercise-data";
+import { exerciseKindFor, setMode } from "../exercises/tracking.ts";
+import { isAssisted, isCarry, timedMode } from "@reptile/exercise-data";
 import {
-  exerciseKindOf,
   type Exercise,
   type SetType,
   type GroupRound,
@@ -67,8 +67,10 @@ export function ExerciseCard({
   const { t, i18n } = useTranslation();
   const lang = isLanguage(i18n.language) ? i18n.language : "en";
   const name = exerciseDisplayName(item.exercise, lang);
-  const kind = exerciseKindOf(item.exercise.equipment);
+  const kind = exerciseKindFor(item.exercise);
   const mode = timedMode(item.exercise.id);
+  const assisted = isAssisted(item.exercise.id);
+  const carry = isCarry(item.exercise.id);
   const labels = setLabels(item.sets);
   const [menu, setMenu] = useState(false);
   const [restOpen, setRestOpen] = useState(false);
@@ -169,11 +171,16 @@ export function ExerciseCard({
         </div>
       )}
       <div className="flex flex-col gap-1">
+        {assisted && (
+          <p className="text-sm text-muted">{t("log.assistanceHint")}</p>
+        )}
         {item.sets.map((set, i) => (
           <SetRow
             key={set.id}
             set={set}
-            mode={mode}
+            mode={setMode(item.exercise.id, set)}
+            assisted={assisted}
+            carry={carry}
             label={labels[i] ?? ""}
             kind={kind}
             queue={queue}
@@ -241,7 +248,7 @@ export function ExerciseCard({
               },
             },
             // A card's unit lives in its sets: none, nothing to switch.
-            ...(!mode && item.sets.length > 0
+            ...((!mode || carry) && item.sets.length > 0
               ? (["kg", "lb"] as const).map((unit) => ({
                   kind: "radio" as const,
                   label: t(unit === "kg" ? "log.unitKg" : "log.unitLb"),

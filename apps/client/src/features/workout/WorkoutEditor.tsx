@@ -1,6 +1,7 @@
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import { timedMode } from "@reptile/exercise-data";
 import { WarmupSheet } from "./WarmupSheet.tsx";
-import { exerciseKindOf, groupLabels } from "@reptile/shared";
+import { groupLabels } from "@reptile/shared";
 import { GroupSheet } from "./GroupSheet.tsx";
 import { saveGroup } from "./groups.ts";
 import { useRef, useState, type ReactNode } from "react";
@@ -94,7 +95,7 @@ export function WorkoutEditor({
               extraMenu={[
                 ...(data?.workout.ended_at === null &&
                 !timedMode(item.exercise.id) &&
-                exerciseKindOf(item.exercise.equipment) === "weighted"
+                exerciseKindFor(item.exercise) === "weighted"
                   ? [
                       {
                         kind: "item" as const,

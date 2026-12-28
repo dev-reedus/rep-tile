@@ -24,6 +24,103 @@ const currentNames = new Map(
 );
 const variantSlugs = new Map<string, string>(Object.entries(variants));
 
+// Only equivalent movements share records. A similar demo is never evidence
+// of equivalence. Keep persisted IDs intact for sync and lossless exports.
+const equivalents = {
+  "dumbbell-incline-curl": "dumbbell-incline-curl",
+  "dumbbell-shoulder-press": "dumbbell-seated-overhead-press",
+  "dumbbell-seated-curl": "seated-dumbbell-curl",
+  "barbell-lying-close-grip-press": "barbell-close-grip-bench-press",
+  "barbell-lying-triceps-extension": "barbell-skullcrusher",
+  "dumbbell-standing-biceps-curl": "dumbbell-curl",
+  "dumbbell-straight-leg-deadlift": "dumbbell-stiff-leg-deadlift",
+  "dumbbell-lying-hammer-press": "neutral-grip-dumbbell-bench-press",
+  "barbell-standing-reverse-grip-curl": "reverse-grip-barbell-curl",
+  "barbell-standing-wide-grip-biceps-curl": "wide-grip-barbell-curl",
+} as const;
+function masterId(slug: string) {
+  const entry = movekit[slug];
+  if (!entry) throw Error("Unknown exercise " + slug);
+  return entry.id;
+}
+const aliases = new Map<string, string>();
+const groups = new Map<string, string[]>();
+for (const [slug, target] of Object.entries(equivalents)) {
+  const old = legacyBySlug.get(slug);
+  if (!old || currentNames.has(old.id))
+    throw Error("Invalid retired exercise " + slug);
+  const id = masterId(target);
+  aliases.set(old.id, id);
+  groups.set(id, [...(groups.get(id) ?? [id]), old.id]);
+}
+export const historicalAliases: ReadonlyMap<string, string> = aliases;
+export function canonicalId(id: string) {
+  return aliases.get(id) ?? id;
+}
+export function historyIds(id: string): readonly string[] {
+  return groups.get(canonicalId(id)) ?? [id];
+}
+
+const carries = new Set([
+  masterId("dumbbell-farmer-carry"),
+  masterId("dumbbell-suitcase-carry"),
+  masterId("kettlebell-farmers-carry"),
+  masterId("kettlebell-suitcase-carry"),
+  masterId("trap-bar-carry"),
+]);
+export function isCarry(id: string) {
+  return carries.has(canonicalId(id));
+}
+
+// These community clips demonstrate a different movement. Never autoplay
+// them or present their stills as the requested exercise.
+const weakVariants = new Set(
+  [
+    "ankle-eversion",
+    "backstroke-swim",
+    "band-d2-flexion",
+    "band-internal-rotation-endurance-test",
+    "banded-ankle-dorsiflexion-mobilization",
+    "barbell-spinal-jefferson-curl",
+    "bird-dog",
+    "bodyweight-spinal-jefferson-curl",
+    "breaststroke-swim",
+    "butterfly-swim",
+    "cat-camel",
+    "dumbbell-spinal-jefferson-curl",
+    "freestyle-swim",
+    "hand-plank",
+    "heel-and-toe-walks",
+    "hip-circles",
+    "kettlebell-spinal-jefferson-curl",
+    "knee-to-wall-ankle-dorsiflexion-test",
+    "neck-curl",
+    "neck-extension",
+    "plyometric-push-up-test",
+    "quadruped-thoracic-rotation",
+    "romanian-deadlift-hamstring-sweeps",
+    "rowing-intervals",
+    "rowing-machine-steady-state",
+    "rowing-sprint",
+    "seated-chin-tuck-neck-retraction",
+    "seated-hip-rotation-range-test",
+    "sled-pull",
+    "sled-push",
+    "supine-overhead-shoulder-flexion-test",
+    "suspension-high-plank",
+    "swim-kick-drill",
+    "swim-pull-drill",
+    "swim-sprint-intervals",
+    "thomas-test-hip-extension",
+    "timed-side-hop-test",
+    "versaclimber",
+    "wall-ball",
+  ].map(masterId),
+);
+export function isWeakDemo(id: string) {
+  return !OFFICIAL && weakVariants.has(canonicalId(id));
+}
+
 // The exact Gym visual clip, or the nearest similar one, labelled as such.
 function publicClip(slug: string, id: string): CatalogExercise["media"] {
   const own = legacyById.get(id)?.media;

@@ -1,4 +1,9 @@
-import { CATALOG, CATALOG_BY_ID } from "@reptile/exercise-data";
+import {
+  canonicalId,
+  isWeakDemo,
+  CATALOG,
+  CATALOG_BY_ID,
+} from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -44,13 +49,13 @@ export function ExerciseThumb({
   exercise: MediaExercise;
   large?: boolean;
 }) {
-  const media = CATALOG_BY_ID.get(exercise.id)?.media;
+  const media = CATALOG_BY_ID.get(canonicalId(exercise.id))?.media;
   const [failed, setFailed] = useState(false);
   return (
     <span
       className={`flex shrink-0 items-center justify-center ${large ? LARGE_THUMB : "h-10 w-10"} ${CARD}`}
     >
-      {media !== undefined && !failed ? (
+      {media !== undefined && !isWeakDemo(exercise.id) && !failed ? (
         <img
           src={mediaUrl(media.still)}
           alt=""
@@ -81,18 +86,40 @@ export function ExerciseThumb({
  * Muted and inline; waits for Play under reduced motion; pauses off screen
  * and while the app is hidden; falls back to the still if the video fails.
  */
-export function ExerciseAnimation({
-  exercise,
-  name,
-  large = false,
-}: {
+export function ExerciseAnimation(props: AnimationProps) {
+  return <Demo key={props.exercise.id} {...props} />;
+}
+function Demo(props: AnimationProps) {
+  const { t, i18n } = useTranslation();
+  const [show, setShow] = useState(false);
+  if (!show && isWeakDemo(props.exercise.id)) {
+    const source = CATALOG_BY_ID.get(canonicalId(props.exercise.id))?.media
+      ?.variantOf;
+    if (!source) return null;
+    return (
+      <button
+        type="button"
+        className="min-h-11 rounded-xl border border-border px-3 text-sm text-muted"
+        onClick={() => {
+          setShow(true);
+        }}
+      >
+        {t("media.showRelated", {
+          name: source[isLanguage(i18n.language) ? i18n.language : "en"],
+        })}
+      </button>
+    );
+  }
+  return <Player {...props} />;
+}
+type AnimationProps = {
   exercise: MediaExercise;
   name: string;
-  /** Fills more of a wide sheet. */
   large?: boolean;
-}) {
+};
+function Player({ exercise, name, large = false }: AnimationProps) {
   const { t, i18n } = useTranslation();
-  const media = CATALOG_BY_ID.get(exercise.id)?.media;
+  const media = CATALOG_BY_ID.get(canonicalId(exercise.id))?.media;
   const reduced = usePrefersReducedMotion();
   const [wanted, setWanted] = useState(!reduced);
   // Reduced motion switched on mid-view: stop, and wait for Play again.
@@ -151,7 +178,9 @@ export function ExerciseAnimation({
   const label = t("media.demo", { name: variation ?? name });
   const note = variation !== undefined && (
     <p className="mt-1 text-center text-xs text-muted">
-      {t("media.variation", { name: variation })}
+      {t(isWeakDemo(exercise.id) ? "media.related" : "media.variation", {
+        name: variation,
+      })}
     </p>
   );
   if (failed)

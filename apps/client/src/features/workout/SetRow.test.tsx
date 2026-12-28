@@ -2,6 +2,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it } from "vitest";
+import { getRow } from "../../db/repository.ts";
 import type { DbContext } from "../../db/context.ts";
 import {
   addExercise,
@@ -56,5 +57,38 @@ describe("SetRow", () => {
         within(group).getByRole("button", { name: /^Weight,/ }),
       ).toHaveAccessibleName("Weight, 66 lb");
     });
+  });
+});
+
+it("edits assistance as a positive amount and stores negative load", async () => {
+  const ctx = await testContext();
+  const e = await addExercise(ctx);
+  const w = await addWorkout(ctx, { ended_at: null });
+  const we = await addWorkoutExercise(ctx, w.id, e.id);
+  const set = await addSet(ctx, we.id, {
+    weight_value: -20,
+    completed_at: null,
+  });
+  render(
+    <SetRow
+      set={set}
+      label="1"
+      assisted
+      kind="bodyweight"
+      queue={(fn) => {
+        void fn(ctx);
+      }}
+      onDelete={() => undefined}
+    />,
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Assistance 20 kg" }),
+  );
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "Assistance" }),
+    "{Control>}a{/Control}30{Enter}",
+  );
+  await waitFor(async () => {
+    expect((await getRow(ctx, "sets", set.id))?.weight_value).toBe(-30);
   });
 });
