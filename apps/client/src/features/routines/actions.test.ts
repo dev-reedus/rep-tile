@@ -142,7 +142,7 @@ describe("routine actions", () => {
         (i) =>
           `${i.exercise.name} ${String(i.row.target_sets)}x${String(i.row.target_reps_min)}`,
       )[0],
-    ).toBe("Barbell bench press 3x5");
+    ).toBe("Barbell Bench Press 3x5");
     expect(push?.items).toHaveLength(6);
     expect((await listRoutines(ctx)).map((x) => x.routine.name)).toEqual(
       made.map((r) => r.name),

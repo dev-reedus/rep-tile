@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { copyFileSync, lstatSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { CatalogExercise } from "@reptile/exercise-data";
+import type { Plugin } from "vite";
+import type { CatalogExercise, Instructions } from "@reptile/exercise-data";
 import catalog from "../../../packages/exercise-data/src/generated/movekit.json" with { type: "json" };
 
 type Clip = {
@@ -57,6 +58,39 @@ export function readMoveKit(dir: string) {
     copyTo(out: string) {
       mkdirSync(out, { recursive: true });
       for (const name of files) copyFileSync(join(dir, name), join(out, name));
+    },
+  };
+}
+
+/**
+ * Official builds only: swaps the bundled instruction files for the licensed
+ * MoveKit steps, which describe the clips shown. Retired exercises, still used
+ * by old workouts, keep their public steps.
+ */
+export function moveKitInstructions(dir: string): Plugin {
+  const steps = JSON.parse(
+    readFileSync(join(dir, "instructions.json"), "utf8"),
+  ) as Record<string, Record<string, string[]>>;
+  return {
+    name: "reptile-movekit-instructions",
+    enforce: "pre",
+    load(id) {
+      const file = id.split("?")[0] ?? "";
+      const lang =
+        /\/exercise-data\/src\/generated\/instructions\.(\w+)\.json$/.exec(
+          file,
+        )?.[1];
+      if (lang === undefined) return null;
+      const all: Record<string, readonly string[]> = {
+        ...(JSON.parse(readFileSync(file, "utf8")) as Instructions),
+      };
+      for (const [slug, exercise] of Object.entries(catalog)) {
+        const own = steps[lang]?.[slug];
+        if (!own?.length)
+          throw Error(`Missing MoveKit instructions (${lang}): ${slug}`);
+        all[exercise.id] = own;
+      }
+      return JSON.stringify(all);
     },
   };
 }

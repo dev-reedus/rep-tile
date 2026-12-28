@@ -4,6 +4,9 @@ import { buildCatalog, type Clips } from "./editions.ts";
 import movekit from "./generated/movekit.json" with { type: "json" };
 import legacy from "./generated/catalog.json" with { type: "json" };
 import variants from "./variants.json" with { type: "json" };
+import stepsEn from "./generated/instructions.en.json" with { type: "json" };
+import stepsIt from "./generated/instructions.it.json" with { type: "json" };
+import ownSteps from "../curation/instructions.json" with { type: "json" };
 import {
   CATALOG,
   CATALOG_BY_ID,
@@ -11,6 +14,22 @@ import {
   SEEDS_BY_ID,
   timedMode,
 } from "./index.ts";
+
+it("has public steps in both languages for every exercise", () => {
+  for (const [slug, { id }] of Object.entries(movekit)) {
+    const en = (stepsEn as Record<string, string[]>)[id] ?? [];
+    const it = (stepsIt as Record<string, string[]>)[id] ?? [];
+    expect(en.length, slug).toBeGreaterThan(0);
+    expect(it.length, slug).toBeGreaterThan(0);
+    for (const step of [...en, ...it]) expect(step.trim(), slug).not.toBe("");
+  }
+  for (const [slug, own] of Object.entries(ownSteps)) {
+    expect(own.it.length, slug).toBe(own.en.length);
+    const id = (movekit as Record<string, { id: string }>)[slug]?.id ?? "";
+    expect((stepsEn as Record<string, string[]>)[id], slug).toEqual(own.en);
+    expect((stepsIt as Record<string, string[]>)[id], slug).toEqual(own.it);
+  }
+});
 
 it("keeps the official catalog loggable and compatible without shipping private files", () => {
   const clips: Clips = {};
@@ -63,7 +82,7 @@ it("shows the nearest clip, labelled, where the public library lacks the exact c
     if (!source?.media) throw Error("No clip for " + target);
     expect(bySlug.get(exercise.slug)?.media).toEqual({
       ...source.media,
-      variantOf: source.names,
+      variantOf: CATALOG_BY_ID.get(source.id)?.names ?? source.names,
     });
   }
   const exact = CATALOG.filter((e) => e.media && !e.media.variantOf);

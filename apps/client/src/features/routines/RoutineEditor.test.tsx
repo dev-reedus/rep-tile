@@ -71,7 +71,7 @@ const openMenu = async () => {
 describe("routine editor", () => {
   it("lists the exercises with their sets and reps", async () => {
     await setup();
-    const bench = row("Barbell bench press");
+    const bench = row("Barbell Bench Press");
     expect(
       within(bench).getByRole("group", { name: en.routines.editor.sets }),
     ).toHaveTextContent("3");
@@ -82,7 +82,7 @@ describe("routine editor", () => {
 
   it("fast taps on + all count", async () => {
     const { ctx, r } = await setup([BENCH]);
-    const bench = row("Barbell bench press");
+    const bench = row("Barbell Bench Press");
     const up = within(bench).getByRole("button", { name: "Increase sets" });
     // Three taps before the saved value comes back.
     fireEvent.click(up);
@@ -92,13 +92,13 @@ describe("routine editor", () => {
       within(bench).getByRole("group", { name: en.routines.editor.sets }),
     ).toHaveTextContent("6");
     await waitFor(async () => {
-      expect(await stored(ctx, r.id)).toEqual(["Barbell bench press 6x8"]);
+      expect(await stored(ctx, r.id)).toEqual(["Barbell Bench Press 6x8"]);
     });
   });
 
   it("steppers save at once and stay in bounds", async () => {
     const { ctx, r } = await setup([BENCH]);
-    const bench = row("Barbell bench press");
+    const bench = row("Barbell Bench Press");
     await userEvent.click(
       within(bench).getByRole("button", { name: "Increase sets" }),
     );
@@ -107,7 +107,7 @@ describe("routine editor", () => {
         within(bench).getByRole("button", { name: en.log.repsDown }),
       );
     await waitFor(async () => {
-      expect(await stored(ctx, r.id)).toEqual(["Barbell bench press 4x1"]);
+      expect(await stored(ctx, r.id)).toEqual(["Barbell Bench Press 4x1"]);
     });
     expect(
       within(bench).getByRole("group", { name: en.routines.editor.reps }),
@@ -122,14 +122,14 @@ describe("routine editor", () => {
     const picker = await screen.findByRole("dialog", {
       name: en.picker.title,
     });
-    await pickExercise(picker, "Pull-up");
+    await pickExercise(picker, "Pull Ups");
     await userEvent.click(
       within(picker).getByRole("button", { name: /^Add \(/ }),
     );
-    await screen.findByRole("article", { name: "Pull-up" });
+    await screen.findByRole("article", { name: "Pull Ups" });
     expect(await stored(ctx, r.id)).toEqual([
-      "Barbell bench press 3x8",
-      "Pull-up 3x8",
+      "Barbell Bench Press 3x8",
+      "Pull Ups 3x8",
     ]);
   });
 
@@ -145,15 +145,15 @@ describe("routine editor", () => {
         return DOMRect.fromRect({ x: 0, y: i * 100, width: 300, height: 90 });
       },
     );
-    screen.getByRole("button", { name: "Reorder Barbell bench press" }).focus();
+    screen.getByRole("button", { name: "Reorder Barbell Bench Press" }).focus();
     await userEvent.keyboard(" ");
     await userEvent.keyboard("{ArrowDown}");
     await userEvent.keyboard(" ");
     await waitFor(async () => {
       expect(await stored(ctx, r.id)).toEqual([
-        "Overhead press 3x8",
-        "Barbell bench press 3x8",
-        "Dip 3x8",
+        "Barbell Overhead Press 3x8",
+        "Barbell Bench Press 3x8",
+        "Parallel Bar Dips 3x8",
       ]);
     });
   });
@@ -161,18 +161,20 @@ describe("routine editor", () => {
   it("remove offers an undo that puts it back", async () => {
     const { ctx, r } = await setup();
     await userEvent.click(
-      within(row("Overhead press")).getByRole("button", {
-        name: "Remove Overhead press",
+      within(row("Barbell Overhead Press")).getByRole("button", {
+        name: "Remove Barbell Overhead Press",
       }),
     );
     await waitFor(() => {
       expect(
-        screen.queryByRole("article", { name: "Overhead press" }),
+        screen.queryByRole("article", { name: "Barbell Overhead Press" }),
       ).toBeNull();
     });
-    expect(screen.getByText("Overhead press removed")).toBeInTheDocument();
+    expect(
+      screen.getByText("Barbell Overhead Press removed"),
+    ).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: en.log.undo }));
-    await screen.findByRole("article", { name: "Overhead press" });
+    await screen.findByRole("article", { name: "Barbell Overhead Press" });
     expect(await stored(ctx, r.id)).toHaveLength(3);
   });
 
@@ -251,7 +253,7 @@ describe("routine editor", () => {
     const active = await getActiveWorkout(ctx);
     const before = await getWorkoutDetail(ctx, active?.id ?? "");
     await userEvent.click(
-      within(row("Barbell bench press")).getByRole("button", {
+      within(row("Barbell Bench Press")).getByRole("button", {
         name: "Increase sets",
       }),
     );
@@ -277,13 +279,13 @@ describe("routine editor", () => {
 it("starts a grouped routine with its member order intact", async () => {
   const { ctx } = await setup([BENCH, OHP]);
   await userEvent.click(
-    within(row("Barbell bench press")).getByRole("button", {
+    within(row("Barbell Bench Press")).getByRole("button", {
       name: en.groups.create,
     }),
   );
   const dialog = within(screen.getByRole("dialog", { name: en.groups.create }));
   await userEvent.click(
-    dialog.getByRole("checkbox", { name: /Overhead press/i }),
+    dialog.getByRole("checkbox", { name: /Barbell Overhead Press/i }),
   );
   await userEvent.click(dialog.getByRole("button", { name: en.common.save }));
   await screen.findByText("Superset · A2");

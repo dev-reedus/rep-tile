@@ -41,7 +41,7 @@ describe("Progress from the live workout", () => {
     });
     await userEvent.click(
       within(surface).getByRole("button", {
-        name: "Options for Barbell bench press",
+        name: "Options for Barbell Bench Press",
       }),
     );
     await userEvent.click(
@@ -50,7 +50,7 @@ describe("Progress from the live workout", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Barbell bench press",
+        name: "Barbell Bench Press",
       }),
     ).toBeInTheDocument();
     await waitFor(() => {

@@ -235,10 +235,24 @@ async function main(): Promise<void> {
   catalog.push(hip);
   catalog.sort((a, b) => a.names.en.localeCompare(b.names.en, "en"));
   write(join(generated, "catalog.json"), catalog);
+  // RepTile's own steps, for the exercises the dataset doesn't have.
+  const master = JSON.parse(
+    readFileSync(join(generated, "movekit.json"), "utf8"),
+  ) as Record<string, { id: string }>;
+  const own = Object.entries(
+    JSON.parse(
+      readFileSync(pkg("curation/instructions.json"), "utf8"),
+    ) as Record<string, Record<"en" | "it", string[]>>,
+  ).map(([slug, text]) => {
+    const id = master[slug]?.id;
+    if (id === undefined) throw new Error(`Unknown exercise ${slug}`);
+    return { id, text };
+  });
   for (const lang of ["en", "it"] as const)
     write(join(generated, `instructions.${lang}.json`), {
       ...Object.fromEntries(exercises.map((e) => [e.id, e.steps[lang]])),
       [hip.id]: cues[lang],
+      ...Object.fromEntries(own.map((e) => [e.id, e.text[lang]])),
     });
   const oldSeed = JSON.parse(
     readFileSync(pkg("scripts/fixtures/old-seed.json"), "utf8"),

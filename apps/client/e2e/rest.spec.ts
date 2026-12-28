@@ -68,7 +68,7 @@ test("Settings has the rest timer switches", async ({ page }) => {
 test("a superset advances to the partner, rests once and survives finishing", async ({
   page,
 }) => {
-  const partner = "Barbell curl";
+  const partner = "Barbell Curl";
   await startWith(page, [BENCH, partner]);
   await surface(page)
     .getByRole("button", { name: "Options for " + BENCH })

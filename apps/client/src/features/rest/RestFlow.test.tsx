@@ -231,7 +231,7 @@ describe("the rest bar", () => {
     await open(ctx);
     await tick(0);
     const bar = screen.getByRole("region", { name: en.rest.title });
-    expect(within(bar).getByText("Barbell bench press")).toBeTruthy();
+    expect(within(bar).getByText("Barbell Bench Press")).toBeTruthy();
   });
 
   describe("with a controlled clock", () => {

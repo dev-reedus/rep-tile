@@ -18,7 +18,8 @@ Both editions and the API use the same catalog metadata.
 
 ## Optional private MoveKit assets
 
-Purchased MoveKit videos and their optimized copies and posters are covered by
+Purchased MoveKit videos, their optimized copies and posters, and the
+instruction text in the purchased metadata are covered by
 the purchaser’s [MoveKit agreement](https://movekit.com/license). Keep the
 original archive, its LICENSE.txt and the purchase record private. The import
 command writes only under `private/movekit/`. Exclude those files from Git,
@@ -40,7 +41,9 @@ Terms and conditions: https://gymvisual.com/content/3-terms-and-conditions-of-us
 Names, muscles, equipment and instruction text (English and Italian) in
 `src/generated/` derive from the dataset's data, under its MIT licence. The
 curation in `curation/exercises.json` (cleaned names, Italian names, merges,
-muscle decisions, aliases) is RepTile's, under the project licence.
+muscle decisions, aliases) is RepTile's, under the project licence. So are the
+steps in `curation/instructions.json`, written for the 472 exercises the dataset
+does not have and copied into `src/generated/instructions.*.json`.
 
 ```text
 MIT License

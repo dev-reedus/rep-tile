@@ -38,7 +38,7 @@ async function open() {
     </DbProvider>,
   );
   const dialog = await screen.findByRole("dialog", { name: en.picker.title });
-  await within(dialog).findByRole("button", { name: "Deadlift" });
+  await within(dialog).findByRole("button", { name: "Barbell Deadlift" });
   return { ctx, onAdd, onClose, dialog };
 }
 
@@ -55,13 +55,13 @@ describe("ExercisePicker", () => {
     await open();
     expect(search()).toHaveFocus();
     await userEvent.type(search(), "panca");
-    expect(row("Barbell bench press")).toBeInTheDocument();
-    expect(row("Deadlift")).not.toBeInTheDocument();
+    expect(row("Barbell Bench Press")).toBeInTheDocument();
+    expect(row("Barbell Deadlift")).not.toBeInTheDocument();
   });
 
   it("rows describe muscles and equipment to screen readers", async () => {
     await open();
-    expect(row("Barbell bench press")).toHaveAccessibleDescription(
+    expect(row("Barbell Bench Press")).toHaveAccessibleDescription(
       `${en.muscles.chest} · ${en.equipment.barbell}`,
     );
   });
@@ -74,10 +74,10 @@ describe("ExercisePicker", () => {
     });
     await userEvent.click(triceps);
     expect(triceps).toHaveAttribute("aria-pressed", "true");
-    expect(row("Triceps pushdown")).toBeInTheDocument();
-    expect(row("Barbell curl")).not.toBeInTheDocument();
+    expect(row("Cable Bar Pushdown")).toBeInTheDocument();
+    expect(row("Barbell Curl")).not.toBeInTheDocument();
     await userEvent.click(triceps);
-    expect(row("Barbell curl")).toBeInTheDocument();
+    expect(row("Barbell Curl")).toBeInTheDocument();
   });
 
   it("an equipment chip filters", async () => {
@@ -86,8 +86,8 @@ describe("ExercisePicker", () => {
     await userEvent.click(
       within(chips).getByRole("button", { name: en.equipment.bodyweight }),
     );
-    expect(row("Pull-up")).toBeInTheDocument();
-    expect(row("Deadlift")).not.toBeInTheDocument();
+    expect(row("Pull Ups")).toBeInTheDocument();
+    expect(row("Barbell Deadlift")).not.toBeInTheDocument();
   });
 
   it("Add is disabled with nothing selected", async () => {
@@ -103,12 +103,12 @@ describe("ExercisePicker", () => {
       narrow(name);
       return screen.findByRole("button", { name });
     };
-    await userEvent.click(await find("Pull-up"));
-    await userEvent.click(await find("Barbell bench press"));
-    expect(await find("Pull-up")).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(await find("Pull Ups"));
+    await userEvent.click(await find("Barbell Bench Press"));
+    expect(await find("Pull Ups")).toHaveAttribute("aria-pressed", "true");
     expect(addButton()).toHaveAccessibleName("Add (2)");
-    await userEvent.click(row("Pull-up") as HTMLElement);
-    await userEvent.click(row("Pull-up") as HTMLElement);
+    await userEvent.click(row("Pull Ups") as HTMLElement);
+    await userEvent.click(row("Pull Ups") as HTMLElement);
     await userEvent.click(addButton());
     expect(onAdd).toHaveBeenCalledWith([
       id("barbell-bench-press"),
@@ -118,32 +118,32 @@ describe("ExercisePicker", () => {
 
   it("the info button opens the how-to without selecting the row", async () => {
     await open();
-    narrow("Barbell bench press");
+    narrow("Barbell Bench Press");
     await userEvent.click(
-      screen.getByRole("button", { name: "How to do Barbell bench press" }),
+      screen.getByRole("button", { name: "How to do Barbell Bench Press" }),
     );
     expect(
-      screen.getByRole("dialog", { name: "Barbell bench press" }),
+      screen.getByRole("dialog", { name: "Barbell Bench Press" }),
     ).toBeInTheDocument();
-    expect(row("Barbell bench press")).toHaveAttribute("aria-pressed", "false");
+    expect(row("Barbell Bench Press")).toHaveAttribute("aria-pressed", "false");
     expect(addButton()).toBeDisabled();
   });
 
   it("Escape closes only the how-to and keeps the selection", async () => {
     const { onClose } = await open();
-    narrow("Barbell bench press");
-    await userEvent.click(row("Barbell bench press") as HTMLElement);
+    narrow("Barbell Bench Press");
+    await userEvent.click(row("Barbell Bench Press") as HTMLElement);
     const info = screen.getByRole("button", {
-      name: "How to do Barbell bench press",
+      name: "How to do Barbell Bench Press",
     });
     await userEvent.click(info);
     await userEvent.keyboard("{Escape}");
     expect(
-      screen.queryByRole("dialog", { name: "Barbell bench press" }),
+      screen.queryByRole("dialog", { name: "Barbell Bench Press" }),
     ).toBeNull();
     expect(onClose).not.toHaveBeenCalled();
     expect(search()).toBeInTheDocument();
-    expect(row("Barbell bench press")).toHaveAttribute("aria-pressed", "true");
+    expect(row("Barbell Bench Press")).toHaveAttribute("aria-pressed", "true");
     expect(info).toHaveFocus();
   });
 
@@ -189,7 +189,7 @@ describe("ExercisePicker", () => {
     await userEvent.click(
       within(chips).getByRole("button", { name: en.equipment.kettlebell }),
     );
-    await userEvent.type(search(), "Barbell bench press");
+    await userEvent.type(search(), "Barbell Bench Press");
     expect(screen.getByText(en.picker.noResults)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Create/ })).toBeNull();
   });

@@ -104,7 +104,7 @@ for (const picker of [false, true]) {
     await expect(top).toBeHidden();
     await search.fill("deadlift");
     await expect(button(en.exercises.jump)).toHaveCount(0);
-    await expect(list.locator("strong").first()).toHaveText("Deadlift");
+    await expect(list.locator("strong").first()).toHaveText("Barbell Deadlift");
   });
 }
 

@@ -86,12 +86,12 @@ describe("history list", () => {
     const newest = links[0];
     if (newest === undefined) throw new Error("no rows");
     expect(newest.textContent).toContain(
-      "Barbell bench press, Deadlift, Romanian deadlift +1",
+      "Barbell Bench Press, Barbell Deadlift, Barbell Romanian Deadlift +1",
     );
     expect(newest.textContent).toContain("1 h 00 min · 4 sets · 2,100 kg");
     // Bench 105 beats 100; squat 105 beats 100.
     expect(within(newest).getByLabelText("2 personal records")).toBeTruthy();
-    expect(links[2]?.textContent).toContain("Barbell bench press");
+    expect(links[2]?.textContent).toContain("Barbell Bench Press");
     expect(links[2]?.textContent).not.toContain("★");
   });
 
@@ -161,7 +161,7 @@ describe("history list", () => {
     await rowCount(2);
     await userEvent.click(await day(/November 1, 2025/));
     await rowCount(1);
-    expect((await list()).textContent).toContain("Barbell bench press");
+    expect((await list()).textContent).toContain("Barbell Bench Press");
     await userEvent.click(await day(/November 1, 2025/));
     await rowCount(2);
     await userEvent.click(await day(/November 2, 2025/));
@@ -270,11 +270,11 @@ describe("workout titles", () => {
     const titledLines = [...(titled?.children ?? [])].map((c) => c.textContent);
     expect(titledLines.slice(1, 3)).toEqual([
       "Push",
-      "Barbell bench press, Overhead press",
+      "Barbell Bench Press, Barbell Overhead Press",
     ]);
     const plainLines = [...(plain?.children ?? [])].map((c) => c.textContent);
     expect(plainLines.slice(1)).toEqual([
-      "Barbell bench press",
+      "Barbell Bench Press",
       "1 h 00 min · 1 set · 500 kg",
       "Chest",
     ]);
@@ -334,14 +334,14 @@ describe("notes on the summary", () => {
     expect(note.textContent).toContain("slept badly\ngym crowded");
     expect(note).toHaveClass("whitespace-pre-line");
     const benchBox = within(page).getByRole("region", {
-      name: "Barbell bench press",
+      name: "Barbell Bench Press",
     });
     // Introduced as a note for screen readers, like the workout note.
     expect(within(benchBox).getByText(/seat 4/)).toHaveTextContent(
       `${en.history.note}: seat 4`,
     );
     expect(
-      within(page).getByRole("region", { name: "Deadlift" }),
+      within(page).getByRole("region", { name: "Barbell Deadlift" }),
     ).not.toHaveTextContent("seat 4");
   });
 
@@ -357,7 +357,7 @@ describe("notes on the summary", () => {
       name: en.history.summary.title,
     });
     expect(
-      await within(page).findByRole("region", { name: "Deadlift" }),
+      await within(page).findByRole("region", { name: "Barbell Deadlift" }),
     ).toHaveTextContent("skipped, back tight");
   });
 });
@@ -371,7 +371,7 @@ describe("from the summary to progress", () => {
       name: en.history.summary.title,
     });
     await userEvent.click(
-      within(page).getByRole("link", { name: "Barbell bench press" }),
+      within(page).getByRole("link", { name: "Barbell Bench Press" }),
     );
     await waitFor(() => {
       expect(router.state.location.pathname).toBe(

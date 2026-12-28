@@ -87,7 +87,7 @@ test("every request stays on the app's origin", async ({ page, baseURL }) => {
   await openDiary(page, "/exercises");
   await page.getByRole("searchbox", { name: en.picker.search }).fill("curl");
   await page
-    .getByRole("link", { name: /^Barbell curl/ })
+    .getByRole("link", { name: /^Barbell Curl/ })
     .first()
     .click();
   await expect(page.getByRole("heading", { name: /curl/i })).toBeVisible();
@@ -109,14 +109,14 @@ test("the picker opens and filters the full library quickly", async ({
   await expect(picker.getByRole("listitem").first()).toBeVisible();
   await picker.getByRole("searchbox").fill("lateral raise");
   await expect(
-    picker.getByRole("button", { name: "Lateral raise", exact: true }),
+    picker.getByRole("button", { name: "Dumbbell Lateral Raise", exact: true }),
   ).toBeVisible();
   expect(Date.now() - started).toBeLessThan(1000);
 });
 
 test("log a run with seconds and metres and reopen it", async ({ page }) => {
-  await startWith(page, ["Run (treadmill)"]);
-  const row = card(page, "Run (treadmill)")
+  await startWith(page, ["Treadmill Run"]);
+  const row = card(page, "Treadmill Run")
     .getByRole("group", { name: /^Set / })
     .first();
   const done = row.getByRole("button", { name: en.log.done });
@@ -145,17 +145,23 @@ test("favorites survive a reload and filter the library", async ({ page }) => {
   await openDiary(page, "/exercises");
   await page.getByRole("searchbox").fill("hip thrust");
   await page
-    .getByRole("button", { name: "Favorite Hip thrust", exact: true })
+    .getByRole("button", { name: "Favorite Barbell Hip Thrust", exact: true })
     .click();
   await page
     .getByRole("combobox", { name: en.shortcuts.view })
     .selectOption("favorites");
   await expect(
-    page.getByRole("button", { name: "Favorite Hip thrust", pressed: true }),
+    page.getByRole("button", {
+      name: "Favorite Barbell Hip Thrust",
+      pressed: true,
+    }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Favorite Hip thrust", pressed: true }),
+    page.getByRole("button", {
+      name: "Favorite Barbell Hip Thrust",
+      pressed: true,
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: /Resistance band hip thrust/ }),

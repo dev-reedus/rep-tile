@@ -37,7 +37,7 @@ const seedId = (slug: string) => {
   if (e === undefined) throw new Error(slug);
   return e.id;
 };
-const BENCH = "Barbell bench press";
+const BENCH = "Barbell Bench Press";
 
 async function seeded(): Promise<DbContext> {
   const ctx = await testContext();
@@ -606,7 +606,7 @@ describe("logging sets", () => {
 
   it("a bodyweight exercise shows BW and steps below zero", async () => {
     const ctx = await seeded();
-    const [card] = await startAndAdd(ctx, ["Pull-up"]);
+    const [card] = await startAndAdd(ctx, ["Pull Ups"]);
     const row = rows(card as HTMLElement)[0] as HTMLElement;
     expect(weightValue(row)).toHaveAccessibleName("Weight, BW");
     await userEvent.click(
@@ -633,7 +633,7 @@ describe("logging sets", () => {
     );
     const picker = await screen.findByRole("dialog", { name: en.picker.title });
     await pickExercise(picker, BENCH);
-    await pickExercise(picker, "Pull-up");
+    await pickExercise(picker, "Pull Ups");
     await userEvent.click(
       within(picker).getByRole("button", { name: /^Add \(/ }),
     );
@@ -650,7 +650,7 @@ describe("logging sets", () => {
 
   it("drag motion is on by default", async () => {
     const ctx = await seeded();
-    await startAndAdd(ctx, [BENCH, "Pull-up"]);
+    await startAndAdd(ctx, [BENCH, "Pull Ups"]);
     const handle = within(surface()).getByRole("button", {
       name: `Reorder ${BENCH}`,
     });
@@ -664,11 +664,11 @@ describe("logging sets", () => {
 
   it("adds several exercises in tap order", async () => {
     const ctx = await seeded();
-    await startAndAdd(ctx, ["Pull-up", BENCH]);
+    await startAndAdd(ctx, ["Pull Ups", BENCH]);
     const names = within(surface())
       .getAllByRole("article")
       .map((a) => a.getAttribute("aria-label"));
-    expect(names).toEqual(["Pull-up", BENCH]);
+    expect(names).toEqual(["Pull Ups", BENCH]);
   });
 });
 
@@ -777,12 +777,12 @@ it("replaces an unstarted exercise from its options", async () => {
   );
   await userEvent.click(screen.getByRole("menuitem", { name: en.log.swap }));
   const picker = await screen.findByRole("dialog", { name: en.log.swap });
-  await pickExercise(picker, "Barbell curl");
+  await pickExercise(picker, "Barbell Curl");
   await userEvent.click(
     within(picker).getByRole("button", { name: en.log.swap }),
   );
   expect(
-    await within(surface()).findByRole("article", { name: "Barbell curl" }),
+    await within(surface()).findByRole("article", { name: "Barbell Curl" }),
   ).toBeVisible();
   expect(within(surface()).queryByRole("article", { name: BENCH })).toBeNull();
 });

@@ -17,7 +17,7 @@ import { renderApp } from "../../test/renderApp.tsx";
 
 const BENCH_ID = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
-const BENCH = "Barbell bench press";
+const BENCH = "Barbell Bench Press";
 const REST = /^Rest\b/;
 
 beforeAll(async () => {

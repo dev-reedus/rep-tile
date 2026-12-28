@@ -23,7 +23,7 @@ async function open() {
   await syncCatalog(ctx);
   await renderApp("/exercises", { ctx });
   const list = await screen.findByRole("list", { name: en.exercises.title });
-  await within(list).findByText("Deadlift");
+  await within(list).findByText("Barbell Deadlift");
   return list;
 }
 
@@ -51,11 +51,11 @@ describe("Exercises tab", () => {
       "stacco",
     );
     const hits = names(list);
-    // "Stacco" is Deadlift's exact Italian alias, so it ranks first.
-    expect(hits[0]).toBe("Deadlift");
+    // "Stacco" is Barbell Deadlift's exact Italian alias, so it ranks first.
+    expect(hits[0]).toBe("Barbell Deadlift");
     expect(hits).toEqual(
       expect.arrayContaining([
-        "Romanian deadlift",
+        "Barbell Romanian Deadlift",
         "Deficit Dumbbell Romanian Deadlift",
       ]),
     );
@@ -63,14 +63,18 @@ describe("Exercises tab", () => {
 
   it("muscles and equipment are not hidden from screen readers", async () => {
     const list = await open();
-    const li = within(list).getByText("Deadlift").closest("li") as HTMLElement;
+    const li = within(list)
+      .getByText("Barbell Deadlift")
+      .closest("li") as HTMLElement;
     expect(li.querySelector("a [aria-hidden]")).toBeNull();
     expect(li).toHaveTextContent(en.equipment.barbell);
   });
 
   it("rows show a still, never an animation", async () => {
     const list = await open();
-    const li = within(list).getByText("Deadlift").closest("li") as HTMLElement;
+    const li = within(list)
+      .getByText("Barbell Deadlift")
+      .closest("li") as HTMLElement;
     expect(li.querySelector("img")).not.toBeNull();
     expect(list.querySelector("video")).toBeNull();
   });
@@ -92,9 +96,12 @@ describe("Exercises tab", () => {
     );
     const hits = names(list);
     expect(hits).toEqual(
-      expect.arrayContaining(["Seated calf raise", "Standing calf raise"]),
+      expect.arrayContaining([
+        "Machine Seated Calf Raises",
+        "Standing Calf Raise (Machine)",
+      ]),
     );
-    expect(hits).not.toContain("Barbell bench press");
+    expect(hits).not.toContain("Barbell Bench Press");
   });
 
   it("a row opens the exercise's progress", async () => {
@@ -103,7 +110,7 @@ describe("Exercises tab", () => {
     const { router } = await renderApp("/exercises", { ctx });
     const list = await screen.findByRole("list", { name: en.exercises.title });
     await userEvent.click(
-      await within(list).findByRole("link", { name: /^Deadlift/ }),
+      await within(list).findByRole("link", { name: /^Barbell Deadlift/ }),
     );
     const id = CATALOG.find((e) => e.slug === "barbell-deadlift")?.id;
     await waitFor(() => {
@@ -126,9 +133,9 @@ describe("Exercises tab", () => {
       ).getByRole("button", { name: en.equipment.barbell }),
     );
     await userEvent.click(
-      await within(list).findByRole("link", { name: /^Deadlift/ }),
+      await within(list).findByRole("link", { name: /^Barbell Deadlift/ }),
     );
-    await screen.findByRole("heading", { name: "Deadlift" });
+    await screen.findByRole("heading", { name: "Barbell Deadlift" });
     router.history.back();
     expect(
       await screen.findByRole("searchbox", { name: en.picker.search }),
@@ -167,7 +174,7 @@ describe("Exercises tab", () => {
     expect(
       within(chips).getByRole("button", { name: en.muscles.side_delts }),
     ).toHaveAttribute("aria-pressed", "true");
-    expect(names(list)).toContain("Lateral raise");
-    expect(names(list)).not.toContain("Deadlift");
+    expect(names(list)).toContain("Dumbbell Lateral Raise");
+    expect(names(list)).not.toContain("Barbell Deadlift");
   });
 });

@@ -110,7 +110,8 @@ To regenerate (needs `ffmpeg` and `cwebp`):
 pnpm --filter @reptile/exercise-data generate
 ```
 
-Edit names, merges and muscles in `curation/exercises.json`. When
+Edit names, merges and muscles in `curation/exercises.json`, and the steps
+written for RepTile in `curation/instructions.json`. When
 `src/generated/catalog.json` changes, bump `CATALOG_VERSION` in
 `src/version.ts` (its test prints the new hash): installed apps update their
 library rows once per version. Dataset exercises have permanent IDs derived from media IDs. Hip thrust retains its original RepTile ID.
@@ -121,18 +122,19 @@ clear the app's data once (or reinstall).
 #### Optional MoveKit import
 
 If you own a [MoveKit license](packages/exercise-data/LICENSES.md), put the original
-ZIP in `private/movekit/complete-exercise-library.zip`. Run `pnpm movekit:import`
+ZIP in `private/movekit/complete-exercise-library.zip` and the separate metadata
+download in `private/movekit/metadata/`. Run `pnpm movekit:import`
 or `python3 packages/exercise-data/scripts/import-movekit.py` from the repository root.
 Both accept an alternative ZIP path. Install Python 3.9+, FFmpeg with libx264,
 ffprobe and ImageMagick 7 first.
 
-The importer prepares 320p H.264 clips, WebP posters and a slug-to-file
-manifest in `private/movekit/optimized/`. Repeat imports reuse unchanged
+The importer prepares 320p H.264 clips, WebP posters, a slug-to-file manifest
+and the English and Italian instructions in `private/movekit/optimized/`. Repeat imports reuse unchanged
 assets. Only the current manifest identifies active files. Keep this folder
 private. Importing leaves the default catalog and app builds unchanged.
 
 `pnpm dev` shows the self-hosted version. Run `pnpm official:dev` to use the
-MoveKit animations instead.
+MoveKit animations and instructions instead.
 
 #### Official releases
 
@@ -147,7 +149,9 @@ The repository keeps the whole Gym visual library, but builds and thumbnail
 packs include only the clips shown.
 
 The following commands require the private import above. They supply MoveKit
-demonstrations for all 711 exercises.
+demonstrations and instructions for all 711 exercises. Self-hosted builds also
+have instructions for all of them: 239 from the original library and 472 written
+for RepTile.
 
 | Command                 | Result                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
