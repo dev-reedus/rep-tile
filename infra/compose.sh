@@ -41,3 +41,7 @@ if [ -n "$image_tag" ]; then
     compose+=(-f compose.image.web.yml)
   fi
 fi
+
+if [[ $web_enabled == true && -n $(compose_setting REPTILE_OFFICIAL_WEB_DIR) ]]; then
+  compose+=(-f compose.official.yml)
+fi

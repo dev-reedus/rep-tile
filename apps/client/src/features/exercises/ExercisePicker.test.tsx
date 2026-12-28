@@ -45,7 +45,7 @@ async function open() {
 const search = () => screen.getByRole("searchbox", { name: en.picker.search });
 const row = (name: string) => screen.queryByRole("button", { name });
 const addButton = () => screen.getByRole("button", { name: /^Add \(/ });
-// Looking a name up among ~1,280 unfiltered rows is slow on CI: narrow first.
+// Looking a name up among hundreds of unfiltered rows is slow on CI: narrow first.
 const narrow = (query: string) => {
   fireEvent.change(search(), { target: { value: query } });
 };
@@ -97,7 +97,7 @@ describe("ExercisePicker", () => {
 
   it("selecting two and Add calls onAdd in tap order", async () => {
     const { onAdd } = await open();
-    // Search first, as a person would: the full list has ~1,280 rows. The
+    // Search first, as a person would: the full list has hundreds of rows. The
     // selection survives each new search.
     const find = async (name: string) => {
       narrow(name);
@@ -176,10 +176,10 @@ describe("ExercisePicker", () => {
 
   it("no results offers Create with the query", async () => {
     await open();
-    await userEvent.type(search(), "Landmine press");
+    await userEvent.type(search(), "My landmine press");
     expect(screen.getByText(en.picker.noResults)).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Create “Landmine press”" }),
+      screen.getByRole("button", { name: "Create “My landmine press”" }),
     ).toBeInTheDocument();
   });
 
@@ -189,19 +189,19 @@ describe("ExercisePicker", () => {
     await userEvent.click(
       within(chips).getByRole("button", { name: en.equipment.kettlebell }),
     );
-    await userEvent.type(search(), "Deadlift");
+    await userEvent.type(search(), "Barbell bench press");
     expect(screen.getByText(en.picker.noResults)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Create/ })).toBeNull();
   });
 
   it("the custom form needs a name, equipment and a primary muscle", async () => {
     await open();
-    await userEvent.type(search(), "Landmine press");
+    await userEvent.type(search(), "My landmine press");
     await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
     const form = screen.getByRole("form", { name: en.custom.title });
     expect(
       within(form).getByRole("textbox", { name: en.custom.name }),
-    ).toHaveValue("Landmine press");
+    ).toHaveValue("My landmine press");
     const save = within(form).getByRole("button", { name: en.custom.save });
     expect(save).toBeDisabled();
     await userEvent.selectOptions(
@@ -220,7 +220,7 @@ describe("ExercisePicker", () => {
 
   it("the custom form previews the muscles on the map", async () => {
     await open();
-    await userEvent.type(search(), "Landmine press");
+    await userEvent.type(search(), "My landmine press");
     await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
     const form = screen.getByRole("form", { name: en.custom.title });
     expect(
@@ -245,7 +245,7 @@ describe("ExercisePicker", () => {
 
   it("saving a custom exercise stores it and selects it", async () => {
     const { ctx, onAdd } = await open();
-    await userEvent.type(search(), "Landmine press");
+    await userEvent.type(search(), "My landmine press");
     await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
     const form = screen.getByRole("form", { name: en.custom.title });
     await userEvent.selectOptions(
@@ -276,7 +276,7 @@ describe("ExercisePicker", () => {
     const [ids] = onAdd.mock.calls[0] ?? [[]];
     const saved = await getRow(ctx, "exercises", ids[0] ?? "");
     expect(saved).toMatchObject({
-      name: "Landmine press",
+      name: "My landmine press",
       equipment: "other",
       primary_muscles: ["front_delts"],
       secondary_muscles: ["triceps"],
@@ -289,12 +289,12 @@ describe("ExercisePicker", () => {
 
   it("Cancel in the custom form goes back to the list", async () => {
     await open();
-    await userEvent.type(search(), "Landmine press");
+    await userEvent.type(search(), "My landmine press");
     await userEvent.click(screen.getByRole("button", { name: /^Create/ }));
     await userEvent.click(
       screen.getByRole("button", { name: en.common.cancel }),
     );
-    expect(search()).toHaveValue("Landmine press");
+    expect(search()).toHaveValue("My landmine press");
   });
 
   it("Escape closes only the Body sheet", async () => {

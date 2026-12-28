@@ -18,7 +18,7 @@ import { setDone, updateSet } from "./actions.ts";
 it("requires both measures for a run and keeps them through backup", async () => {
   const ctx = await testContext();
   await syncCatalog(ctx);
-  const run = CATALOG.find((e) => e.names.en === "Run");
+  const run = CATALOG.find((e) => e.slug === "run-treadmill");
   if (!run) throw Error("Missing run");
   const w = await addWorkout(ctx);
   const we = await addWorkoutExercise(ctx, w.id, run.id);

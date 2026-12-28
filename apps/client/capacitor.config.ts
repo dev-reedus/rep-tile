@@ -3,7 +3,10 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "dev.reedus.reptile",
   appName: "RepTile",
-  webDir: "dist",
+  webDir:
+    process.env.REPTILE_EDITION === "official"
+      ? "dist-official-native"
+      : "dist",
   loggingBehavior: "none",
   plugins: {
     CapacitorSQLite: {

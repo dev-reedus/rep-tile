@@ -9,6 +9,7 @@ export function CreditsSheet({ onClose }: { onClose: () => void }) {
     map: t("credits.mapWork"),
     media: t("credits.mediaWork"),
     data: t("credits.dataWork"),
+    adapted: t("credits.adaptedWork"),
     permission: t("credits.permission"),
     logo: t("credits.logoWork"),
   });

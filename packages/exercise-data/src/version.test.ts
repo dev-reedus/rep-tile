@@ -9,6 +9,9 @@ describe("catalog version", () => {
       .update(
         readFileSync(new URL("./generated/catalog.json", import.meta.url)),
       )
+      .update(
+        readFileSync(new URL("./generated/movekit.json", import.meta.url)),
+      )
       .digest("hex");
     expect(
       CATALOG_HASH,

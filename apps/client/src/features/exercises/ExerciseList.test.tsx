@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { CATALOG } from "@reptile/exercise-data";
+import { SEEDS_BY_ID } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -18,25 +18,27 @@ import { initI18n } from "../../i18n/i18n.ts";
 import { ExerciseList } from "./ExerciseList.tsx";
 
 const NOW = "2026-01-01T00:00:00.000Z";
-const rows: Exercise[] = CATALOG.slice(0, 1200).map((e) => ({
-  id: e.id,
-  created_at: NOW,
-  updated_at: NOW,
-  deleted_at: null,
-  user_id: null,
-  name: e.names.en,
-  aliases: [],
-  equipment: e.equipment,
-  primary_muscles: e.primary,
-  secondary_muscles: e.secondary,
-  is_custom: false,
-  default_rest_sec: e.defaultRestSec,
-  unit_override: null,
-  image_key: null,
-  source: "seed",
-  bar_weight_value: null,
-  bar_weight_unit: null,
-}));
+const rows: Exercise[] = Array.from(SEEDS_BY_ID.values())
+  .slice(0, 1200)
+  .map((e) => ({
+    id: e.id,
+    created_at: NOW,
+    updated_at: NOW,
+    deleted_at: null,
+    user_id: null,
+    name: e.names.en,
+    aliases: [],
+    equipment: e.equipment,
+    primary_muscles: e.primary,
+    secondary_muscles: e.secondary,
+    is_custom: false,
+    default_rest_sec: e.defaultRestSec,
+    unit_override: null,
+    image_key: null,
+    source: "seed",
+    bar_weight_value: null,
+    bar_weight_unit: null,
+  }));
 const ROW = 64;
 
 function Scroller({ children }: { children: ReactNode }) {

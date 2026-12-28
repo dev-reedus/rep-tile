@@ -66,11 +66,13 @@ RepTile fits a straight line through the estimates and divides its slope by thei
 
 ## Finding and logging exercises
 
+The library has 711 exercises, based on the [MoveKit](https://movekit.com/) exercise list. The official apps show MoveKit animations. Self-hosted copies have the same exercises with Gym visual animations, so several exercises may share one animation or show a similar variation. When that happens, a note under the animation names the exercise shown.
+
 Use the menu beside search to show Favorites, Recent or Frequent. Tap a star in the library or workout picker to save an exercise. Recent and Frequent use finished workouts with at least one completed set of that exercise. Each workout counts once.
 
 Enter whole seconds for timed sets. Distance exercises also require whole metres. For example, enter 90 seconds and 400 metres for a lap. The summary shows **1:30 · 400 m**. Timed sets count toward the workout and appear in history. Strength records and lifting volume use rep-based sets.
 
-The web app automatically saves exercise thumbnails for offline use in the background. The first download uses eight packs (about 3.8 MB total). If interrupted, the app checks for missing thumbnails at the next launch. Small updates download individual images. Native builds made with `cap:sync` include the images and omit the packs.
+The web app automatically saves exercise thumbnails for offline use in the background. The first download on self-hosted builds uses eight packs (about 1.5 MB total). If interrupted, the app checks for missing thumbnails at the next launch. Small updates download individual images. Native builds made with `cap:sync` include the images and omit the packs.
 
 **Settings → Storage** shows the allocated diary database size (including the exercise catalog), thumbnail and animation file sizes, and available space when reported. Settings warns below 50 MB of remaining browser quota or 500 MB of free device space. Browser quota is an estimate. Media sizes exclude cache overhead.
 
@@ -115,6 +117,56 @@ library rows once per version. Dataset exercises have permanent IDs derived from
 
 Dev installs from before the full catalog still hold the old 56 exercises:
 clear the app's data once (or reinstall).
+
+#### Optional MoveKit import
+
+If you own a [MoveKit license](packages/exercise-data/LICENSES.md), put the original
+ZIP in `private/movekit/complete-exercise-library.zip`. Run `pnpm movekit:import`
+or `python3 packages/exercise-data/scripts/import-movekit.py` from the repository root.
+Both accept an alternative ZIP path. Install Python 3.9+, FFmpeg with libx264,
+ffprobe and ImageMagick 7 first.
+
+The importer prepares 320p H.264 clips, WebP posters and a slug-to-file
+manifest in `private/movekit/optimized/`. Repeat imports reuse unchanged
+assets. Only the current manifest identifies active files. Keep this folder
+private. Importing leaves the default catalog and app builds unchanged.
+
+`pnpm dev` shows the self-hosted version. Run `pnpm official:dev` to use the
+MoveKit animations instead.
+
+#### Official releases
+
+Both editions use the same 711 exercises, IDs, tracking modes and starter
+routines. Self-hosted builds show a Gym visual demonstration for every
+one: 238 exact matches, and 473 nearest similar exercises labelled with the
+movement they show. Some, such as swimming and rowing machines, are only loosely
+similar. `packages/exercise-data/src/variants.json` lists the
+variations. Check a clip by eye before adding one. Earlier exercises remain
+available when referenced by workouts or routines. Legacy IDs and instructions remain available for compatibility.
+The repository keeps the whole Gym visual library, but builds and thumbnail
+packs include only the clips shown.
+
+The following commands require the private import above. They supply MoveKit
+demonstrations for all 711 exercises.
+
+| Command                 | Result                                                                                        |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm official:web`     | Hosted PWA in `apps/client/dist-official/`                                                    |
+| `pnpm official:native`  | Offline build in `apps/client/dist-official-native/`, copied to Android and iOS via Capacitor |
+| `pnpm official:android` | Unsigned Play bundle with the official API and passkey domain                                 |
+
+Official native commands target `https://reptile-api.reedus.dev`. Both editions
+use the same native projects. Run the desired edition's sync again before
+building from Xcode or Android Studio. Standard `cap:sync` restores the public assets.
+
+For the hosted site, transfer only the contents of `dist-official/` to a
+private, versioned directory on the web host. Set `REPTILE_OFFICIAL_WEB_DIR`
+in `infra/.env` to that directory's absolute path and use `infra/run.sh`.
+Use the matching API release for account exports. The launcher mounts the
+finished site read-only over the web image and keeps the existing API and
+service worker configuration. Change the path for each release. Leave it
+empty for self-hosting. Keep the pack, manifest, and build outputs out of
+public repositories, release archives and public images.
 
 ### Pre-commit checks
 
@@ -354,6 +406,8 @@ Test delivery by registering a test account or requesting a password reset for a
 
 ## Self-hosting with Docker
 
+> **Exercise animations:** self-hosted builds use the exercise list from MoveKit, but not its paid animations. They show the closest Gym visual animation instead, so some are repeated or show a similar variation. If you own a MoveKit license, you can [import your own copy](#optional-movekit-import).
+
 Run RepTile on a server with Docker and a current Compose plugin. The default installation serves the web app on port 8092. Diaries stay on each device. You can add accounts and sync later.
 
 ```sh
@@ -488,7 +542,9 @@ built apps) is not MIT:
 
 > Exercise media (images & GIFs) is © Gym visual and redistributed here with permission, at 180×180 resolution. Keep the © Gym visual — https://gymvisual.com/ attribution intact. Reuse is governed by Gym visual's Terms & Conditions; obtain your own license there before reusing the media.
 
-The exercise names, muscles and instructions derive from
+Both editions include adapted [MoveKit](https://movekit.com/) exercise metadata
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for compatibility.
+The default exercise names, muscles and instructions derive from
 [exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (MIT,
 © 2026 Hasan Emir Yıldırım). Third-party notices: [LICENSES.md](packages/exercise-data/LICENSES.md) and
 Settings → About → Open-source licenses in the app. Privacy: [PRIVACY.md](PRIVACY.md).

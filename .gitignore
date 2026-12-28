@@ -16,3 +16,8 @@ apps/client/public/assets/sql-wasm.wasm
 test-results/
 playwright-report/
 release-local/
+
+# Purchased MoveKit assets
+/private/movekit/
+
+apps/client/dist-official*/

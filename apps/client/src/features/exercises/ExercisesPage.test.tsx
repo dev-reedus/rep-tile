@@ -56,7 +56,7 @@ describe("Exercises tab", () => {
     expect(hits).toEqual(
       expect.arrayContaining([
         "Romanian deadlift",
-        "Dumbbell Romanian deadlift",
+        "Deficit Dumbbell Romanian Deadlift",
       ]),
     );
   });

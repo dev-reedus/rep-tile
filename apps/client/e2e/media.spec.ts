@@ -115,8 +115,10 @@ test("the picker opens and filters the full library quickly", async ({
 });
 
 test("log a run with seconds and metres and reopen it", async ({ page }) => {
-  await startWith(page, ["Run"]);
-  const row = card(page, "Run").getByRole("group", { name: /^Set / }).first();
+  await startWith(page, ["Run (treadmill)"]);
+  const row = card(page, "Run (treadmill)")
+    .getByRole("group", { name: /^Set / })
+    .first();
   const done = row.getByRole("button", { name: en.log.done });
   for (const [name, value] of [
     ["Duration", "90"],
@@ -134,7 +136,7 @@ test("log a run with seconds and metres and reopen it", async ({ page }) => {
   await expect(
     page.getByRole("region", { name: en.history.summary.title }),
   ).toContainText("1:30 · 400 m");
-  const run = CATALOG_BY_SLUG.get("run");
+  const run = CATALOG_BY_SLUG.get("run-treadmill");
   if (!run) throw Error("Missing run");
   await openDiary(page, "/exercises/" + run.id);
   await expect(page.getByText(/1:30 · 400 m/)).toBeVisible();

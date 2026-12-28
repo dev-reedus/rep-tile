@@ -19,7 +19,7 @@ import {
   mediaUrl,
 } from "./ExerciseMedia.tsx";
 
-const lib = CATALOG[0];
+const lib = CATALOG.find((e) => e.media && !e.media.variantOf);
 if (lib === undefined) throw new Error("empty catalog");
 const media = lib.media;
 if (!media) throw Error("Missing media");
@@ -196,5 +196,30 @@ describe("ExerciseAnimation", () => {
       <ExerciseAnimation exercise={custom} name="Mine" />,
     );
     expect(container.firstChild).toBeNull();
+  });
+
+  it("names the variation a stand-in clip shows, also when only the still loads", () => {
+    const close = CATALOG.find((e) => e.media?.variantOf);
+    const shown = close?.media?.variantOf?.en;
+    if (!close || shown === undefined) throw Error("no variation");
+    const { container } = render(
+      <ExerciseAnimation
+        exercise={{
+          id: close.id,
+          primary_muscles: close.primary,
+          secondary_muscles: close.secondary,
+        }}
+        name={close.names.en}
+      />,
+    );
+    const note = en.media.variation.replace("{{name}}", shown);
+    const label = en.media.demo.replace("{{name}}", shown);
+    expect(screen.getByText(note)).toBeTruthy();
+    expect(screen.getByLabelText(label)).toBeTruthy();
+    const video = container.querySelector("video");
+    if (!video) throw Error("no video");
+    fireEvent.error(video);
+    expect(screen.getByRole("img", { name: label })).toBeTruthy();
+    expect(screen.getByText(note)).toBeTruthy();
   });
 });

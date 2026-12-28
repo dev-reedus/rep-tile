@@ -1,4 +1,4 @@
-import { ATTRIBUTION } from "@reptile/exercise-data";
+import { ATTRIBUTION, OFFICIAL } from "@reptile/exercise-data";
 
 /** One line of the Image credits sheet. */
 export type Credit = {
@@ -16,6 +16,7 @@ export function buildCredits(labels: {
   map: string;
   media: string;
   data: string;
+  adapted: string;
   permission: string;
   logo: string;
 }): Credit[] {
@@ -24,6 +25,23 @@ export function buildCredits(labels: {
       work: labels.logo,
       author: "jabrele",
       sourceUrl: "https://jabrele.artstation.com/",
+    },
+    ...(OFFICIAL
+      ? [
+          {
+            work: labels.media,
+            author: "MoveKit",
+            license: labels.permission,
+            sourceUrl: "https://movekit.com/",
+          },
+        ]
+      : []),
+    {
+      work: labels.adapted,
+      author: "MoveKit",
+      license: "CC BY 4.0",
+      sourceUrl: "https://movekit.com/",
+      notice: "https://creativecommons.org/licenses/by/4.0/",
     },
     {
       work: labels.media,

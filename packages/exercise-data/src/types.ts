@@ -24,7 +24,10 @@ export type CatalogExercise = {
   tracking: TrackingType;
   defaultRestSec: number;
   media?: {
-    provider: "gymvisual";
+    provider: "gymvisual" | "movekit";
+    stillBytes?: number;
+    /** Set when the clip shows the nearest similar exercise, not this one. */
+    variantOf?: { en: string; it: string };
     mediaId: string;
     /** File names under /exercises/. */
     still: string;

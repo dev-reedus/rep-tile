@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { CATALOG } from "@reptile/exercise-data";
+import { CATALOG, OFFICIAL } from "@reptile/exercise-data";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { diaryBytes } from "../../db/queries.ts";
@@ -15,9 +15,17 @@ import {
   VIDEOS_CACHE,
 } from "../../platform/prefetchStills.ts";
 
-const videos = CATALOG.flatMap((e) =>
-  e.media ? [{ url: mediaUrl(e.media.video), bytes: e.media.videoBytes }] : [],
-);
+function mediaFiles(kind: "video" | "still") {
+  const files = new Map<string, number>();
+  for (const { media } of CATALOG)
+    if (media)
+      files.set(
+        mediaUrl(media[kind]),
+        kind === "video" ? media.videoBytes : (media.stillBytes ?? 0),
+      );
+  return Array.from(files, ([url, bytes]) => ({ url, bytes }));
+}
+const videos = mediaFiles("video");
 const button =
   "min-h-11 rounded-xl px-3 text-left font-medium text-accent disabled:opacity-50";
 
@@ -158,6 +166,11 @@ function BrowserVideos({ refresh }: { refresh: () => void }) {
 }
 async function thumbnailBytes(native: boolean) {
   try {
+    if (OFFICIAL) {
+      const files = mediaFiles("still");
+      if (native) return files.reduce((total, file) => total + file.bytes, 0);
+      return (await mediaUsage(window.caches, files, STILLS_CACHE)).bytes;
+    }
     const packs = await import("virtual:exercise-still-packs");
     if (native) return packs.totalBytes;
     const files = packs.default.flatMap((pack) =>

@@ -1,5 +1,5 @@
 import { distanceMetres } from "@reptile/shared";
-import { CATALOG_BY_ID, timedMode } from "@reptile/exercise-data";
+import { SEEDS_BY_ID, timedMode } from "@reptile/exercise-data";
 import type {
   CsvDiary,
   CsvWorkout,
@@ -146,7 +146,7 @@ export function importCsv(ctx: DbContext, plan: CsvPlan) {
           group_id: ex.group ? (groups.get(ex.group) ?? null) : null,
         };
         cards.push(card);
-        const assisted = CATALOG_BY_ID.get(id)?.tracking === "assisted_reps";
+        const assisted = SEEDS_BY_ID.get(id)?.tracking === "assisted_reps";
         for (const [i, set] of ex.sets.entries()) {
           if (!compatible(id, set)) throw new Error("Incompatible CSV set");
           sets.push({
