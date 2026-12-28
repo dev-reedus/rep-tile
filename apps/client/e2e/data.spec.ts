@@ -77,7 +77,7 @@ test("back up, then merging the same backup changes nothing", async ({
     .getByRole("link", { name: en.nav.history })
     .click();
   await expect(
-    page.getByRole("link", { name: /Barbell bench press/ }),
+    page.getByRole("link", { name: /Barbell Bench Press/ }),
   ).toHaveCount(1);
 });
 
@@ -112,7 +112,7 @@ test("export CSV downloads one row per set", async ({ page }) => {
     "date,workout,exercise,set,set_type,weight,unit,reps,rir,workout_note,exercise_note,duration_sec,distance_m",
   );
   expect(lines).toHaveLength(2);
-  expect(lines[1]).toContain(",Barbell bench press,1,working,60,kg,8,");
+  expect(lines[1]).toContain(",Barbell Bench Press,1,working,60,kg,8,");
 });
 
 test("Your data and the import dialog fit 360 px at 200% text", async ({
@@ -172,7 +172,7 @@ test("failed replacement reloads the durable diary after a quota error", async (
   await page.getByRole("button", { name: en.boot.reloadApp }).click();
   await expect(data(page)).toBeVisible();
   const recovered = await download(page, en.data.csv);
-  expect(recovered.text).toContain(",Barbell bench press,1,working,60,kg,8,");
+  expect(recovered.text).toContain(",Barbell Bench Press,1,working,60,kg,8,");
 });
 
 test("clearing deleted data requires confirmation and leaves a readable marker", async ({

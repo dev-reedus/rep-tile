@@ -82,7 +82,7 @@ describe("loadExerciseProgress", () => {
     await setSetting(ctx, "weight_unit", "kg");
     const plain = await addExercise(ctx, { name: "Bench" });
     const machine = await addExercise(ctx, {
-      name: "Chest press",
+      name: "Chest press alla macchina",
       unit_override: "lb",
     });
     const w = await workoutOn(ctx, "2026-01-01");

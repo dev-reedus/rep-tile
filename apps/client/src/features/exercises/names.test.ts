@@ -10,8 +10,10 @@ const bench = CATALOG.find((e) => e.slug === "barbell-bench-press");
 describe("exerciseDisplayName", () => {
   it("uses the bundled name of a seed exercise in each language", () => {
     const ex = { id: bench?.id ?? "", name: "stored" };
-    expect(exerciseDisplayName(ex, "en")).toBe("Barbell bench press");
-    expect(exerciseDisplayName(ex, "it")).toBe("Panca piana con bilanciere");
+    expect(exerciseDisplayName(ex, "en")).toBe("Barbell Bench Press");
+    expect(exerciseDisplayName(ex, "it")).toBe(
+      "Distensioni su panca piana con bilanciere",
+    );
   });
   it("uses the stored name of a custom exercise", () => {
     const ex = {

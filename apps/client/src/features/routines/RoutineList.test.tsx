@@ -103,7 +103,9 @@ describe("Workout tab routines", () => {
         .getAllByRole("link")
         .map((l) => l.textContent),
     ).toEqual([
-      expect.stringMatching(/^Push.*Barbell bench press, Overhead press/),
+      expect.stringMatching(
+        /^Push.*Barbell Bench Press, Barbell Overhead Press/,
+      ),
       expect.stringMatching(/^Pull/),
       expect.stringMatching(/^Legs/),
     ]);

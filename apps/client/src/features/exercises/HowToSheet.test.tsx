@@ -38,7 +38,7 @@ function setup(exercise: typeof benchRow = benchRow, lang: Language = "en") {
 describe("HowToSheet", () => {
   it("shows the numbered steps and the map for a library exercise", async () => {
     setup();
-    const sheet = screen.getByRole("dialog", { name: "Barbell bench press" });
+    const sheet = screen.getByRole("dialog", { name: "Barbell Bench Press" });
     const list = await within(sheet).findByRole("list", {
       name: en.howTo.cues,
     });
@@ -50,10 +50,10 @@ describe("HowToSheet", () => {
 
   it("shows the animation, then the steps, then the map", async () => {
     setup();
-    const sheet = screen.getByRole("dialog", { name: "Barbell bench press" });
+    const sheet = screen.getByRole("dialog", { name: "Barbell Bench Press" });
     await within(sheet).findByRole("list", { name: en.howTo.cues });
     const video = within(sheet).getByLabelText(
-      "Barbell bench press demonstration",
+      "Barbell Bench Press demonstration",
     );
     expect(video.tagName).toBe("VIDEO");
     const order = [...sheet.querySelectorAll("video, ol, svg[role=img]")].map(
@@ -87,7 +87,7 @@ describe("HowToSheet", () => {
   it("focus starts on the title, not the Close button at the bottom", () => {
     setup();
     expect(
-      screen.getByRole("heading", { name: "Barbell bench press" }),
+      screen.getByRole("heading", { name: "Barbell Bench Press" }),
     ).toHaveFocus();
   });
 

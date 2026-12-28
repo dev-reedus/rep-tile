@@ -23,7 +23,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const BENCH = "Barbell bench press";
+const BENCH = "Barbell Bench Press";
 const BENCH_ID =
   CATALOG.find((e) => e.slug === "barbell-bench-press")?.id ?? "";
 

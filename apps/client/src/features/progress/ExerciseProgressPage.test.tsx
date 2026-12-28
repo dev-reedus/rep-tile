@@ -84,7 +84,7 @@ describe("exercise progress page", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Barbell bench press",
+        name: "Barbell Bench Press",
       }),
     ).toBeInTheDocument();
     const card = await records();
@@ -146,7 +146,7 @@ describe("exercise progress page", () => {
     const ctx = await seeded();
     await renderApp(`/exercises/${BENCH}`, { ctx });
     const video = await screen.findByLabelText(
-      "Barbell bench press demonstration",
+      "Barbell Bench Press demonstration",
     );
     expect(video.tagName).toBe("VIDEO");
   });
@@ -156,11 +156,11 @@ describe("exercise progress page", () => {
     const user = userEvent.setup();
     await renderApp(`/exercises/${BENCH}`, { ctx });
     const open = await screen.findByRole("button", {
-      name: "How to do Barbell bench press",
+      name: "How to do Barbell Bench Press",
     });
     await user.click(open);
     expect(
-      screen.getByRole("dialog", { name: "Barbell bench press" }),
+      screen.getByRole("dialog", { name: "Barbell Bench Press" }),
     ).toBeTruthy();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).toBeNull();

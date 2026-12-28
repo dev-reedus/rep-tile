@@ -73,8 +73,8 @@ describe("CSV export", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(lines(csv.slice(1))).toEqual([
       HEADER,
-      "2026-12-01,,Barbell bench press,1,working,100,kg,5,2,,,,",
-      "2026-12-08,Push,Barbell bench press,1,working,105,kg,5,,,,,",
+      "2026-12-01,,Barbell Bench Press,1,working,100,kg,5,2,,,,",
+      "2026-12-08,Push,Barbell Bench Press,1,working,105,kg,5,,,,,",
     ]);
   });
 
@@ -118,7 +118,9 @@ describe("CSV export", () => {
   it("names in the chosen language", async () => {
     const ctx = await seeded();
     await workout(ctx, "2026-12-01", [{ weight_value: 100, reps: 5 }]);
-    expect(await buildCsv(ctx, "it")).toContain(",Panca piana con bilanciere,");
+    expect(await buildCsv(ctx, "it")).toContain(
+      ",Distensioni su panca piana con bilanciere,",
+    );
   });
 
   it("quotes commas, quotes and new lines", async () => {
@@ -137,6 +139,6 @@ describe("CSV export", () => {
       slug: "pull-up",
     });
     const row = lines((await buildCsv(ctx, "en")).slice(1))[1];
-    expect(row).toBe("2026-12-01,,Pull-up,1,working,,kg,8,,,,,");
+    expect(row).toBe("2026-12-01,,Pull Ups,1,working,,kg,8,,,,,");
   });
 });

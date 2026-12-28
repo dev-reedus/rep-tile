@@ -48,8 +48,8 @@ test("start a starter routine, finish it, edit the routine, start again", async 
   await expect(
     surface(page).getByRole("heading", { name: "Pull", exact: true }),
   ).toBeVisible();
-  await expect(setsOf(page, "Pull-up")).toHaveCount(3);
-  await logFirstSet(page, "Barbell row", "60", "8");
+  await expect(setsOf(page, "Pull Ups")).toHaveCount(3);
+  await logFirstSet(page, "Barbell Bent Over Row", "60", "8");
   await surface(page).getByRole("button", { name: en.workout.finish }).click();
   await page
     .getByRole("dialog", { name: en.workout.finishConfirm.title })
@@ -71,14 +71,14 @@ test("start a starter routine, finish it, edit the routine, start again", async 
   await expect(
     page.getByRole("heading", { level: 1, name: "Pull" }),
   ).toBeVisible();
-  const pullUp = page.getByRole("article", { name: "Pull-up" });
+  const pullUp = page.getByRole("article", { name: "Pull Ups" });
   await pullUp.getByRole("button", { name: en.routines.editor.setsUp }).click();
   await expect(
     pullUp.getByRole("group", { name: en.routines.editor.sets }),
   ).toContainText("4");
   await page.getByRole("button", { name: "Start Pull" }).click();
-  await expect(setsOf(page, "Pull-up")).toHaveCount(4);
-  await logFirstSet(page, "Barbell row", "66", "8");
+  await expect(setsOf(page, "Pull Ups")).toHaveCount(4);
+  await logFirstSet(page, "Barbell Bent Over Row", "66", "8");
   await surface(page).getByRole("button", { name: en.workout.finish }).click();
   await page
     .getByRole("dialog", { name: en.workout.finishConfirm.title })
@@ -289,7 +289,7 @@ test("starter plans stay available and each copy has its own routines", async ({
 test("set a progression range, reload and turn it off", async ({ page }) => {
   await addPushPullLegs(page);
   await routines(page).getByRole("link", { name: /^Pull/ }).click();
-  const row = page.getByRole("article", { name: "Barbell row" });
+  const row = page.getByRole("article", { name: "Barbell Bent Over Row" });
   const open = row.getByRole("button", { name: en.progression.title });
   await open.click();
   const sheet = page.getByRole("dialog", { name: en.progression.title });

@@ -24,7 +24,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const BENCH = "Barbell bench press";
+const BENCH = "Barbell Bench Press";
 const BENCH_ID = CATALOG.find((e) => e.slug === "barbell-bench-press")
   ?.id as string;
 const DEADLIFT_ID = CATALOG.find((e) => e.slug === "barbell-deadlift")
@@ -135,15 +135,19 @@ describe("exercise notes in the workout", () => {
     });
     await addSet(ctx, dl.id, { completed_at: null });
     await renderApp("/workout?workout=open", { ctx });
-    const dlCard = await screen.findByRole("article", { name: "Deadlift" });
+    const dlCard = await screen.findByRole("article", {
+      name: "Barbell Deadlift",
+    });
     await userEvent.click(
-      within(dlCard).getByRole("button", { name: "Options for Deadlift" }),
+      within(dlCard).getByRole("button", {
+        name: "Options for Barbell Deadlift",
+      }),
     );
     await userEvent.click(
       await screen.findByRole("menuitem", { name: en.log.addNote }),
     );
     const box = within(dlCard).getByRole("textbox", {
-      name: "Note for Deadlift",
+      name: "Note for Barbell Deadlift",
     });
     fireEvent.change(box, { target: { value: "back tight" } });
     fireEvent.click(

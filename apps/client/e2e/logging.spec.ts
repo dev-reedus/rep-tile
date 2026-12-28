@@ -51,7 +51,10 @@ test("search finds exercises in Italian", async ({ page }) => {
   const picker = page.getByRole("dialog", { name: it.picker.title });
   await picker.getByRole("searchbox").fill("stacco");
   await expect(
-    picker.getByRole("button", { name: "Stacco da terra", exact: true }),
+    picker.getByRole("button", {
+      name: "Stacco da terra con bilanciere",
+      exact: true,
+    }),
   ).toBeVisible();
 });
 
@@ -77,7 +80,7 @@ test("Italian decimal entry accepts a dot and displays a comma", async ({
 });
 
 test("finish removes unticked sets after confirmation", async ({ page }) => {
-  await startWith(page, [BENCH, "Pull-up"]);
+  await startWith(page, [BENCH, "Pull Ups"]);
   const row = firstSet(page, BENCH);
   await row.getByRole("button", { name: en.log.repsUp }).click();
   await row.getByRole("button", { name: en.log.done }).click();

@@ -76,7 +76,7 @@ describe("workout summary", () => {
     expect(within(page).getByText("1 personal record")).toBeTruthy();
     expect(
       within(page).getByText(
-        "Barbell bench press · best weight and estimated 1RM: 102.5 kg (was 100 kg)",
+        "Barbell Bench Press · best weight and estimated 1RM: 102.5 kg (was 100 kg)",
       ),
     ).toBeTruthy();
     expect(within(page).getByText("Chest")).toBeTruthy();

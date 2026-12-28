@@ -16,7 +16,7 @@ export async function openDiary(page: Page, path: string) {
 
 export const surface = (page: Page) =>
   page.getByRole("region", { name: en.workout.title, exact: true });
-export const BENCH = "Barbell bench press";
+export const BENCH = "Barbell Bench Press";
 
 export async function startWith(page: Page, names: string[]) {
   await openDiary(page, "/workout");

@@ -19,6 +19,9 @@ const legacyById = new Map<string, CatalogExercise>(
 const legacyBySlug = new Map<string, CatalogExercise>(
   legacy.map((e) => [e.slug, e]),
 );
+const currentNames = new Map(
+  Object.values(movekit).map((e) => [e.id, e.names]),
+);
 const variantSlugs = new Map<string, string>(Object.entries(variants));
 
 // The exact Gym visual clip, or the nearest similar one, labelled as such.
@@ -29,7 +32,10 @@ function publicClip(slug: string, id: string): CatalogExercise["media"] {
   if (target === undefined) return undefined;
   const source = legacyBySlug.get(target);
   if (!source?.media) throw Error("Missing variation clip: " + target);
-  return { ...source.media, variantOf: source.names };
+  return {
+    ...source.media,
+    variantOf: currentNames.get(source.id) ?? source.names,
+  };
 }
 
 // Only presentation varies. variants.json is reviewed by eye: never infer a

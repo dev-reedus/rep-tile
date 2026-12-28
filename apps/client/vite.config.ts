@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { readMoveKit } from "./build/movekit.ts";
+import { moveKitInstructions, readMoveKit } from "./build/movekit.ts";
 import { publicMedia, stillPacks } from "./build/stillPacks.ts";
 import { stripJsonImportAttributes } from "./src/build/jsonImports.ts";
 
@@ -135,6 +135,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       stillPacks(official ? null : MEDIA),
       exerciseMedia(official),
+      official && moveKitInstructions(official.dir),
       devJsonImports(),
       VitePWA({
         registerType: "prompt",

@@ -67,13 +67,13 @@ const customNamed = (name: string, n: number): Exercise => ({
 describe("filterExercises", () => {
   it("finds an exercise by its abbreviation", () => {
     expect(names(filterExercises(all, f({ query: "rdl" }), "en"))).toContain(
-      "Romanian deadlift",
+      "Barbell Romanian Deadlift",
     );
   });
   it("finds Italian aliases and ignores accents", () => {
     expect(
       names(filterExercises(all, f({ query: "àlzate laterali" }), "it"), "it"),
-    ).toContain("Alzate laterali");
+    ).toContain("Alzate laterali con manubri");
   });
   it("ranks exact matches, then prefixes, then the rest, each by name", () => {
     const list = [
@@ -94,38 +94,38 @@ describe("filterExercises", () => {
   it("puts the exact alias first in the library", () => {
     expect(
       names(filterExercises(all, f({ query: "bench press" }), "en"))[0],
-    ).toBe("Barbell bench press");
+    ).toBe("Barbell Bench Press");
   });
 
   it("finds Italian names from an English UI", () => {
     expect(
       names(filterExercises(all, f({ query: "panca piana" }), "en")),
-    ).toContain("Barbell bench press");
+    ).toContain("Barbell Bench Press");
   });
   it("is case-insensitive", () => {
     expect(names(filterExercises(all, f({ query: "STACCO" }), "en"))).toContain(
-      "Deadlift",
+      "Barbell Deadlift",
     );
   });
   it("finds English names from an Italian UI", () => {
     expect(
       names(filterExercises(all, f({ query: "bench" }), "it"), "it"),
-    ).toContain("Panca piana con bilanciere");
+    ).toContain("Distensioni su panca piana con bilanciere");
   });
   it("finds every curl", () => {
     const hits = names(filterExercises(all, f({ query: "curl" }), "en"));
     for (const n of [
-      "Barbell curl",
-      "Dumbbell curl",
-      "Hammer curl",
-      "Cable curl",
+      "Barbell Curl",
+      "Dumbbell Curl",
+      "Dumbbell Hammer Curl",
+      "Cable Bar Curl",
     ]) {
       expect(hits).toContain(n);
     }
   });
   it("matches aliases, including custom ones", () => {
     expect(names(filterExercises(all, f({ query: "rdl" }), "en"))).toContain(
-      "Romanian deadlift",
+      "Barbell Romanian Deadlift",
     );
     expect(names(filterExercises(all, f({ query: "landmina" }), "en"))).toEqual(
       ["Landmine press"],
@@ -133,9 +133,9 @@ describe("filterExercises", () => {
   });
   it("muscle filter matches secondary muscles too", () => {
     const hits = names(filterExercises(all, f({ muscle: "triceps" }), "en"));
-    expect(hits).toContain("Barbell bench press");
-    expect(hits).toContain("Triceps pushdown");
-    expect(hits).not.toContain("Barbell curl");
+    expect(hits).toContain("Barbell Bench Press");
+    expect(hits).toContain("Cable Bar Pushdown");
+    expect(hits).not.toContain("Barbell Curl");
   });
   it("combines equipment and query", () => {
     const hits = filterExercises(
@@ -148,8 +148,8 @@ describe("filterExercises", () => {
     // Its Italian alias is "French press da seduti con un manubrio".
     expect(names(hits)).toEqual(
       expect.arrayContaining([
-        "Dumbbell bench press",
-        "Incline dumbbell press",
+        "Dumbbell Bench Press",
+        "Dumbbell Incline Bench Press",
         "Dumbbell Seated Overhead Tricep Extension",
       ]),
     );
@@ -157,8 +157,8 @@ describe("filterExercises", () => {
   it("an empty filter returns everything sorted in the UI language", () => {
     const it_ = names(filterExercises(all, f({}), "it"), "it");
     expect(it_).toHaveLength(all.length);
-    expect(it_.indexOf("Alzate laterali")).toBeLessThan(
-      it_.indexOf("Curl con manubri"),
+    expect(it_.indexOf("Alzate laterali con manubri")).toBeLessThan(
+      it_.indexOf("Curl con manubri in piedi"),
     );
     expect([...it_].sort((a, b) => a.localeCompare(b, "it"))).toEqual(it_);
   });

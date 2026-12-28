@@ -63,11 +63,37 @@ def prepare(archive, slug, old):
         return row
 
 
+def write_instructions(folder, slugs):
+    """Extract the English and Italian steps from the metadata download."""
+    english = json.loads((folder / "metadata.json").read_text("utf-8"))
+    italian = json.loads((folder / "i18n" / "it.json").read_text("utf-8"))["exercises"]
+    steps = {
+        lang: {row["slug"]: row["instructions"] for row in rows}
+        for lang, rows in (("en", english), ("it", italian))
+    }
+    for lang, rows in steps.items():
+        missing = [s for s in slugs if not rows.get(s) or not all(
+            isinstance(x, str) and x.strip() for x in rows[s])]
+        if missing:
+            raise ValueError(f"No {lang} instructions for: {', '.join(missing)}")
+    with TemporaryDirectory(dir=OUT) as work:
+        temp = Path(work) / "instructions.json"
+        temp.write_text(json.dumps(
+            {lang: {s: rows[s] for s in slugs} for lang, rows in steps.items()},
+            ensure_ascii=False, indent=2) + "\n", "utf-8")
+        temp.replace(OUT / "instructions.json")
+    print(f"Prepared instructions for {len(slugs)} exercises")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", nargs="?", type=Path,
                         default=PRIVATE / "complete-exercise-library.zip")
+    parser.add_argument("--metadata", type=Path, default=PRIVATE / "metadata",
+                        help="folder of the MoveKit metadata download")
     args = parser.parse_args()
+    if not (args.metadata / "metadata.json").is_file():
+        parser.error(f"Put the MoveKit metadata download in {args.metadata}")
     with ZipFile(args.archive) as source:
         names = [name for name in source.namelist() if name.lower().endswith(".mp4")]
         if not names or len(set(names)) != len(names) or not all(
@@ -76,6 +102,7 @@ def main():
             parser.error("Expected unique top-level MoveKit MP4 filenames")
         slugs = sorted(n[:-4] for n in names)
     OUT.mkdir(parents=True, exist_ok=True)
+    write_instructions(args.metadata, slugs)
     manifest = OUT / "manifest.json"
     previous = json.loads(manifest.read_text()) if manifest.exists() else {}
     old = previous.get("clips", {}) if previous.get("profile") == PROFILE else {}

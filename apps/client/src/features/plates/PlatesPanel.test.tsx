@@ -26,7 +26,7 @@ afterEach(() => {
 });
 
 const id = (slug: string) => CATALOG.find((e) => e.slug === slug)?.id as string;
-const BENCH = "Barbell bench press";
+const BENCH = "Barbell Bench Press";
 
 type S = { w: number | null; unit?: "kg" | "lb"; done?: boolean };
 
@@ -81,7 +81,7 @@ describe("Plates button", () => {
       await screen.findByRole("button", { name: `Plates for ${BENCH}` }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "Plates for Dumbbell bench press" }),
+      screen.queryByRole("button", { name: "Plates for Dumbbell Bench Press" }),
     ).toBeNull();
   });
 });
@@ -199,7 +199,7 @@ describe("Plates panel", () => {
         .some((r) => (r as HTMLInputElement).checked),
     ).toBe(false);
     await userEvent.keyboard("{Escape}");
-    panel = await openPlates("Barbell back squat");
+    panel = await openPlates("Barbell Squat");
     expect(within(panel).getByRole("radio", { name: "20 kg" })).toBeChecked();
   });
 

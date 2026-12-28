@@ -243,7 +243,7 @@
     "slug": "movekit-ankle-eversion",
     "names": {
       "en": "Ankle Eversion",
-      "it": "Eversione della caviglia"
+      "it": "Eversione della caviglia con elastico"
     },
     "equipment": "band",
     "primary": [
@@ -259,7 +259,13 @@
         "Resistance Band Ankle Eversion",
         "Seated Ankle Eversion"
       ],
-      "it": []
+      "it": [
+        "Eversione della caviglia con banda elastica",
+        "Eversione del piede con elastico",
+        "Eversione della caviglia da seduto",
+        "Rinforzo dei peronei con elastico",
+        "Eversione della caviglia"
+      ]
     }
   },
   "anti-gravity-press": {
@@ -332,8 +338,8 @@
     "id": "163e9c44-1335-543a-9eb3-d73f7348ed11",
     "slug": "archer-push-up",
     "names": {
-      "en": "Archer push-up",
-      "it": "Piegamenti arciere"
+      "en": "Archer Push-Up",
+      "it": "Piegamenti dell'arciere"
     },
     "aliases": {
       "en": [
@@ -342,10 +348,10 @@
         "Archer Press-Up"
       ],
       "it": [
-        "Piegamenti dell'arciere",
         "Archer push-up",
         "Piegamenti sulle braccia in stile arciere",
-        "Piegamenti a presa larga con spostamento laterale"
+        "Piegamenti a presa larga con spostamento laterale",
+        "Piegamenti arciere"
       ]
     },
     "equipment": "bodyweight",
@@ -395,21 +401,21 @@
     "id": "13d6b55b-f1c8-55ca-975c-d8bab3ba9387",
     "slug": "dumbbell-arnold-press",
     "names": {
-      "en": "Dumbbell arnold press",
-      "it": "Arnold press con manubri"
+      "en": "Arnold Press",
+      "it": "Arnold press con manubri da seduti"
     },
     "aliases": {
       "en": [
-        "Arnold Press",
         "Seated Arnold Press",
+        "Dumbbell Arnold Press",
         "Rotational Dumbbell Press",
         "Arnold Shoulder Press"
       ],
       "it": [
-        "Arnold press con manubri da seduti",
         "Arnold press",
         "Distensioni Arnold con manubri",
-        "Distensioni sopra la testa da seduti con rotazione delle mani"
+        "Distensioni sopra la testa da seduti con rotazione delle mani",
+        "Arnold press con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -486,7 +492,13 @@
         "Kneeling Assisted Dip",
         "Assisted Dips"
       ],
-      "it": []
+      "it": [
+        "Dip assistito alla macchina",
+        "Dip assistiti in ginocchio",
+        "Parallele assistite",
+        "Dip alla macchina con assistenza",
+        "Assisted dip machine"
+      ]
     }
   },
   "assisted-pistol-squat": {
@@ -559,7 +571,7 @@
     "id": "c2247772-9241-5b58-acc6-2cb2805c6644",
     "slug": "movekit-back-extension",
     "names": {
-      "en": "Bodyweight Back Extension",
+      "en": "Back Extension",
       "it": "Estensioni del busto a corpo libero su panca a 45°"
     },
     "equipment": "bodyweight",
@@ -690,8 +702,8 @@
     "id": "93f57e5a-c5be-5543-ad0a-7a859f0d2564",
     "slug": "band-assisted-pull-up",
     "names": {
-      "en": "Band assisted pull-up",
-      "it": "Trazioni assistite con elastico"
+      "en": "Band Assisted Pull-Up",
+      "it": "Trazioni alla sbarra assistite con elastico"
     },
     "aliases": {
       "en": [
@@ -701,10 +713,10 @@
         "Band Pull-Up Assist"
       ],
       "it": [
-        "Trazioni alla sbarra assistite con elastico",
         "Trazioni con elastico sotto i piedi",
         "Trazioni assistite da elastico alla sbarra",
-        "Band-assisted pull-up"
+        "Band-assisted pull-up",
+        "Trazioni assistite con elastico"
       ]
     },
     "equipment": "band",
@@ -775,7 +787,12 @@
         "Resistance Band D2 Flexion",
         "Banded Diagonal Shoulder Flexion"
       ],
-      "it": []
+      "it": [
+        "Flessione D2 PNF della spalla",
+        "Flessione D2 con banda elastica",
+        "Flessione diagonale della spalla con elastico",
+        "Diagonale D2 con elastico"
+      ]
     }
   },
   "band-external-rotation": {
@@ -1059,21 +1076,21 @@
     "id": "e4a702f3-3b05-511f-9b5d-798ad09293b3",
     "slug": "band-shoulder-press",
     "names": {
-      "en": "Band shoulder press",
-      "it": "Shoulder press con elastico"
+      "en": "Band Overhead Press",
+      "it": "Distensioni sopra la testa con elastico"
     },
     "aliases": {
       "en": [
-        "Band Overhead Press",
         "Banded Overhead Press",
+        "Band Shoulder Press",
         "Resistance Band Overhead Press",
         "Standing Band Press"
       ],
       "it": [
-        "Distensioni sopra la testa con elastico",
         "Distensioni per le spalle in piedi con elastico",
         "Spinte sopra la testa con elastico sotto i piedi",
-        "Band overhead press"
+        "Band overhead press",
+        "Shoulder press con elastico"
       ]
     },
     "equipment": "band",
@@ -1092,21 +1109,21 @@
     "id": "34e9d7b9-b118-5c30-a60b-52db1a1ef2f7",
     "slug": "band-pull-through",
     "names": {
-      "en": "Band pull through",
-      "it": "Pull through con elastico"
+      "en": "Band Pull-Through",
+      "it": "Pull-through con elastico"
     },
     "aliases": {
       "en": [
-        "Band Pull-Through",
         "Banded Pull-Through",
         "Band Hip Pull-Through",
-        "Resistance Band Pull-Through"
+        "Resistance Band Pull-Through",
+        "Band pull through"
       ],
       "it": [
-        "Pull-through con elastico",
         "Band pull-through",
         "Estensioni dell'anca con elastico tra le gambe",
-        "Hip hinge con elastico ancorato in basso"
+        "Hip hinge con elastico ancorato in basso",
+        "Pull through con elastico"
       ]
     },
     "equipment": "band",
@@ -1282,7 +1299,7 @@
     "id": "c5ab8ed7-3a68-5503-927a-04024f627426",
     "slug": "band-shrug",
     "names": {
-      "en": "Band shrug",
+      "en": "Band Shrug",
       "it": "Scrollate con elastico"
     },
     "aliases": {
@@ -1341,8 +1358,8 @@
     "id": "f908c94d-eac1-5505-be4a-36faec6d0a0c",
     "slug": "band-squat",
     "names": {
-      "en": "Band squat",
-      "it": "Squat con elastico"
+      "en": "Band Squat",
+      "it": "Squat con elastico sopra le ginocchia"
     },
     "aliases": {
       "en": [
@@ -1351,10 +1368,10 @@
         "Loop Band Squat"
       ],
       "it": [
-        "Squat con elastico sopra le ginocchia",
         "Squat con mini band",
         "Squat a corpo libero con elastico ad anello",
-        "Mini-band squat"
+        "Mini-band squat",
+        "Squat con elastico"
       ]
     },
     "equipment": "band",
@@ -1650,26 +1667,25 @@
     "id": "8dd2a42e-ca2e-5df9-8c51-e368060cd8f7",
     "slug": "barbell-bench-press",
     "names": {
-      "en": "Barbell bench press",
-      "it": "Panca piana con bilanciere"
+      "en": "Barbell Bench Press",
+      "it": "Distensioni su panca piana con bilanciere"
     },
     "aliases": {
       "en": [
-        "Bench press",
-        "Flat bench",
         "Bench Press",
         "BB Bench Press",
         "Flat Barbell Bench Press",
         "Flat Barbell Chest Press",
-        "Flat Bench Press"
+        "Flat Bench Press",
+        "Flat bench"
       ],
       "it": [
-        "Panca piana",
-        "Distensioni su panca",
-        "Distensioni su panca piana con bilanciere",
+        "Panca piana con bilanciere",
         "Distensioni con bilanciere su panca orizzontale",
         "Barbell bench press",
-        "Panca piana per pettorali"
+        "Panca piana per pettorali",
+        "Panca piana",
+        "Distensioni su panca"
       ]
     },
     "equipment": "barbell",
@@ -1688,22 +1704,22 @@
     "id": "84d2d1c2-8a89-5ef5-96d5-a92793aa37d4",
     "slug": "barbell-row",
     "names": {
-      "en": "Barbell row",
-      "it": "Rematore con bilanciere"
+      "en": "Barbell Bent Over Row",
+      "it": "Rematore con bilanciere a presa supina e gomiti a 45° dal busto"
     },
     "aliases": {
       "en": [
-        "Bent-over row",
-        "Barbell Bent Over Row",
         "Bent-Over Barbell Row",
-        "Standing Bent-Over Barbell Row"
+        "Standing Bent-Over Barbell Row",
+        "Barbell row",
+        "Bent-over row"
       ],
       "it": [
-        "Rematore",
-        "Rematore con bilanciere a presa supina e gomiti a 45° dal busto",
         "Supinated bent-over barbell row",
         "Rematore a busto inclinato a 45° con presa supina",
-        "Rematore con bilanciere e palmi in avanti"
+        "Rematore con bilanciere e palmi in avanti",
+        "Rematore con bilanciere",
+        "Rematore"
       ]
     },
     "equipment": "barbell",
@@ -1757,23 +1773,23 @@
     "id": "c92d17a0-7527-5465-b8a0-ad5f309c7c12",
     "slug": "barbell-bench-squat",
     "names": {
-      "en": "Barbell bench squat",
-      "it": "Squat su panca con bilanciere"
+      "en": "Box Squats",
+      "it": "Box squat con bilanciere"
     },
     "aliases": {
       "en": [
-        "Box Squats",
         "Barbell Box Squat",
         "Box Squat",
         "Back Squat to Box",
-        "BB Box Squat"
+        "BB Box Squat",
+        "Barbell bench squat"
       ],
       "it": [
-        "Box squat con bilanciere",
         "Box squat",
         "Squat con bilanciere su box",
         "Squat su box stile powerlifting",
-        "Barbell box squat"
+        "Barbell box squat",
+        "Squat su panca con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -1793,20 +1809,20 @@
     "id": "0c1f1e6f-fb2e-5d1b-b218-8de7467c236f",
     "slug": "barbell-single-leg-split-squat",
     "names": {
-      "en": "Barbell single leg split squat",
-      "it": "Split squat a una gamba con bilanciere"
+      "en": "Barbell Bulgarian Split Squat",
+      "it": "Squat bulgaro con bilanciere e piede posteriore su panca"
     },
     "aliases": {
       "en": [
-        "Barbell Bulgarian Split Squat",
         "BB Bulgarian Split Squat",
-        "Barbell Rear-Foot-Elevated Split Squat"
+        "Barbell Rear-Foot-Elevated Split Squat",
+        "Barbell single leg split squat"
       ],
       "it": [
-        "Squat bulgaro con bilanciere e piede posteriore su panca",
         "Affondo bulgaro con bilanciere",
         "Split squat con bilanciere e piede posteriore su panca",
-        "Barbell Bulgarian split squat"
+        "Barbell Bulgarian split squat",
+        "Split squat a una gamba con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -1863,8 +1879,8 @@
     "id": "cc85f946-ebe0-54f8-a1f3-edfff18af5c0",
     "slug": "barbell-clean-and-press",
     "names": {
-      "en": "Barbell clean and press",
-      "it": "Girata e slancio con bilanciere"
+      "en": "Barbell Clean And Press",
+      "it": "Girata e distensione sopra la testa con bilanciere"
     },
     "aliases": {
       "en": [
@@ -1873,10 +1889,10 @@
         "Clean & Press"
       ],
       "it": [
-        "Girata e distensione sopra la testa con bilanciere",
         "Girata al petto e distensione con bilanciere",
         "Girata e spinta sopra la testa con bilanciere",
-        "Barbell clean and press"
+        "Barbell clean and press",
+        "Girata e slancio con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -1898,22 +1914,22 @@
     "id": "28512aaa-70bd-5061-a29d-7bcf62909adc",
     "slug": "close-grip-bench-press",
     "names": {
-      "en": "Close-grip bench press",
-      "it": "Panca presa stretta"
+      "en": "Barbell Close Grip Bench Press",
+      "it": "Distensioni su panca piana con bilanciere a presa stretta"
     },
     "aliases": {
       "en": [
+        "Close-Grip Bench Press",
         "CGBP",
-        "Barbell Close Grip Bench Press",
         "Narrow-Grip Barbell Bench Press",
         "Close Grip Barbell Press"
       ],
       "it": [
-        "Distensioni su panca piana con bilanciere a presa stretta",
         "Panca piana a presa stretta",
         "Distensioni a presa stretta con bilanciere",
         "Panca stretta per tricipiti",
-        "Close-grip bench press"
+        "Close-grip bench press",
+        "Panca presa stretta"
       ]
     },
     "equipment": "barbell",
@@ -1932,7 +1948,7 @@
     "id": "5eb1cf5b-4d73-5e60-bd07-e58a41ca7d5f",
     "slug": "barbell-curl",
     "names": {
-      "en": "Barbell curl",
+      "en": "Barbell Curl",
       "it": "Curl con bilanciere"
     },
     "aliases": {
@@ -1963,23 +1979,22 @@
     "id": "e046e2f6-42d4-5e29-80e3-2b0aaced457b",
     "slug": "barbell-deadlift",
     "names": {
-      "en": "Deadlift",
-      "it": "Stacco da terra"
+      "en": "Barbell Deadlift",
+      "it": "Stacco da terra con bilanciere"
     },
     "aliases": {
       "en": [
-        "Conventional deadlift",
-        "Barbell Deadlift",
+        "Deadlift",
         "Conventional Deadlift",
         "BB Deadlift",
         "Conventional Barbell Deadlift"
       ],
       "it": [
-        "Stacco",
-        "Stacco da terra con bilanciere",
         "Stacco da terra classico",
         "Stacco convenzionale con bilanciere",
-        "Conventional barbell deadlift"
+        "Conventional barbell deadlift",
+        "Stacco da terra",
+        "Stacco"
       ]
     },
     "equipment": "barbell",
@@ -2002,7 +2017,7 @@
     "id": "847cf1e7-2b76-58e2-9db2-c55804a718b0",
     "slug": "barbell-drag-curl",
     "names": {
-      "en": "Barbell drag curl",
+      "en": "Barbell Drag Curl",
       "it": "Drag curl con bilanciere"
     },
     "aliases": {
@@ -2127,7 +2142,7 @@
     "id": "0c866370-ce35-510f-bc92-438bb5249b65",
     "slug": "barbell-front-raise",
     "names": {
-      "en": "Barbell front raise",
+      "en": "Barbell Front Raise",
       "it": "Alzate frontali con bilanciere"
     },
     "aliases": {
@@ -2156,8 +2171,8 @@
     "id": "b7800354-8aa2-5fa7-88dc-0211a9ecf829",
     "slug": "barbell-glute-bridge",
     "names": {
-      "en": "Barbell glute bridge",
-      "it": "Ponte glutei con bilanciere"
+      "en": "Barbell Glute Bridge",
+      "it": "Ponte per i glutei con bilanciere"
     },
     "aliases": {
       "en": [
@@ -2166,10 +2181,10 @@
         "Barbell Floor Glute Bridge"
       ],
       "it": [
-        "Ponte per i glutei con bilanciere",
         "Ponte a terra con bilanciere",
         "Ponte per i glutei con bilanciere da supini",
-        "Barbell glute bridge"
+        "Barbell glute bridge",
+        "Ponte glutei con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -2188,7 +2203,7 @@
     "id": "003c2e9f-fe73-5072-8da9-c55d95415b08",
     "slug": "barbell-hack-squat",
     "names": {
-      "en": "Barbell hack squat",
+      "en": "Barbell Hack Squat",
       "it": "Hack squat con bilanciere"
     },
     "aliases": {
@@ -2252,22 +2267,21 @@
     "id": "01a279ae-5bde-75eb-b164-f61cdfab5f65",
     "slug": "hip-thrust",
     "names": {
-      "en": "Hip thrust",
-      "it": "Hip thrust"
+      "en": "Barbell Hip Thrust",
+      "it": "Hip thrust con bilanciere"
     },
     "aliases": {
       "en": [
-        "Barbell hip thrust",
-        "Barbell Hip Thrust",
+        "Hip Thrust",
         "BB Hip Thrust",
         "Barbell Glute Thrust"
       ],
       "it": [
-        "Ponte per glutei con bilanciere",
-        "Hip thrust con bilanciere",
         "Hip thrust con bilanciere su panca",
         "Spinte del bacino con bilanciere e spalle in appoggio",
-        "Barbell hip thrust"
+        "Barbell hip thrust",
+        "Hip thrust",
+        "Ponte per glutei con bilanciere"
       ]
     },
     "primary": [
@@ -2285,23 +2299,23 @@
     "id": "d4230818-7a0f-5ee6-9085-c35e4a0d2e42",
     "slug": "incline-barbell-bench-press",
     "names": {
-      "en": "Incline barbell bench press",
-      "it": "Panca inclinata con bilanciere"
+      "en": "Barbell Incline Bench Press",
+      "it": "Distensioni su panca inclinata con bilanciere"
     },
     "aliases": {
       "en": [
-        "Incline bench",
-        "Barbell Incline Bench Press",
         "Incline Bench Press",
         "Incline Barbell Press",
-        "Incline BB Bench Press"
+        "Incline BB Bench Press",
+        "Incline barbell bench press",
+        "Incline bench"
       ],
       "it": [
-        "Panca inclinata",
-        "Distensioni su panca inclinata con bilanciere",
+        "Panca inclinata con bilanciere",
         "Distensioni con bilanciere su panca a 30-45°",
         "Incline bench press",
-        "Panca inclinata per la parte alta del petto"
+        "Panca inclinata per la parte alta del petto",
+        "Panca inclinata"
       ]
     },
     "equipment": "barbell",
@@ -2353,8 +2367,8 @@
     "id": "bf3d0344-b635-5ded-91ee-eefe8e02f28a",
     "slug": "barbell-lunge",
     "names": {
-      "en": "Barbell lunge",
-      "it": "Affondi con bilanciere"
+      "en": "Barbell Lunge",
+      "it": "Affondi in avanti con bilanciere carico"
     },
     "aliases": {
       "en": [
@@ -2363,10 +2377,10 @@
         "Standing Barbell Lunge"
       ],
       "it": [
-        "Affondi in avanti con bilanciere carico",
         "Affondi sul posto con bilanciere sulle spalle",
         "Affondi frontali con bilanciere caricato con dischi",
-        "Barbell forward lunge"
+        "Barbell forward lunge",
+        "Affondi con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -2419,25 +2433,24 @@
     "id": "8d57ea4a-288f-55e3-85ed-fcc8e240871c",
     "slug": "overhead-press",
     "names": {
-      "en": "Overhead press",
-      "it": "Lento avanti"
+      "en": "Barbell Overhead Press",
+      "it": "Distensioni sopra la testa in piedi con bilanciere"
     },
     "aliases": {
       "en": [
         "OHP",
-        "Military press",
-        "Shoulder press",
-        "Barbell Overhead Press",
+        "Overhead Press",
         "Military Press",
-        "Standing Barbell Press"
+        "Standing Barbell Press",
+        "Shoulder press"
       ],
       "it": [
-        "Military press",
-        "Lento in piedi",
-        "Distensioni sopra la testa in piedi con bilanciere",
         "Military press in piedi con bilanciere",
         "Lento avanti in piedi con bilanciere",
-        "Barbell overhead press"
+        "Barbell overhead press",
+        "Lento avanti",
+        "Military press",
+        "Lento in piedi"
       ]
     },
     "equipment": "barbell",
@@ -2491,7 +2504,7 @@
     "id": "57f06213-9f1c-57cb-8408-2f0f69f426ee",
     "slug": "barbell-pullover",
     "names": {
-      "en": "Barbell pullover",
+      "en": "Barbell Pullover",
       "it": "Pullover con bilanciere"
     },
     "aliases": {
@@ -2522,8 +2535,8 @@
     "id": "aef427bd-3725-5d17-978d-cf7ac60291ae",
     "slug": "barbell-rack-pull",
     "names": {
-      "en": "Barbell rack pull",
-      "it": "Rack pull con bilanciere"
+      "en": "Barbell Rack Pull",
+      "it": "Stacco dai supporti del rack con bilanciere"
     },
     "aliases": {
       "en": [
@@ -2532,11 +2545,11 @@
         "Barbell Rack Pulls"
       ],
       "it": [
-        "Stacco dai supporti del rack con bilanciere",
         "Stacco parziale con bilanciere dai supporti",
         "Stacco da rialzo nel rack",
         "Rack pull",
-        "Barbell rack pull"
+        "Barbell rack pull",
+        "Rack pull con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -2557,8 +2570,8 @@
     "id": "5ba49d06-e14d-58e1-af90-479cef482da2",
     "slug": "barbell-rear-delt-row",
     "names": {
-      "en": "Barbell rear delt row",
-      "it": "Rematore deltoidi posteriori con bilanciere"
+      "en": "Barbell Rear Delt Row",
+      "it": "Rematore per i deltoidi posteriori con bilanciere"
     },
     "aliases": {
       "en": [
@@ -2567,10 +2580,10 @@
         "Rear Delt Barbell Row"
       ],
       "it": [
-        "Rematore per i deltoidi posteriori con bilanciere",
         "Barbell rear delt row",
         "Rematore alto con bilanciere a presa larga",
-        "Rematore con bilanciere a gomiti larghi"
+        "Rematore con bilanciere a gomiti larghi",
+        "Rematore deltoidi posteriori con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -2590,21 +2603,21 @@
     "id": "93d90ae3-50bf-559c-b4cf-419d7e833451",
     "slug": "barbell-rear-lunge",
     "names": {
-      "en": "Barbell rear lunge",
-      "it": "Affondi indietro con bilanciere"
+      "en": "Barbell Reverse Lunge",
+      "it": "Affondi all'indietro con bilanciere"
     },
     "aliases": {
       "en": [
-        "Barbell Reverse Lunge",
         "BB Reverse Lunge",
         "Barbell Lunge Reverse",
-        "Backward Barbell Lunge"
+        "Backward Barbell Lunge",
+        "Barbell rear lunge"
       ],
       "it": [
-        "Affondi all'indietro con bilanciere",
         "Affondi indietro con bilanciere sulle spalle",
         "Affondi inversi con bilanciere",
-        "Barbell reverse lunge"
+        "Barbell reverse lunge",
+        "Affondi indietro con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -2624,22 +2637,22 @@
     "id": "7593db90-fe48-5ea1-8f28-5de5c2340d66",
     "slug": "romanian-deadlift",
     "names": {
-      "en": "Romanian deadlift",
-      "it": "Stacco rumeno"
+      "en": "Barbell Romanian Deadlift",
+      "it": "Stacco rumeno con bilanciere"
     },
     "aliases": {
       "en": [
+        "Romanian Deadlift",
         "RDL",
-        "Barbell Romanian Deadlift",
         "Barbell RDL",
         "BB Romanian Deadlift"
       ],
       "it": [
-        "RDL",
-        "Stacco rumeno con bilanciere",
         "Stacco alla rumena con bilanciere",
         "RDL con bilanciere",
-        "Barbell Romanian deadlift"
+        "Barbell Romanian deadlift",
+        "Stacco rumeno",
+        "RDL"
       ]
     },
     "equipment": "barbell",
@@ -2658,7 +2671,7 @@
     "id": "73294166-0cf3-54d3-92d4-1ab2c64f04f6",
     "slug": "barbell-shrug",
     "names": {
-      "en": "Barbell shrug",
+      "en": "Barbell Shrug",
       "it": "Scrollate con bilanciere"
     },
     "aliases": {
@@ -2690,26 +2703,26 @@
     "id": "006a8134-7ae6-50f9-8c68-c29e57961cdd",
     "slug": "skull-crusher",
     "names": {
-      "en": "Skull crusher",
-      "it": "French press con bilanciere"
+      "en": "Barbell Skullcrusher",
+      "it": "French press da sdraiati con bilanciere dritto"
     },
     "aliases": {
       "en": [
-        "Lying triceps extension",
-        "Barbell Skullcrusher",
         "Barbell Skullcrusher on a Flat Bench",
         "Barbell Skull Crusher",
         "Flat Bench Barbell Skullcrusher",
         "Barbell Lying Triceps Extension",
-        "Barbell Lying Triceps Press"
+        "Barbell Lying Triceps Press",
+        "Skull crusher",
+        "Lying triceps extension"
       ],
       "it": [
-        "French press",
-        "French press da sdraiati con bilanciere dritto",
         "French press su panca piana con bilanciere dritto",
         "Estensioni per tricipiti da sdraiati con bilanciere dritto",
         "Skull crusher con bilanciere dritto",
-        "Barbell skullcrusher"
+        "Barbell skullcrusher",
+        "French press con bilanciere",
+        "French press"
       ]
     },
     "equipment": "barbell",
@@ -2792,7 +2805,7 @@
     "id": "b16f1b22-fc3d-5050-8488-23f36b41472d",
     "slug": "barbell-split-squat",
     "names": {
-      "en": "Barbell split squat",
+      "en": "Barbell Split Squat",
       "it": "Split squat con bilanciere"
     },
     "aliases": {
@@ -2824,23 +2837,22 @@
     "id": "2deb36c0-be29-5966-a084-38522f2975f7",
     "slug": "barbell-back-squat",
     "names": {
-      "en": "Barbell back squat",
-      "it": "Squat con bilanciere"
+      "en": "Barbell Squat",
+      "it": "Squat con bilanciere sulle spalle"
     },
     "aliases": {
       "en": [
-        "Back squat",
-        "Squat",
-        "Barbell Squat",
         "Back Squat",
-        "BB Squat"
+        "BB Squat",
+        "Barbell Back Squat",
+        "Squat"
       ],
       "it": [
-        "Squat",
-        "Squat con bilanciere sulle spalle",
         "Squat con bilanciere dietro",
         "Squat con bilanciere in appoggio sul trapezio",
-        "Barbell back squat"
+        "Barbell back squat",
+        "Squat con bilanciere",
+        "Squat"
       ]
     },
     "equipment": "barbell",
@@ -2891,21 +2903,21 @@
     "id": "60f637ad-3674-5690-8f98-a25539ccd7c3",
     "slug": "barbell-straight-leg-deadlift",
     "names": {
-      "en": "Barbell straight leg deadlift",
-      "it": "Stacco a gambe dritte con bilanciere"
+      "en": "Barbell Stiff Leg Deadlifts",
+      "it": "Stacco a gambe tese con bilanciere"
     },
     "aliases": {
       "en": [
-        "Barbell Stiff Leg Deadlifts",
         "Barbell Stiff Leg Deadlift",
         "Stiff-Legged Barbell Deadlift",
-        "SLDL Barbell"
+        "SLDL Barbell",
+        "Barbell straight leg deadlift"
       ],
       "it": [
-        "Stacco a gambe tese con bilanciere",
         "Barbell stiff-leg deadlift",
         "Stacco a gambe semitese con bilanciere",
-        "Stacco con bilanciere a ginocchia semiflesse"
+        "Stacco con bilanciere a ginocchia semiflesse",
+        "Stacco a gambe dritte con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -2924,7 +2936,7 @@
     "id": "91dc93ce-cd37-5a00-b2b3-a7dc9e130f53",
     "slug": "barbell-thruster",
     "names": {
-      "en": "Barbell thruster",
+      "en": "Barbell Thruster",
       "it": "Thruster con bilanciere"
     },
     "aliases": {
@@ -2958,7 +2970,7 @@
     "id": "9a955af2-041b-56bc-98be-74fae13c527f",
     "slug": "barbell-upright-row",
     "names": {
-      "en": "Barbell upright row",
+      "en": "Barbell Upright Row",
       "it": "Tirate al mento con bilanciere"
     },
     "aliases": {
@@ -3022,8 +3034,8 @@
     "id": "fee466b7-93d2-5282-bf57-bd7e8e50ba58",
     "slug": "barbell-wrist-curl",
     "names": {
-      "en": "Barbell wrist curl",
-      "it": "Curl per polsi con bilanciere"
+      "en": "Barbell Wrist Curl",
+      "it": "Flessioni del polso con bilanciere"
     },
     "aliases": {
       "en": [
@@ -3032,10 +3044,10 @@
         "Palms-Up Barbell Wrist Curl"
       ],
       "it": [
-        "Flessioni del polso con bilanciere",
         "Curl dei polsi con bilanciere a presa supina",
         "Flessioni dei polsi con bilanciere su panca",
-        "Barbell wrist curl"
+        "Barbell wrist curl",
+        "Curl per polsi con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -3051,17 +3063,17 @@
     "id": "f24dbfcc-1d88-55c4-8f14-9a28cafd69f9",
     "slug": "battling-ropes",
     "names": {
-      "en": "Battling ropes",
-      "it": "Battle rope"
+      "en": "Battle Ropes",
+      "it": "Onde con la battle rope"
     },
     "aliases": {
       "en": [
-        "Battle Ropes",
         "Battle Rope",
+        "Battling Ropes",
         "Rope Waves"
       ],
       "it": [
-        "Onde con la battle rope",
+        "Battle rope",
         "Onde simultanee con la corda da allenamento",
         "Onde a due braccia con la corda pesante"
       ]
@@ -3112,8 +3124,8 @@
     "id": "b943986b-6da0-5176-ba16-fd392b3fce11",
     "slug": "bear-crawl",
     "names": {
-      "en": "Bear crawl",
-      "it": "Camminata dell'orso"
+      "en": "Bear Crawl",
+      "it": "Bear crawl"
     },
     "aliases": {
       "en": [
@@ -3122,7 +3134,7 @@
         "Bear Crawling"
       ],
       "it": [
-        "Bear crawl",
+        "camminata dell'orso",
         "camminata in quadrupedia con ginocchia sollevate",
         "bear walk"
       ]
@@ -3145,21 +3157,21 @@
     "id": "7d72fbd9-756c-5645-85ba-0eecf05cee4f",
     "slug": "standing-behind-neck-press",
     "names": {
-      "en": "Standing behind neck press",
-      "it": "Lento dietro in piedi"
+      "en": "Behind-the-Neck Press",
+      "it": "Distensioni dietro la nuca con bilanciere"
     },
     "aliases": {
       "en": [
-        "Behind-the-Neck Press",
         "BTN Press",
         "Barbell Behind-the-Neck Press",
-        "Behind-Neck Overhead Press"
+        "Behind-Neck Overhead Press",
+        "Standing behind neck press"
       ],
       "it": [
-        "Distensioni dietro la nuca con bilanciere",
         "Lento dietro in piedi con bilanciere",
         "Military press dietro la nuca",
-        "Behind-the-neck press"
+        "Behind-the-neck press",
+        "Lento dietro in piedi"
       ]
     },
     "equipment": "barbell",
@@ -3298,21 +3310,21 @@
     "id": "a83218c9-4322-5457-8161-9b24835e4810",
     "slug": "air-bike",
     "names": {
-      "en": "Air bike",
-      "it": "Air bike"
+      "en": "Bicycle Crunches",
+      "it": "Crunch a bicicletta"
     },
     "aliases": {
       "en": [
-        "Bicycle Crunches",
         "Bicycle Crunch",
         "Bicycle Twisting Crunch",
-        "Elbow-to-Knee Crunch"
+        "Elbow-to-Knee Crunch",
+        "Air bike"
       ],
       "it": [
-        "Crunch a bicicletta",
         "addominali a bicicletta",
         "crunch alternato gomito-ginocchio",
-        "bicycle crunch"
+        "bicycle crunch",
+        "Air bike"
       ]
     },
     "equipment": "bodyweight",
@@ -3550,21 +3562,21 @@
     "id": "32a3a28d-f10d-5375-b3fb-cef4869607d6",
     "slug": "donkey-calf-raise",
     "names": {
-      "en": "Donkey calf raise",
-      "it": "Donkey calf raise"
+      "en": "Bodyweight Donkey Calf Raise",
+      "it": "Calf raise a busto flesso a corpo libero"
     },
     "aliases": {
       "en": [
-        "Bodyweight Donkey Calf Raise",
+        "Donkey Calf Raise",
         "Donkey Calf Raises",
         "Bent-Over Calf Raise"
       ],
       "it": [
-        "Calf raise a busto flesso a corpo libero",
         "Donkey calf raise a corpo libero",
         "Calf raise a busto inclinato senza carico",
         "Bodyweight donkey calf raise",
-        "Sollevamenti dei talloni a busto flesso e senza pesi"
+        "Sollevamenti dei talloni a busto flesso e senza pesi",
+        "Donkey calf raise"
       ]
     },
     "equipment": "bodyweight",
@@ -3580,20 +3592,20 @@
     "id": "7e81f84a-3db5-5461-82b7-c397b623dce0",
     "slug": "incline-push-up-on-box",
     "names": {
-      "en": "Incline push-up (on box)",
-      "it": "Piegamenti inclinati (sul box)"
+      "en": "Bodyweight Elevated Push Up",
+      "it": "Piegamenti sulle braccia con mani rialzate e discesa profonda"
     },
     "aliases": {
       "en": [
-        "Bodyweight Elevated Push Up",
-        "Hands-Elevated Push-Up"
+        "Hands-Elevated Push-Up",
+        "Incline push-up (on box)"
       ],
       "it": [
-        "Piegamenti sulle braccia con mani rialzate e discesa profonda",
         "Deficit push-up",
         "Piegamenti profondi su due box pliometrici",
         "Piegamenti sulle braccia con mani su rialzi separati",
-        "Push-up profondi con mani rialzate"
+        "Push-up profondi con mani rialzate",
+        "Piegamenti inclinati (sul box)"
       ]
     },
     "equipment": "bodyweight",
@@ -3642,18 +3654,18 @@
     "id": "8622285b-b204-5e4e-87e2-d36be7b072fb",
     "slug": "kneeling-push-up",
     "names": {
-      "en": "Kneeling push-up",
-      "it": "Piegamenti sulle ginocchia"
+      "en": "Bodyweight Knee Push Ups",
+      "it": "Piegamenti sulle braccia con ginocchia a terra"
     },
     "aliases": {
       "en": [
-        "Bodyweight Knee Push Ups",
         "Knee Push-Up",
         "Knee Pushups",
-        "Modified Push-Up"
+        "Modified Push-Up",
+        "Kneeling push-up"
       ],
       "it": [
-        "Piegamenti sulle braccia con ginocchia a terra",
+        "piegamenti sulle ginocchia",
         "flessioni con ginocchia in appoggio",
         "knee push-up",
         "push-up facilitati sulle ginocchia"
@@ -3708,22 +3720,22 @@
     "id": "b63473be-390c-5a76-b149-bc76f2e834b2",
     "slug": "russian-twist",
     "names": {
-      "en": "Russian twist",
-      "it": "Russian twist"
+      "en": "Bodyweight Russian Twist",
+      "it": "Russian twist a corpo libero"
     },
     "aliases": {
       "en": [
-        "Bodyweight Russian Twist",
         "Seated Oblique Twist",
         "Bodyweight Twist",
-        "No-Weight Russian Twist"
+        "No-Weight Russian Twist",
+        "Russian twist"
       ],
       "it": [
-        "Russian twist a corpo libero",
         "Russian twist senza pesi",
         "Torsioni da seduti per gli obliqui",
         "Rotazioni del busto da seduti con piedi sollevati",
-        "Bodyweight Russian twist"
+        "Bodyweight Russian twist",
+        "Russian twist"
       ]
     },
     "equipment": "bodyweight",
@@ -3938,22 +3950,22 @@
     "id": "4fc91d14-019f-5ef7-97e3-7e052bcdc954",
     "slug": "barbell-standing-bradford-press",
     "names": {
-      "en": "Barbell standing bradford press",
-      "it": "Bradford press in piedi con bilanciere"
+      "en": "Bradford/Rocky Presses",
+      "it": "Bradford press con bilanciere"
     },
     "aliases": {
       "en": [
-        "Bradford/Rocky Presses",
         "Bradford Press",
         "Rocky Press",
-        "Standing Bradford Press"
+        "Standing Bradford Press",
+        "Barbell standing bradford press"
       ],
       "it": [
-        "Bradford press con bilanciere",
         "Bradford press",
         "Rocky press",
         "Distensioni Bradford in piedi",
-        "Distensioni con bilanciere alternate davanti e dietro la nuca"
+        "Distensioni con bilanciere alternate davanti e dietro la nuca",
+        "Bradford press in piedi con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -4008,22 +4020,22 @@
     "id": "b922f2ec-6812-5a0a-95ba-f6240a9d3f3a",
     "slug": "forward-jump",
     "names": {
-      "en": "Forward jump",
-      "it": "Salto in avanti"
+      "en": "Broad Jump",
+      "it": "Salto in lungo da fermo"
     },
     "aliases": {
       "en": [
-        "Broad Jump",
         "Standing Long Jump",
         "Broad Jumps",
-        "Standing Broad Jump"
+        "Standing Broad Jump",
+        "Forward jump"
       ],
       "it": [
-        "Salto in lungo da fermo",
         "Salto in lungo senza rincorsa",
         "Salto orizzontale a piedi pari",
         "Broad jump",
-        "Standing long jump"
+        "Standing long jump",
+        "Salto in avanti"
       ]
     },
     "equipment": "bodyweight",
@@ -4074,8 +4086,8 @@
     "id": "b860f003-e9df-5366-8bb0-0c57751514db",
     "slug": "movekit-bulgarian-split-squat",
     "names": {
-      "en": "Bodyweight Bulgarian Split Squat",
-      "it": "Squat bulgaro a corpo libero"
+      "en": "Bulgarian Split Squat",
+      "it": "Squat bulgaro"
     },
     "equipment": "bodyweight",
     "primary": [
@@ -4092,7 +4104,8 @@
       "en": [
         "BSS",
         "Rear-Foot-Elevated Split Squat",
-        "RFESS"
+        "RFESS",
+        "Bodyweight Bulgarian Split Squat"
       ],
       "it": [
         "Affondo bulgaro",
@@ -4107,7 +4120,7 @@
     "slug": "burpee",
     "names": {
       "en": "Burpee",
-      "it": "Burpee"
+      "it": "Burpee senza salto"
     },
     "aliases": {
       "en": [
@@ -4116,10 +4129,10 @@
         "Squat Thrust Burpee"
       ],
       "it": [
-        "Burpee senza salto",
         "burpee senza balzo",
         "burpee con piegamento e senza salto",
-        "no-jump burpee"
+        "no-jump burpee",
+        "Burpee"
       ]
     },
     "equipment": "bodyweight",
@@ -4208,20 +4221,20 @@
     "id": "2bfc2328-5b1d-5684-aed0-efaf2fe3158b",
     "slug": "cable-curl",
     "names": {
-      "en": "Cable curl",
-      "it": "Curl al cavo"
+      "en": "Cable Bar Curl",
+      "it": "Curl al cavo basso con barra"
     },
     "aliases": {
       "en": [
-        "Cable Bar Curl",
-        "Low Pulley Bar Curl"
+        "Low Pulley Bar Curl",
+        "Cable curl"
       ],
       "it": [
-        "Curl ai cavi",
-        "Curl al cavo basso con barra",
         "Curl per bicipiti alla carrucola bassa con barra",
         "Curl in piedi al cavo basso con barra larga",
-        "Low pulley bar curl"
+        "Low pulley bar curl",
+        "Curl al cavo",
+        "Curl ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4270,26 +4283,26 @@
     "id": "36c7066c-75d1-5436-b4a3-3877cb17554e",
     "slug": "triceps-pushdown",
     "names": {
-      "en": "Triceps pushdown",
-      "it": "Push down ai cavi"
+      "en": "Cable Bar Pushdown",
+      "it": "Pushdown per tricipiti al cavo con barra dritta"
     },
     "aliases": {
       "en": [
-        "Cable pushdown",
-        "Rope pushdown",
-        "Cable Bar Pushdown",
         "Straight Bar Pushdown",
         "Straight Bar Tricep Pushdown",
-        "Bar Pushdown"
+        "Bar Pushdown",
+        "Triceps pushdown",
+        "Cable pushdown",
+        "Rope pushdown"
       ],
       "it": [
-        "Pushdown",
-        "Tricipiti al cavo",
-        "Pushdown per tricipiti al cavo con barra dritta",
         "Pushdown al cavo alto con barra dritta",
         "Estensioni per tricipiti al cavo alto con barra dritta",
         "Straight-bar triceps pushdown",
-        "Cable bar pushdown"
+        "Cable bar pushdown",
+        "Push down ai cavi",
+        "Pushdown",
+        "Tricipiti al cavo"
       ]
     },
     "equipment": "cable",
@@ -4363,8 +4376,8 @@
     "id": "65f53f8c-2edf-5b52-b2a8-6cbe57e763c3",
     "slug": "cable-bench-press",
     "names": {
-      "en": "Cable bench press",
-      "it": "Panca piana ai cavi"
+      "en": "Cable Bench Press",
+      "it": "Distensioni ai cavi da seduti su panca"
     },
     "aliases": {
       "en": [
@@ -4373,11 +4386,11 @@
         "Seated Cable Press"
       ],
       "it": [
-        "Distensioni ai cavi da seduti su panca",
         "Chest press ai cavi da seduti",
         "Spinte ai cavi su panca con schienale",
         "Seated cable chest press",
-        "Distensioni orizzontali ai cavi da seduti"
+        "Distensioni orizzontali ai cavi da seduti",
+        "Panca piana ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4490,20 +4503,20 @@
     "id": "b9bc777f-0b39-50f4-a924-f0604c4f55e6",
     "slug": "cable-cross-over-reverse-fly",
     "names": {
-      "en": "Cable cross-over reverse fly",
-      "it": "Croci inverse ai cavi incrociati"
+      "en": "Cable Rear Delt Fly (crossover, shoulder height)",
+      "it": "Alzate posteriori ai cavi incrociati all'altezza delle spalle"
     },
     "aliases": {
       "en": [
-        "Cable Rear Delt Fly (crossover, shoulder height)",
         "High-Pulley Cable Rear Delt Crossover",
-        "Standing Cable Crossover Reverse Fly"
+        "Standing Cable Crossover Reverse Fly",
+        "Cable cross-over reverse fly"
       ],
       "it": [
-        "Alzate posteriori ai cavi incrociati all'altezza delle spalle",
         "High-pulley cable rear delt crossover",
         "Croci inverse ai cavi alti",
-        "Aperture per deltoidi posteriori ai cavi incrociati in piedi"
+        "Aperture per deltoidi posteriori ai cavi incrociati in piedi",
+        "Croci inverse ai cavi incrociati"
       ]
     },
     "equipment": "cable",
@@ -4554,21 +4567,21 @@
     "id": "1355dbaf-dc5f-599d-8095-1395bff0e5c7",
     "slug": "cable-standing-shoulder-external-rotation",
     "names": {
-      "en": "Cable standing shoulder external rotation",
-      "it": "Rotazione esterna della spalla in piedi ai cavi"
+      "en": "Cable External Rotation",
+      "it": "Extrarotazione della spalla al cavo"
     },
     "aliases": {
       "en": [
-        "Cable External Rotation",
         "External Rotation (Cable)",
         "Cable Rotator Cuff ER",
-        "Standing Cable External Rotation"
+        "Standing Cable External Rotation",
+        "Cable standing shoulder external rotation"
       ],
       "it": [
-        "Extrarotazione della spalla al cavo",
         "Cable external rotation",
         "Extrarotazione unilaterale al cavo in piedi",
-        "Rotazione esterna della spalla al cavo con gomito al fianco"
+        "Rotazione esterna della spalla al cavo con gomito al fianco",
+        "Rotazione esterna della spalla in piedi ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4586,8 +4599,8 @@
     "id": "7a68054a-cac9-53fa-aec6-17296abe626c",
     "slug": "cable-front-raise",
     "names": {
-      "en": "Cable front raise",
-      "it": "Alzate frontali ai cavi"
+      "en": "Cable Front Raise",
+      "it": "Alzate frontali al cavo basso"
     },
     "aliases": {
       "en": [
@@ -4596,10 +4609,10 @@
         "Two-Handed Cable Front Raise"
       ],
       "it": [
-        "Alzate frontali al cavo basso",
         "Alzate frontali al cavo tra le gambe",
         "Sollevamenti frontali al cavo basso con barra",
-        "Cable front raise"
+        "Cable front raise",
+        "Alzate frontali ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4677,8 +4690,8 @@
     "id": "0b78ca16-be73-52ab-b282-5bc996a102b2",
     "slug": "cable-incline-bench-press",
     "names": {
-      "en": "Cable incline bench press",
-      "it": "Panca inclinata ai cavi"
+      "en": "Cable Incline Bench Press",
+      "it": "Distensioni su panca inclinata ai cavi"
     },
     "aliases": {
       "en": [
@@ -4687,11 +4700,11 @@
         "Upper Chest Cable Press"
       ],
       "it": [
-        "Distensioni su panca inclinata ai cavi",
         "Spinte ai cavi su panca inclinata",
         "Distensioni ai cavi per i pettorali alti",
         "Incline cable press",
-        "Cable incline bench press"
+        "Cable incline bench press",
+        "Panca inclinata ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4710,21 +4723,21 @@
     "id": "f004428f-1523-59c5-bbea-f7ff5ad900de",
     "slug": "cable-standing-hip-extension",
     "names": {
-      "en": "Cable standing hip extension",
-      "it": "Estensione dell'anca in piedi ai cavi"
+      "en": "Cable Kickback",
+      "it": "Estensioni dell’anca all’indietro al cavo"
     },
     "aliases": {
       "en": [
-        "Cable Kickback",
         "Standing Cable Kickback",
         "Cable Glute Kickback",
-        "Low Cable Kickback"
+        "Low Cable Kickback",
+        "Cable standing hip extension"
       ],
       "it": [
-        "Estensioni dell’anca all’indietro al cavo",
         "Slanci posteriori al cavo basso con cavigliera",
         "Kickback per glutei al cavo",
-        "Cable glute kickback"
+        "Cable glute kickback",
+        "Estensione dell'anca in piedi ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4742,21 +4755,21 @@
     "id": "473836b7-c7d9-5cc3-9122-ea8759c21304",
     "slug": "cable-one-arm-lateral-raise",
     "names": {
-      "en": "Cable one arm lateral raise",
-      "it": "Alzate laterali a un braccio ai cavi"
+      "en": "Cable Low Single Arm Lateral Raise",
+      "it": "Alzate laterali al cavo basso a un braccio"
     },
     "aliases": {
       "en": [
-        "Cable Low Single Arm Lateral Raise",
         "Cable Lateral Raise",
         "One-Arm Cable Lateral Raise",
-        "Low Pulley Lateral Raise"
+        "Low Pulley Lateral Raise",
+        "Cable one arm lateral raise"
       ],
       "it": [
-        "Alzate laterali al cavo basso a un braccio",
         "Alzate laterali monolaterali al cavo basso",
         "Sollevamenti laterali al cavo basso a un braccio",
-        "Single-arm low cable lateral raise"
+        "Single-arm low cable lateral raise",
+        "Alzate laterali a un braccio ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4774,21 +4787,21 @@
     "id": "1221a3d9-dcfe-5f32-b7d8-ae0b7ae5537f",
     "slug": "cable-low-fly",
     "names": {
-      "en": "Cable low fly",
-      "it": "Croci dal basso ai cavi"
+      "en": "Cable Low-to-High Fly",
+      "it": "Croci ai cavi dal basso verso l'alto"
     },
     "aliases": {
       "en": [
-        "Cable Low-to-High Fly",
         "Cable Fly Low-to-High",
         "Low-to-High Cable Fly",
-        "Upward Cable Fly"
+        "Upward Cable Fly",
+        "Cable low fly"
       ],
       "it": [
-        "Croci ai cavi dal basso verso l'alto",
         "Low-to-high cable fly",
         "Croci ai cavi bassi",
-        "Aperture ascendenti ai cavi"
+        "Aperture ascendenti ai cavi",
+        "Croci dal basso ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4806,20 +4819,20 @@
     "id": "ee16f537-5dd2-5116-b7ae-9f3aaeafe4a1",
     "slug": "cable-shoulder-press",
     "names": {
-      "en": "Cable shoulder press",
-      "it": "Shoulder press ai cavi"
+      "en": "Cable Overhead Press",
+      "it": "Distensioni sopra la testa ai cavi"
     },
     "aliases": {
       "en": [
-        "Cable Overhead Press",
         "Standing Cable Overhead Press",
+        "Cable Shoulder Press",
         "Dual Cable Overhead Press"
       ],
       "it": [
-        "Distensioni sopra la testa ai cavi",
         "Distensioni per le spalle ai cavi bassi",
         "Spinte sopra la testa ai cavi in piedi",
-        "Standing cable overhead press"
+        "Standing cable overhead press",
+        "Shoulder press ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4924,22 +4937,22 @@
     "id": "ff8f65e3-65db-553b-8e04-5c1de5b0198f",
     "slug": "cable-middle-fly",
     "names": {
-      "en": "Cable middle fly",
-      "it": "Croci a media altezza ai cavi"
+      "en": "Cable Pec Fly",
+      "it": "Croci ai cavi in piedi"
     },
     "aliases": {
       "en": [
-        "Cable Pec Fly",
         "Standing Cable Crossover",
         "Standing Cable Fly",
-        "Standing Cable Pec Fly"
+        "Standing Cable Pec Fly",
+        "Cable middle fly"
       ],
       "it": [
-        "Croci ai cavi in piedi",
         "Standing cable fly",
         "Croci ai cavi a metà altezza",
         "Aperture orizzontali ai cavi in piedi",
-        "Crossover ai cavi all'altezza del petto"
+        "Crossover ai cavi all'altezza del petto",
+        "Croci a media altezza ai cavi"
       ]
     },
     "equipment": "cable",
@@ -4957,21 +4970,21 @@
     "id": "eb9322f9-f8e1-5ee1-b47f-13c957d3474c",
     "slug": "cable-pull-through-with-rope",
     "names": {
-      "en": "Cable pull through (with rope)",
-      "it": "Pull through ai cavi (con corda)"
+      "en": "Cable Pull Through",
+      "it": "Pull-through al cavo"
     },
     "aliases": {
       "en": [
-        "Cable Pull Through",
         "Cable Pullthrough",
         "Rope Pull-Through",
-        "Glute Pull-Through"
+        "Glute Pull-Through",
+        "Cable pull through (with rope)"
       ],
       "it": [
-        "Pull-through al cavo",
         "Cable pull-through",
         "Pull-through al cavo basso con corda",
-        "Estensioni dell'anca al cavo tra le gambe"
+        "Estensioni dell'anca al cavo tra le gambe",
+        "Pull through ai cavi (con corda)"
       ]
     },
     "equipment": "cable",
@@ -4990,24 +5003,24 @@
     "id": "bc6310d8-7622-5750-8079-a96fa7e00ee2",
     "slug": "cable-hammer-curl-with-rope",
     "names": {
-      "en": "Cable hammer curl (with rope)",
-      "it": "Hammer curl ai cavi (con corda)"
+      "en": "Cable Rope Hammer Curl",
+      "it": "Curl a martello al cavo basso con corda"
     },
     "aliases": {
       "en": [
-        "Cable Rope Hammer Curl",
         "Cable Hammer Curl",
         "Rope Hammer Curl",
         "Cable Rope Curl",
         "Standing Cable Hammer Curl",
-        "Neutral-Grip Cable Curl"
+        "Neutral-Grip Cable Curl",
+        "Cable hammer curl (with rope)"
       ],
       "it": [
-        "Curl a martello al cavo basso con corda",
         "Curl al cavo basso con corda a presa neutra",
         "Curl per bicipiti con corda al cavo basso",
         "Cable rope hammer curl",
-        "Low pulley rope hammer curl"
+        "Low pulley rope hammer curl",
+        "Hammer curl ai cavi (con corda)"
       ]
     },
     "equipment": "cable",
@@ -5057,22 +5070,22 @@
     "id": "81b6fc5c-0ccc-57ce-84c2-dc004f9e2bed",
     "slug": "cable-overhead-triceps-extension-rope-attachment",
     "names": {
-      "en": "Cable overhead triceps extension (rope attachment)",
-      "it": "Estensioni tricipiti sopra la testa ai cavi (con corda)"
+      "en": "Cable Rope Overhead Tricep Extension",
+      "it": "Estensioni per tricipiti sopra la testa con corda al cavo alto"
     },
     "aliases": {
       "en": [
-        "Cable Rope Overhead Tricep Extension",
         "Overhead Rope Extension",
         "Rope Overhead Triceps Extension",
-        "High-Pulley Rope Overhead Tricep Extension"
+        "High-Pulley Rope Overhead Tricep Extension",
+        "Cable overhead triceps extension (rope attachment)"
       ],
       "it": [
-        "Estensioni per tricipiti sopra la testa con corda al cavo alto",
         "French press al cavo alto con corda",
         "Estensioni dietro la testa con corda e carrucola alta",
         "Estensioni per tricipiti con corda al cavo alto",
-        "High-pulley rope overhead triceps extension"
+        "High-pulley rope overhead triceps extension",
+        "Estensioni tricipiti sopra la testa ai cavi (con corda)"
       ]
     },
     "equipment": "cable",
@@ -5122,24 +5135,24 @@
     "id": "328223ab-2171-5682-b91e-2c82564d97d8",
     "slug": "cable-pushdown-with-rope-attachment",
     "names": {
-      "en": "Cable pushdown (with rope attachment)",
-      "it": "Pushdown ai cavi (con corda)"
+      "en": "Cable Rope Pushdown",
+      "it": "Pushdown per tricipiti al cavo con corda"
     },
     "aliases": {
       "en": [
-        "Cable Rope Pushdown",
         "Cable Rope Tricep Pushdown",
         "Rope Pushdown",
         "Rope Tricep Pushdown",
         "Tricep Rope Pushdown",
-        "Cable Rope Triceps Pushdown"
+        "Cable Rope Triceps Pushdown",
+        "Cable pushdown (with rope attachment)"
       ],
       "it": [
-        "Pushdown per tricipiti al cavo con corda",
         "Pushdown con corda",
         "Estensioni per tricipiti al cavo alto con corda",
         "Pushdown con fune per tricipiti",
-        "Cable rope pushdown"
+        "Cable rope pushdown",
+        "Pushdown ai cavi (con corda)"
       ]
     },
     "equipment": "cable",
@@ -5284,8 +5297,8 @@
     "id": "39f7b4ae-db2e-5774-996a-f729f4802ffb",
     "slug": "cable-side-bend",
     "names": {
-      "en": "Cable side bend",
-      "it": "Piegamento laterale ai cavi"
+      "en": "Cable Side Bend",
+      "it": "Flessioni laterali del busto al cavo"
     },
     "aliases": {
       "en": [
@@ -5295,10 +5308,10 @@
         "Oblique Cable Side Bend"
       ],
       "it": [
-        "Flessioni laterali del busto al cavo",
         "Flessioni laterali per obliqui al cavo basso",
         "Inclinazioni laterali del busto al cavo",
-        "Cable side bend"
+        "Cable side bend",
+        "Piegamento laterale ai cavi"
       ]
     },
     "equipment": "cable",
@@ -5540,7 +5553,7 @@
     "slug": "movekit-cable-standing-rear-delt-fly",
     "names": {
       "en": "Standing Cable Rear-Delt Fly",
-      "it": "Croci inverse in piedi ai cavi"
+      "it": "Alzate posteriori ai cavi in piedi"
     },
     "equipment": "cable",
     "primary": [
@@ -5559,7 +5572,14 @@
         "Standing Cable Reverse Fly",
         "Cable Cross Rear Delt Fly"
       ],
-      "it": []
+      "it": [
+        "Croci inverse ai cavi in piedi",
+        "Alzate posteriori ai cavi",
+        "Croci ai cavi incrociati per deltoidi posteriori",
+        "Rear delt fly ai cavi",
+        "Croci inverse alla macchina a cavi",
+        "Croci inverse in piedi ai cavi"
+      ]
     }
   },
   "cable-standing-single-arm-chest-press": {
@@ -5600,7 +5620,7 @@
     "slug": "movekit-cable-straight-bar-reverse-curl",
     "names": {
       "en": "Cable Straight-Bar Reverse Curl",
-      "it": "Curl inverso al cavo con barra dritta"
+      "it": "Curl inverso con barra dritta ai cavi"
     },
     "equipment": "cable",
     "primary": [
@@ -5617,7 +5637,13 @@
         "Cable Overhand Straight-Bar Curl",
         "Standing Cable Straight-Bar Reverse Curl"
       ],
-      "it": []
+      "it": [
+        "Curl inverso ai cavi con barra dritta",
+        "Curl a presa prona ai cavi con barra",
+        "Curl inverso in piedi ai cavi",
+        "Reverse curl ai cavi",
+        "Curl inverso al cavo con barra dritta"
+      ]
     }
   },
   "cable-supinating-row": {
@@ -5656,23 +5682,22 @@
     "id": "998b28f7-cb74-55dc-93f5-ff1b0c11bd42",
     "slug": "cable-kickback",
     "names": {
-      "en": "Cable kickback",
-      "it": "Kickback ai cavi"
+      "en": "Cable Tricep Kickback",
+      "it": "Kickback per tricipiti al cavo a un braccio"
     },
     "aliases": {
       "en": [
-        "Cable Tricep Kickback",
         "Single-Arm Bent-Over Cable Triceps Kickback",
         "Cable Triceps Kickback",
         "Standing Cable Tricep Kickback",
         "Bent-Over Cable Tricep Kickback"
       ],
       "it": [
-        "Kickback per tricipiti al cavo a un braccio",
         "Kickback unilaterale al cavo",
         "Estensioni per tricipiti all'indietro al cavo a un braccio",
         "Kickback al cavo a busto inclinato a un braccio",
-        "Single-arm cable triceps kickback"
+        "Single-arm cable triceps kickback",
+        "Kickback ai cavi"
       ]
     },
     "equipment": "cable",
@@ -5690,8 +5715,8 @@
     "id": "90995391-4673-57f2-afc0-3c74240e011b",
     "slug": "cable-upright-row",
     "names": {
-      "en": "Cable upright row",
-      "it": "Tirate al mento ai cavi"
+      "en": "Cable Upright Row",
+      "it": "Tirate al mento al cavo basso con barra"
     },
     "aliases": {
       "en": [
@@ -5699,10 +5724,10 @@
         "Low-Pulley Cable Upright Row"
       ],
       "it": [
-        "Tirate al mento al cavo basso con barra",
         "Cable upright row",
         "Alzate al mento con barra al cavo basso",
-        "Tirate verticali con barra alla carrucola bassa"
+        "Tirate verticali con barra alla carrucola bassa",
+        "Tirate al mento ai cavi"
       ]
     },
     "equipment": "cable",
@@ -5751,8 +5776,8 @@
     "id": "4291fd9c-b7b6-51be-8c61-a39745826675",
     "slug": "cable-wrist-curl",
     "names": {
-      "en": "Cable wrist curl",
-      "it": "Curl per polsi ai cavi"
+      "en": "Cable Wrist Curl",
+      "it": "Flessioni del polso al cavo in piedi"
     },
     "aliases": {
       "en": [
@@ -5761,10 +5786,10 @@
         "Cable Wrist Flexion Curl"
       ],
       "it": [
-        "Flessioni del polso al cavo in piedi",
         "Curl dei polsi al cavo basso",
         "Flessioni dei polsi alla puleggia bassa in piedi",
-        "Standing cable wrist curl"
+        "Standing cable wrist curl",
+        "Curl per polsi ai cavi"
       ]
     },
     "equipment": "cable",
@@ -5935,24 +5960,24 @@
     "id": "6a90f8ce-df79-5091-b337-5bddd39cd57d",
     "slug": "chin-up",
     "names": {
-      "en": "Chin-up",
-      "it": "Trazioni presa supina"
+      "en": "Chin Ups",
+      "it": "Trazioni alla sbarra a presa supina"
     },
     "aliases": {
       "en": [
-        "Chinup",
-        "Chin Ups",
         "Chin Up",
         "Underhand Pull-Up",
-        "Supinated Pull-Up"
+        "Supinated Pull-Up",
+        "Chin-up",
+        "Chinup"
       ],
       "it": [
-        "Chin up",
-        "Trazioni alla sbarra a presa supina",
         "Trazioni supine",
         "Trazioni alla sbarra con palmi verso di sé",
         "Chin-up",
-        "Underhand pull-up"
+        "Underhand pull-up",
+        "Trazioni presa supina",
+        "Chin up"
       ]
     },
     "equipment": "bodyweight",
@@ -5971,21 +5996,21 @@
     "id": "67a69634-ea83-5ca1-997d-30790d05938c",
     "slug": "barbell-standing-close-grip-curl",
     "names": {
-      "en": "Barbell standing close grip curl",
-      "it": "Curl presa stretta in piedi con bilanciere"
+      "en": "Close-Grip Barbell Curl",
+      "it": "Curl con bilanciere a presa stretta"
     },
     "aliases": {
       "en": [
-        "Close-Grip Barbell Curl",
         "Close-Grip Curl",
         "Narrow-Grip Barbell Curl",
-        "Close-Grip Biceps Curl"
+        "Close-Grip Biceps Curl",
+        "Barbell standing close grip curl"
       ],
       "it": [
-        "Curl con bilanciere a presa stretta",
         "Curl a presa stretta con bilanciere dritto",
         "Curl per bicipiti con bilanciere e mani ravvicinate",
-        "Close-grip barbell curl"
+        "Close-grip barbell curl",
+        "Curl presa stretta in piedi con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -6003,21 +6028,21 @@
     "id": "06c9b4f2-9141-5a23-a967-b42036fbcdbd",
     "slug": "incline-close-grip-push-up",
     "names": {
-      "en": "Incline close-grip push-up",
-      "it": "Piegamenti inclinati presa stretta"
+      "en": "Incline Push-Up Close-Grip",
+      "it": "Piegamenti sulle braccia a presa stretta con mani rialzate"
     },
     "aliases": {
       "en": [
-        "Incline Push-Up Close-Grip",
         "Close-Grip Incline Pushup",
         "Narrow-Grip Incline Push-Up",
-        "Triceps Incline Push-Up"
+        "Triceps Incline Push-Up",
+        "Incline close-grip push-up"
       ],
       "it": [
-        "Piegamenti sulle braccia a presa stretta con mani rialzate",
         "Close-grip incline push-up",
         "Piegamenti a presa stretta su panca",
-        "Push-up per tricipiti con mani su panca"
+        "Push-up per tricipiti con mani su panca",
+        "Piegamenti inclinati presa stretta"
       ]
     },
     "equipment": "bodyweight",
@@ -6158,23 +6183,23 @@
     "id": "84551e9c-936d-5948-a3d0-6ac136f10502",
     "slug": "dumbbell-cross-body-hammer-curl",
     "names": {
-      "en": "Dumbbell cross body hammer curl",
-      "it": "Hammer curl incrociato con manubri"
+      "en": "Cross-Body Hammer Curl",
+      "it": "Curl a martello incrociato con manubri"
     },
     "aliases": {
       "en": [
-        "Cross-Body Hammer Curl",
         "Pinwheel Curl",
         "Cross-Body Dumbbell Hammer Curl",
         "Diagonal Hammer Curl",
-        "Cross-Body Dumbbell Curl"
+        "Cross-Body Dumbbell Curl",
+        "Dumbbell cross body hammer curl"
       ],
       "it": [
-        "Curl a martello incrociato con manubri",
         "Curl a martello in diagonale con manubri",
         "Curl a presa neutra verso la spalla opposta",
         "Cross-body hammer curl",
-        "Pinwheel curl"
+        "Pinwheel curl",
+        "Hammer curl incrociato con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -6192,23 +6217,23 @@
     "id": "bcf289e6-4ae6-5934-9b01-5276544342f8",
     "slug": "crunch",
     "names": {
-      "en": "Crunch",
+      "en": "Crunches",
       "it": "Crunch"
     },
     "aliases": {
       "en": [
-        "Crunches",
+        "Crunch",
         "Flat Floor Crunch",
         "Regular Crunch",
         "Abdominal Crunch",
         "Floor Crunch"
       ],
       "it": [
-        "Addominali",
         "crunch addominale",
         "crunch a terra",
         "crunch da supini",
-        "floor crunch"
+        "floor crunch",
+        "Addominali"
       ]
     },
     "equipment": "bodyweight",
@@ -6224,13 +6249,13 @@
     "id": "07779799-6bf9-5840-8ea2-3e641efbacd3",
     "slug": "dumbbell-cuban-press",
     "names": {
-      "en": "Dumbbell cuban press",
+      "en": "Cuban Press",
       "it": "Cuban press con manubri"
     },
     "aliases": {
       "en": [
-        "Cuban Press",
         "Cuban Rotation Press",
+        "Dumbbell Cuban Press",
         "DB Cuban Press"
       ],
       "it": [
@@ -6391,7 +6416,7 @@
     "id": "37e27ff4-816b-59ac-9230-7ecba7706d2e",
     "slug": "dead-bug",
     "names": {
-      "en": "Dead bug",
+      "en": "Dead Bug",
       "it": "Dead bug"
     },
     "aliases": {
@@ -6484,18 +6509,18 @@
     "id": "4319b83c-0b74-5f9a-a1a5-6c660897b3aa",
     "slug": "barbell-decline-bench-press",
     "names": {
-      "en": "Barbell decline bench press",
-      "it": "Panca declinata con bilanciere"
+      "en": "Decline Barbell Bench Press",
+      "it": "Distensioni su panca declinata con bilanciere"
     },
     "aliases": {
       "en": [
-        "Decline Barbell Bench Press",
         "Decline Bench Press",
         "Decline BB Bench Press",
-        "Decline Barbell Press"
+        "Decline Barbell Press",
+        "Barbell decline bench press"
       ],
       "it": [
-        "Distensioni su panca declinata con bilanciere",
+        "Panca declinata con bilanciere",
         "Spinte su panca declinata con bilanciere",
         "Decline barbell bench press",
         "Decline bench press"
@@ -6517,7 +6542,7 @@
     "id": "70230acd-6c98-5f0d-8ad7-6077967a0fd9",
     "slug": "decline-crunch",
     "names": {
-      "en": "Decline crunch",
+      "en": "Decline Crunch",
       "it": "Crunch su panca declinata"
     },
     "aliases": {
@@ -6547,16 +6572,16 @@
     "id": "f8003215-1228-5630-820d-1ac6384081f7",
     "slug": "lever-decline-chest-press",
     "names": {
-      "en": "Lever decline chest press",
+      "en": "Decline Machine Chest Press",
       "it": "Chest press declinata alla macchina"
     },
     "aliases": {
       "en": [
-        "Decline Machine Chest Press",
         "Decline Chest Press Machine",
         "Machine Decline Press",
         "Decline Chest Machine",
-        "Seated Decline Chest Press"
+        "Seated Decline Chest Press",
+        "Lever decline chest press"
       ],
       "it": [
         "Decline machine chest press",
@@ -6581,19 +6606,19 @@
     "id": "a6e7cb8b-2ecb-5e84-aa6c-fc11be2c0854",
     "slug": "decline-push-up",
     "names": {
-      "en": "Decline push-up",
-      "it": "Piegamenti declinati"
+      "en": "Decline Push Up",
+      "it": "Piegamenti sulle braccia con piedi rialzati"
     },
     "aliases": {
       "en": [
-        "Decline Push Up",
         "Feet-Elevated Push-Up",
         "Feet-Up Push-Up",
-        "Decline Pushups"
+        "Decline Pushups",
+        "Decline push-up"
       ],
       "it": [
-        "Piegamenti sulle braccia con piedi rialzati",
         "Decline push-up",
+        "Piegamenti declinati",
         "Push-up con piedi su box pliometrico",
         "Piegamenti per i pettorali alti con piedi rialzati"
       ]
@@ -6614,8 +6639,8 @@
     "id": "c088af17-f666-514d-aea4-3dba631c1a07",
     "slug": "decline-sit-up",
     "names": {
-      "en": "Decline sit-up",
-      "it": "Sit-up su panca declinata"
+      "en": "Decline Sit-Up",
+      "it": "Sit-up parziale su panca declinata"
     },
     "aliases": {
       "en": [
@@ -6624,7 +6649,7 @@
         "Angled Sit-Up"
       ],
       "it": [
-        "Sit-up parziale su panca declinata",
+        "Sit-up su panca declinata",
         "Addominali su panca declinata con salita parziale",
         "Decline bench sit-up"
       ]
@@ -6784,8 +6809,8 @@
     "id": "d69d5a8a-39a0-561f-aea7-db21b50f5050",
     "slug": "close-grip-push-up",
     "names": {
-      "en": "Close-grip push-up",
-      "it": "Piegamenti presa stretta"
+      "en": "Close-Grip Push-Up",
+      "it": "Piegamenti sulle braccia a presa stretta"
     },
     "aliases": {
       "en": [
@@ -6793,11 +6818,11 @@
         "Tricep Push-Up"
       ],
       "it": [
-        "Piegamenti sulle braccia a presa stretta",
         "Piegamenti per tricipiti con mani ravvicinate",
         "Flessioni a presa stretta",
         "Piegamenti sulle braccia a mani strette",
-        "Close-grip push-up"
+        "Close-grip push-up",
+        "Piegamenti presa stretta"
       ]
     },
     "equipment": "bodyweight",
@@ -6944,8 +6969,8 @@
     "id": "1fb5bf06-0545-5613-b218-7a2de16a05b0",
     "slug": "dumbbell-bench-press",
     "names": {
-      "en": "Dumbbell bench press",
-      "it": "Panca piana con manubri"
+      "en": "Dumbbell Bench Press",
+      "it": "Distensioni su panca piana con manubri"
     },
     "aliases": {
       "en": [
@@ -6955,11 +6980,11 @@
         "Dumbbell Flat Bench Press"
       ],
       "it": [
-        "Distensioni con manubri",
-        "Distensioni su panca piana con manubri",
+        "Panca piana con manubri",
         "Spinte con manubri su panca piana",
         "Flat dumbbell bench press",
-        "DB bench press"
+        "DB bench press",
+        "Distensioni con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -6978,24 +7003,22 @@
     "id": "b377c54d-3fd3-5ad3-b979-afd0b6eb1952",
     "slug": "bulgarian-split-squat",
     "names": {
-      "en": "Bulgarian split squat",
-      "it": "Squat bulgaro"
+      "en": "Dumbbell Bulgarian Split Squat",
+      "it": "Squat bulgaro con manubri"
     },
     "aliases": {
       "en": [
-        "Split squat",
-        "Dumbbell Bulgarian Split Squat",
         "DB Bulgarian Split Squat",
         "Rear-Foot-Elevated Split Squat with Dumbbells",
         "Dumbbell RFESS",
-        "Bulgarian Split Squat with Dumbbells"
+        "Bulgarian Split Squat with Dumbbells",
+        "Split squat"
       ],
       "it": [
-        "Affondi bulgari",
-        "Squat bulgaro con manubri",
         "Affondo bulgaro con manubri",
         "Split squat con manubri e piede posteriore rialzato",
-        "Dumbbell Bulgarian split squat"
+        "Dumbbell Bulgarian split squat",
+        "Affondi bulgari"
       ]
     },
     "equipment": "dumbbell",
@@ -7015,25 +7038,25 @@
     "id": "fa33cf95-5370-52e3-bc15-03c40af94fe2",
     "slug": "dumbbell-fly",
     "names": {
-      "en": "Dumbbell fly",
-      "it": "Croci con manubri"
+      "en": "Dumbbell Chest Fly",
+      "it": "Croci su panca piana con manubri"
     },
     "aliases": {
       "en": [
-        "Chest fly",
-        "Dumbbell Chest Fly",
         "Flat Dumbbell Fly",
         "DB Chest Fly",
         "Flat Bench Dumbbell Fly",
-        "Dumbbell Pec Fly"
+        "Dumbbell Pec Fly",
+        "Dumbbell fly",
+        "Chest fly"
       ],
       "it": [
-        "Croci su panca",
-        "Croci su panca piana con manubri",
         "Croci con manubri su panca piana",
         "Aperture su panca piana con manubri",
         "Flat dumbbell fly",
-        "DB chest fly"
+        "DB chest fly",
+        "Croci con manubri",
+        "Croci su panca"
       ]
     },
     "equipment": "dumbbell",
@@ -7051,21 +7074,21 @@
     "id": "49905064-fa27-5546-b3df-e45c09560c5a",
     "slug": "push-up-close-grip-off-dumbbell",
     "names": {
-      "en": "Push-up close-grip off dumbbell",
-      "it": "Piegamenti presa stretta sui manubri"
+      "en": "Close-Grip Push-Up off a Dumbbell",
+      "it": "Piegamenti sulle braccia a presa stretta su un manubrio"
     },
     "aliases": {
       "en": [
-        "Close-Grip Push-Up off a Dumbbell",
         "Dumbbell Close-Grip Push-Up",
         "Close-Grip Push-Up on a Dumbbell",
-        "DB Close-Grip Push-Up"
+        "DB Close-Grip Push-Up",
+        "Push-up close-grip off dumbbell"
       ],
       "it": [
-        "Piegamenti sulle braccia a presa stretta su un manubrio",
         "Dumbbell close-grip push-up",
         "Piegamenti a mani strette su manubrio verticale",
-        "Push-up per tricipiti con entrambe le mani su un manubrio"
+        "Push-up per tricipiti con entrambe le mani su un manubrio",
+        "Piegamenti presa stretta sui manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -7084,8 +7107,8 @@
     "id": "a0b2f378-b815-5edc-a51e-ff66116e9b6f",
     "slug": "dumbbell-concentration-curl",
     "names": {
-      "en": "Dumbbell concentration curl",
-      "it": "Curl di concentrazione con manubri"
+      "en": "Dumbbell Concentration Curl",
+      "it": "Curl concentrato con manubrio"
     },
     "aliases": {
       "en": [
@@ -7095,10 +7118,10 @@
         "Seated Dumbbell Concentration Curl"
       ],
       "it": [
-        "Curl concentrato con manubrio",
         "Curl per bicipiti con gomito in appoggio sulla coscia",
         "Curl concentrato da seduti",
-        "Dumbbell concentration curl"
+        "Dumbbell concentration curl",
+        "Curl di concentrazione con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -7183,23 +7206,23 @@
     "id": "6367883c-ceaf-5235-88a8-2579551a723b",
     "slug": "dumbbell-curl",
     "names": {
-      "en": "Dumbbell curl",
-      "it": "Curl con manubri"
+      "en": "Dumbbell Curl",
+      "it": "Curl con manubri in piedi"
     },
     "aliases": {
       "en": [
-        "Biceps curl",
         "DB Curl",
         "Standing Dumbbell Curl",
         "Bicep Curl with Dumbbells",
-        "Dumbbell Bicep Curl"
+        "Dumbbell Bicep Curl",
+        "Biceps curl"
       ],
       "it": [
-        "Curl con manubri in piedi",
         "Curl per bicipiti in piedi con manubri",
         "Curl a presa supina con manubri in piedi",
         "Standing dumbbell curl",
-        "Dumbbell bicep curl"
+        "Dumbbell bicep curl",
+        "Curl con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -7217,8 +7240,8 @@
     "id": "9b6dd5b0-c11b-5476-8818-ffa65cb8a083",
     "slug": "dumbbell-deadlift",
     "names": {
-      "en": "Dumbbell deadlift",
-      "it": "Stacco con manubri"
+      "en": "Dumbbell Deadlift",
+      "it": "Stacco da terra con manubri"
     },
     "aliases": {
       "en": [
@@ -7227,7 +7250,7 @@
         "Dumbbell Romanian Deadlift"
       ],
       "it": [
-        "Stacco da terra con manubri",
+        "Stacco con manubri",
         "Stacco con manubri lungo i fianchi",
         "Standing dumbbell deadlift"
       ]
@@ -7250,8 +7273,8 @@
     "id": "d4675f1e-fc56-536f-b0e7-27272ba77716",
     "slug": "dumbbell-decline-bench-press",
     "names": {
-      "en": "Dumbbell decline bench press",
-      "it": "Panca declinata con manubri"
+      "en": "Dumbbell Decline Bench Press",
+      "it": "Distensioni su panca declinata con manubri"
     },
     "aliases": {
       "en": [
@@ -7261,7 +7284,7 @@
         "Decline Dumbbell Chest Press"
       ],
       "it": [
-        "Distensioni su panca declinata con manubri",
+        "Panca declinata con manubri",
         "Spinte con manubri su panca declinata",
         "Decline dumbbell bench press",
         "Decline dumbbell press"
@@ -7283,15 +7306,15 @@
     "id": "3f41510b-75b6-5129-9e0e-c61a5970d92f",
     "slug": "dumbbell-decline-fly",
     "names": {
-      "en": "Dumbbell decline fly",
+      "en": "Dumbbell Decline Chest Fly",
       "it": "Croci su panca declinata con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Decline Chest Fly",
         "Decline Dumbbell Fly",
         "DB Decline Fly",
-        "Decline Dumbbell Pec Fly"
+        "Decline Dumbbell Pec Fly",
+        "Dumbbell decline fly"
       ],
       "it": [
         "Croci con manubri su panca declinata",
@@ -7345,23 +7368,23 @@
     "id": "2da9db40-3b32-5057-9514-f12950148a2c",
     "slug": "dumbbell-decline-triceps-extension",
     "names": {
-      "en": "Dumbbell decline triceps extension",
-      "it": "Estensioni tricipiti su panca declinata con manubri"
+      "en": "Dumbbell Decline Skullcrusher",
+      "it": "French press da sdraiati su panca declinata con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Decline Skullcrusher",
         "Decline Dumbbell Skull Crusher",
         "Decline DB Triceps Extension",
         "Decline Dumbbell Lying Extension",
-        "Decline Skullcrusher with Dumbbells"
+        "Decline Skullcrusher with Dumbbells",
+        "Dumbbell decline triceps extension"
       ],
       "it": [
-        "French press da sdraiati su panca declinata con manubri",
         "French press con manubri su panca declinata",
         "Estensioni per tricipiti con manubri su panca declinata",
         "Skull crusher su panca declinata con manubri",
-        "Decline dumbbell skull crusher"
+        "Decline dumbbell skull crusher",
+        "Estensioni tricipiti su panca declinata con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -7379,22 +7402,22 @@
     "id": "8fec0555-d6bb-50c9-9573-8c43ee2a2e82",
     "slug": "farmers-walk",
     "names": {
-      "en": "Farmers walk",
-      "it": "Camminata del contadino"
+      "en": "Dumbbell Farmer Carry",
+      "it": "Farmer walk con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Farmer Carry",
         "DB Farmer's Carry",
         "Farmer's Walk with Dumbbells",
         "Dumbbell Farmer's Walk",
-        "Two-Dumbbell Farmer Carry"
+        "Two-Dumbbell Farmer Carry",
+        "Farmers walk"
       ],
       "it": [
-        "Farmer walk con manubri",
         "Camminata del contadino con manubri",
         "Camminata con un manubrio per mano",
-        "Dumbbell farmer carry"
+        "Dumbbell farmer carry",
+        "Camminata del contadino"
       ]
     },
     "equipment": "dumbbell",
@@ -7477,7 +7500,7 @@
     "id": "29a66258-b272-59ec-90b9-33dda3d3c641",
     "slug": "dumbbell-front-raise",
     "names": {
-      "en": "Dumbbell front raise",
+      "en": "Dumbbell Front Raise",
       "it": "Alzate frontali con manubri"
     },
     "aliases": {
@@ -7736,22 +7759,22 @@
     "id": "4b86cb40-8768-57c9-a52c-4d8a1d575887",
     "slug": "goblet-squat",
     "names": {
-      "en": "Goblet squat",
-      "it": "Goblet squat"
+      "en": "Dumbbell Goblet Squat",
+      "it": "Goblet squat con manubrio"
     },
     "aliases": {
       "en": [
-        "Dumbbell Goblet Squat",
         "DB Goblet Squat",
         "Chest-Held Dumbbell Squat",
-        "Goblet Squat with Dumbbell"
+        "Goblet Squat with Dumbbell",
+        "Goblet squat"
       ],
       "it": [
-        "Squat con manubrio",
-        "Goblet squat con manubrio",
         "Squat con manubrio al petto",
         "Squat con un manubrio in posizione goblet",
-        "Dumbbell goblet squat"
+        "Dumbbell goblet squat",
+        "Goblet squat",
+        "Squat con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -7835,23 +7858,23 @@
     "id": "0428ac90-b6e2-5202-8673-baf7b7076a31",
     "slug": "hammer-curl",
     "names": {
-      "en": "Hammer curl",
-      "it": "Curl a martello"
+      "en": "Dumbbell Hammer Curl",
+      "it": "Curl a martello con manubri in piedi"
     },
     "aliases": {
       "en": [
-        "Dumbbell Hammer Curl",
         "DB Hammer Curl",
         "Neutral-Grip Dumbbell Curl",
-        "Standing Hammer Curl"
+        "Standing Hammer Curl",
+        "Hammer curl"
       ],
       "it": [
-        "Hammer curl",
-        "Curl a martello con manubri in piedi",
         "Curl a presa neutra con manubri in piedi",
         "Curl a martello simultaneo con manubri",
         "Standing dumbbell hammer curl",
-        "Dumbbell hammer curl"
+        "Dumbbell hammer curl",
+        "Curl a martello",
+        "Hammer curl"
       ]
     },
     "equipment": "dumbbell",
@@ -7868,21 +7891,21 @@
     "id": "a850a075-c737-55ee-af9a-385abf785ee3",
     "slug": "dumbbell-preacher-hammer-curl",
     "names": {
-      "en": "Dumbbell preacher hammer curl",
-      "it": "Hammer curl su panca Scott con manubrio"
+      "en": "Dumbbell Hammer Preacher Curl",
+      "it": "Curl a martello su panca Scott con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Hammer Preacher Curl",
         "Hammer Preacher Curl",
         "Neutral-Grip Preacher Curl",
-        "Preacher Hammer Curl"
+        "Preacher Hammer Curl",
+        "Dumbbell preacher hammer curl"
       ],
       "it": [
-        "Curl a martello su panca Scott con manubri",
         "Curl su panca Scott a presa neutra",
         "Curl a martello con due manubri su panca Scott",
-        "Dumbbell hammer preacher curl"
+        "Dumbbell hammer preacher curl",
+        "Hammer curl su panca Scott con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -7931,17 +7954,17 @@
     "id": "972734a5-df14-5957-b557-d2284464043c",
     "slug": "incline-dumbbell-press",
     "names": {
-      "en": "Incline dumbbell press",
-      "it": "Panca inclinata con manubri"
+      "en": "Dumbbell Incline Bench Press",
+      "it": "Distensioni su panca inclinata con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Incline Bench Press",
         "DB Incline Bench Press",
+        "Incline Dumbbell Press",
         "Incline DB Press"
       ],
       "it": [
-        "Distensioni su panca inclinata con manubri",
+        "Panca inclinata con manubri",
         "Spinte con manubri su panca inclinata",
         "Incline dumbbell press",
         "DB incline bench press"
@@ -7963,15 +7986,15 @@
     "id": "1e842015-edf1-5b3b-96de-45a4ab9f7998",
     "slug": "dumbbell-incline-fly",
     "names": {
-      "en": "Dumbbell incline fly",
+      "en": "Dumbbell Incline Chest Fly",
       "it": "Croci su panca inclinata con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Incline Chest Fly",
         "Incline Dumbbell Fly",
         "DB Incline Fly",
-        "Incline Dumbbell Pec Fly"
+        "Incline Dumbbell Pec Fly",
+        "Dumbbell incline fly"
       ],
       "it": [
         "Croci con manubri su panca inclinata",
@@ -7995,21 +8018,21 @@
     "id": "eef85102-7317-5700-91a5-1092fdf9933a",
     "slug": "dumbbell-incline-biceps-curl",
     "names": {
-      "en": "Dumbbell incline biceps curl",
-      "it": "Curl bicipiti su panca inclinata con manubri"
+      "en": "Dumbbell Incline Curl",
+      "it": "Curl su panca inclinata con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Incline Curl",
         "Incline Dumbbell Curl",
         "Incline DB Curl",
-        "Seated Incline Dumbbell Curl"
+        "Seated Incline Dumbbell Curl",
+        "Dumbbell incline biceps curl"
       ],
       "it": [
-        "Curl su panca inclinata con manubri",
         "Curl con manubri a presa supina su panca inclinata",
         "Curl per bicipiti da seduti su panca inclinata",
-        "Incline dumbbell curl"
+        "Incline dumbbell curl",
+        "Curl bicipiti su panca inclinata con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -8057,8 +8080,8 @@
     "id": "ea6a5f1c-01b7-50e0-9270-01d49f7f1e2d",
     "slug": "dumbbell-incline-hammer-curl",
     "names": {
-      "en": "Dumbbell incline hammer curl",
-      "it": "Hammer curl su panca inclinata con manubri"
+      "en": "Dumbbell Incline Hammer Curl",
+      "it": "Curl a martello su panca inclinata con manubri"
     },
     "aliases": {
       "en": [
@@ -8067,10 +8090,10 @@
         "Seated Incline Hammer Curl"
       ],
       "it": [
-        "Curl a martello su panca inclinata con manubri",
         "Curl a presa neutra con manubri su panca inclinata",
         "Curl a martello da seduti su panca inclinata",
-        "Incline dumbbell hammer curl"
+        "Incline dumbbell hammer curl",
+        "Hammer curl su panca inclinata con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -8088,18 +8111,18 @@
     "id": "fbf066ec-ff96-54f7-851c-b17f25eceba8",
     "slug": "dumbbell-incline-row",
     "names": {
-      "en": "Dumbbell incline row",
-      "it": "Rematore su panca inclinata con manubri"
+      "en": "Dumbbell Incline Row",
+      "it": "Rematore su panca inclinata con manubri verso i fianchi"
     },
     "aliases": {
       "en": [
         "DB Incline Row"
       ],
       "it": [
-        "Rematore su panca inclinata con manubri verso i fianchi",
         "Rematore con manubri su panca inclinata e petto in appoggio",
         "Rematore inclinato da proni con manubri",
-        "Dumbbell incline row"
+        "Dumbbell incline row",
+        "Rematore su panca inclinata con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -8153,25 +8176,24 @@
     "id": "6f3686a0-f282-5710-92cb-b4fde884a756",
     "slug": "dumbbell-lateral-raise",
     "names": {
-      "en": "Lateral raise",
-      "it": "Alzate laterali"
+      "en": "Dumbbell Lateral Raise",
+      "it": "Alzate laterali con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell lateral raise",
-        "Side raise",
-        "Dumbbell Lateral Raise",
         "DB Lateral Raise",
         "Standing Dumbbell Lateral Raise",
         "Dumbbell Side Raise",
-        "Dumbbell Side Delt Raise"
+        "Dumbbell Side Delt Raise",
+        "Lateral raise",
+        "Side raise"
       ],
       "it": [
-        "Alzate laterali con manubri",
         "Sollevamenti laterali con manubri",
         "Alzate laterali con manubri in piedi",
         "Alzate laterali per deltoidi con manubri",
-        "Dumbbell lateral raise"
+        "Dumbbell lateral raise",
+        "Alzate laterali"
       ]
     },
     "equipment": "dumbbell",
@@ -8220,21 +8242,21 @@
     "id": "8a5fcf07-8b09-5eca-807d-a18dc9b04ca8",
     "slug": "dumbbell-lying-leg-curl",
     "names": {
-      "en": "Dumbbell lying leg curl",
-      "it": "Leg curl sdraiato con manubrio"
+      "en": "Dumbbell Leg Curl",
+      "it": "Leg curl da proni su panca con manubrio"
     },
     "aliases": {
       "en": [
-        "Dumbbell Leg Curl",
         "Prone Dumbbell Leg Curl",
         "DB Leg Curl",
-        "Lying Dumbbell Leg Curl"
+        "Lying Dumbbell Leg Curl",
+        "Dumbbell lying leg curl"
       ],
       "it": [
-        "Leg curl da proni su panca con manubrio",
         "Leg curl con manubrio tra i piedi",
         "Curl per gli ischiocrurali con manubrio su panca",
-        "Dumbbell leg curl"
+        "Dumbbell leg curl",
+        "Leg curl sdraiato con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -8252,21 +8274,21 @@
     "id": "1f2b2faa-e92a-5706-9178-198095e6ec94",
     "slug": "dumbbell-lying-one-arm-rear-lateral-raise",
     "names": {
-      "en": "Dumbbell lying one arm rear lateral raise",
-      "it": "Alzate posteriori a un braccio sdraiato con manubrio"
+      "en": "Dumbbell Lying One-Arm Rear Lateral Raise",
+      "it": "Alzate posteriori a un braccio con manubrio e petto in appoggio"
     },
     "aliases": {
       "en": [
-        "Dumbbell Lying One-Arm Rear Lateral Raise",
         "Lying Single-Arm Rear Lateral Raise",
         "Chest-Supported Single-Arm Rear Delt Raise",
-        "One-Arm Lying Rear Lateral Raise"
+        "One-Arm Lying Rear Lateral Raise",
+        "Dumbbell lying one arm rear lateral raise"
       ],
       "it": [
-        "Alzate posteriori a un braccio con manubrio e petto in appoggio",
         "Alzate posteriori a un braccio su panca inclinata",
         "Croci inverse con manubrio a un braccio su panca inclinata",
-        "Chest-supported one-arm rear delt fly"
+        "Chest-supported one-arm rear delt fly",
+        "Alzate posteriori a un braccio sdraiato con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -8385,8 +8407,8 @@
     "id": "43a4aba7-9213-56a8-af1f-5400ea53266c",
     "slug": "dumbbell-preacher-curl",
     "names": {
-      "en": "Dumbbell preacher curl",
-      "it": "Curl su panca Scott con manubrio"
+      "en": "Dumbbell Preacher Curl",
+      "it": "Curl su panca Scott con manubri"
     },
     "aliases": {
       "en": [
@@ -8394,10 +8416,10 @@
         "Preacher Curl with Dumbbell"
       ],
       "it": [
-        "Curl su panca Scott con manubri",
         "Curl a due braccia su panca Scott con manubri",
         "Curl a presa supina con manubri su panca Scott",
-        "Dumbbell preacher curl"
+        "Dumbbell preacher curl",
+        "Curl su panca Scott con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -8415,8 +8437,8 @@
     "id": "4f436092-c1a9-5171-89f4-84d5967d554f",
     "slug": "dumbbell-pullover",
     "names": {
-      "en": "Dumbbell pullover",
-      "it": "Pullover con manubrio"
+      "en": "Dumbbell Pullover",
+      "it": "Pullover su panca piana con manubrio"
     },
     "aliases": {
       "en": [
@@ -8425,7 +8447,7 @@
         "Dumbbell Chest Pullover"
       ],
       "it": [
-        "Pullover su panca piana con manubrio",
+        "Pullover con manubrio",
         "Pullover a due mani con manubrio",
         "Dumbbell pullover"
       ]
@@ -8446,7 +8468,7 @@
     "id": "3e91f0cf-4ec6-5ccc-8fde-fc4607a527fe",
     "slug": "dumbbell-push-press",
     "names": {
-      "en": "Dumbbell push press",
+      "en": "Dumbbell Push Press",
       "it": "Push press con manubri"
     },
     "aliases": {
@@ -8511,8 +8533,8 @@
     "id": "62afb9a6-2954-53e6-b7f5-52cbd594201d",
     "slug": "dumbbell-rear-lunge",
     "names": {
-      "en": "Dumbbell rear lunge",
-      "it": "Affondi indietro con manubri"
+      "en": "Dumbbell Rear Lunge",
+      "it": "Affondi all'indietro con manubri"
     },
     "aliases": {
       "en": [
@@ -8522,11 +8544,11 @@
         "Rear-Step Dumbbell Lunge"
       ],
       "it": [
-        "Affondi all'indietro con manubri",
         "Affondi inversi con manubri",
         "Affondi con passo indietro e manubri",
         "Dumbbell reverse lunge",
-        "Dumbbell rear lunge"
+        "Dumbbell rear lunge",
+        "Affondi indietro con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -8673,21 +8695,21 @@
     "id": "eb87e362-7ca9-52cd-81dd-29fcdf209ade",
     "slug": "dumbbell-seated-lateral-raise",
     "names": {
-      "en": "Dumbbell seated lateral raise",
-      "it": "Alzate laterali seduto con manubri"
+      "en": "Dumbbell Seated Lateral Raises",
+      "it": "Alzate laterali da seduti con manubri e schiena in appoggio"
     },
     "aliases": {
       "en": [
-        "Dumbbell Seated Lateral Raises",
         "Back-Supported Seated Lateral Raise",
         "Back-Supported Dumbbell Lateral Raise",
-        "Seated Lateral Raise with Back Support"
+        "Seated Lateral Raise with Back Support",
+        "Dumbbell seated lateral raise"
       ],
       "it": [
-        "Alzate laterali da seduti con manubri e schiena in appoggio",
         "Alzate laterali da seduti con manubri e schienale",
         "Alzate laterali con manubri su panca con schienale",
-        "Back-supported seated lateral raise"
+        "Back-supported seated lateral raise",
+        "Alzate laterali seduto con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -8705,23 +8727,23 @@
     "id": "19d6ce27-d347-580a-b8c0-45253ca0273e",
     "slug": "dumbbell-bench-seated-press",
     "names": {
-      "en": "Dumbbell bench seated press",
-      "it": "Distensioni sedute su panca con manubri"
+      "en": "Dumbbell Seated Overhead Press",
+      "it": "Distensioni sopra la testa da seduti con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Seated Overhead Press",
         "Seated Dumbbell Overhead Press",
         "Seated Dumbbell Shoulder Press",
         "Seated DB Military Press",
         "Seated Dumbbell Military Press",
-        "Seated DB Shoulder Press"
+        "Seated DB Shoulder Press",
+        "Dumbbell bench seated press"
       ],
       "it": [
-        "Distensioni sopra la testa da seduti con manubri",
         "Distensioni per le spalle da seduti con manubri",
         "Lento avanti con manubri da seduti",
-        "Seated dumbbell overhead press"
+        "Seated dumbbell overhead press",
+        "Distensioni sedute su panca con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -8834,23 +8856,23 @@
     "id": "89385006-3055-518b-b1a0-e5649c78e8ab",
     "slug": "dumbbell-shrug",
     "names": {
-      "en": "Dumbbell shrug",
+      "en": "Dumbbell Shrug",
       "it": "Scrollate con manubri"
     },
     "aliases": {
       "en": [
-        "Shrugs",
         "DB Shrug",
         "Standing Dumbbell Shrug",
         "Dumbbell Trap Shrug",
-        "Two-Dumbbell Shrug"
+        "Two-Dumbbell Shrug",
+        "Shrugs"
       ],
       "it": [
-        "Scrollate",
         "Scrollate con manubri in piedi",
         "Scrollate di spalle con manubri",
         "Sollevamenti delle spalle con due manubri",
-        "Dumbbell shrug"
+        "Dumbbell shrug",
+        "Scrollate"
       ]
     },
     "equipment": "dumbbell",
@@ -8868,8 +8890,8 @@
     "id": "4330497a-e653-5f71-9fbb-9c856a90ee99",
     "slug": "dumbbell-side-bend",
     "names": {
-      "en": "Dumbbell side bend",
-      "it": "Piegamento laterale con manubrio"
+      "en": "Dumbbell Side Bend",
+      "it": "Flessioni laterali del busto con due manubri"
     },
     "aliases": {
       "en": [
@@ -8879,10 +8901,10 @@
         "Two-Dumbbell Side Bend"
       ],
       "it": [
-        "Flessioni laterali del busto con due manubri",
         "Inclinazioni laterali del busto con due manubri",
         "Flessioni laterali per obliqui con due manubri",
-        "Two-dumbbell side bend"
+        "Two-dumbbell side bend",
+        "Piegamento laterale con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -9066,23 +9088,23 @@
     "id": "fc2d60b6-fa70-50a0-86c2-3b037cf35835",
     "slug": "dumbbell-row",
     "names": {
-      "en": "One-arm dumbbell row",
-      "it": "Rematore con manubrio"
+      "en": "Dumbbell Single Arm Row",
+      "it": "Rematore a un braccio con manubrio e sola mano su panca"
     },
     "aliases": {
       "en": [
-        "Dumbbell row",
-        "Dumbbell Single Arm Row",
+        "One-Arm Dumbbell Row",
         "Single-Arm Dumbbell Row",
         "One-Arm DB Row",
-        "DB Single-Arm Row"
+        "DB Single-Arm Row",
+        "Dumbbell row"
       ],
       "it": [
-        "Rematore a un braccio",
-        "Rematore a un braccio con manubrio e sola mano su panca",
         "Rematore con manubrio in appoggio su panca",
         "Rematore unilaterale con manubrio",
-        "One-arm dumbbell row"
+        "One-arm dumbbell row",
+        "Rematore con manubrio",
+        "Rematore a un braccio"
       ]
     },
     "equipment": "dumbbell",
@@ -9102,16 +9124,16 @@
     "id": "ca4c7a69-30cb-5863-b7ae-a0a4c284b812",
     "slug": "dumbbell-one-arm-upright-row",
     "names": {
-      "en": "Dumbbell one arm upright row",
+      "en": "Dumbbell Single Arm Upright Row",
       "it": "Tirate al mento a un braccio con manubrio"
     },
     "aliases": {
       "en": [
-        "Dumbbell Single Arm Upright Row",
         "Dumbbell One-Arm Upright Row",
         "One-Arm Dumbbell Upright Row",
         "Single-Arm DB Upright Row",
-        "Unilateral Dumbbell Upright Row"
+        "Unilateral Dumbbell Upright Row",
+        "Dumbbell one arm upright row"
       ],
       "it": [
         "Single-arm dumbbell upright row",
@@ -9135,8 +9157,8 @@
     "id": "57cc21d3-b584-5197-a32a-51217055c4cf",
     "slug": "dumbbell-single-leg-calf-raise",
     "names": {
-      "en": "Dumbbell single leg calf raise",
-      "it": "Calf raise a una gamba con manubrio"
+      "en": "Dumbbell Single Leg Calf Raise",
+      "it": "Calf raise a una gamba su rialzo con un manubrio"
     },
     "aliases": {
       "en": [
@@ -9146,11 +9168,11 @@
         "DB Single-Leg Calf Raise"
       ],
       "it": [
-        "Calf raise a una gamba su rialzo con un manubrio",
         "Calf raise unilaterale con manubrio",
         "Polpacci su rialzo con un manubrio",
         "Single-leg dumbbell calf raise",
-        "Sollevamenti dei talloni su una gamba con manubrio"
+        "Sollevamenti dei talloni su una gamba con manubrio",
+        "Calf raise a una gamba con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -9230,23 +9252,23 @@
     "id": "1f2d7f8c-fb94-5ea5-ba20-2b16c744d115",
     "slug": "dumbbell-lying-triceps-extension",
     "names": {
-      "en": "Dumbbell lying triceps extension",
-      "it": "Estensioni tricipiti sdraiato con manubri"
+      "en": "Dumbbell Skullcrusher",
+      "it": "French press da sdraiati su panca piana con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Skullcrusher",
         "Dumbbell Skull Crusher",
         "Lying Dumbbell Tricep Extension",
         "Lying Dumbbell Triceps Extension",
-        "DB Skullcrusher"
+        "DB Skullcrusher",
+        "Dumbbell lying triceps extension"
       ],
       "it": [
-        "French press da sdraiati su panca piana con manubri",
         "French press con manubri su panca piana",
         "Estensioni per tricipiti da sdraiati con manubri",
         "Skull crusher con manubri su panca piana",
-        "Dumbbell skull crusher"
+        "Dumbbell skull crusher",
+        "Estensioni tricipiti sdraiato con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -9296,8 +9318,8 @@
     "id": "244985d2-1560-5ff5-a1f7-d656c180148f",
     "slug": "dumbbell-squat",
     "names": {
-      "en": "Dumbbell squat",
-      "it": "Squat con manubri"
+      "en": "Dumbbell Squat",
+      "it": "Squat con manubri ai fianchi"
     },
     "aliases": {
       "en": [
@@ -9307,7 +9329,7 @@
         "Two-Dumbbell Squat"
       ],
       "it": [
-        "Squat con manubri ai fianchi",
+        "Squat con manubri",
         "Squat con due manubri ai lati",
         "Dumbbell squat"
       ]
@@ -9329,22 +9351,22 @@
     "id": "a756791b-01ba-5a05-a7eb-d62c758405b0",
     "slug": "dumbbell-one-arm-standing-curl",
     "names": {
-      "en": "Dumbbell one arm standing curl",
-      "it": "Curl a un braccio in piedi con manubrio"
+      "en": "Dumbbell Standing Single Arm Curl",
+      "it": "Curl con manubrio a un braccio in piedi"
     },
     "aliases": {
       "en": [
-        "Dumbbell Standing Single Arm Curl",
         "One-Arm Dumbbell Curl",
         "Single-Arm Dumbbell Bicep Curl",
         "Standing Single-Arm DB Curl",
-        "DB One-Arm Curl"
+        "DB One-Arm Curl",
+        "Dumbbell one arm standing curl"
       ],
       "it": [
-        "Curl con manubrio a un braccio in piedi",
         "Curl monolaterale con manubrio in piedi",
         "Curl per bicipiti in piedi con un manubrio",
-        "Standing single-arm dumbbell curl"
+        "Standing single-arm dumbbell curl",
+        "Curl a un braccio in piedi con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -9362,22 +9384,22 @@
     "id": "89a46d66-f320-5739-9ac7-95bc7f281490",
     "slug": "dumbbell-one-arm-standing-hammer-curl",
     "names": {
-      "en": "Dumbbell one arm standing hammer curl",
-      "it": "Hammer curl a un braccio in piedi con manubrio"
+      "en": "Dumbbell Standing Single Arm Hammer Curl",
+      "it": "Curl a martello a un braccio in piedi con manubrio"
     },
     "aliases": {
       "en": [
-        "Dumbbell Standing Single Arm Hammer Curl",
         "One-Arm Hammer Curl",
         "Single-Arm Dumbbell Hammer Curl",
         "Standing One-Arm Hammer Curl",
-        "DB Single-Arm Hammer Curl"
+        "DB Single-Arm Hammer Curl",
+        "Dumbbell one arm standing hammer curl"
       ],
       "it": [
-        "Curl a martello a un braccio in piedi con manubrio",
         "Curl a martello unilaterale in piedi",
         "Curl in piedi a presa neutra con un manubrio",
-        "Standing one-arm dumbbell hammer curl"
+        "Standing one-arm dumbbell hammer curl",
+        "Hammer curl a un braccio in piedi con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -9462,16 +9484,16 @@
     "id": "4d6b6ce6-d688-5d87-922e-4613ffc36dff",
     "slug": "dumbbell-stiff-leg-deadlift",
     "names": {
-      "en": "Dumbbell stiff leg deadlift",
+      "en": "Stiff-Legged Dumbbell Deadlift",
       "it": "Stacco a gambe tese con manubri"
     },
     "aliases": {
       "en": [
-        "Stiff-Legged Dumbbell Deadlift",
         "Dumbbell Stiff-Leg Deadlift",
         "Straight-Leg Dumbbell Deadlift",
         "DB Stiff-Leg Deadlift",
-        "Dumbbell Straight-Leg Deadlift"
+        "Dumbbell Straight-Leg Deadlift",
+        "Dumbbell stiff leg deadlift"
       ],
       "it": [
         "Stacchi con manubri a gambe quasi tese",
@@ -9725,7 +9747,7 @@
     "id": "b78646bc-741c-5b1b-a8ae-b6f4451028c9",
     "slug": "dumbbell-upright-row",
     "names": {
-      "en": "Dumbbell upright row",
+      "en": "Dumbbell Upright Row",
       "it": "Tirate al mento con manubri"
     },
     "aliases": {
@@ -9855,21 +9877,21 @@
     "id": "1e0c73b9-b909-5860-9945-c1dd4235ac2c",
     "slug": "dumbbell-reverse-wrist-curl",
     "names": {
-      "en": "Dumbbell reverse wrist curl",
-      "it": "Curl inverso per polsi con manubri"
+      "en": "Dumbbell Wrist Extension",
+      "it": "Estensioni del polso con manubri"
     },
     "aliases": {
       "en": [
-        "Dumbbell Wrist Extension",
         "DB Wrist Extension",
+        "Dumbbell Reverse Wrist Curl",
         "Seated Dumbbell Wrist Extension",
         "Palms-Down Dumbbell Wrist Curl"
       ],
       "it": [
-        "Estensioni del polso con manubri",
         "Curl inverso dei polsi con manubri",
         "Estensioni dei polsi da seduti a presa prona",
-        "Dumbbell wrist extension"
+        "Dumbbell wrist extension",
+        "Curl inverso per polsi con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -9976,21 +9998,21 @@
     "id": "afe5457f-f685-5db8-bcfd-8e74a084eb5c",
     "slug": "walk-elliptical-cross-trainer",
     "names": {
-      "en": "Walk elliptical cross trainer",
-      "it": "Camminata sull'ellittica"
+      "en": "Elliptical",
+      "it": "Ellittica"
     },
     "aliases": {
       "en": [
-        "Elliptical",
         "Elliptical Trainer",
         "Elliptical Machine",
-        "Stationary Elliptical"
+        "Stationary Elliptical",
+        "Walk elliptical cross trainer"
       ],
       "it": [
-        "Ellittica",
         "Allenamento all'ellittica",
         "Cyclette ellittica",
-        "Cross trainer"
+        "Cross trainer",
+        "Camminata sull'ellittica"
       ]
     },
     "equipment": "machine",
@@ -10042,21 +10064,21 @@
     "id": "b7ddb336-8b51-568d-83c9-684f222a75dc",
     "slug": "ez-barbell-reverse-grip-preacher-curl",
     "names": {
-      "en": "EZ barbell reverse grip preacher curl",
-      "it": "Curl su panca Scott presa inversa con bilanciere EZ"
+      "en": "EZ Bar Reverse Preacher Curl",
+      "it": "Curl a presa prona su panca Scott con bilanciere EZ"
     },
     "aliases": {
       "en": [
-        "EZ Bar Reverse Preacher Curl",
         "Reverse-Grip EZ Bar Preacher Curl",
         "EZ Bar Pronated Preacher Curl",
-        "Reverse Preacher Curl EZ Bar"
+        "Reverse Preacher Curl EZ Bar",
+        "EZ barbell reverse grip preacher curl"
       ],
       "it": [
-        "Curl a presa prona su panca Scott con bilanciere EZ",
         "Curl inverso su panca Scott con bilanciere EZ",
         "Curl Scott con bilanciere EZ e palmi in basso",
-        "EZ bar reverse preacher curl"
+        "EZ bar reverse preacher curl",
+        "Curl su panca Scott presa inversa con bilanciere EZ"
       ]
     },
     "equipment": "barbell",
@@ -10227,8 +10249,8 @@
     "id": "ae346856-a453-5b80-9d5d-d5f0db974f3e",
     "slug": "forward-lunge",
     "names": {
-      "en": "Forward lunge",
-      "it": "Affondo in avanti"
+      "en": "Forward Lunge",
+      "it": "Affondi in avanti"
     },
     "aliases": {
       "en": [
@@ -10237,10 +10259,10 @@
         "Step-Forward Lunge"
       ],
       "it": [
-        "Affondi in avanti",
         "Affondi frontali a corpo libero",
         "Affondo con passo avanti",
-        "Forward lunge"
+        "Forward lunge",
+        "Affondo in avanti"
       ]
     },
     "equipment": "bodyweight",
@@ -10326,22 +10348,22 @@
     "id": "64b41bc3-2e83-5606-828f-4442579cfe4f",
     "slug": "rocking-frog-stretch",
     "names": {
-      "en": "Rocking frog stretch",
-      "it": "Allungamento della rana oscillante"
+      "en": "Frog Rock-Backs",
+      "it": "Allungamento dinamico a rana"
     },
     "aliases": {
       "en": [
-        "Frog Rock-Backs",
         "Frog Rock Back",
         "Frog Rocks",
-        "Frog Stretch"
+        "Frog Stretch",
+        "Rocking frog stretch"
       ],
       "it": [
-        "Allungamento dinamico a rana",
         "Frog rock backs",
         "Mobilità delle anche in posizione della rana",
         "Stretching adduttori a rana",
-        "Oscillazioni del bacino a rana"
+        "Oscillazioni del bacino a rana",
+        "Allungamento della rana oscillante"
       ]
     },
     "equipment": "bodyweight",
@@ -10459,8 +10481,8 @@
     "id": "945d7314-36cc-501d-ad08-c4a52e317f37",
     "slug": "barbell-front-squat",
     "names": {
-      "en": "Front squat",
-      "it": "Front squat"
+      "en": "Front Squat",
+      "it": "Squat frontale con bilanciere"
     },
     "aliases": {
       "en": [
@@ -10470,9 +10492,9 @@
       ],
       "it": [
         "Squat frontale",
-        "Squat frontale con bilanciere",
         "Squat con bilanciere in appoggio frontale",
-        "Barbell front squat"
+        "Barbell front squat",
+        "Front squat"
       ]
     },
     "equipment": "barbell",
@@ -11007,21 +11029,21 @@
     "id": "f98bb3b5-fe19-581a-a3c6-80424459722d",
     "slug": "hanging-leg-raise",
     "names": {
-      "en": "Hanging leg raise",
-      "it": "Sollevamento gambe alla sbarra"
+      "en": "Hanging Leg Raise",
+      "it": "Sollevamenti delle gambe tese alla sbarra"
     },
     "aliases": {
       "en": [
-        "Leg raise",
         "Straight-Leg Hanging Raise",
-        "Bar Hanging Leg Raise"
+        "Bar Hanging Leg Raise",
+        "Leg raise"
       ],
       "it": [
-        "Leg raise",
-        "Sollevamenti delle gambe tese alla sbarra",
         "sollevamenti alla sbarra a gambe tese",
         "alzate a gambe tese alla sbarra",
-        "hanging straight-leg raise"
+        "hanging straight-leg raise",
+        "Sollevamento gambe alla sbarra",
+        "Leg raise"
       ]
     },
     "equipment": "bodyweight",
@@ -11333,7 +11355,7 @@
     "slug": "movekit-horizontal-calf-extension-machine",
     "names": {
       "en": "Horizontal Calf Extension Machine",
-      "it": "Estensioni orizzontali dei polpacci alla macchina"
+      "it": "Calf machine orizzontale da seduto"
     },
     "equipment": "machine",
     "primary": [
@@ -11349,7 +11371,13 @@
         "Seated Straight-Leg Calf Press Machine",
         "Horizontal Calf Raise Machine"
       ],
-      "it": []
+      "it": [
+        "Pressa orizzontale per polpacci alla macchina",
+        "Calf press da seduto a gambe tese alla macchina",
+        "Calf raise orizzontale alla macchina",
+        "Estensione dei polpacci alla macchina orizzontale",
+        "Estensioni orizzontali dei polpacci alla macchina"
+      ]
     }
   },
   "horizontal-leg-press-calf-press": {
@@ -11384,22 +11412,22 @@
     "id": "389428ac-9581-5746-bf34-106b216beb2b",
     "slug": "dumbbell-incline-twisted-flyes",
     "names": {
-      "en": "Dumbbell incline twisted flyes",
-      "it": "Croci con torsione su panca inclinata con manubri"
+      "en": "Incline Dumbbell Flyes With A Twist",
+      "it": "Croci su panca inclinata con manubri e rotazione"
     },
     "aliases": {
       "en": [
-        "Incline Dumbbell Flyes With A Twist",
         "Incline Dumbbell Fly with Rotation",
         "Twisting Incline Dumbbell Fly",
         "Incline DB Fly with Twist",
-        "Rotational Incline Dumbbell Fly"
+        "Rotational Incline Dumbbell Fly",
+        "Dumbbell incline twisted flyes"
       ],
       "it": [
-        "Croci su panca inclinata con manubri e rotazione",
         "croci con manubri su panca inclinata a presa variabile",
         "aperture inclinate con manubri e rotazione",
-        "incline dumbbell fly with twist"
+        "incline dumbbell fly with twist",
+        "Croci con torsione su panca inclinata con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -11417,16 +11445,16 @@
     "id": "6e67b3ed-961a-5b14-b405-537d56b02e95",
     "slug": "lever-incline-chest-press",
     "names": {
-      "en": "Lever incline chest press",
+      "en": "Incline Machine Chest Press",
       "it": "Chest press inclinata alla macchina"
     },
     "aliases": {
       "en": [
-        "Incline Machine Chest Press",
         "Incline Chest Press Machine",
         "Machine Incline Press",
         "Incline Chest Machine",
-        "Seated Incline Chest Press"
+        "Seated Incline Chest Press",
+        "Lever incline chest press"
       ],
       "it": [
         "Incline machine chest press",
@@ -11451,22 +11479,22 @@
     "id": "35a2cb51-6b34-57ec-a2f0-8d9a4172d33a",
     "slug": "incline-push-up",
     "names": {
-      "en": "Incline push-up",
-      "it": "Piegamenti inclinati"
+      "en": "Incline Push Up",
+      "it": "Piegamenti sulle braccia con mani rialzate"
     },
     "aliases": {
       "en": [
-        "Incline Push Up",
         "Incline Pushups",
         "Elevated-Hands Push-Up",
-        "Push-Up on a Box"
+        "Push-Up on a Box",
+        "Incline push-up"
       ],
       "it": [
-        "Piegamenti sulle braccia con mani rialzate",
         "piegamenti su box",
         "flessioni con mani rialzate",
         "incline push-up",
-        "push-up su rialzo"
+        "push-up su rialzo",
+        "Piegamenti inclinati"
       ]
     },
     "equipment": "bodyweight",
@@ -11516,21 +11544,21 @@
     "id": "3d59a9af-5a8d-5c18-bbad-70516cbf70ec",
     "slug": "walking-on-incline-treadmill",
     "names": {
-      "en": "Walking on incline treadmill",
-      "it": "Camminata sul tapis roulant inclinato"
+      "en": "Incline Treadmill Walk",
+      "it": "Camminata in salita sul tapis roulant"
     },
     "aliases": {
       "en": [
-        "Incline Treadmill Walk",
         "Treadmill Incline Walk",
         "Uphill Treadmill Walk",
-        "Incline Walking"
+        "Incline Walking",
+        "Walking on incline treadmill"
       ],
       "it": [
-        "Camminata in salita sul tapis roulant",
         "Camminata su tapis roulant inclinato",
         "Camminata in pendenza sul tapis roulant",
-        "Incline treadmill walk"
+        "Incline treadmill walk",
+        "Camminata sul tapis roulant inclinato"
       ]
     },
     "equipment": "machine",
@@ -11586,22 +11614,22 @@
     "id": "b5013be7-1455-5239-869b-935dd08da456",
     "slug": "inverted-row",
     "names": {
-      "en": "Inverted row",
+      "en": "Inverted Row",
       "it": "Rematore inverso"
     },
     "aliases": {
       "en": [
-        "Australian pull-up",
         "Inverted Rows",
         "Fixed-Bar Inverted Row",
-        "Bar Inverted Row"
+        "Bar Inverted Row",
+        "Australian pull-up"
       ],
       "it": [
-        "Australian pull up",
         "Rematore inverso alla sbarra",
         "Trazioni orizzontali a corpo libero",
         "Australian pull-up",
-        "Inverted row"
+        "Inverted row",
+        "Australian pull up"
       ]
     },
     "equipment": "bodyweight",
@@ -11621,22 +11649,22 @@
     "id": "fb1f4859-d1ca-5215-925a-5eeee46b34dc",
     "slug": "barbell-jm-bench-press",
     "names": {
-      "en": "Barbell JM bench press",
-      "it": "Panca JM con bilanciere"
+      "en": "JM Press",
+      "it": "JM press"
     },
     "aliases": {
       "en": [
-        "JM Press",
         "Barbell JM Press",
         "JM Triceps Press",
-        "Close-Grip JM Press"
+        "Close-Grip JM Press",
+        "Barbell JM bench press"
       ],
       "it": [
-        "JM press",
         "JM press con bilanciere",
         "JM press per tricipiti",
         "Distensioni JM a presa stretta",
-        "JM Blakley press"
+        "JM Blakley press",
+        "Panca JM con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -11655,7 +11683,7 @@
     "id": "fe0ea004-cede-5d74-8cef-b49628a09aea",
     "slug": "jump-rope",
     "names": {
-      "en": "Jump rope",
+      "en": "Jump Rope",
       "it": "Salto con la corda"
     },
     "aliases": {
@@ -11690,17 +11718,17 @@
     "id": "a8605805-dfb0-54d2-a32c-112d98b24569",
     "slug": "jump-squat",
     "names": {
-      "en": "Jump squat",
-      "it": "Jump squat"
+      "en": "Jump Squats",
+      "it": "Squat con salto"
     },
     "aliases": {
       "en": [
-        "Jump Squats",
+        "Jump Squat",
         "Squat Jumps",
         "Jumping Squats"
       ],
       "it": [
-        "Squat con salto",
+        "Jump squat",
         "Squat jump",
         "Squat esplosivo con salto verticale"
       ]
@@ -12042,7 +12070,7 @@
     "id": "ca207bf7-1e34-5f53-b012-ac9aa9e83731",
     "slug": "kettlebell-goblet-squat",
     "names": {
-      "en": "Kettlebell goblet squat",
+      "en": "Kettlebell Goblet Squat",
       "it": "Goblet squat con kettlebell"
     },
     "aliases": {
@@ -12234,21 +12262,21 @@
     "id": "27ba8b4f-2021-520a-9e26-70c87ff039e5",
     "slug": "kettlebell-alternating-renegade-row",
     "names": {
-      "en": "Kettlebell alternating renegade row",
-      "it": "Renegade row alternato con kettlebell"
+      "en": "Kettlebell Renegade Rows",
+      "it": "Rematore in plank con kettlebell"
     },
     "aliases": {
       "en": [
-        "Kettlebell Renegade Rows",
         "Kettlebell Renegade Row",
         "KB Renegade Row",
-        "Plank Row with Kettlebells"
+        "Plank Row with Kettlebells",
+        "Kettlebell alternating renegade row"
       ],
       "it": [
-        "Rematore in plank con kettlebell",
         "Kettlebell renegade row",
         "Rematore alternato in plank con due kettlebell",
-        "Renegade row con kettlebell"
+        "Renegade row con kettlebell",
+        "Renegade row alternato con kettlebell"
       ]
     },
     "equipment": "kettlebell",
@@ -12370,22 +12398,22 @@
     "id": "51bd1a93-33f6-5d8a-9478-09f8e02cdbb9",
     "slug": "kettlebell-seated-two-arm-military-press",
     "names": {
-      "en": "Kettlebell seated two arm military press",
-      "it": "Military press a due braccia seduto con kettlebell"
+      "en": "Kettlebell Seated Overhead Press",
+      "it": "Distensioni sopra la testa da seduti con kettlebell"
     },
     "aliases": {
       "en": [
-        "Kettlebell Seated Overhead Press",
         "Seated KB Press",
         "KB Seated Shoulder Press",
         "Seated Kettlebell Shoulder Press",
-        "Seated Double Kettlebell Press"
+        "Seated Double Kettlebell Press",
+        "Kettlebell seated two arm military press"
       ],
       "it": [
-        "Distensioni sopra la testa da seduti con kettlebell",
         "Distensioni per le spalle da seduti con due kettlebell",
         "Spinte sopra la testa da seduti con kettlebell",
-        "Seated double kettlebell press"
+        "Seated double kettlebell press",
+        "Military press a due braccia seduto con kettlebell"
       ]
     },
     "equipment": "kettlebell",
@@ -12436,21 +12464,21 @@
     "id": "c55de80e-b7fe-5279-bd56-21934cbde000",
     "slug": "kettlebell-one-arm-row",
     "names": {
-      "en": "Kettlebell one arm row",
-      "it": "Rematore a un braccio con kettlebell"
+      "en": "Kettlebell Single Arm Row",
+      "it": "Rematore a un braccio con kettlebell e avambraccio sulla coscia"
     },
     "aliases": {
       "en": [
-        "Kettlebell Single Arm Row",
         "Thigh-Supported Kettlebell Row",
         "KB Single-Arm Row",
-        "Kettlebell Wide-Stance Single-Arm Row"
+        "Kettlebell Wide-Stance Single-Arm Row",
+        "Kettlebell one arm row"
       ],
       "it": [
-        "Rematore a un braccio con kettlebell e avambraccio sulla coscia",
         "Rematore unilaterale con kettlebell",
         "Rematore con kettlebell in appoggio sulla coscia",
-        "Single-arm kettlebell row"
+        "Single-arm kettlebell row",
+        "Rematore a un braccio con kettlebell"
       ]
     },
     "equipment": "kettlebell",
@@ -12570,7 +12598,7 @@
     "id": "5856a7ef-22c1-5e6f-9fa2-11f60143545b",
     "slug": "kettlebell-swing",
     "names": {
-      "en": "Kettlebell swing",
+      "en": "Kettlebell Swing",
       "it": "Swing con kettlebell"
     },
     "aliases": {
@@ -12602,8 +12630,8 @@
     "id": "836d3788-ef68-5af3-a911-1c30ba8c08f0",
     "slug": "kettlebell-thruster",
     "names": {
-      "en": "Kettlebell thruster",
-      "it": "Thruster con kettlebell"
+      "en": "Kettlebell Thruster",
+      "it": "Thruster con due kettlebell"
     },
     "aliases": {
       "en": [
@@ -12612,10 +12640,10 @@
         "Kettlebell Squat to Press"
       ],
       "it": [
-        "Thruster con due kettlebell",
         "Double kettlebell thruster",
         "Squat e distensioni sopra la testa con due kettlebell",
-        "Thruster con doppio kettlebell"
+        "Thruster con doppio kettlebell",
+        "Thruster con kettlebell"
       ]
     },
     "equipment": "kettlebell",
@@ -12706,7 +12734,7 @@
     "id": "6be1a003-f30c-5e37-b0f8-f854db144137",
     "slug": "kettlebell-windmill",
     "names": {
-      "en": "Kettlebell windmill",
+      "en": "Kettlebell Windmill",
       "it": "Windmill con kettlebell"
     },
     "aliases": {
@@ -12831,24 +12859,23 @@
     "id": "a6b56919-ac60-5e8b-970e-99e30a4805aa",
     "slug": "cable-crunch",
     "names": {
-      "en": "Cable crunch",
-      "it": "Crunch al cavo"
+      "en": "Kneeling Cable Crunch",
+      "it": "Crunch al cavo in ginocchio"
     },
     "aliases": {
       "en": [
-        "Kneeling cable crunch",
-        "Kneeling Cable Crunch",
+        "Cable Crunch",
         "Cable Rope Kneeling Crunch",
         "Kneeling Rope Crunch",
         "High Cable Crunch",
         "Rope Crunch"
       ],
       "it": [
-        "Crunch ai cavi",
-        "Crunch al cavo in ginocchio",
         "crunch con corda al cavo alto",
         "crunch in ginocchio alla macchina a cavi",
-        "kneeling cable crunch"
+        "kneeling cable crunch",
+        "Crunch al cavo",
+        "Crunch ai cavi"
       ]
     },
     "equipment": "cable",
@@ -12897,20 +12924,20 @@
     "id": "105faef2-77ab-502d-aef2-a5bc4b4a0080",
     "slug": "l-pull-up",
     "names": {
-      "en": "L-pull-up",
-      "it": "Trazioni a L"
+      "en": "L-Sit Pull-Up",
+      "it": "Trazioni alla sbarra in L-sit"
     },
     "aliases": {
       "en": [
-        "L-Sit Pull-Up",
         "L-Hang Pull-Up",
-        "Strict L-Sit Pull-Up"
+        "Strict L-Sit Pull-Up",
+        "L-pull-up"
       ],
       "it": [
-        "Trazioni alla sbarra in L-sit",
         "Trazioni alla sbarra a squadra",
         "Trazioni con gambe tese in avanti",
-        "L-sit pull-up"
+        "L-sit pull-up",
+        "Trazioni a L"
       ]
     },
     "equipment": "bodyweight",
@@ -12996,23 +13023,23 @@
     "id": "fe6eb39a-7616-50b0-be8b-c3f5ff98b491",
     "slug": "lat-pulldown",
     "names": {
-      "en": "Lat pulldown",
-      "it": "Lat machine"
+      "en": "Lat Pulldown",
+      "it": "Lat machine al petto"
     },
     "aliases": {
       "en": [
-        "Pulldown",
         "Cable Lat Pulldown",
         "Seated Lat Pulldown",
         "Standard Lat Pulldown",
-        "Front Lat Pulldown"
+        "Front Lat Pulldown",
+        "Pulldown"
       ],
       "it": [
+        "Trazioni al cavo alto al petto",
         "Lat machine avanti",
         "Lat pulldown",
-        "Lat machine al petto",
-        "Trazioni al cavo alto al petto",
-        "Trazioni alla lat machine a presa prona"
+        "Trazioni alla lat machine a presa prona",
+        "Lat machine"
       ]
     },
     "equipment": "cable",
@@ -13032,21 +13059,21 @@
     "id": "04d3757c-39b1-5749-bc42-ef19739ff0c0",
     "slug": "dumbbell-lateral-to-front-raise",
     "names": {
-      "en": "Dumbbell lateral to front raise",
-      "it": "Alzate laterali e frontali con manubri"
+      "en": "Side Laterals to Front Raise",
+      "it": "Alzate laterali con passaggio in avanti"
     },
     "aliases": {
       "en": [
-        "Side Laterals to Front Raise",
         "Lateral Raise into Front Raise",
         "Side Raise to Front Raise",
-        "Combo Lateral and Front Raise"
+        "Combo Lateral and Front Raise",
+        "Dumbbell lateral to front raise"
       ],
       "it": [
-        "Alzate laterali con passaggio in avanti",
         "Alzate laterali e frontali combinate con manubri",
         "Alzate laterali con chiusura frontale",
-        "Lateral raise to front raise"
+        "Lateral raise to front raise",
+        "Alzate laterali e frontali con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -13470,8 +13497,8 @@
     "id": "89149272-1b02-54d0-a83e-8cbb3aa96bd9",
     "slug": "walking-lunge",
     "names": {
-      "en": "Walking lunge",
-      "it": "Affondi camminati"
+      "en": "Walking Lunge",
+      "it": "Affondi in camminata"
     },
     "aliases": {
       "en": [
@@ -13480,10 +13507,10 @@
         "Forward Walking Lunge"
       ],
       "it": [
-        "Affondi in camminata",
         "Walking lunge",
         "Affondi camminati a corpo libero",
-        "Affondi in avanzamento alternati"
+        "Affondi in avanzamento alternati",
+        "Affondi camminati"
       ]
     },
     "equipment": "bodyweight",
@@ -13503,21 +13530,21 @@
     "id": "1ebc38d0-55f6-544c-8ad2-756354d43bd5",
     "slug": "cambered-bar-lying-row",
     "names": {
-      "en": "Cambered bar lying row",
-      "it": "Rematore sdraiato con bilanciere cambered"
+      "en": "Lying Cambered Barbell Row",
+      "it": "Rematore da proni su panca con bilanciere curvo"
     },
     "aliases": {
       "en": [
-        "Lying Cambered Barbell Row",
         "Cambered Bar Row",
         "Prone Cambered Bar Row",
-        "Chest-Supported Cambered Row"
+        "Chest-Supported Cambered Row",
+        "Cambered bar lying row"
       ],
       "it": [
-        "Rematore da proni su panca con bilanciere curvo",
         "Rematore con bilanciere curvo con il petto in appoggio",
         "Seal row con bilanciere curvo",
-        "Cambered bar seal row"
+        "Cambered bar seal row",
+        "Rematore sdraiato con bilanciere cambered"
       ]
     },
     "equipment": "barbell",
@@ -13537,22 +13564,22 @@
     "id": "f34a1876-830f-581d-865f-833c5441ae6f",
     "slug": "lying-leg-curl",
     "names": {
-      "en": "Lying leg curl",
-      "it": "Leg curl sdraiato"
+      "en": "Lying Leg Curl",
+      "it": "Leg curl da proni"
     },
     "aliases": {
       "en": [
-        "Leg curl",
         "Prone Leg Curl",
         "Lying Hamstring Curl",
-        "Prone Leg Curl Machine"
+        "Prone Leg Curl Machine",
+        "Leg curl"
       ],
       "it": [
-        "Leg curl",
-        "Leg curl da proni",
         "Leg curl da sdraiati",
         "Leg curl alla macchina da proni",
-        "Lying leg curl"
+        "Lying leg curl",
+        "Leg curl sdraiato",
+        "Leg curl"
       ]
     },
     "equipment": "machine",
@@ -13630,22 +13657,21 @@
     "id": "f3d60121-709e-58af-b0d0-5457a86bfc17",
     "slug": "back-extension",
     "names": {
-      "en": "Back extension",
-      "it": "Hyperextension"
+      "en": "Machine 45 Degree Back Extension",
+      "it": "Estensioni del busto su panca a 45° con schiena neutra"
     },
     "aliases": {
       "en": [
-        "Hyperextension",
-        "Machine 45 Degree Back Extension",
         "Angled Back Extension Machine",
-        "45-Degree Back Extension Machine"
+        "45-Degree Back Extension Machine",
+        "Hyperextension"
       ],
       "it": [
-        "Iperestensioni",
-        "Estensioni del busto su panca a 45° con schiena neutra",
         "Iperestensioni su panca inclinata a 45°",
         "Estensioni su panca romana con schiena neutra",
-        "45-degree machine back extension"
+        "45-degree machine back extension",
+        "Hyperextension",
+        "Iperestensioni"
       ]
     },
     "equipment": "bodyweight",
@@ -13664,20 +13690,20 @@
     "id": "7b2390c1-127f-58bb-90d9-67cd4c5e5583",
     "slug": "sled-45-degrees-one-leg-press",
     "names": {
-      "en": "Sled 45 degrees one leg press",
-      "it": "Leg press 45° a una gamba"
+      "en": "Single-Leg 45° Leg Press",
+      "it": "Leg press a 45° a una gamba"
     },
     "aliases": {
       "en": [
-        "Single-Leg 45° Leg Press",
         "One-Leg 45-Degree Leg Press",
-        "Unilateral 45-Degree Sled Leg Press"
+        "Unilateral 45-Degree Sled Leg Press",
+        "Sled 45 degrees one leg press"
       ],
       "it": [
-        "Leg press a 45° a una gamba",
         "Leg press unilaterale a 45°",
         "Pressa inclinata a una gamba",
-        "Single-leg 45° leg press"
+        "Single-leg 45° leg press",
+        "Leg press 45° a una gamba"
       ]
     },
     "equipment": "machine",
@@ -13697,21 +13723,21 @@
     "id": "30c2cbf9-a285-5d37-94ae-04ca96094b99",
     "slug": "assisted-pull-up",
     "names": {
-      "en": "Assisted pull-up",
-      "it": "Trazioni assistite"
+      "en": "Machine Assisted Pull Up",
+      "it": "Trazioni alla sbarra assistite alla macchina"
     },
     "aliases": {
       "en": [
-        "Machine Assisted Pull Up",
         "Assisted Pull-Up Machine",
         "Gravitron",
-        "Counterweight Pull-Up"
+        "Counterweight Pull-Up",
+        "Assisted pull-up"
       ],
       "it": [
-        "Trazioni alla sbarra assistite alla macchina",
         "Trazioni assistite con contrappeso",
         "Trazioni al Gravitron",
-        "Machine-assisted pull-up"
+        "Machine-assisted pull-up",
+        "Trazioni assistite"
       ]
     },
     "equipment": "machine",
@@ -13731,22 +13757,22 @@
     "id": "00957040-d6e7-5c07-8cac-bb05ad2e761f",
     "slug": "lever-back-extension",
     "names": {
-      "en": "Lever back extension",
-      "it": "Hyperextension alla macchina"
+      "en": "Machine Back Extension",
+      "it": "Estensioni del busto alla macchina da seduti"
     },
     "aliases": {
       "en": [
-        "Machine Back Extension",
         "Selectorized Seated Back Extension",
         "Seated Back Extension Machine",
         "Selectorized Back Extension",
-        "Back Extension Machine"
+        "Back Extension Machine",
+        "Lever back extension"
       ],
       "it": [
-        "Estensioni del busto alla macchina da seduti",
         "Estensioni lombari alla macchina da seduti",
         "Estensioni del busto al macchinario con pacco pesi",
-        "Seated back extension machine"
+        "Seated back extension machine",
+        "Hyperextension alla macchina"
       ]
     },
     "equipment": "machine",
@@ -13765,24 +13791,24 @@
     "id": "1794ee4a-f3eb-5789-bf32-93a02044536d",
     "slug": "cable-triceps-pushdown-v-bar",
     "names": {
-      "en": "Cable triceps pushdown (v-bar)",
-      "it": "Pushdown tricipiti ai cavi (triangolo)"
+      "en": "Machine Cable V Bar Push Downs",
+      "it": "Pushdown per tricipiti al cavo a presa neutra"
     },
     "aliases": {
       "en": [
-        "Machine Cable V Bar Push Downs",
         "Parallel-Grip Pushdown",
         "Cable Neutral-Grip Pushdown",
         "Parallel-Grip Tricep Pushdown",
         "Close-Grip Cable Pushdown",
-        "Machine Cable Parallel-Grip Pushdowns"
+        "Machine Cable Parallel-Grip Pushdowns",
+        "Cable triceps pushdown (v-bar)"
       ],
       "it": [
-        "Pushdown per tricipiti al cavo a presa neutra",
         "Pushdown al cavo con impugnatura a V",
         "Pushdown con maniglia a presa parallela",
         "Estensioni per tricipiti al cavo alto a presa neutra",
-        "Neutral-grip cable pushdown"
+        "Neutral-grip cable pushdown",
+        "Pushdown tricipiti ai cavi (triangolo)"
       ]
     },
     "equipment": "cable",
@@ -13800,22 +13826,22 @@
     "id": "d00afb35-62a2-5ef5-b66f-6c2d8a1e7aea",
     "slug": "machine-chest-press",
     "names": {
-      "en": "Machine chest press",
-      "it": "Chest press"
+      "en": "Machine Chest Press",
+      "it": "Chest press alla macchina"
     },
     "aliases": {
       "en": [
-        "Chest press",
         "Chest Press Machine",
         "Selectorized Chest Press",
-        "Flat Machine Press"
+        "Flat Machine Press",
+        "Chest press"
       ],
       "it": [
-        "Chest press alla macchina",
         "Machine chest press",
         "Chest press orizzontale da seduti",
         "Distensioni orizzontali alla macchina",
-        "Spinte per i pettorali alla macchina"
+        "Spinte per i pettorali alla macchina",
+        "Chest press"
       ]
     },
     "equipment": "machine",
@@ -13863,22 +13889,22 @@
     "id": "57bb8a3e-b717-55b3-bcde-7d2f2a1edda8",
     "slug": "lever-seated-dip",
     "names": {
-      "en": "Lever seated dip",
-      "it": "Dip seduto alla macchina"
+      "en": "Machine Dips",
+      "it": "Dip alla macchina da seduti"
     },
     "aliases": {
       "en": [
-        "Machine Dips",
         "Seated Dip Press Machine",
         "Seated Dip Machine",
         "Dip Machine",
-        "Selectorized Seated Dip Press"
+        "Selectorized Seated Dip Press",
+        "Lever seated dip"
       ],
       "it": [
-        "Dip alla macchina da seduti",
         "Seated dip machine",
         "Dip machine per pettorali e tricipiti",
-        "Spinte verso il basso alla macchina per dip"
+        "Spinte verso il basso alla macchina per dip",
+        "Dip seduto alla macchina"
       ]
     },
     "equipment": "machine",
@@ -13897,24 +13923,24 @@
     "id": "73b7cf22-52fb-53ca-a55c-d8b0beb6cdd8",
     "slug": "face-pull",
     "names": {
-      "en": "Face pull",
-      "it": "Face pull"
+      "en": "Cable Rope Face Pulls",
+      "it": "Face pull al cavo con corda in piedi"
     },
     "aliases": {
       "en": [
-        "Cable Rope Face Pulls",
         "Standing Cable Face Pull",
         "Standing Rope Face Pull",
         "High Cable Face Pull",
         "Rear Delt Face Pull",
-        "Cable Rope Face Pull"
+        "Cable Rope Face Pull",
+        "Face pull"
       ],
       "it": [
-        "Tirate al viso",
-        "Face pull al cavo con corda in piedi",
         "Standing cable rope face pull",
         "Face pull con corda al cavo alto",
-        "Tirate al viso al cavo alto con corda in piedi"
+        "Tirate al viso al cavo alto con corda in piedi",
+        "Face pull",
+        "Tirate al viso"
       ]
     },
     "equipment": "cable",
@@ -13933,22 +13959,22 @@
     "id": "9414e9d0-bc32-557b-9a85-b129a1d7abd0",
     "slug": "lever-military-press",
     "names": {
-      "en": "Lever military press",
-      "it": "Military press alla macchina"
+      "en": "Machine Plate Loaded Front Military Press",
+      "it": "Military press frontale alla macchina a dischi"
     },
     "aliases": {
       "en": [
-        "Machine Plate Loaded Front Military Press",
         "Machine Front Military Press",
         "Plate-Loaded Shoulder Press Machine",
         "Plate-Loaded Machine Military Press",
-        "Plate-Loaded Overhead Press Machine"
+        "Plate-Loaded Overhead Press Machine",
+        "Lever military press"
       ],
       "it": [
-        "Military press frontale alla macchina a dischi",
         "Distensioni sopra la testa alla macchina a dischi",
         "Shoulder press a dischi da seduti",
-        "Plate-loaded shoulder press"
+        "Plate-loaded shoulder press",
+        "Military press alla macchina"
       ]
     },
     "equipment": "machine",
@@ -13999,21 +14025,21 @@
     "id": "7c648c77-9eb0-5274-8554-50943b65522b",
     "slug": "hack-squat",
     "names": {
-      "en": "Hack squat",
-      "it": "Hack squat"
+      "en": "Machine Hack Squat",
+      "it": "Hack squat alla macchina"
     },
     "aliases": {
       "en": [
-        "Machine Hack Squat",
+        "Hack Squat",
         "Hack Squat Machine",
         "Sled Hack Squat",
         "45-Degree Hack Squat"
       ],
       "it": [
-        "Hack squat alla macchina",
         "Hack squat machine",
         "Hack squat a 45°",
-        "Hack squat su slitta"
+        "Hack squat su slitta",
+        "Hack squat"
       ]
     },
     "equipment": "machine",
@@ -14031,23 +14057,22 @@
     "id": "658412f9-5ab4-5126-b1ed-67291a75fc01",
     "slug": "hip-abduction",
     "names": {
-      "en": "Hip abduction",
-      "it": "Abductor machine"
+      "en": "Machine Hip Abduction",
+      "it": "Abduzione dell'anca alla macchina"
     },
     "aliases": {
       "en": [
-        "Abductor machine",
-        "Machine Hip Abduction",
         "Hip Abduction Machine",
         "Abductor Machine",
         "Seated Hip Abduction",
-        "Outer Thigh Machine"
+        "Outer Thigh Machine",
+        "Hip abduction"
       ],
       "it": [
-        "Abduttori alla macchina",
-        "Abduzione dell'anca alla macchina",
         "Abduzione dell'anca da seduti alla macchina",
-        "Macchina per gli abduttori"
+        "Abductor machine",
+        "Macchina per gli abduttori",
+        "Abduttori alla macchina"
       ]
     },
     "equipment": "machine",
@@ -14065,23 +14090,22 @@
     "id": "2bba8c7c-c69f-5a48-9499-920a403cfbcf",
     "slug": "hip-adduction",
     "names": {
-      "en": "Hip adduction",
-      "it": "Adductor machine"
+      "en": "Machine Hip Adduction",
+      "it": "Adduzione dell'anca alla macchina"
     },
     "aliases": {
       "en": [
-        "Adductor machine",
-        "Machine Hip Adduction",
+        "Hip Adduction",
         "Leg Adduction Machine",
         "Adductor Machine",
         "Inner Thigh Machine"
       ],
       "it": [
-        "Adduttori alla macchina",
-        "Adduzione dell'anca alla macchina",
+        "Adductor machine",
         "Chiusure alla macchina per adduttori",
         "Adduzioni da seduti alla macchina",
-        "Machine hip adduction"
+        "Machine hip adduction",
+        "Adduttori alla macchina"
       ]
     },
     "equipment": "machine",
@@ -14161,15 +14185,15 @@
     "id": "fe5170ef-2a5c-53bc-a3ad-15831c2baed2",
     "slug": "lever-pullover",
     "names": {
-      "en": "Lever pullover",
+      "en": "Machine Lat Pullover",
       "it": "Pullover alla macchina"
     },
     "aliases": {
       "en": [
-        "Machine Lat Pullover",
         "Pullover Machine",
         "Nautilus Pullover",
-        "Machine Pullover"
+        "Machine Pullover",
+        "Lever pullover"
       ],
       "it": [
         "Pullover per il gran dorsale alla macchina",
@@ -14224,24 +14248,24 @@
     "id": "388e701c-7f04-5017-9209-08ce683f957c",
     "slug": "leg-extension",
     "names": {
-      "en": "Leg extension",
-      "it": "Leg extension"
+      "en": "Machine Leg Extension",
+      "it": "Leg extension alla macchina"
     },
     "aliases": {
       "en": [
-        "Quad extension",
-        "Machine Leg Extension",
         "Leg Extension Machine",
         "Quad Extension Machine",
         "Knee Extension Machine",
-        "Selectorized Leg Extension"
+        "Selectorized Leg Extension",
+        "Leg extension",
+        "Quad extension"
       ],
       "it": [
-        "Estensioni gambe",
-        "Leg extension alla macchina",
         "Leg extension con pacco pesi",
         "Estensioni delle ginocchia alla macchina",
-        "Leg extension machine"
+        "Leg extension machine",
+        "Leg extension",
+        "Estensioni gambe"
       ]
     },
     "equipment": "machine",
@@ -14257,23 +14281,23 @@
     "id": "5255367b-2288-51cb-bda1-15b56d4838d1",
     "slug": "leg-press",
     "names": {
-      "en": "Leg press",
-      "it": "Pressa"
+      "en": "Machine Leg Press",
+      "it": "Leg press alla macchina"
     },
     "aliases": {
       "en": [
-        "Machine Leg Press",
         "45-Degree Leg Press",
         "45-Degree Leg Press Machine",
-        "Angled Leg Press"
+        "Angled Leg Press",
+        "Leg press"
       ],
       "it": [
-        "Leg press",
-        "Pressa 45°",
-        "Leg press alla macchina",
         "Pressa per le gambe",
         "Spinte alla pressa per le gambe",
-        "Leg press machine"
+        "Leg press machine",
+        "Pressa",
+        "Leg press",
+        "Pressa 45°"
       ]
     },
     "equipment": "machine",
@@ -14325,26 +14349,26 @@
     "id": "015700d3-ecbf-51d2-abba-ad8e1dad34ad",
     "slug": "pec-deck",
     "names": {
-      "en": "Pec deck",
-      "it": "Pectoral machine"
+      "en": "Machine Pec Fly",
+      "it": "Croci per i pettorali alla macchina"
     },
     "aliases": {
       "en": [
-        "Machine fly",
-        "Butterfly",
-        "Machine Pec Fly",
+        "Pec Deck",
         "Pec Deck Machine",
         "Chest Fly Machine",
-        "Machine Chest Fly"
+        "Machine Chest Fly",
+        "Machine fly",
+        "Butterfly"
       ],
       "it": [
-        "Butterfly",
-        "Croci alla macchina",
-        "Croci per i pettorali alla macchina",
         "Pec deck",
         "Croci alla pec deck",
         "Aperture per i pettorali alla macchina",
-        "Machine chest fly"
+        "Machine chest fly",
+        "Pectoral machine",
+        "Butterfly",
+        "Croci alla macchina"
       ]
     },
     "equipment": "machine",
@@ -14422,19 +14446,19 @@
     "id": "61486832-8d7b-5139-bbd8-26707a7351db",
     "slug": "lever-preacher-curl",
     "names": {
-      "en": "Lever preacher curl",
-      "it": "Curl su panca Scott alla macchina"
+      "en": "Machine Preacher Curl",
+      "it": "Curl Scott alla macchina"
     },
     "aliases": {
       "en": [
-        "Machine Preacher Curl",
         "Machine Seated Plate Loaded Preacher Curl",
         "Preacher Curl Machine",
         "Plate-Loaded Preacher Curl",
-        "Seated Machine Preacher Curl"
+        "Seated Machine Preacher Curl",
+        "Lever preacher curl"
       ],
       "it": [
-        "Curl Scott alla macchina",
+        "Curl su panca Scott alla macchina",
         "Curl per bicipiti alla macchina con braccia in appoggio",
         "Machine preacher curl"
       ]
@@ -14517,21 +14541,20 @@
     "id": "62e75923-2f29-535f-a93b-b0ccc093731e",
     "slug": "seated-calf-raise",
     "names": {
-      "en": "Seated calf raise",
-      "it": "Calf raise seduto"
+      "en": "Machine Seated Calf Raises",
+      "it": "Calf raise da seduti alla macchina a leva con dischi"
     },
     "aliases": {
       "en": [
-        "Machine Seated Calf Raises",
         "Plate-Loaded Seated Calf Raise Machine",
         "Seated Machine Calf Raise"
       ],
       "it": [
-        "Polpacci seduto",
-        "Calf raise da seduti alla macchina a leva con dischi",
         "Polpacci da seduti alla macchina a dischi",
         "Calf raise da seduti con leva a dischi",
-        "Plate-loaded seated calf raise"
+        "Plate-loaded seated calf raise",
+        "Calf raise seduto",
+        "Polpacci seduto"
       ]
     },
     "equipment": "machine",
@@ -14550,7 +14573,7 @@
     "slug": "movekit-machine-seated-lateral-raise",
     "names": {
       "en": "Seated Lateral Raise Machine, pads on the outside of the upper arms",
-      "it": "Alzate laterali da seduto alla macchina"
+      "it": "Alzate laterali alla macchina da seduto, cuscinetti sull'esterno delle braccia"
     },
     "equipment": "machine",
     "primary": [
@@ -14568,29 +14591,34 @@
         "Seated Lateral Raise Machine",
         "Upper-Arm Pad Machine Lateral Raise"
       ],
-      "it": []
+      "it": [
+        "Alzate laterali da seduto alla macchina",
+        "Lateral raise machine da seduto",
+        "Macchina per alzate laterali con cuscinetti sulle braccia",
+        "Alzate laterali alla macchina per deltoidi laterali"
+      ]
     }
   },
   "machine-tricep-extension": {
     "id": "2e192d51-69cc-536c-a609-90cd7aeae1cb",
     "slug": "lever-triceps-extension",
     "names": {
-      "en": "Lever triceps extension",
-      "it": "Estensioni tricipiti alla macchina"
+      "en": "Machine Tricep Extension",
+      "it": "Estensioni per tricipiti alla macchina da seduti"
     },
     "aliases": {
       "en": [
-        "Machine Tricep Extension",
         "Tricep Extension Machine",
         "Triceps Extension Machine",
-        "Seated Tricep Machine"
+        "Seated Tricep Machine",
+        "Lever triceps extension"
       ],
       "it": [
-        "Estensioni per tricipiti alla macchina da seduti",
         "Estensioni per tricipiti da seduti alla macchina",
         "Macchina per estensioni dei tricipiti",
         "Estensioni guidate per tricipiti",
-        "Seated machine triceps extension"
+        "Seated machine triceps extension",
+        "Estensioni tricipiti alla macchina"
       ]
     },
     "equipment": "machine",
@@ -14710,18 +14738,21 @@
     "id": "cd375c82-bb97-574d-a8d7-64e8f9dd2e96",
     "slug": "medicine-ball-overhead-slam",
     "names": {
-      "en": "Medicine ball overhead slam",
-      "it": "Slam sopra la testa con palla medica"
+      "en": "Medicine Ball Slam",
+      "it": "Slam con palla medica"
     },
     "aliases": {
       "en": [
-        "Medicine Ball Slam",
         "Med Ball Slam",
         "Overhead Medicine Ball Slam",
-        "Ball Slam"
+        "Ball Slam",
+        "Medicine ball overhead slam"
       ],
       "it": [
-        "Slam con palla medica"
+        "Med ball slam",
+        "Slam sopra la testa con palla medica",
+        "Ball slam",
+        "Lancio a terra con palla medica"
       ]
     },
     "equipment": "other",
@@ -14774,7 +14805,7 @@
     "id": "c0658847-f95b-58a8-b1a4-ede6dac13649",
     "slug": "mountain-climber",
     "names": {
-      "en": "Mountain climber",
+      "en": "Mountain Climber",
       "it": "Mountain climber"
     },
     "aliases": {
@@ -14809,21 +14840,21 @@
     "id": "8cade8bb-53b2-5634-84f1-f7dc92390992",
     "slug": "muscle-up",
     "names": {
-      "en": "Muscle up",
-      "it": "Muscle-up"
+      "en": "Muscle-up",
+      "it": "Muscle-up alla sbarra"
     },
     "aliases": {
       "en": [
-        "Muscle-up",
         "Bar Muscle-Up",
         "Pullup to Dip",
-        "Muscle-Ups"
+        "Muscle-Ups",
+        "Muscle up"
       ],
       "it": [
-        "Muscle-up alla sbarra",
         "Bar muscle-up",
         "Trazione con dip alla sbarra",
-        "Muscle-up alla barra fissa"
+        "Muscle-up alla barra fissa",
+        "Muscle-up"
       ]
     },
     "equipment": "bodyweight",
@@ -14936,22 +14967,22 @@
     "id": "ad6beaf3-2f44-527f-8c53-7a4347d9b38c",
     "slug": "dumbbell-neutral-grip-bench-press",
     "names": {
-      "en": "Dumbbell neutral grip bench press",
-      "it": "Panca piana presa neutra con manubri"
+      "en": "Neutral-Grip Dumbbell Bench Press",
+      "it": "Distensioni su panca piana con manubri a presa neutra"
     },
     "aliases": {
       "en": [
-        "Neutral-Grip Dumbbell Bench Press",
         "Hammer Grip Dumbbell Bench Press",
         "Palms-In Dumbbell Bench Press",
-        "DB Neutral-Grip Bench Press"
+        "DB Neutral-Grip Bench Press",
+        "Dumbbell neutral grip bench press"
       ],
       "it": [
-        "Distensioni su panca piana con manubri a presa neutra",
         "Panca piana con manubri a presa neutra",
         "Spinte su panca piana con manubri a palmi contrapposti",
         "Neutral-grip dumbbell bench press",
-        "Hammer grip dumbbell bench press"
+        "Hammer grip dumbbell bench press",
+        "Panca piana presa neutra con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -15004,21 +15035,21 @@
     "id": "5c9e5303-35c8-5be4-904f-70cda7eedd00",
     "slug": "pull-up-neutral-grip",
     "names": {
-      "en": "Pull-up (neutral grip)",
-      "it": "Trazioni (presa neutra)"
+      "en": "Neutral-Grip Pull-Up",
+      "it": "Trazioni alla sbarra a presa neutra"
     },
     "aliases": {
       "en": [
-        "Neutral-Grip Pull-Up",
         "Parallel-Handle Pull-Up",
         "Parallel-Grip Pull-Up",
-        "Hammer Grip Pull-Up"
+        "Hammer Grip Pull-Up",
+        "Pull-up (neutral grip)"
       ],
       "it": [
-        "Trazioni alla sbarra a presa neutra",
         "Trazioni con impugnature parallele",
         "Trazioni con presa a martello",
-        "Neutral-grip pull-up"
+        "Neutral-grip pull-up",
+        "Trazioni (presa neutra)"
       ]
     },
     "equipment": "bodyweight",
@@ -15163,21 +15194,21 @@
     "id": "f8d941c2-50a4-5363-9696-0977fbc49cb9",
     "slug": "band-horizontal-pallof-press",
     "names": {
-      "en": "Band horizontal pallof press",
-      "it": "Pallof press orizzontale con elastico"
+      "en": "Pallof Press",
+      "it": "Pallof press con elastico"
     },
     "aliases": {
       "en": [
-        "Pallof Press",
         "Band Pallof Press",
         "Band Anti-Rotation Press",
-        "Standing Pallof Press"
+        "Standing Pallof Press",
+        "Band horizontal pallof press"
       ],
       "it": [
-        "Pallof press con elastico",
         "Pallof press con banda elastica",
         "Distensione antirotazione con elastico",
-        "Band Pallof press"
+        "Band Pallof press",
+        "Pallof press orizzontale con elastico"
       ]
     },
     "equipment": "band",
@@ -15228,25 +15259,24 @@
     "id": "5517fcf2-bf20-57b8-8a92-b2c89f4a552c",
     "slug": "dip",
     "names": {
-      "en": "Dip",
+      "en": "Parallel Bar Dips",
       "it": "Dip alle parallele"
     },
     "aliases": {
       "en": [
-        "Parallel bar dip",
-        "Chest dip",
-        "Parallel Bar Dips",
         "Parallel Dips",
         "Bar Dips",
-        "Parallel Bar Dip"
+        "Parallel Bar Dip",
+        "Dip",
+        "Chest dip"
       ],
       "it": [
-        "Dip",
-        "Parallele",
         "Piegamenti alle parallele",
         "Dip alle parallele per pettorali",
         "Parallel bar dips",
-        "Dip a corpo libero alle parallele"
+        "Dip a corpo libero alle parallele",
+        "Dip",
+        "Parallele"
       ]
     },
     "equipment": "bodyweight",
@@ -15298,21 +15328,21 @@
     "id": "c16a4f14-5e2c-51c9-9e65-dce2fe35b344",
     "slug": "barbell-pendlay-row",
     "names": {
-      "en": "Barbell pendlay row",
-      "it": "Rematore Pendlay con bilanciere"
+      "en": "Pendlay Row",
+      "it": "Rematore Pendlay"
     },
     "aliases": {
       "en": [
-        "Pendlay Row",
         "Dead-Stop Barbell Row",
         "Explosive Barbell Row",
-        "Pendlay-Style Row"
+        "Pendlay-Style Row",
+        "Barbell pendlay row"
       ],
       "it": [
-        "Rematore Pendlay",
         "Pendlay row",
         "Rematore con bilanciere da terra",
-        "Rematore esplosivo con fermo a terra"
+        "Rematore esplosivo con fermo a terra",
+        "Rematore Pendlay con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -15425,15 +15455,15 @@
     "id": "099cf532-6d4a-5141-93a1-9027b1736e68",
     "slug": "single-leg-squat-pistol",
     "names": {
-      "en": "Single leg squat (pistol)",
+      "en": "Pistol Squat",
       "it": "Pistol squat"
     },
     "aliases": {
       "en": [
-        "Pistol Squat",
         "Single-Leg Squat",
         "Full Pistol Squat",
-        "Pistols"
+        "Pistols",
+        "Single leg squat (pistol)"
       ],
       "it": [
         "Squat profondo a una gamba",
@@ -15489,15 +15519,15 @@
     "id": "16886540-1cc6-5be7-9a67-b21183d670e2",
     "slug": "weighted-front-raise",
     "names": {
-      "en": "Weighted front raise",
+      "en": "Plate Front Raise",
       "it": "Alzate frontali con disco"
     },
     "aliases": {
       "en": [
-        "Plate Front Raise",
         "Weight Plate Front Raise",
         "Plate Raise",
-        "Olympic Plate Front Raise"
+        "Olympic Plate Front Raise",
+        "Weighted front raise"
       ],
       "it": [
         "Sollevamenti frontali con disco",
@@ -15505,7 +15535,7 @@
         "Plate front raise"
       ]
     },
-    "equipment": "bodyweight",
+    "equipment": "other",
     "primary": [
       "front_delts"
     ],
@@ -15514,7 +15544,7 @@
       "traps"
     ],
     "unmappedMuscles": [],
-    "tracking": "bodyweight_reps",
+    "tracking": "weight_reps",
     "defaultRestSec": 90
   },
   "plate-pinch": {
@@ -15549,22 +15579,22 @@
     "id": "17c80200-49e6-5527-8932-657c7ee76405",
     "slug": "kettlebell-plyo-push-up",
     "names": {
-      "en": "Kettlebell plyo push-up",
-      "it": "Piegamenti pliometrici con kettlebell"
+      "en": "Plyo Kettlebell Pushups",
+      "it": "Piegamenti pliometrici alternati con kettlebell"
     },
     "aliases": {
       "en": [
-        "Plyo Kettlebell Pushups",
         "Plyometric Kettlebell Push-Up",
         "KB Plyo Push-Up",
         "Alternating Kettlebell Push-Up",
-        "Explosive Kettlebell Push-Up"
+        "Explosive Kettlebell Push-Up",
+        "Kettlebell plyo push-up"
       ],
       "it": [
-        "Piegamenti pliometrici alternati con kettlebell",
         "push-up pliometrici con kettlebell",
         "piegamenti esplosivi con cambio di mano su kettlebell",
-        "plyometric kettlebell push-up"
+        "plyometric kettlebell push-up",
+        "Piegamenti pliometrici con kettlebell"
       ]
     },
     "equipment": "kettlebell",
@@ -15646,21 +15676,21 @@
     "id": "40f73377-5fa3-55cb-a577-c932ca88137c",
     "slug": "power-clean",
     "names": {
-      "en": "Power clean",
-      "it": "Power clean"
+      "en": "Power Clean - no overhead press",
+      "it": "Girata in semipiegata dalla sospensione sotto il ginocchio"
     },
     "aliases": {
       "en": [
-        "Power Clean - no overhead press",
+        "Power Clean",
         "Below-Knee Hang Power Clean",
         "Below-Knee Hang Clean",
         "Low Hang Power Clean"
       ],
       "it": [
-        "Girata in semipiegata dalla sospensione sotto il ginocchio",
         "Below-knee hang power clean",
         "Power clean dalla sospensione bassa",
-        "Girata in semipiegata da sotto il ginocchio"
+        "Girata in semipiegata da sotto il ginocchio",
+        "Power clean"
       ]
     },
     "equipment": "barbell",
@@ -15682,21 +15712,21 @@
     "id": "a72f34b0-74b0-59ed-b178-9380257652c9",
     "slug": "barbell-press-sit-up",
     "names": {
-      "en": "Barbell press sit-up",
-      "it": "Sit-up con distensione con bilanciere"
+      "en": "Press Sit-Up",
+      "it": "Sit-up con distensione del bilanciere sopra la testa"
     },
     "aliases": {
       "en": [
-        "Press Sit-Up",
         "Sit-Up to Press",
         "Barbell Sit-Up Press",
-        "Sit-Up Overhead Press"
+        "Sit-Up Overhead Press",
+        "Barbell press sit-up"
       ],
       "it": [
-        "Sit-up con distensione del bilanciere sopra la testa",
         "Sit-up con spinta del bilanciere",
         "Sit-up con bilanciere da terra",
-        "Barbell sit-up press"
+        "Barbell sit-up press",
+        "Sit-up con distensione con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -15839,25 +15869,25 @@
     "id": "7e281302-f590-5013-a210-a05313b63ec0",
     "slug": "pull-up",
     "names": {
-      "en": "Pull-up",
-      "it": "Trazioni"
+      "en": "Pull Ups",
+      "it": "Trazioni alla sbarra a presa prona"
     },
     "aliases": {
       "en": [
-        "Pullup",
-        "Pull Ups",
         "Pull Up",
         "Pullups",
         "Strict Pull-Up",
-        "Overhand Pull-Up"
+        "Overhand Pull-Up",
+        "Pull-up",
+        "Pullup"
       ],
       "it": [
-        "Trazioni presa prona",
-        "Pull up",
-        "Trazioni alla sbarra a presa prona",
         "Pull-up",
         "Trazioni prone alla sbarra",
-        "Trazioni alla sbarra in pronazione"
+        "Trazioni alla sbarra in pronazione",
+        "Trazioni",
+        "Trazioni presa prona",
+        "Pull up"
       ]
     },
     "equipment": "bodyweight",
@@ -15911,25 +15941,24 @@
     "id": "4a90f09c-e299-5d5e-be1a-bac4ba2ccc4f",
     "slug": "push-up",
     "names": {
-      "en": "Push-up",
-      "it": "Piegamenti"
+      "en": "Push Up",
+      "it": "Piegamenti sulle braccia"
     },
     "aliases": {
       "en": [
         "Pushup",
-        "Press-up",
-        "Push Up",
         "Press-Up",
-        "Full Push-Up"
+        "Full Push-Up",
+        "Push-up"
       ],
       "it": [
-        "Flessioni",
-        "Push up",
-        "Piegamenti sulle braccia",
         "flessioni sulle braccia",
         "piegamenti a terra",
         "push-up a corpo libero",
-        "push-up"
+        "push-up",
+        "Piegamenti",
+        "Flessioni",
+        "Push up"
       ]
     },
     "equipment": "bodyweight",
@@ -15948,17 +15977,17 @@
     "id": "6f9254ab-ad2e-52cc-a33b-eb1959b95fda",
     "slug": "push-up-plus",
     "names": {
-      "en": "Push-up plus",
-      "it": "Push-up plus"
+      "en": "Push-Up Plus on the Floor: Repetitions",
+      "it": "Piegamenti sulle braccia con protrazione scapolare"
     },
     "aliases": {
       "en": [
-        "Push-Up Plus on the Floor: Repetitions",
         "Scapular Push-Up Plus",
-        "Floor Push-Up Plus"
+        "Floor Push-Up Plus",
+        "Push-up plus"
       ],
       "it": [
-        "Piegamenti sulle braccia con protrazione scapolare",
+        "push-up plus",
         "piegamenti plus a terra",
         "flessioni con spinta scapolare finale",
         "piegamenti con protrazione finale"
@@ -16043,7 +16072,7 @@
     "id": "ad6d2f91-450f-52de-af85-fea04fa084bf",
     "slug": "reverse-crunch",
     "names": {
-      "en": "Reverse crunch",
+      "en": "Reverse Crunch",
       "it": "Crunch inverso"
     },
     "aliases": {
@@ -16105,18 +16134,18 @@
     "id": "ac98cca1-b843-50ba-bc80-8ae0c293a8d3",
     "slug": "barbell-reverse-curl",
     "names": {
-      "en": "Barbell reverse curl",
-      "it": "Curl inverso con bilanciere"
+      "en": "Reverse Grip Barbell Curl",
+      "it": "Curl con bilanciere a presa prona"
     },
     "aliases": {
       "en": [
-        "Reverse Grip Barbell Curl",
         "Reverse Curl",
         "Reverse-Grip Curl",
-        "Overhand Grip Barbell Curl"
+        "Overhand Grip Barbell Curl",
+        "Barbell reverse curl"
       ],
       "it": [
-        "Curl con bilanciere a presa prona",
+        "Curl inverso con bilanciere",
         "Curl con bilanciere a palmi in giù",
         "Reverse barbell curl"
       ]
@@ -16135,22 +16164,22 @@
     "id": "aae0668b-4abf-567e-ab9a-ae2bb3409050",
     "slug": "incline-reverse-grip-push-up",
     "names": {
-      "en": "Incline reverse grip push-up",
-      "it": "Piegamenti inclinati presa inversa"
+      "en": "Incline Push-Up Reverse Grip",
+      "it": "Piegamenti sulle braccia con mani rialzate a presa supina"
     },
     "aliases": {
       "en": [
-        "Incline Push-Up Reverse Grip",
         "Reverse-Grip Incline Pushup",
         "Fingers-Back Incline Push-Up",
-        "Reverse-Hand Incline Push-Up"
+        "Reverse-Hand Incline Push-Up",
+        "Incline reverse grip push-up"
       ],
       "it": [
-        "Piegamenti sulle braccia con mani rialzate a presa supina",
         "piegamenti su sbarra a presa supina",
         "flessioni con mani rialzate a presa inversa",
         "reverse-grip incline push-up",
-        "push-up a presa supina su rialzo"
+        "push-up a presa supina su rialzo",
+        "Piegamenti inclinati presa inversa"
       ]
     },
     "equipment": "bodyweight",
@@ -16169,23 +16198,23 @@
     "id": "9f854015-6893-5695-ac6e-b049bf462403",
     "slug": "cable-reverse-grip-pushdown",
     "names": {
-      "en": "Cable reverse-grip pushdown",
-      "it": "Pushdown presa inversa ai cavi"
+      "en": "Reverse-Grip Tricep Pushdown",
+      "it": "Pushdown per tricipiti al cavo a presa supina"
     },
     "aliases": {
       "en": [
-        "Reverse-Grip Tricep Pushdown",
         "Underhand Tricep Pushdown",
         "Reverse-Grip Cable Pushdown",
         "Supinated-Grip Pushdown",
-        "Underhand-Grip Triceps Pushdown"
+        "Underhand-Grip Triceps Pushdown",
+        "Cable reverse-grip pushdown"
       ],
       "it": [
-        "Pushdown per tricipiti al cavo a presa supina",
         "Pushdown a presa inversa",
         "Pushdown al cavo con palmi verso l'alto",
         "Estensioni per tricipiti al cavo alto a presa supina",
-        "Reverse-grip triceps pushdown"
+        "Reverse-grip triceps pushdown",
+        "Pushdown presa inversa ai cavi"
       ]
     },
     "equipment": "cable",
@@ -16236,21 +16265,21 @@
     "id": "30dee042-b7d2-5e2d-adb3-33b7a1d35f5d",
     "slug": "reverse-hyper-on-flat-bench",
     "names": {
-      "en": "Reverse hyper on flat bench",
-      "it": "Reverse hyper su panca piana"
+      "en": "Reverse Hyperextension",
+      "it": "Iperestensioni inverse su panca"
     },
     "aliases": {
       "en": [
-        "Reverse Hyperextension",
         "Reverse Hyper",
         "Reverse Hyperextensions",
-        "Bench Reverse Hyperextension"
+        "Bench Reverse Hyperextension",
+        "Reverse hyper on flat bench"
       ],
       "it": [
-        "Iperestensioni inverse su panca",
         "Bench reverse hyperextension",
         "Reverse hyper su panca",
-        "Estensioni inverse delle anche da proni su panca"
+        "Estensioni inverse delle anche da proni su panca",
+        "Reverse hyper su panca piana"
       ]
     },
     "equipment": "bodyweight",
@@ -16269,22 +16298,22 @@
     "id": "483b7915-fee7-5a4a-a20b-65385e26ed74",
     "slug": "lever-seated-reverse-fly",
     "names": {
-      "en": "Lever seated reverse fly",
-      "it": "Croci inverse seduto alla macchina"
+      "en": "Reverse Pec Deck",
+      "it": "Alzate posteriori alla pec deck"
     },
     "aliases": {
       "en": [
-        "Reverse Pec Deck",
         "Rear Delt Fly Machine",
         "Reverse Fly Machine",
         "Rear Delt Machine",
-        "Pec Deck Rear Delt Fly"
+        "Pec Deck Rear Delt Fly",
+        "Lever seated reverse fly"
       ],
       "it": [
-        "Alzate posteriori alla pec deck",
         "Croci inverse alla pec deck",
         "Alzate per deltoidi posteriori alla macchina",
-        "Reverse pec deck"
+        "Reverse pec deck",
+        "Croci inverse seduto alla macchina"
       ]
     },
     "equipment": "machine",
@@ -16334,20 +16363,20 @@
     "id": "b2981bcf-21f3-53ec-b2ee-a3edd49f8e99",
     "slug": "45-side-bend",
     "names": {
-      "en": "45° side bend",
-      "it": "Piegamento laterale a 45°"
+      "en": "45° Roman Chair Side Bend (oblique hyperextension)",
+      "it": "Flessioni laterali del busto su panca romana a 45°"
     },
     "aliases": {
       "en": [
-        "45° Roman Chair Side Bend (oblique hyperextension)",
         "45-Degree Back Extension Side Bend",
-        "Roman Chair Oblique Side Bend"
+        "Roman Chair Oblique Side Bend",
+        "45° side bend"
       ],
       "it": [
-        "Flessioni laterali del busto su panca romana a 45°",
         "Iperestensioni laterali per obliqui su panca romana a 45°",
         "Inclinazioni laterali su panca per iperestensioni a 45°",
-        "45° Roman chair side bend"
+        "45° Roman chair side bend",
+        "Piegamento laterale a 45°"
       ]
     },
     "equipment": "bodyweight",
@@ -16579,8 +16608,8 @@
     "id": "c3767db0-6edd-5ee1-b76c-6384cf3042c7",
     "slug": "scapular-pull-up",
     "names": {
-      "en": "Scapular pull-up",
-      "it": "Trazioni scapolari"
+      "en": "Scapular Pull-up",
+      "it": "Trazioni scapolari alla sbarra"
     },
     "aliases": {
       "en": [
@@ -16589,10 +16618,10 @@
         "Shrug Pull-Up"
       ],
       "it": [
-        "Trazioni scapolari alla sbarra",
         "Scapular pull-up",
         "Trazioni di scapole alla sbarra",
-        "Depressioni scapolari in sospensione alla sbarra"
+        "Depressioni scapolari in sospensione alla sbarra",
+        "Trazioni scapolari"
       ]
     },
     "equipment": "bodyweight",
@@ -16643,20 +16672,20 @@
     "id": "fded3a04-df8e-5465-b9b7-1b0ef069830a",
     "slug": "ankle-circles",
     "names": {
-      "en": "Ankle circles",
-      "it": "Circonduzioni delle caviglie"
+      "en": "Seated Ankle Circles",
+      "it": "Circonduzioni della caviglia da seduti"
     },
     "aliases": {
       "en": [
-        "Seated Ankle Circles",
+        "Ankle Circles",
         "Ankle Rotations",
         "Seated Ankle Rotations"
       ],
       "it": [
-        "Circonduzioni della caviglia da seduti",
         "Rotazioni della caviglia da seduti",
         "Cerchi con il piede da seduti",
-        "Seated ankle circles"
+        "Seated ankle circles",
+        "Circonduzioni delle caviglie"
       ]
     },
     "equipment": "bodyweight",
@@ -16674,21 +16703,21 @@
     "id": "2156e903-1b98-57dd-9159-1802001c2275",
     "slug": "barbell-seated-overhead-press",
     "names": {
-      "en": "Barbell seated overhead press",
-      "it": "Lento avanti seduto con bilanciere"
+      "en": "Seated Barbell Military Press",
+      "it": "Military press da seduti con bilanciere"
     },
     "aliases": {
       "en": [
-        "Seated Barbell Military Press",
         "Seated Barbell Overhead Press",
         "Seated BB Shoulder Press",
-        "BB Seated Military Press"
+        "BB Seated Military Press",
+        "Barbell seated overhead press"
       ],
       "it": [
-        "Military press da seduti con bilanciere",
         "Distensioni sopra la testa da seduti con bilanciere",
         "Lento avanti da seduti con bilanciere",
-        "Seated barbell military press"
+        "Seated barbell military press",
+        "Lento avanti seduto con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -16707,7 +16736,7 @@
     "id": "1907033b-f8cd-556e-95cd-d476ff2817a0",
     "slug": "movekit-seated-calf-raise",
     "names": {
-      "en": "Seated Dumbbell Calf Raise",
+      "en": "Seated Calf Raise",
       "it": "Calf raise da seduti con manubrio"
     },
     "equipment": "dumbbell",
@@ -16767,23 +16796,23 @@
     "id": "75778072-3612-597a-bc29-37b37c02c47c",
     "slug": "dumbbell-seated-bicep-curl",
     "names": {
-      "en": "Dumbbell seated bicep curl",
-      "it": "Curl bicipiti seduto con manubri"
+      "en": "Seated Dumbbell Curl",
+      "it": "Curl con manubri da seduti"
     },
     "aliases": {
       "en": [
-        "Seated Dumbbell Curl",
         "DB Seated Curl",
         "Seated Bicep Curl with Dumbbell",
         "Seated Dumbbell Bicep Curl",
-        "Back-Supported Dumbbell Curl"
+        "Back-Supported Dumbbell Curl",
+        "Dumbbell seated bicep curl"
       ],
       "it": [
-        "Curl con manubri da seduti",
         "Curl per bicipiti da seduti con manubri",
         "Curl con manubri e schiena in appoggio",
         "Seated dumbbell curl",
-        "Back-supported dumbbell curl"
+        "Back-supported dumbbell curl",
+        "Curl bicipiti seduto con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -16860,8 +16889,8 @@
     "id": "39bedb2f-35d3-5f53-ae21-89e6c5d007c1",
     "slug": "seated-leg-curl",
     "names": {
-      "en": "Seated leg curl",
-      "it": "Leg curl seduto"
+      "en": "Seated Leg Curl",
+      "it": "Leg curl da seduti"
     },
     "aliases": {
       "en": [
@@ -16870,10 +16899,10 @@
         "Seated Knee Flexion Machine"
       ],
       "it": [
-        "Leg curl da seduti",
         "Leg curl seduto alla macchina",
         "Flessioni delle ginocchia da seduti alla macchina",
-        "Seated leg curl"
+        "Seated leg curl",
+        "Leg curl seduto"
       ]
     },
     "equipment": "machine",
@@ -16890,7 +16919,7 @@
     "slug": "movekit-seated-machine-lateral-raise-elbow-pads",
     "names": {
       "en": "Seated Machine Lateral Raise with Elbow Pads",
-      "it": "Alzate laterali alla macchina con appoggi per i gomiti"
+      "it": "Alzate laterali alla macchina da seduto con cuscinetti ai gomiti"
     },
     "equipment": "machine",
     "primary": [
@@ -16908,7 +16937,13 @@
         "Bent-Arm Machine Lateral Raise",
         "Seated Machine Side Raise with Elbow Pads"
       ],
-      "it": []
+      "it": [
+        "Alzate laterali alla macchina con cuscinetti ai gomiti",
+        "Alzate laterali a braccia piegate alla macchina",
+        "Alzate laterali da seduto con cuscinetti per i gomiti",
+        "Lateral raise machine con elbow pad",
+        "Alzate laterali alla macchina con appoggi per i gomiti"
+      ]
     }
   },
   "seated-pelvic-tilt-anterior-posterior": {
@@ -17161,7 +17196,7 @@
     "slug": "movekit-shoulder-width-neutral-grip-bar-lat-pulldown",
     "names": {
       "en": "Shoulder-Width Neutral-Grip Bar Lat Pulldown",
-      "it": "Lat machine a presa neutra alla larghezza delle spalle"
+      "it": "Lat machine con presa neutra a larghezza spalle"
     },
     "equipment": "cable",
     "primary": [
@@ -17181,7 +17216,13 @@
         "Medium Neutral-Grip Lat Pulldown",
         "Palms-Facing Bar Lat Pulldown"
       ],
-      "it": []
+      "it": [
+        "Lat machine con presa parallela a larghezza spalle",
+        "Lat machine con presa neutra media",
+        "Trazioni alla lat machine con presa neutra",
+        "Lat machine con barra a palmi rivolti",
+        "Lat machine a presa neutra alla larghezza delle spalle"
+      ]
     }
   },
   "side-plank-lateral-raise": {
@@ -17283,22 +17324,22 @@
     "id": "11304ced-22ab-5b2e-84bf-2892a6a5469b",
     "slug": "dumbbell-one-arm-shoulder-press",
     "names": {
-      "en": "Dumbbell one arm shoulder press",
-      "it": "Shoulder press a un braccio con manubrio"
+      "en": "Single-Arm Dumbbell Overhead Press",
+      "it": "Distensioni sopra la testa a un braccio con manubrio"
     },
     "aliases": {
       "en": [
-        "Single-Arm Dumbbell Overhead Press",
         "One-Arm Dumbbell Overhead Press",
         "One-Arm Dumbbell Shoulder Press",
         "Standing One-Arm Dumbbell Press",
-        "Dumbbell Single Arm Overhead Press"
+        "Dumbbell Single Arm Overhead Press",
+        "Dumbbell one arm shoulder press"
       ],
       "it": [
-        "Distensioni sopra la testa a un braccio con manubrio",
         "Distensioni in piedi con un manubrio e palmo in avanti",
         "Distensioni per le spalle con un manubrio a presa prona",
-        "Single-arm dumbbell overhead press"
+        "Single-arm dumbbell overhead press",
+        "Shoulder press a un braccio con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -17317,20 +17358,20 @@
     "id": "cec5bfac-ff11-5d36-b5e4-9141be86d767",
     "slug": "dumbbell-one-arm-snatch",
     "names": {
-      "en": "Dumbbell one arm snatch",
-      "it": "Strappo a un braccio con manubrio"
+      "en": "Single-Arm DB Snatch",
+      "it": "Strappo con manubrio a un braccio"
     },
     "aliases": {
       "en": [
-        "Single-Arm DB Snatch",
         "One-Arm Dumbbell Snatch",
-        "Unilateral DB Snatch"
+        "Unilateral DB Snatch",
+        "Dumbbell one arm snatch"
       ],
       "it": [
-        "Strappo con manubrio a un braccio",
         "Strappo unilaterale con manubrio",
         "Strappo con manubrio a un braccio con incastro in semipiegata",
-        "Single-arm dumbbell snatch"
+        "Single-arm dumbbell snatch",
+        "Strappo a un braccio con manubrio"
       ]
     },
     "equipment": "dumbbell",
@@ -17383,22 +17424,22 @@
     "id": "ae5a9984-e332-5322-a9d2-5fb5ad534070",
     "slug": "kettlebell-one-arm-military-press-to-the-side",
     "names": {
-      "en": "Kettlebell one arm military press to the side",
-      "it": "Military press laterale a un braccio con kettlebell"
+      "en": "One-Arm Kettlebell Military Press To Side",
+      "it": "Military press a un braccio con kettlebell, gomito in fuori"
     },
     "aliases": {
       "en": [
-        "One-Arm Kettlebell Military Press To Side",
         "Single Arm Kettlebell Military Press To Side",
         "Single-Arm Kettlebell Press",
         "KB Single-Arm Military Press",
-        "One-Arm Kettlebell Overhead Press"
+        "One-Arm Kettlebell Overhead Press",
+        "Kettlebell one arm military press to the side"
       ],
       "it": [
-        "Military press a un braccio con kettlebell, gomito in fuori",
         "One-arm kettlebell military press to side",
         "Military press unilaterale con kettlebell e apertura laterale",
-        "Distensioni a un braccio con kettlebell, spinta accanto alla testa"
+        "Distensioni a un braccio con kettlebell, spinta accanto alla testa",
+        "Military press laterale a un braccio con kettlebell"
       ]
     },
     "equipment": "kettlebell",
@@ -17545,7 +17586,7 @@
     "slug": "movekit-single-arm-reverse-pec-deck",
     "names": {
       "en": "Single-Arm Reverse Pec Deck",
-      "it": "Pec deck inversa a un braccio"
+      "it": "Reverse pec deck a un braccio"
     },
     "equipment": "machine",
     "primary": [
@@ -17564,7 +17605,13 @@
         "One-Arm Reverse Pec Deck Fly",
         "Single-Arm Machine Rear Delt Fly"
       ],
-      "it": []
+      "it": [
+        "Reverse pec deck unilaterale",
+        "Croci inverse a un braccio alla pec deck",
+        "Alzate posteriori a un braccio alla macchina",
+        "Reverse fly a un braccio alla macchina",
+        "Pec deck inversa a un braccio"
+      ]
     }
   },
   "single-arm-tricep-extension": {
@@ -18052,8 +18099,8 @@
     "id": "725e4d4c-8cca-56b7-a539-e5c6072470c7",
     "slug": "sissy-squat",
     "names": {
-      "en": "Sissy squat",
-      "it": "Sissy squat"
+      "en": "Sissy Squat",
+      "it": "Sissy squat alla macchina"
     },
     "aliases": {
       "en": [
@@ -18062,11 +18109,11 @@
         "Machine Sissy Squat"
       ],
       "it": [
-        "Sissy squat alla macchina",
         "Sissy squat a corpo libero alla macchina",
         "Sissy squat con appoggio per i polpacci",
         "Machine sissy squat",
-        "Bodyweight sissy squat"
+        "Bodyweight sissy squat",
+        "Sissy squat"
       ]
     },
     "equipment": "bodyweight",
@@ -18085,7 +18132,7 @@
     "id": "dd082715-f920-5cad-a43a-1f77dc59fc3b",
     "slug": "sit-up",
     "names": {
-      "en": "Sit-up",
+      "en": "Sit-Up",
       "it": "Sit-up"
     },
     "aliases": {
@@ -18114,17 +18161,17 @@
     "id": "931f17f0-7589-55af-873f-4d87c021fc47",
     "slug": "skater-hops",
     "names": {
-      "en": "Skater hops",
-      "it": "Salti del pattinatore"
+      "en": "Skater Bound",
+      "it": "Balzi laterali del pattinatore"
     },
     "aliases": {
       "en": [
-        "Skater Bound",
+        "Skater Hops",
         "Skater Jumps",
         "Lateral Bound"
       ],
       "it": [
-        "Balzi laterali del pattinatore",
+        "Salti del pattinatore",
         "Balzi laterali con atterraggio su un piede",
         "Skater bound",
         "Skater jumps"
@@ -18149,20 +18196,20 @@
     "id": "d1267818-9c70-5e76-800c-6972b1ccda2f",
     "slug": "ski-ergometer",
     "names": {
-      "en": "Ski ergometer",
-      "it": "Ski ergometer"
+      "en": "Ski Erg",
+      "it": "Spinte simultanee allo ski erg"
     },
     "aliases": {
       "en": [
-        "Ski Erg",
         "SkiErg",
+        "Ski Ergometer",
         "Nordic Ski Machine"
       ],
       "it": [
-        "Spinte simultanee allo ski erg",
         "Doppia spinta all'ergometro da sci",
         "Ergometro da sci di fondo",
-        "SkiErg double poling"
+        "SkiErg double poling",
+        "Ski ergometer"
       ]
     },
     "equipment": "machine",
@@ -18314,17 +18361,17 @@
     "id": "d1811ed0-12a7-52de-bc95-d1d2485af8ec",
     "slug": "smith-bench-press",
     "names": {
-      "en": "Smith bench press",
-      "it": "Panca piana al multipower"
+      "en": "Smith Machine Bench Press",
+      "it": "Distensioni su panca piana al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Bench Press",
+        "Smith Bench Press",
         "Smith Machine Flat Bench",
         "Guided Barbell Bench Press"
       ],
       "it": [
-        "Distensioni su panca piana al multipower",
+        "Panca piana al multipower",
         "Distensioni su panca piana con bilanciere guidato",
         "Smith machine bench press",
         "Smith machine flat bench press"
@@ -18346,21 +18393,21 @@
     "id": "2e74a853-25be-5d7a-b46f-08bae26ad270",
     "slug": "smith-bent-over-row",
     "names": {
-      "en": "Smith bent over row",
-      "it": "Rematore a busto flesso al multipower"
+      "en": "Smith Machine Bent-Over Row",
+      "it": "Rematore a busto inclinato al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Bent-Over Row",
         "Smith Bent-Over Row",
         "Smith Machine Row",
-        "Guided Bent-Over Row"
+        "Guided Bent-Over Row",
+        "Smith bent over row"
       ],
       "it": [
-        "Rematore a busto inclinato al multipower",
         "Smith machine bent-over row",
         "Rematore al multipower",
-        "Rematore a busto inclinato con bilanciere guidato"
+        "Rematore a busto inclinato con bilanciere guidato",
+        "Rematore a busto flesso al multipower"
       ]
     },
     "equipment": "machine",
@@ -18381,20 +18428,20 @@
     "id": "dcaeec2c-9883-542b-97eb-3ba94718ba59",
     "slug": "smith-single-leg-split-squat",
     "names": {
-      "en": "Smith single leg split squat",
-      "it": "Split squat a una gamba al multipower"
+      "en": "Smith Machine Bulgarian Split Squat (rear foot on bench)",
+      "it": "Squat bulgaro al multipower con piede posteriore su panca"
     },
     "aliases": {
       "en": [
-        "Smith Machine Bulgarian Split Squat (rear foot on bench)",
         "Smith Machine Rear-Foot-Elevated Split Squat",
-        "Smith Bulgarian Split Squat"
+        "Smith Bulgarian Split Squat",
+        "Smith single leg split squat"
       ],
       "it": [
-        "Squat bulgaro al multipower con piede posteriore su panca",
         "Affondo bulgaro al multipower",
         "Squat bulgaro con bilanciere guidato e piede su panca",
-        "Smith machine Bulgarian split squat"
+        "Smith machine Bulgarian split squat",
+        "Split squat a una gamba al multipower"
       ]
     },
     "equipment": "machine",
@@ -18413,22 +18460,22 @@
     "id": "10534c4f-df0e-59d7-a266-a0cecb518ad2",
     "slug": "smith-standing-leg-calf-raise",
     "names": {
-      "en": "Smith standing leg calf raise",
-      "it": "Calf raise a una gamba in piedi al multipower"
+      "en": "Smith Machine Calf Raise",
+      "it": "Calf raise al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Calf Raise",
         "Smith Calf Raise",
         "Calf Raise Under Smith Bar",
-        "Smith Machine Toe Raise"
+        "Smith Machine Toe Raise",
+        "Smith standing leg calf raise"
       ],
       "it": [
-        "Calf raise al multipower",
         "Polpacci al multipower",
         "Calf raise su rialzo al multipower",
         "Smith machine calf raise",
-        "Sollevamenti dei talloni al multipower"
+        "Sollevamenti dei talloni al multipower",
+        "Calf raise a una gamba in piedi al multipower"
       ]
     },
     "equipment": "machine",
@@ -18444,22 +18491,22 @@
     "id": "7d49ac71-ff8b-5cd6-a4e0-2a91f6918a01",
     "slug": "smith-close-grip-bench-press",
     "names": {
-      "en": "Smith close-grip bench press",
-      "it": "Panca presa stretta al multipower"
+      "en": "Smith Machine Close Grip Bench Press",
+      "it": "Distensioni su panca piana a presa stretta al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Close Grip Bench Press",
         "Smith Close-Grip Bench",
         "Smith Machine Narrow Grip Press",
-        "Guided Close-Grip Bench Press"
+        "Guided Close-Grip Bench Press",
+        "Smith close-grip bench press"
       ],
       "it": [
-        "Distensioni su panca piana a presa stretta al multipower",
         "Panca stretta al multipower",
         "Panca piana al multipower a presa stretta",
         "Distensioni su panca guidata a presa stretta",
-        "Smith machine close-grip bench press"
+        "Smith machine close-grip bench press",
+        "Panca presa stretta al multipower"
       ]
     },
     "equipment": "machine",
@@ -18478,18 +18525,18 @@
     "id": "7f050602-8a6d-543d-aaf5-a5c4b239800f",
     "slug": "smith-decline-bench-press",
     "names": {
-      "en": "Smith decline bench press",
-      "it": "Panca declinata al multipower"
+      "en": "Smith Machine Decline Bench Press",
+      "it": "Distensioni su panca declinata al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Decline Bench Press",
         "Smith Decline Bench",
         "Smith Machine Decline Press",
-        "Guided Decline Bench Press"
+        "Guided Decline Bench Press",
+        "Smith decline bench press"
       ],
       "it": [
-        "Distensioni su panca declinata al multipower",
+        "Panca declinata al multipower",
         "Distensioni su panca declinata con bilanciere guidato",
         "Smith machine decline bench press",
         "Smith decline press"
@@ -18545,17 +18592,17 @@
     "id": "2e5b519b-f994-5aa6-8540-a93b5d6b2215",
     "slug": "smith-incline-bench-press",
     "names": {
-      "en": "Smith incline bench press",
-      "it": "Panca inclinata al multipower"
+      "en": "Smith Machine Incline Bench Press",
+      "it": "Distensioni su panca inclinata al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Incline Bench Press",
+        "Smith Incline Bench Press",
         "Smith Machine Incline Press",
         "Guided Incline Bench Press"
       ],
       "it": [
-        "Distensioni su panca inclinata al multipower",
+        "Panca inclinata al multipower",
         "Distensioni su panca inclinata con bilanciere guidato",
         "Smith machine incline bench press",
         "Smith incline press"
@@ -18600,7 +18647,13 @@
         "Smith Machine Static Lunge",
         "Smith Lunge"
       ],
-      "it": []
+      "it": [
+        "Affondo al multipower",
+        "Affondi con Smith machine",
+        "Affondo statico al multipower",
+        "Split squat al multipower",
+        "Smith machine lunge"
+      ]
     }
   },
   "smith-machine-overhead-press": {
@@ -18636,20 +18689,20 @@
     "id": "3445a238-3340-5d77-8853-1d1a5faecf14",
     "slug": "smith-seated-shoulder-press",
     "names": {
-      "en": "Smith seated shoulder press",
-      "it": "Shoulder press seduto al multipower"
+      "en": "Smith Machine Seated Overhead Press",
+      "it": "Distensioni sopra la testa al multipower da seduti senza schienale"
     },
     "aliases": {
       "en": [
-        "Smith Machine Seated Overhead Press",
         "Seated Smith OHP",
-        "Smith Machine Seated Shoulder Press"
+        "Smith Machine Seated Shoulder Press",
+        "Smith seated shoulder press"
       ],
       "it": [
-        "Distensioni sopra la testa al multipower da seduti senza schienale",
         "Lento avanti al multipower da seduti senza schienale",
         "Lento avanti da seduti su panca piana con bilanciere guidato",
-        "Seated Smith overhead press on a flat bench"
+        "Seated Smith overhead press on a flat bench",
+        "Shoulder press seduto al multipower"
       ]
     },
     "equipment": "machine",
@@ -18698,12 +18751,12 @@
     "id": "8cae4520-649e-5654-956a-edf8bdb0c56b",
     "slug": "smith-squat",
     "names": {
-      "en": "Smith squat",
+      "en": "Smith Machine Squat",
       "it": "Squat al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Squat",
+        "Smith Squat",
         "Guided Back Squat",
         "Smith Machine Back Squat"
       ],
@@ -18731,17 +18784,17 @@
     "id": "9941fc82-bbcf-5eef-96b3-f36fcb49ab58",
     "slug": "smith-shrug",
     "names": {
-      "en": "Smith shrug",
-      "it": "Scrollate al multipower"
+      "en": "Smith Machine Standing Shrugs",
+      "it": "Scrollate in piedi al multipower"
     },
     "aliases": {
       "en": [
-        "Smith Machine Standing Shrugs",
         "Smith Machine Shrugs",
+        "Smith Shrug",
         "Guided Barbell Shrug"
       ],
       "it": [
-        "Scrollate in piedi al multipower",
+        "Scrollate al multipower",
         "Scrollate con bilanciere guidato in piedi",
         "Sollevamenti delle spalle al multipower",
         "Smith machine standing shrug"
@@ -18897,8 +18950,8 @@
     "id": "50e54dff-9b7b-5153-a3a6-afe1aa2b50c9",
     "slug": "snatch-pull",
     "names": {
-      "en": "Snatch pull",
-      "it": "Tirata da strappo"
+      "en": "Snatch Pull",
+      "it": "Tirata di strappo"
     },
     "aliases": {
       "en": [
@@ -18907,11 +18960,11 @@
         "Oly Snatch Pull"
       ],
       "it": [
-        "Tirata di strappo",
         "Tirata di strappo con bilanciere",
         "Tirata larga per lo strappo",
         "Tirata di strappo senza incastro",
-        "Snatch pull"
+        "Snatch pull",
+        "Tirata da strappo"
       ]
     },
     "equipment": "barbell",
@@ -18933,22 +18986,22 @@
     "id": "4e7b278d-33e8-5db0-a813-e8f5682beba8",
     "slug": "dumbbell-prone-incline-curl",
     "names": {
-      "en": "Dumbbell prone incline curl",
-      "it": "Curl prono su panca inclinata con manubri"
+      "en": "Spider Curl",
+      "it": "Spider curl"
     },
     "aliases": {
       "en": [
-        "Spider Curl",
         "Dumbbell Spider Curl",
         "Incline Spider Curl",
         "Prone Dumbbell Spider Curl",
-        "Chest-Supported Spider Curl"
+        "Chest-Supported Spider Curl",
+        "Dumbbell prone incline curl"
       ],
       "it": [
-        "Spider curl",
         "Dumbbell spider curl",
         "Curl con manubri da proni su panca inclinata",
-        "Curl per bicipiti con il petto in appoggio su panca inclinata"
+        "Curl per bicipiti con il petto in appoggio su panca inclinata",
+        "Curl prono su panca inclinata con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -19195,24 +19248,24 @@
     "id": "fc9d015f-75e2-5b64-9909-c61d72be0527",
     "slug": "walking-on-stepmill",
     "names": {
-      "en": "Walking on stepmill",
-      "it": "Camminata allo stepmill"
+      "en": "Stair Climber",
+      "it": "Salita sulla scala rotante"
     },
     "aliases": {
       "en": [
-        "Stair Climber",
         "Stepmill",
         "StairMaster",
         "Stair Machine",
-        "Stair Mill"
+        "Stair Mill",
+        "Walking on stepmill"
       ],
       "it": [
-        "Salita sulla scala rotante",
         "Salita alla macchina per le scale",
         "Macchina saliscale da palestra",
         "Stair climber",
         "Stepmill",
-        "StairMaster"
+        "StairMaster",
+        "Camminata allo stepmill"
       ]
     },
     "equipment": "machine",
@@ -19234,22 +19287,22 @@
     "id": "4b46368d-0d3e-5ed0-908f-b46e40c25d87",
     "slug": "dumbbell-standing-alternate-overhead-press",
     "names": {
-      "en": "Dumbbell standing alternate overhead press",
-      "it": "Lento avanti alternato in piedi con manubri"
+      "en": "Standing Alternating Dumbbell Press",
+      "it": "Distensioni alternate sopra la testa in piedi con manubri"
     },
     "aliases": {
       "en": [
-        "Standing Alternating Dumbbell Press",
         "Alternating Dumbbell Shoulder Press",
         "Alternating DB Overhead Press",
         "Alternate Arm Dumbbell Press",
-        "Standing Alternating Dumbbell Shoulder Press"
+        "Standing Alternating Dumbbell Shoulder Press",
+        "Dumbbell standing alternate overhead press"
       ],
       "it": [
-        "Distensioni alternate sopra la testa in piedi con manubri",
         "Distensioni alternate per le spalle in piedi con manubri",
         "Lento avanti alternato con manubri in piedi",
-        "Standing alternating dumbbell press"
+        "Standing alternating dumbbell press",
+        "Lento avanti alternato in piedi con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -19329,24 +19382,24 @@
     "id": "444fd0c8-e4e0-56bb-bd73-37c42edd61c3",
     "slug": "standing-calf-raise",
     "names": {
-      "en": "Standing calf raise",
-      "it": "Calf raise in piedi"
+      "en": "Standing Calf Raise (Machine)",
+      "it": "Calf raise in piedi alla macchina"
     },
     "aliases": {
       "en": [
-        "Calf raise",
-        "Standing Calf Raise (Machine)",
         "Machine Standing Calf Raise",
         "Machine Standing Calf Raises",
-        "Standing Calf Machine"
+        "Standing Calf Machine",
+        "Standing calf raise",
+        "Calf raise"
       ],
       "it": [
-        "Polpacci in piedi",
-        "Calf raise in piedi alla macchina",
         "Polpacci alla macchina in piedi",
         "Macchina per calf raise in piedi",
         "Standing calf raise machine",
-        "Sollevamenti dei talloni in piedi alla macchina"
+        "Sollevamenti dei talloni in piedi alla macchina",
+        "Calf raise in piedi",
+        "Polpacci in piedi"
       ]
     },
     "equipment": "machine",
@@ -19391,21 +19444,21 @@
     "id": "b44f9bc5-49c3-547b-97f6-0e9fcb546ae3",
     "slug": "dumbbell-standing-overhead-press",
     "names": {
-      "en": "Dumbbell standing overhead press",
-      "it": "Lento avanti in piedi con manubri"
+      "en": "Standing Dumbbell Press",
+      "it": "Distensioni sopra la testa in piedi con manubri"
     },
     "aliases": {
       "en": [
-        "Standing Dumbbell Press",
         "Standing Bilateral Dumbbell Overhead Press",
         "Standing Dumbbell Overhead Press",
         "DB Military Press",
         "Standing Dumbbell Shoulder Press",
-        "Two-Arm Standing Dumbbell Press"
+        "Two-Arm Standing Dumbbell Press",
+        "Dumbbell standing overhead press"
       ],
       "it": [
-        "Distensioni sopra la testa in piedi con manubri",
         "Distensioni per le spalle in piedi con due manubri",
+        "Lento avanti in piedi con manubri",
         "Standing dumbbell overhead press"
       ]
     },
@@ -19425,22 +19478,22 @@
     "id": "111a88e0-4a30-5a15-85dd-ac0a4d71a97d",
     "slug": "dumbbell-standing-palms-in-press",
     "names": {
-      "en": "Dumbbell standing palms in press",
-      "it": "Distensioni presa neutra in piedi con manubri"
+      "en": "Standing Palms-In Dumbbell Press",
+      "it": "Distensioni sopra la testa in piedi con manubri a presa neutra"
     },
     "aliases": {
       "en": [
-        "Standing Palms-In Dumbbell Press",
         "Neutral-Grip Standing Dumbbell Press",
         "Palms-In Overhead Press",
         "Hammer-Grip Dumbbell Shoulder Press",
-        "DB Neutral-Grip Shoulder Press"
+        "DB Neutral-Grip Shoulder Press",
+        "Dumbbell standing palms in press"
       ],
       "it": [
-        "Distensioni sopra la testa in piedi con manubri a presa neutra",
         "Distensioni in piedi con manubri e palmi verso l'interno",
         "Spinte sopra la testa in piedi con manubri a presa neutra",
-        "Standing neutral-grip dumbbell press"
+        "Standing neutral-grip dumbbell press",
+        "Distensioni presa neutra in piedi con manubri"
       ]
     },
     "equipment": "dumbbell",
@@ -19583,21 +19636,21 @@
     "id": "5a4accce-9e64-505c-9ff1-e5c7f2d32472",
     "slug": "cable-straight-arm-pulldown",
     "names": {
-      "en": "Cable straight arm pulldown",
-      "it": "Pulldown a braccia tese ai cavi"
+      "en": "Straight-Arm Lat Pulldown",
+      "it": "Pulldown a braccia tese"
     },
     "aliases": {
       "en": [
-        "Straight-Arm Lat Pulldown",
+        "Cable Straight Arm Pulldown",
         "Straight-Arm Pulldown",
         "Standing Straight-Arm Pulldown"
       ],
       "it": [
-        "Pulldown a braccia tese",
         "Pullover al cavo alto",
         "Trazioni al cavo alto a braccia tese",
         "Pulldown al cavo a braccia tese",
-        "Straight-arm lat pulldown"
+        "Straight-arm lat pulldown",
+        "Pulldown a braccia tese ai cavi"
       ]
     },
     "equipment": "cable",
@@ -19679,12 +19732,12 @@
     "id": "f2b4afe8-a15f-5777-b3b6-c15a1ed8271d",
     "slug": "barbell-sumo-deadlift",
     "names": {
-      "en": "Barbell sumo deadlift",
+      "en": "Sumo Deadlift",
       "it": "Stacco sumo con bilanciere"
     },
     "aliases": {
       "en": [
-        "Sumo Deadlift",
+        "Barbell Sumo Deadlift",
         "Sumo DL",
         "Sumo Pull"
       ],
@@ -20126,21 +20179,21 @@
     "id": "ff29ef10-ae41-5761-b656-a12fa3e5c3a2",
     "slug": "suspended-push-up",
     "names": {
-      "en": "Suspended push-up",
-      "it": "Piegamenti in sospensione"
+      "en": "Suspension Chest Press",
+      "it": "Chest press in sospensione"
     },
     "aliases": {
       "en": [
-        "Suspension Chest Press",
         "Suspension Strap Chest Press",
         "Suspension Push-Up",
-        "Suspended Chest Press"
+        "Suspended Chest Press",
+        "Suspended push-up"
       ],
       "it": [
-        "Chest press in sospensione",
         "Distensioni per i pettorali con cinghie da sospensione",
         "Push-up in sospensione",
-        "Spinte per i pettorali in sospensione"
+        "Spinte per i pettorali in sospensione",
+        "Piegamenti in sospensione"
       ]
     },
     "equipment": "bodyweight",
@@ -21476,12 +21529,12 @@
     "id": "81746141-5443-52ba-8958-4c9ebed0ec80",
     "slug": "dumbbell-tate-press",
     "names": {
-      "en": "Dumbbell tate press",
+      "en": "Tate Press",
       "it": "Tate press con manubri"
     },
     "aliases": {
       "en": [
-        "Tate Press",
+        "Dumbbell Tate Press",
         "Elbows-Out Tricep Press",
         "Tate Presses",
         "DB Tate Press"
@@ -21528,7 +21581,12 @@
         "Full Pilates Teaser",
         "V-Sit Pilates Teaser"
       ],
-      "it": []
+      "it": [
+        "Teaser Pilates",
+        "Teaser completo di Pilates",
+        "V-sit Pilates",
+        "Teaser a corpo libero"
+      ]
     }
   },
   "tempo-run": {
@@ -21629,7 +21687,7 @@
     "slug": "movekit-thread-the-needle",
     "names": {
       "en": "Thread the needle",
-      "it": "Passaggio del braccio sotto il busto in quadrupedia"
+      "it": "Thread the needle in quadrupedia"
     },
     "equipment": "bodyweight",
     "primary": [
@@ -21648,7 +21706,13 @@
         "Kneeling Thread the Needle",
         "All-Fours Thread the Needle"
       ],
-      "it": []
+      "it": [
+        "Thread the needle stretch",
+        "Thread the needle in ginocchio",
+        "Thread the needle a quattro zampe",
+        "Rotazione toracica in quadrupedia",
+        "Passaggio del braccio sotto il busto in quadrupedia"
+      ]
     }
   },
   "tibialis-raise": {
@@ -21941,8 +22005,8 @@
     "id": "469e792d-a90e-5031-996d-00b6c7c4f3fd",
     "slug": "trap-bar-deadlift",
     "names": {
-      "en": "Trap bar deadlift",
-      "it": "Stacco con trap bar"
+      "en": "Trap Bar Deadlift",
+      "it": "Stacco da terra con trap bar"
     },
     "aliases": {
       "en": [
@@ -21951,11 +22015,11 @@
         "Trap Bar DL"
       ],
       "it": [
-        "Stacco da terra con trap bar",
         "Stacco con bilanciere esagonale",
         "Stacco con trap bar a maniglie alte",
         "Hex bar deadlift",
-        "Trap bar deadlift"
+        "Trap bar deadlift",
+        "Stacco con trap bar"
       ]
     },
     "equipment": "barbell",
@@ -22007,21 +22071,21 @@
     "id": "cca4b9d1-939b-5918-b9e2-9fe44533024e",
     "slug": "run-treadmill",
     "names": {
-      "en": "Run (treadmill)",
-      "it": "Corsa (al tapis roulant)"
+      "en": "Treadmill Run",
+      "it": "Corsa sul tapis roulant"
     },
     "aliases": {
       "en": [
-        "Treadmill Run",
         "Treadmill Running",
         "Indoor Run",
-        "Treadmill Jog"
+        "Treadmill Jog",
+        "Run (treadmill)"
       ],
       "it": [
-        "Corsa sul tapis roulant",
         "Corsa sul nastro",
         "Jogging sul tapis roulant",
-        "Treadmill running"
+        "Treadmill running",
+        "Corsa (al tapis roulant)"
       ]
     },
     "equipment": "bodyweight",
@@ -22108,16 +22172,16 @@
     "id": "188011be-c59c-5378-b82e-3beaeba30359",
     "slug": "kettlebell-two-arm-military-press",
     "names": {
-      "en": "Kettlebell two arm military press",
+      "en": "Two-Arm Kettlebell Military Press",
       "it": "Military press a due braccia con kettlebell"
     },
     "aliases": {
       "en": [
-        "Two-Arm Kettlebell Military Press",
         "Double Kettlebell Military Press",
         "Double Kettlebell Press",
         "Two Kettlebell Overhead Press",
-        "Bilateral Kettlebell Strict Press"
+        "Bilateral Kettlebell Strict Press",
+        "Kettlebell two arm military press"
       ],
       "it": [
         "Military press con due kettlebell",
@@ -22141,21 +22205,21 @@
     "id": "4fab4949-1664-5abb-8e5f-eca169e6edfb",
     "slug": "barbell-reverse-grip-bent-over-row",
     "names": {
-      "en": "Barbell reverse grip bent over row",
-      "it": "Rematore a busto flesso presa inversa con bilanciere"
+      "en": "Underhand Barbell Row",
+      "it": "Rematore con bilanciere a presa supina e gomiti ai fianchi"
     },
     "aliases": {
       "en": [
-        "Underhand Barbell Row",
         "Underhand-Grip Barbell Row",
         "Supinated-Grip Barbell Row",
-        "Reverse-Grip Barbell Row"
+        "Reverse-Grip Barbell Row",
+        "Barbell reverse grip bent over row"
       ],
       "it": [
-        "Rematore con bilanciere a presa supina e gomiti ai fianchi",
         "Rematore con bilanciere a presa inversa",
         "Rematore a busto inclinato con bilanciere e palmi in su",
-        "Underhand barbell row"
+        "Underhand barbell row",
+        "Rematore a busto flesso presa inversa con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -22176,21 +22240,21 @@
     "id": "f981f19c-cdcc-595a-8e97-b692a2160d34",
     "slug": "jackknife-sit-up",
     "names": {
-      "en": "Jackknife sit-up",
-      "it": "Sit-up a coltello"
+      "en": "V-Up",
+      "it": "Chiusure a V a ginocchia flesse"
     },
     "aliases": {
       "en": [
-        "V-Up",
         "V-Ups",
+        "Jackknife Sit-Up",
         "Bent-Knee V-Up"
       ],
       "it": [
-        "Chiusure a V a ginocchia flesse",
         "Addominali a V con ginocchia piegate",
         "Crunch a V a gambe piegate",
         "V-up a ginocchia flesse",
-        "Bent-knee V-up"
+        "Bent-knee V-up",
+        "Sit-up a coltello"
       ]
     },
     "equipment": "bodyweight",
@@ -22436,20 +22500,20 @@
     "id": "8001ac73-471b-547b-a791-cf96f0c1439b",
     "slug": "weighted-pull-up",
     "names": {
-      "en": "Weighted pull-up",
-      "it": "Trazioni zavorrate"
+      "en": "Weighted Pull Ups",
+      "it": "Trazioni alla sbarra con zavorra"
     },
     "aliases": {
       "en": [
-        "Weighted Pull Ups",
+        "Weighted Pull-Up",
         "Dip Belt Pull-Up",
         "Loaded Pull-Up"
       ],
       "it": [
-        "Trazioni alla sbarra con zavorra",
         "Trazioni zavorrate alla sbarra",
         "Trazioni alla sbarra con cintura da zavorra",
-        "Weighted pull-up"
+        "Weighted pull-up",
+        "Trazioni zavorrate"
       ]
     },
     "equipment": "bodyweight",
@@ -22469,22 +22533,22 @@
     "id": "e731f5da-ab52-5d8c-b943-80d224c1fe44",
     "slug": "barbell-wide-bench-press",
     "names": {
-      "en": "Barbell wide bench press",
-      "it": "Panca presa larga con bilanciere"
+      "en": "Wide-Grip Barbell Bench Press",
+      "it": "Distensioni su panca piana con bilanciere a presa larga"
     },
     "aliases": {
       "en": [
-        "Wide-Grip Barbell Bench Press",
         "Wide Grip Bench Press",
         "Wide-Grip Bench",
-        "Wide Bench Press"
+        "Wide Bench Press",
+        "Barbell wide bench press"
       ],
       "it": [
-        "Distensioni su panca piana con bilanciere a presa larga",
         "Panca piana con bilanciere a presa larga",
         "Spinte su panca piana con bilanciere a presa ampia",
         "Wide-grip barbell bench press",
-        "Wide-grip bench press"
+        "Wide-grip bench press",
+        "Panca presa larga con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -22503,21 +22567,21 @@
     "id": "983692e0-8b2c-532b-9522-acfaf347be95",
     "slug": "barbell-standing-wide-grip-curl",
     "names": {
-      "en": "Barbell standing wide-grip curl",
-      "it": "Curl presa larga in piedi con bilanciere"
+      "en": "Wide-Grip Barbell Curl",
+      "it": "Curl con bilanciere a presa larga"
     },
     "aliases": {
       "en": [
-        "Wide-Grip Barbell Curl",
         "Wide Grip Curl",
         "Wide Grip Barbell Curls",
-        "Wide-Grip BB Curl"
+        "Wide-Grip BB Curl",
+        "Barbell standing wide-grip curl"
       ],
       "it": [
-        "Curl con bilanciere a presa larga",
         "Curl a presa larga con bilanciere dritto",
         "Curl per bicipiti con bilanciere e mani distanziate",
-        "Wide-grip barbell curl"
+        "Wide-grip barbell curl",
+        "Curl presa larga in piedi con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -22570,21 +22634,21 @@
     "id": "e5da9c2f-0115-5e23-9e58-b8f1a3aafe90",
     "slug": "wide-grip-pull-up",
     "names": {
-      "en": "Wide grip pull-up",
-      "it": "Trazioni presa larga"
+      "en": "Wide-Grip Pull-Up",
+      "it": "Trazioni alla sbarra a presa prona larga"
     },
     "aliases": {
       "en": [
-        "Wide-Grip Pull-Up",
         "Wide-Grip Pull-Ups",
         "Wide-Grip Pullup",
-        "Snatch-Grip Pull-Up"
+        "Snatch-Grip Pull-Up",
+        "Wide grip pull-up"
       ],
       "it": [
-        "Trazioni alla sbarra a presa prona larga",
         "Trazioni alla sbarra a presa larga",
         "Trazioni prone con mani larghe",
-        "Wide-grip pull-up"
+        "Wide-grip pull-up",
+        "Trazioni presa larga"
       ]
     },
     "equipment": "bodyweight",
@@ -22604,21 +22668,21 @@
     "id": "a19ecb4f-de5d-5315-b5f8-29e2cf3933a7",
     "slug": "cable-seated-wide-grip-row",
     "names": {
-      "en": "Cable seated wide-grip row",
-      "it": "Rematore presa larga seduto ai cavi"
+      "en": "Wide-Grip Seated Cable Row",
+      "it": "Rematore al pulley a presa larga"
     },
     "aliases": {
       "en": [
-        "Wide-Grip Seated Cable Row",
         "Wide-Grip Cable Row",
         "Wide Bar Seated Row",
-        "Wide-Grip Seated Row"
+        "Wide-Grip Seated Row",
+        "Cable seated wide-grip row"
       ],
       "it": [
-        "Rematore al pulley a presa larga",
         "Pulley basso con barra larga",
         "Rematore al cavo basso a presa prona larga",
-        "Wide-grip seated cable row"
+        "Wide-grip seated cable row",
+        "Rematore presa larga seduto ai cavi"
       ]
     },
     "equipment": "cable",
@@ -22671,20 +22735,20 @@
     "id": "96bd9876-0c60-5ab8-8ca4-f98967fd56f2",
     "slug": "wide-hand-push-up",
     "names": {
-      "en": "Wide hand push-up",
-      "it": "Piegamenti a mani larghe"
+      "en": "Push-Up Wide",
+      "it": "Piegamenti sulle braccia a presa larga"
     },
     "aliases": {
       "en": [
-        "Push-Up Wide",
         "Wide-Hand Push-Up",
-        "Hands-Wide Push-Up"
+        "Hands-Wide Push-Up",
+        "Wide hand push-up"
       ],
       "it": [
-        "Piegamenti sulle braccia a presa larga",
         "piegamenti a terra con mani larghe",
         "flessioni a braccia larghe",
-        "wide-grip push-up"
+        "wide-grip push-up",
+        "Piegamenti a mani larghe"
       ]
     },
     "equipment": "bodyweight",
@@ -22735,21 +22799,21 @@
     "id": "5b6fb6b4-bdd1-549e-9c6b-2dbd35807f22",
     "slug": "world-s-greatest-stretch",
     "names": {
-      "en": "World's greatest stretch",
-      "it": "Il miglior allungamento del mondo"
+      "en": "Worlds Greatest Stretch",
+      "it": "Affondo profondo con rotazione toracica"
     },
     "aliases": {
       "en": [
-        "Worlds Greatest Stretch",
         "Lunge Thoracic Rotation Stretch",
-        "WGS"
+        "WGS",
+        "World's greatest stretch"
       ],
       "it": [
-        "Affondo profondo con rotazione toracica",
         "Affondo con rotazione del busto",
         "Allungamento in affondo con rotazione toracica",
         "World's greatest stretch",
-        "WGS"
+        "WGS",
+        "Il miglior allungamento del mondo"
       ]
     },
     "equipment": "bodyweight",
@@ -22769,8 +22833,8 @@
     "id": "d3c830c5-fd8c-5a38-95e3-52c5de26c386",
     "slug": "wrist-roller",
     "names": {
-      "en": "Wrist roller",
-      "it": "Arrotolatore per polsi"
+      "en": "Wrist Roller",
+      "it": "Avvolgimenti con rullo per avambracci"
     },
     "aliases": {
       "en": [
@@ -22779,13 +22843,13 @@
         "Wrist Roller Curl"
       ],
       "it": [
-        "Avvolgimenti con rullo per avambracci",
         "Rullo per avambracci con corda e disco",
         "Avvolgimento della corda per i polsi",
-        "Wrist roller"
+        "Wrist roller",
+        "Arrotolatore per polsi"
       ]
     },
-    "equipment": "bodyweight",
+    "equipment": "other",
     "primary": [
       "forearms"
     ],
@@ -22793,7 +22857,7 @@
       "front_delts"
     ],
     "unmappedMuscles": [],
-    "tracking": "bodyweight_reps",
+    "tracking": "weight_reps",
     "defaultRestSec": 90
   },
   "yates-row": {
@@ -22866,20 +22930,20 @@
     "id": "a0972fdd-983b-5fd6-b6d9-8754496c2322",
     "slug": "barbell-zercher-squat",
     "names": {
-      "en": "Barbell zercher squat",
-      "it": "Zercher squat con bilanciere"
+      "en": "Zercher Squat",
+      "it": "Squat Zercher"
     },
     "aliases": {
       "en": [
-        "Zercher Squat",
         "Zercher Squats",
-        "Elbow Squat"
+        "Elbow Squat",
+        "Barbell Zercher Squat"
       ],
       "it": [
-        "Squat Zercher",
         "Zercher squat",
         "Squat con bilanciere nell'incavo dei gomiti",
-        "Squat con bilanciere sugli avambracci"
+        "Squat con bilanciere sugli avambracci",
+        "Zercher squat con bilanciere"
       ]
     },
     "equipment": "barbell",
@@ -22900,20 +22964,20 @@
     "id": "0e571519-c2c4-5f32-9e20-7d639b60a9a7",
     "slug": "dumbbell-zottman-curl",
     "names": {
-      "en": "Dumbbell zottman curl",
-      "it": "Zottman curl con manubri"
+      "en": "Zottman Curl",
+      "it": "Curl Zottman"
     },
     "aliases": {
       "en": [
-        "Zottman Curl",
+        "Dumbbell Zottman Curl",
         "Zottman Curls",
         "DB Zottman Curl"
       ],
       "it": [
-        "Curl Zottman",
         "Dumbbell Zottman curl",
         "Curl Zottman in piedi con manubri",
-        "Curl con rotazione degli avambracci in alto"
+        "Curl con rotazione degli avambracci in alto",
+        "Zottman curl con manubri"
       ]
     },
     "equipment": "dumbbell",

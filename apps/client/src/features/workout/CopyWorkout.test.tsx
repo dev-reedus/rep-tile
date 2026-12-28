@@ -90,8 +90,8 @@ describe("copy a past workout", () => {
     );
     await within(preview()).findByRole("heading", { name: "Push" });
     expect(lines()).toEqual([
-      "Barbell bench press3 × 5 @ 80 kg",
-      "Overhead press2 sets",
+      "Barbell Bench Press3 × 5 @ 80 kg",
+      "Barbell Overhead Press2 sets",
     ]);
   });
 

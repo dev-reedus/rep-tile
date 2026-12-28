@@ -21,7 +21,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const NAMES = ["Deadlift", "Pull-up", "Barbell bench press"];
+const NAMES = ["Barbell Deadlift", "Pull Ups", "Barbell Bench Press"];
 const surface = () => screen.getByRole("region", { name: en.workout.title });
 const cardNames = () =>
   within(surface())
@@ -67,32 +67,32 @@ const openMenu = async (name: string) => {
 describe("reordering exercises", () => {
   it("Move down via the menu reorders and persists", async () => {
     const ctx = await setup();
-    await openMenu("Deadlift");
+    await openMenu("Barbell Deadlift");
     await userEvent.click(
       screen.getByRole("menuitem", { name: en.log.moveDown }),
     );
     await waitFor(() => {
       expect(cardNames()).toEqual([
-        "Pull-up",
-        "Deadlift",
-        "Barbell bench press",
+        "Pull Ups",
+        "Barbell Deadlift",
+        "Barbell Bench Press",
       ]);
     });
     expect(await storedOrder(ctx)).toEqual([
-      "Pull-up",
-      "Deadlift",
-      "Barbell bench press",
+      "Pull Ups",
+      "Barbell Deadlift",
+      "Barbell Bench Press",
     ]);
   });
 
   it("Move up is disabled on the first exercise, Move down on the last", async () => {
     await setup();
-    await openMenu("Deadlift");
+    await openMenu("Barbell Deadlift");
     expect(
       screen.getByRole("menuitem", { name: en.log.moveUp }),
     ).toBeDisabled();
     await userEvent.keyboard("{Escape}");
-    await openMenu("Barbell bench press");
+    await openMenu("Barbell Bench Press");
     expect(
       screen.getByRole("menuitem", { name: en.log.moveDown }),
     ).toBeDisabled();
@@ -101,9 +101,9 @@ describe("reordering exercises", () => {
     );
     await waitFor(() => {
       expect(cardNames()).toEqual([
-        "Deadlift",
-        "Barbell bench press",
-        "Pull-up",
+        "Barbell Deadlift",
+        "Barbell Bench Press",
+        "Pull Ups",
       ]);
     });
   });
@@ -122,7 +122,7 @@ describe("reordering exercises", () => {
       },
     );
     const handle = within(surface()).getByRole("button", {
-      name: "Reorder Deadlift",
+      name: "Reorder Barbell Deadlift",
     });
     handle.focus();
     await userEvent.keyboard(" ");
@@ -130,16 +130,16 @@ describe("reordering exercises", () => {
     await userEvent.keyboard(" ");
     await waitFor(async () => {
       expect(await storedOrder(ctx)).toEqual([
-        "Pull-up",
-        "Deadlift",
-        "Barbell bench press",
+        "Pull Ups",
+        "Barbell Deadlift",
+        "Barbell Bench Press",
       ]);
     });
     await waitFor(() => {
       expect(cardNames()).toEqual([
-        "Pull-up",
-        "Deadlift",
-        "Barbell bench press",
+        "Pull Ups",
+        "Barbell Deadlift",
+        "Barbell Bench Press",
       ]);
     });
   });
@@ -147,7 +147,7 @@ describe("reordering exercises", () => {
 
 it("creates a circuit, advances focus, rests after the round and cancels rest on undo", async () => {
   const ctx = await setup();
-  await openMenu("Deadlift");
+  await openMenu("Barbell Deadlift");
   await userEvent.click(
     screen.getByRole("menuitem", { name: en.groups.create }),
   );
@@ -184,7 +184,7 @@ it("creates a circuit, advances focus, rests after the round and cancels rest on
   await waitFor(() => {
     expect(rest()).toBeNull();
   });
-  await openMenu("Deadlift");
+  await openMenu("Barbell Deadlift");
   await userEvent.click(screen.getByRole("menuitem", { name: en.groups.edit }));
   await userEvent.click(
     screen.getByRole("button", { name: en.groups.ungroup }),
