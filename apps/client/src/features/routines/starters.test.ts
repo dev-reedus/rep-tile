@@ -73,7 +73,7 @@ describe("STARTERS", () => {
       "incline-dumbbell-press 2x10",
       "dumbbell-lateral-raise 3x15",
       "triceps-pushdown 2x12",
-      "overhead-triceps-extension 2x12",
+      "movekit-dumbbell-seated-overhead-tricep-extension 2x12",
     ]);
   });
 });

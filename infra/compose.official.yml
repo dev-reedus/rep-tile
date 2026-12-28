@@ -1,0 +1,10 @@
+# The release directory contains only the finished official web app.
+services:
+  web:
+    volumes:
+      - type: bind
+        source: ${REPTILE_OFFICIAL_WEB_DIR:?Set the official web build directory}
+        target: /usr/share/nginx/html
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,3 +1,5 @@
+import { CATALOG_BY_ID, SEEDS_BY_ID } from "@reptile/exercise-data";
+import { syncCatalog } from "../db/catalogSync.ts";
 import {
   createRoutine,
   addRoutineExercises,
@@ -105,4 +107,29 @@ it("syncs a routine progression rule to another device", async () => {
     pull: () => Promise.resolve({ cursor: 1, more: false, changes }),
   });
   expect(await getRow(other, "routine_exercises", row.id)).toMatchObject(patch);
+});
+
+it("restores an unedited exercise from an older catalog when a routine arrives", async () => {
+  const ex = Array.from(SEEDS_BY_ID.values()).find(
+    (e) => !CATALOG_BY_ID.has(e.id),
+  );
+  if (!ex) throw Error("missing alternate exercise");
+  const from = await testContext();
+  await syncCatalog(from, [ex], 3);
+  const routine = await createRoutine(from, "Travel");
+  await addRoutineExercises(from, routine.id, [ex.id]);
+  const push = vi.fn(accept);
+  await syncDiary(from, "a", { push, pull: empty });
+  const changes = push.mock.calls.flatMap(([b]) => b.changes);
+  expect(changes.some((c) => c.table === "exercises")).toBe(false);
+  const to = await testContext();
+  await syncDiary(to, "a", {
+    push: accept,
+    pull: () => Promise.resolve({ cursor: 1, more: false, changes }),
+  });
+  expect(await getRow(to, "exercises", ex.id)).toMatchObject({
+    name: ex.names.en,
+    source: "seed",
+  });
+  expect(await listOutbox(to.db)).toHaveLength(0);
 });

@@ -1,8 +1,15 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { CATALOG } from "@reptile/exercise-data";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import type { StillPack } from "../src/platform/prefetchStills.ts";
+
+// This build module runs in Node, where CATALOG uses only matched public files.
+export const publicMedia = new Set([
+  "NOTICE.md",
+  ...CATALOG.flatMap(({ media }) => (media ? [media.video, media.still] : [])),
+]);
 
 type Part = { index: StillPack; bytes: Buffer };
 
@@ -45,14 +52,15 @@ export function makeStillPacks(
     });
 }
 
-export function stillPacks(media: string): Plugin {
+export function stillPacks(media: string | null): Plugin {
   const id = "virtual:exercise-still-packs";
   let native = false;
   let dev = false;
   let parts: Part[] | undefined;
   function getParts() {
+    if (!media) return [];
     return (parts ??= makeStillPacks(
-      readdirSync(media).filter((name) => name.endsWith(".webp")),
+      Array.from(publicMedia).filter((name) => name.endsWith(".webp")),
       (file) => readFileSync(join(media, file)),
     ));
   }

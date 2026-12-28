@@ -1,6 +1,7 @@
 import {
   CATALOG,
   CATALOG_VERSION,
+  libraryRow,
   type CatalogExercise,
 } from "@reptile/exercise-data";
 import { describe, expect, it } from "vitest";
@@ -44,7 +45,7 @@ describe("syncCatalog", () => {
       primary_muscles: a.primary,
       secondary_muscles: a.secondary,
       default_rest_sec: a.defaultRestSec,
-      image_key: a.media?.mediaId,
+      image_key: libraryRow(a, "").image_key,
     });
     expect(await getSetting(ctx, "catalog_version")).toBe(CATALOG_VERSION);
   });
@@ -156,4 +157,32 @@ it("groups legacy muscles on custom rows and backup import without double counti
   expect(restored.ok && restored.file.data.exercises[0]).toMatchObject(
     expected,
   );
+});
+
+it("upgrades the legacy catalog without changing a saved movement or user defaults", async () => {
+  const legacy = await import(
+    "../../../../packages/exercise-data/src/generated/catalog.json",
+    { with: { type: "json" } }
+  );
+  const { addWorkout, addWorkoutExercise } = await import("./test/helpers.ts");
+  const { timedMode, CATALOG_BY_ID } = await import("@reptile/exercise-data");
+  const run = legacy.default.find((e) => e.slug === "run");
+  const bench = legacy.default.find((e) => e.slug === "barbell-bench-press");
+  if (!run || !bench) throw Error("missing legacy exercise");
+  const ctx = await testContext();
+  await syncCatalog(ctx, legacy.default, 3);
+  const w = await addWorkout(ctx);
+  const item = await addWorkoutExercise(ctx, w.id, run.id);
+  await updateRow(ctx, "exercises", bench.id, { default_rest_sec: 45 });
+  expect(await syncCatalog(ctx)).toBe("synced");
+  expect(CATALOG_BY_ID.has(run.id)).toBe(false);
+  expect(timedMode(run.id)).toBe("distance_duration");
+  expect(await getRow(ctx, "workout_exercises", item.id)).toMatchObject({
+    exercise_id: run.id,
+  });
+  expect(await getRow(ctx, "exercises", run.id)).toMatchObject({ name: "Run" });
+  expect(await getRow(ctx, "exercises", bench.id)).toMatchObject({
+    default_rest_sec: 45,
+  });
+  expect(await syncCatalog(ctx)).toBe("skipped");
 });

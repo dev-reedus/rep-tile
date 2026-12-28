@@ -1,4 +1,4 @@
-import { CATALOG_BY_ID, loadInstructions } from "@reptile/exercise-data";
+import { SEEDS_BY_ID, loadInstructions } from "@reptile/exercise-data";
 import { useEffect, useState } from "react";
 import type { Language } from "../../i18n/language.ts";
 
@@ -12,7 +12,7 @@ export function useInstructions(
     steps: readonly string[] | undefined;
   }>();
   const key = `${id}:${lang}`;
-  const library = CATALOG_BY_ID.has(id);
+  const library = SEEDS_BY_ID.has(id);
   useEffect(() => {
     if (!library) return;
     let live = true;

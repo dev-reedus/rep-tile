@@ -1,4 +1,4 @@
-import { CATALOG_BY_ID, libraryRow } from "@reptile/exercise-data";
+import { SEEDS_BY_ID, libraryRow } from "@reptile/exercise-data";
 import {
   ExportFileSchema,
   FORMAT_VERSION,
@@ -37,7 +37,7 @@ export async function exportDiary(pool: Pool, user: string) {
   const present = new Set(data.exercises.map((e) => e.id));
   for (const item of [...data.routine_exercises, ...data.workout_exercises]) {
     if (present.has(item.exercise_id)) continue;
-    const seed = CATALOG_BY_ID.get(item.exercise_id);
+    const seed = SEEDS_BY_ID.get(item.exercise_id);
     if (seed) {
       data.exercises.push(libraryRow(seed, "1970-01-01T00:00:00.000Z"));
       present.add(seed.id);

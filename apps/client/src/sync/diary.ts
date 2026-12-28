@@ -6,6 +6,7 @@ import {
   SyncResult,
   type Remote,
 } from "@reptile/shared";
+import { CATALOG_BY_ID, libraryRow, SEEDS_BY_ID } from "@reptile/exercise-data";
 import type { DbContext } from "../db/context.ts";
 import type { SqlDriver } from "../db/driver.ts";
 import { TABLES, type TableName } from "../db/tables.ts";
@@ -131,6 +132,26 @@ async function apply(tx: SqlDriver, change: Remote) {
     ).length
   )
     return;
+  // An older version may have seeded this exercise without ever uploading it.
+  const seedId =
+    table === "exercises" && row.source === "seed"
+      ? row.id
+      : table === "workout_exercises" || table === "routine_exercises"
+        ? row.exercise_id
+        : undefined;
+  if (seedId && !CATALOG_BY_ID.has(seedId)) {
+    const seed = SEEDS_BY_ID.get(seedId);
+    if (
+      seed &&
+      !(await tx.all("SELECT 1 FROM exercises WHERE id=?", [seedId])).length
+    )
+      await putRows(
+        tx,
+        "exercises",
+        [libraryRow(seed, "1970-01-01T00:00:00.000Z")],
+        null,
+      );
+  }
   if (table === "exercises" && row.source === "seed") {
     // Each installed catalog owns the descriptions and media.
     await tx.run(

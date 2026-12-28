@@ -9,6 +9,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/coverage/**",
       "**/dist/**",
+      "**/dist-official*/**",
       "**/.e2e-dist/**",
       ".superpowers/**",
       "release-local/**",

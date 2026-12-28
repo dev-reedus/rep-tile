@@ -12,7 +12,7 @@ import { Link, useParams, useRouter } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CATALOG_BY_ID } from "@reptile/exercise-data";
+import { CATALOG_BY_ID, SEEDS_BY_ID } from "@reptile/exercise-data";
 import { ChevronLeftIcon, InfoIcon } from "../../components/icons.tsx";
 import { MuscleMap } from "../../components/MuscleMap.tsx";
 import { DelayedSkeleton } from "../../components/DelayedSkeleton.tsx";
@@ -518,7 +518,7 @@ export function ExerciseProgressPage() {
           {name}
         </h1>
         {/* A custom exercise has no cues: the sheet would repeat the page. */}
-        {CATALOG_BY_ID.has(data.exercise.id) && (
+        {SEEDS_BY_ID.has(data.exercise.id) && (
           <button
             type="button"
             aria-label={t("howTo.open", { name })}

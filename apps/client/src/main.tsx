@@ -10,7 +10,7 @@ import { installBackButton } from "./platform/backButton.ts";
 import { handleBack } from "./platform/backHandlers.ts";
 import { defaultPlatform } from "./platform/defaultPlatform.ts";
 import { PlatformProvider } from "./platform/PlatformContext.tsx";
-import { CATALOG, isLoggable } from "@reptile/exercise-data";
+import { CATALOG, OFFICIAL, isLoggable } from "@reptile/exercise-data";
 import { mediaUrl } from "./components/ExerciseMedia.tsx";
 import {
   browserMediaDeps,
@@ -77,7 +77,10 @@ window.addEventListener("load", () => {
             e.media ? [mediaUrl(e.media.still)] : [],
           ),
           deps,
-          async () => (await import("virtual:exercise-still-packs")).default,
+          OFFICIAL
+            ? undefined
+            : async () =>
+                (await import("virtual:exercise-still-packs")).default,
         ),
       )
       .then(() => window.dispatchEvent(new Event("reptile:thumbnails")))

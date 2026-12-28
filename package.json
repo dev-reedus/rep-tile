@@ -5,6 +5,11 @@
   "type": "module",
   "packageManager": "pnpm@12.29.0",
   "scripts": {
+    "official:dev": "REPTILE_EDITION=official pnpm --filter @reptile/client dev",
+    "official:web": "REPTILE_EDITION=official pnpm --filter @reptile/client build",
+    "official:native": "REPTILE_EDITION=official VITE_API_ORIGIN=https://reptile-api.reedus.dev VITE_PASSKEY_RP_ID=reptile.reedus.dev pnpm --filter @reptile/client cap:sync",
+    "official:android": "REPTILE_EDITION=official REPTILE_ANDROID_API_ORIGIN=https://reptile-api.reedus.dev bash infra/android/build.sh",
+    "movekit:import": "python3 packages/exercise-data/scripts/import-movekit.py",
     "prepare": "husky",
     "release:android": "bash infra/android/build.sh",
     "dev": "pnpm --filter @reptile/client dev",

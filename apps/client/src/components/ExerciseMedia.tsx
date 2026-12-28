@@ -3,6 +3,7 @@ import type { Exercise } from "@reptile/shared";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Capacitor } from "@capacitor/core";
+import { isLanguage } from "../i18n/language.ts";
 import { browserMediaDeps, cacheVideo } from "../platform/prefetchStills.ts";
 import { usePrefersReducedMotion } from "../platform/usePrefersReducedMotion.ts";
 import { PauseIcon, PlayIcon } from "./icons.tsx";
@@ -47,7 +48,7 @@ export function ExerciseThumb({ exercise }: { exercise: MediaExercise }) {
           onError={() => {
             setFailed(true);
           }}
-          className="h-10 w-10"
+          className="h-10 w-10 object-contain"
         />
       ) : (
         <MuscleMap
@@ -73,7 +74,7 @@ export function ExerciseAnimation({
   exercise: MediaExercise;
   name: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const media = CATALOG_BY_ID.get(exercise.id)?.media;
   const reduced = usePrefersReducedMotion();
   const [wanted, setWanted] = useState(!reduced);
@@ -122,60 +123,79 @@ export function ExerciseAnimation({
   }, [apply, wanted]);
 
   if (media === undefined) return null;
-  const label = t("media.demo", { name });
+  const wide = media.provider === "movekit";
+  const size = wide ? "max-w-lg" : "max-w-60";
+  const frame = wide
+    ? "aspect-video h-auto w-full object-contain"
+    : "aspect-square w-full";
+  // A stand-in clip is named for what it shows, never as this exercise.
+  const variation =
+    media.variantOf?.[isLanguage(i18n.language) ? i18n.language : "en"];
+  const label = t("media.demo", { name: variation ?? name });
+  const note = variation !== undefined && (
+    <p className="mt-1 text-center text-xs text-muted">
+      {t("media.variation", { name: variation })}
+    </p>
+  );
   if (failed)
     return (
-      <div className={`mx-auto w-full max-w-60 ${CARD}`}>
-        <img
-          src={mediaUrl(media.still)}
-          alt={label}
-          width={180}
-          height={180}
-          className="aspect-square w-full"
-        />
+      <div className={`mx-auto w-full ${size}`}>
+        <div className={CARD}>
+          <img
+            src={mediaUrl(media.still)}
+            alt={label}
+            width={180}
+            height={180}
+            className={frame}
+          />
+        </div>
+        {note}
       </div>
     );
   return (
-    <div className={`relative mx-auto w-full max-w-60 ${CARD}`}>
-      <video
-        ref={ref}
-        src={mediaUrl(media.video)}
-        poster={mediaUrl(media.still)}
-        aria-label={label}
-        width={180}
-        height={180}
-        muted
-        loop
-        playsInline
-        autoPlay={!reduced}
-        preload={reduced ? "none" : "auto"}
-        onError={() => {
-          setFailed(true);
-        }}
-        onPlaying={() => {
-          void cacheVideo(
-            mediaUrl(media.video),
-            browserMediaDeps(Capacitor.isNativePlatform()),
-          );
-        }}
-        className="aspect-square w-full"
-      />
-      <button
-        type="button"
-        aria-label={wanted ? t("media.pause") : t("media.play")}
-        onClick={() => {
-          const next = !wanted;
-          setWanted(next);
-          apply(next);
-        }}
-        className="absolute right-1 bottom-1 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/50 text-white"
-      >
-        {wanted ? (
-          <PauseIcon className="h-5 w-5" />
-        ) : (
-          <PlayIcon className="h-5 w-5" />
-        )}
-      </button>
+    <div className={`mx-auto w-full ${size}`}>
+      <div className={`relative ${CARD}`}>
+        <video
+          ref={ref}
+          src={mediaUrl(media.video)}
+          poster={mediaUrl(media.still)}
+          aria-label={label}
+          width={180}
+          height={180}
+          muted
+          loop
+          playsInline
+          autoPlay={!reduced}
+          preload={reduced ? "none" : "auto"}
+          onError={() => {
+            setFailed(true);
+          }}
+          onPlaying={() => {
+            void cacheVideo(
+              mediaUrl(media.video),
+              browserMediaDeps(Capacitor.isNativePlatform()),
+            );
+          }}
+          className={frame}
+        />
+        <button
+          type="button"
+          aria-label={wanted ? t("media.pause") : t("media.play")}
+          onClick={() => {
+            const next = !wanted;
+            setWanted(next);
+            apply(next);
+          }}
+          className="absolute right-1 bottom-1 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-black/50 text-white"
+        >
+          {wanted ? (
+            <PauseIcon className="h-5 w-5" />
+          ) : (
+            <PlayIcon className="h-5 w-5" />
+          )}
+        </button>
+      </div>
+      {note}
     </div>
   );
 }

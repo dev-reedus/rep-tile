@@ -5,7 +5,8 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { stillPacks } from "./build/stillPacks.ts";
+import { readMoveKit } from "./build/movekit.ts";
+import { publicMedia, stillPacks } from "./build/stillPacks.ts";
 import { stripJsonImportAttributes } from "./src/build/jsonImports.ts";
 
 const DARK_BG = "#0e1110";
@@ -25,8 +26,10 @@ const TYPES: Record<string, string> = {
  * build copies them to dist/media/exercises/, which Capacitor bundles into
  * the apps. Not /exercises/: that is a page route.
  */
-function exerciseMedia(): Plugin {
+function exerciseMedia(official?: ReturnType<typeof readMoveKit>): Plugin {
   let outDir = "dist";
+  const dir = official?.dir ?? MEDIA;
+  const served = official?.files ?? publicMedia;
   return {
     name: "reptile-exercise-media",
     configResolved(config) {
@@ -42,10 +45,11 @@ function exerciseMedia(): Plugin {
           next();
           return;
         }
-        const file = join(MEDIA, name);
+        const file = join(dir, name);
         const type = TYPES[name.slice(name.lastIndexOf("."))];
         if (
-          !file.startsWith(MEDIA + sep) ||
+          !served.has(name.replace(/^\//, "")) ||
+          !file.startsWith(dir + sep) ||
           type === undefined ||
           !existsSync(file)
         ) {
@@ -75,7 +79,11 @@ function exerciseMedia(): Plugin {
       });
     },
     writeBundle() {
-      cpSync(MEDIA, join(outDir, "media", "exercises"), { recursive: true });
+      const dest = join(outDir, "media", "exercises");
+      if (official) official.copyTo(dest);
+      else
+        for (const file of publicMedia)
+          cpSync(join(MEDIA, file), join(dest, file));
     },
   };
 }
@@ -93,73 +101,108 @@ function devJsonImports(): Plugin {
   };
 }
 
-export default defineConfig({
-  plugins: [
-    publicPages(resolve(import.meta.dirname, "build/publicPages.css")),
-    react(),
-    tailwindcss(),
-    stillPacks(MEDIA),
-    exerciseMedia(),
-    devJsonImports(),
-    VitePWA({
-      registerType: "prompt",
-      injectRegister: false,
-      workbox: {
-        navigateFallbackDenylist: [
-          /^\/(?:it\/)?(?:privacy|delete-account)(?:[/?]|$)/,
-        ],
-        // Exercise media is not precached. Web thumbnails are unpacked in
-        // the background (prefetchStills.ts), videos cached as they play.
-        globPatterns: ["**/*.{js,css,html,wasm,json,png,svg,webmanifest}"],
-        globIgnores: ["media/**"],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) =>
-              url.pathname.startsWith("/media/exercises/") &&
-              url.pathname.endsWith(".webp"),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "exercise-stills",
-              cacheableResponse: { statuses: [200] },
-            },
-          },
-          {
-            urlPattern: ({ url }) =>
-              url.pathname.startsWith("/media/exercises/") &&
-              url.pathname.endsWith(".mp4"),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "exercise-videos",
-              cacheableResponse: { statuses: [200] },
-              // Safari plays video through byte ranges of the cached file.
-              rangeRequests: true,
-            },
-          },
-        ],
-        maximumFileSizeToCacheInBytes: 5_000_000,
-        // First install controls the page at once; updates still wait for the user.
-        clientsClaim: true,
-      },
-      manifest: {
-        name: "RepTile",
-        short_name: "RepTile",
-        description: "Offline-first workout diary",
-        theme_color: DARK_BG,
-        background_color: DARK_BG,
-        display: "standalone",
-        start_url: "/",
-        icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-          {
-            src: "/icons/maskable-512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
-          },
+export default defineConfig(({ mode }) => {
+  // Dev and builds use the public clips unless the private ones are asked for.
+  const official =
+    process.env.REPTILE_EDITION === "official"
+      ? readMoveKit(
+          resolve(import.meta.dirname, "../../private/movekit/optimized"),
+        )
+      : undefined;
+  return {
+    server: {
+      fs: {
+        deny: [
+          ".env",
+          ".env.*",
+          "*.{crt,pem}",
+          "**/.git/**",
+          "**/private/movekit/**",
+          "**/dist-official*/**",
+          "**/android/app/src/main/assets/public/**",
+          "**/ios/App/App/public/**",
         ],
       },
-    }),
-  ],
-  build: { target: "es2022" },
+    },
+    define: {
+      __MOVEKIT_CLIPS__: official
+        ? JSON.stringify(official.media)
+        : "undefined",
+    },
+    plugins: [
+      publicPages(resolve(import.meta.dirname, "build/publicPages.css")),
+      react(),
+      tailwindcss(),
+      stillPacks(official ? null : MEDIA),
+      exerciseMedia(official),
+      devJsonImports(),
+      VitePWA({
+        registerType: "prompt",
+        injectRegister: false,
+        workbox: {
+          navigateFallbackDenylist: [
+            /^\/(?:it\/)?(?:privacy|delete-account)(?:[/?]|$)/,
+          ],
+          // Exercise media is not precached. Web thumbnails are unpacked in
+          // the background (prefetchStills.ts), videos cached as they play.
+          globPatterns: ["**/*.{js,css,html,wasm,json,png,svg,webmanifest}"],
+          globIgnores: ["media/**"],
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) =>
+                url.pathname.startsWith("/media/exercises/") &&
+                url.pathname.endsWith(".webp"),
+              handler: "CacheFirst",
+              options: {
+                cacheName: "exercise-stills",
+                cacheableResponse: { statuses: [200] },
+              },
+            },
+            {
+              urlPattern: ({ url }) =>
+                url.pathname.startsWith("/media/exercises/") &&
+                url.pathname.endsWith(".mp4"),
+              handler: "CacheFirst",
+              options: {
+                cacheName: "exercise-videos",
+                cacheableResponse: { statuses: [200] },
+                // Safari plays video through byte ranges of the cached file.
+                rangeRequests: true,
+              },
+            },
+          ],
+          maximumFileSizeToCacheInBytes: 5_000_000,
+          // First install controls the page at once; updates still wait for the user.
+          clientsClaim: true,
+        },
+        manifest: {
+          name: "RepTile",
+          short_name: "RepTile",
+          description: "Offline-first workout diary",
+          theme_color: DARK_BG,
+          background_color: DARK_BG,
+          display: "standalone",
+          start_url: "/",
+          icons: [
+            { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+            {
+              src: "/icons/maskable-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
+          ],
+        },
+      }),
+    ],
+    build: {
+      target: "es2022",
+      outDir: official
+        ? mode === "native"
+          ? "dist-official-native"
+          : "dist-official"
+        : "dist",
+    },
+  };
 });

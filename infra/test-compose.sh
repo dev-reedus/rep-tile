@@ -147,3 +147,20 @@ if ( . ./compose.sh ) 2>/dev/null; then
   echo "Expected a pinned release." >&2
   exit 1
 fi
+
+# A private web release overlays the public image and retains Android links.
+(
+  export REPTILE_WEB_ENABLED=true REPTILE_API_ENABLED=true
+  export REPTILE_WEB_HOST=reptile.reedus.dev REPTILE_API_HOST=reptile-api.reedus.dev
+  export REPTILE_OFFICIAL_WEB_DIR=/srv/rep-tile/release
+  export REPTILE_IMAGE_TAG=v1.2.3
+  . ./compose.sh
+  "${compose[@]}" config --format json | python3 -c '
+import json,sys
+mounts=json.load(sys.stdin)["services"]["web"]["volumes"]
+assert len(mounts)==2
+mount,=[m for m in mounts if m["target"]=="/usr/share/nginx/html"]
+assert mount["read_only"] and mount["source"]=="/srv/rep-tile/release"
+assert not mount["bind"].get("create_host_path")
+'
+)

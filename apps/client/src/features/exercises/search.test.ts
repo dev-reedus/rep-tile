@@ -145,12 +145,12 @@ describe("filterExercises", () => {
     );
     expect(hits.length).toBeGreaterThan(10);
     expect(hits.every((e) => e.equipment === "dumbbell")).toBe(true);
-    // Its Italian alias is "French press con manubrio".
+    // Its Italian alias is "French press da seduti con un manubrio".
     expect(names(hits)).toEqual(
       expect.arrayContaining([
         "Dumbbell bench press",
         "Incline dumbbell press",
-        "Overhead triceps extension",
+        "Dumbbell Seated Overhead Tricep Extension",
       ]),
     );
   });

@@ -1,13 +1,11 @@
-import catalog from "./generated/catalog.json" with { type: "json" };
+import { CATALOG, imageKey, SEEDS_BY_ID } from "./editions.ts";
 import { cachedLoader } from "./loader.ts";
 import type { CatalogExercise, TrackingType } from "./types.ts";
 
 export type { CatalogExercise, Delt, TrackingType } from "./types.ts";
 export { ATTRIBUTION } from "./attribution.ts";
-export { CATALOG_VERSION } from "./version.ts";
+export { CATALOG, CATALOG_VERSION, OFFICIAL, SEEDS_BY_ID } from "./editions.ts";
 
-/** The bundled exercise library, sorted by English name. */
-export const CATALOG: readonly CatalogExercise[] = catalog;
 export const CATALOG_BY_ID: ReadonlyMap<string, CatalogExercise> = new Map(
   CATALOG.map((e) => [e.id, e]),
 );
@@ -16,7 +14,7 @@ export const CATALOG_BY_SLUG: ReadonlyMap<string, CatalogExercise> = new Map(
 );
 
 export function timedMode(id: string) {
-  const tracking = CATALOG_BY_ID.get(id)?.tracking;
+  const tracking = SEEDS_BY_ID.get(id)?.tracking;
   return tracking === "duration" || tracking === "distance_duration"
     ? tracking
     : null;
@@ -65,7 +63,7 @@ export function libraryRow(
     is_custom: false,
     default_rest_sec: e.defaultRestSec,
     unit_override: null,
-    image_key: e.media?.mediaId ?? null,
+    image_key: imageKey(e.id),
     source: "seed",
     bar_weight_value: null,
     bar_weight_unit: null,

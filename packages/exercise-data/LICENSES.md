@@ -1,9 +1,29 @@
 # Exercise data licenses
 
-The exercise library comes from
+The original library and the self-hosted animations come from
 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset),
 pinned at commit `7455efae41b330c265e7cd4b78dfa848e7ce5ebd`. Two licences
 apply, to different parts.
+
+## MoveKit exercise data
+
+Exercise data by [MoveKit](https://movekit.com/), used under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`src/generated/movekit.json` adapts names, aliases, equipment and muscle groups
+from [the public dataset and Italian translations](https://github.com/movekit-dev/exercise-database/tree/v1.0.20261224/data).
+RepTile normalizes these fields, fills missing translations, assigns tracking
+types and retains existing IDs for matching exercises. New IDs use UUIDv5
+with RepTile's catalog namespace and `movekit:<numeric dataset id>`.
+Both editions and the API use the same catalog metadata.
+
+## Optional private MoveKit assets
+
+Purchased MoveKit videos and their optimized copies and posters are covered by
+the purchaser’s [MoveKit agreement](https://movekit.com/license). Keep the
+original archive, its LICENSE.txt and the purchase record private. The import
+command writes only under `private/movekit/`. Exclude those files from Git,
+public build artifacts and container images. The default library is independent
+of this optional import.
 
 ## Exercise media: Gym visual (not MIT)
 

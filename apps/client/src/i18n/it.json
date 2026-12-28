@@ -822,6 +822,7 @@
     "close": "Chiudi",
     "external": "(si apre nel browser)",
     "mediaWork": "Immagini e animazioni degli esercizi",
+    "adaptedWork": "Nomi, sinonimi e gruppi muscolari degli esercizi adattati per RepTile",
     "dataWork": "Dati degli esercizi (nomi, muscoli, istruzioni)",
     "permission": "uso autorizzato",
     "logoWork": "Bozza del logo"
@@ -843,7 +844,8 @@
   "media": {
     "play": "Riproduci",
     "pause": "Pausa",
-    "demo": "Dimostrazione: {{name}}"
+    "demo": "Dimostrazione: {{name}}",
+    "variation": "Esercizio simile mostrato: {{name}}"
   },
   "measures": {
     "duration_sec": "Durata (secondi)",

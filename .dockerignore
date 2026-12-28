@@ -19,3 +19,8 @@ infra
 **/.env
 **/.env.*
 release-local/
+
+# Purchased MoveKit assets
+/private/movekit/
+
+apps/client/dist-official*/

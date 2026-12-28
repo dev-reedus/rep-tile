@@ -6,6 +6,7 @@ const labels = {
   map: "Muscle map shapes",
   media: "Exercise images and animations",
   data: "Exercise data",
+  adapted: "Adapted exercise data",
   permission: "used with permission",
   logo: "Logo concept",
 };
@@ -17,6 +18,13 @@ describe("buildCredits", () => {
         work: "Logo concept",
         author: "jabrele",
         sourceUrl: "https://jabrele.artstation.com/",
+      },
+      {
+        work: "Adapted exercise data",
+        author: "MoveKit",
+        license: "CC BY 4.0",
+        sourceUrl: "https://movekit.com/",
+        notice: "https://creativecommons.org/licenses/by/4.0/",
       },
       {
         work: "Exercise images and animations",
