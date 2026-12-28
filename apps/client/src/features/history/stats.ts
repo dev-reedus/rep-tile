@@ -26,6 +26,24 @@ export type WorkoutSummary = {
   muscles: { primary: Muscle[]; secondary: Muscle[] };
 };
 
+/** Muscles of the exercises with counting sets; secondary leaves out primary ones. */
+export function trainedMuscles(
+  exercises: readonly SummaryExercise[],
+): WorkoutSummary["muscles"] {
+  const primary: Muscle[] = [];
+  const secondary: Muscle[] = [];
+  const trained = exercises.filter((e) => e.sets.some(countsForSummary));
+  for (const { exercise } of trained) {
+    for (const m of exercise.primary_muscles)
+      if (!primary.includes(m)) primary.push(m);
+  }
+  for (const { exercise } of trained) {
+    for (const m of exercise.secondary_muscles)
+      if (!primary.includes(m) && !secondary.includes(m)) secondary.push(m);
+  }
+  return { primary, secondary };
+}
+
 /** Everything the summary and History show, computed from the sets. */
 export function summarizeWorkout(
   workout: Workout,
@@ -56,23 +74,11 @@ export function summarizeWorkout(
     }
   }
 
-  const primary: Muscle[] = [];
-  const secondary: Muscle[] = [];
-  const trained = exercises.filter((e) => e.sets.some(countsForSummary));
-  for (const { exercise } of trained) {
-    for (const m of exercise.primary_muscles)
-      if (!primary.includes(m)) primary.push(m);
-  }
-  for (const { exercise } of trained) {
-    for (const m of exercise.secondary_muscles)
-      if (!primary.includes(m) && !secondary.includes(m)) secondary.push(m);
-  }
-
   return {
     ...workoutTotals(workout, allSets),
     records,
     prSetIds: stars,
-    muscles: { primary, secondary },
+    muscles: trainedMuscles(exercises),
   };
 }
 

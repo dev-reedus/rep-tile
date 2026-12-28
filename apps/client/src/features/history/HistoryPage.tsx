@@ -143,64 +143,68 @@ function Month({ first, last }: { first: IsoDay; last: IsoDay }) {
           }}
         />
       </div>
-      {data === undefined ? (
-        <Skeleton />
-      ) : (
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-x-3">
-            <div className="min-w-0" aria-live="polite">
-              <h2 className="section-title wrap-anywhere first-letter:uppercase">
-                {heading}
-              </h2>
-              {rows.length > 0 && (
-                <p className="text-sm text-muted tabular-nums">
-                  {t("history.month.count", { count: rows.length })}
-                  {" · "}
-                  {formatVolume(
-                    rows.reduce((sum, r) => sum + r.totals.volumeKg, 0),
-                    data.unit,
-                    locale,
-                  )}
-                </p>
+      <div className="flex min-w-0 flex-col gap-2">
+        {data === undefined ? (
+          <Skeleton />
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <div className="min-w-0" aria-live="polite">
+                <h2 className="section-title wrap-anywhere first-letter:uppercase">
+                  {heading}
+                </h2>
+                {rows.length > 0 && (
+                  <p className="text-sm text-muted tabular-nums">
+                    {t("history.month.count", { count: rows.length })}
+                    {" · "}
+                    {formatVolume(
+                      rows.reduce((sum, r) => sum + r.totals.volumeKg, 0),
+                      data.unit,
+                      locale,
+                    )}
+                  </p>
+                )}
+              </div>
+              {day !== null && (
+                <button
+                  type="button"
+                  className="min-h-11 rounded-lg font-medium text-accent"
+                  onClick={() => {
+                    showMonth(month);
+                  }}
+                >
+                  {t("history.month.showAll")}
+                </button>
               )}
             </div>
-            {day !== null && (
-              <button
-                type="button"
-                className="min-h-11 rounded-lg font-medium text-accent"
-                onClick={() => {
-                  showMonth(month);
-                }}
+            {rows.length === 0 ? (
+              <p className="py-4 text-muted">
+                {t(
+                  day === null
+                    ? "history.month.empty"
+                    : "history.month.emptyDay",
+                )}
+              </p>
+            ) : (
+              <ol
+                aria-label={t("history.listLabel")}
+                className="flex flex-col gap-2"
               >
-                {t("history.month.showAll")}
-              </button>
+                {rows.map((row) => (
+                  <li key={row.workout.id} className="@container">
+                    <HistoryRow
+                      row={row}
+                      records={data.records.get(row.workout.id) ?? []}
+                      unit={data.unit}
+                      now={now}
+                    />
+                  </li>
+                ))}
+              </ol>
             )}
-          </div>
-          {rows.length === 0 ? (
-            <p className="py-4 text-muted">
-              {t(
-                day === null ? "history.month.empty" : "history.month.emptyDay",
-              )}
-            </p>
-          ) : (
-            <ol
-              aria-label={t("history.listLabel")}
-              className="flex flex-col gap-2"
-            >
-              {rows.map((row) => (
-                <li key={row.workout.id}>
-                  <HistoryRow
-                    row={row}
-                    records={data.records.get(row.workout.id)?.length ?? 0}
-                    unit={data.unit}
-                    now={now}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
