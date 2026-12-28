@@ -890,6 +890,7 @@
     "noMine": "Qui trovi gli esercizi che crei."
   },
   "mediaStorage": {
+    "unavailable": "Libreria animazioni non disponibile. Riconnettiti per caricarla.",
     "title": "Spazio di archiviazione",
     "diary": "Database del diario",
     "thumbnails": "Miniature",

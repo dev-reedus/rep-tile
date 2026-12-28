@@ -1,3 +1,4 @@
+import { hostedMedia } from "../../sync/media.ts";
 import { ATTRIBUTION, OFFICIAL } from "@reptile/exercise-data";
 
 /** One line of the Image credits sheet. */
@@ -26,7 +27,7 @@ export function buildCredits(labels: {
       author: "jabrele",
       sourceUrl: "https://jabrele.artstation.com/",
     },
-    ...(OFFICIAL
+    ...(OFFICIAL || hostedMedia
       ? [
           {
             work: labels.media,

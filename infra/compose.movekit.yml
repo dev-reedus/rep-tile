@@ -1,0 +1,12 @@
+# Only the verified distribution tree belongs here, never the source archive.
+services:
+  web:
+    environment:
+      REPTILE_MEDIA_PROVIDER: movekit
+    volumes:
+      - type: bind
+        source: ${REPTILE_MOVEKIT_DIR:?Set the MoveKit release directory}
+        target: /srv/movekit
+        read_only: true
+        bind:
+          create_host_path: false

@@ -51,6 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash infra/test-compose.sh
+      - run: python3 packages/exercise-data/scripts/test-movekit.py
       - run: bash infra/test-admin.sh
       - run: bash infra/backup/test-schedule.sh
       - run: docker build -t reptile-backup:17 infra/backup

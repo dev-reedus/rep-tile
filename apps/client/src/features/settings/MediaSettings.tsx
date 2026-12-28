@@ -1,3 +1,9 @@
+import {
+  hostedMedia,
+  mediaStore,
+  mediaFor,
+  useRelease,
+} from "../../sync/media.ts";
 import { Capacitor } from "@capacitor/core";
 import { CATALOG, OFFICIAL } from "@reptile/exercise-data";
 import { useEffect, useRef, useState } from "react";
@@ -17,19 +23,22 @@ import {
 
 function mediaFiles(kind: "video" | "still") {
   const files = new Map<string, number>();
-  for (const { media } of CATALOG)
+  for (const { id } of CATALOG) {
+    const media = mediaFor(id, mediaStore.snapshot());
     if (media)
       files.set(
         mediaUrl(media[kind]),
         kind === "video" ? media.videoBytes : (media.stillBytes ?? 0),
       );
+  }
   return Array.from(files, ([url, bytes]) => ({ url, bytes }));
 }
-const videos = mediaFiles("video");
+
 const button =
   "min-h-11 rounded-xl px-3 text-left font-medium text-accent disabled:opacity-50";
 
 function BrowserVideos({ refresh }: { refresh: () => void }) {
+  const [videos] = useState(() => mediaFiles("video"));
   const { t, i18n } = useTranslation();
   const [usage, setUsage] = useState<Awaited<ReturnType<typeof mediaUsage>>>();
   const [done, setDone] = useState<number | null>(null);
@@ -51,7 +60,7 @@ function BrowserVideos({ refresh }: { refresh: () => void }) {
       live = false;
       controller.current?.abort();
     };
-  }, []);
+  }, [videos]);
   const mb = (n: number) =>
     new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 2 }).format(
       Math.ceil(n / 10000) / 100,
@@ -166,7 +175,7 @@ function BrowserVideos({ refresh }: { refresh: () => void }) {
 }
 async function thumbnailBytes(native: boolean) {
   try {
-    if (OFFICIAL) {
+    if (OFFICIAL || hostedMedia) {
       const files = mediaFiles("still");
       if (native) return files.reduce((total, file) => total + file.bytes, 0);
       return (await mediaUsage(window.caches, files, STILLS_CACHE)).bytes;
@@ -250,6 +259,10 @@ function StorageSummary({
 }
 
 export function MediaSettings() {
+  const release = useRelease();
+  return <MediaPanel key={release?.version ?? "static"} />;
+}
+function MediaPanel() {
   const { t, i18n } = useTranslation();
   const [revision, setRevision] = useState(0);
   const native = Capacitor.isNativePlatform();
@@ -269,10 +282,13 @@ export function MediaSettings() {
               size: new Intl.NumberFormat(i18n.language, {
                 maximumFractionDigits: 2,
               }).format(
-                videos.reduce((sum, file) => sum + file.bytes, 0) / 1e6,
+                mediaFiles("video").reduce((sum, file) => sum + file.bytes, 0) /
+                  1e6,
               ),
             })}
           </p>
+        ) : hostedMedia && !mediaStore.snapshot() ? (
+          <p className="p-3 text-muted">{t("mediaStorage.unavailable")}</p>
         ) : (
           <BrowserVideos
             refresh={() => {

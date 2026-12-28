@@ -1,3 +1,4 @@
+import { mediaStore, useRelease } from "../../sync/media.ts";
 import { canonicalId } from "@reptile/exercise-data";
 import { SEEDS_BY_ID, loadInstructions } from "@reptile/exercise-data";
 import { useEffect, useState } from "react";
@@ -12,12 +13,20 @@ export function useInstructions(
     key: string;
     steps: readonly string[] | undefined;
   }>();
-  const key = `${id}:${lang}`;
+  const release = useRelease();
+  const key = `${id}:${lang}:${release?.version ?? ""}`;
   const library = SEEDS_BY_ID.has(id);
   useEffect(() => {
     if (!library) return;
     let live = true;
-    loadInstructions(lang).then(
+    const bundled = () => loadInstructions(lang);
+    const job =
+      release && release.clips[canonicalId(id)]
+        ? mediaStore
+            .guidance(release, lang)
+            .then((data) => data.instructions, bundled)
+        : bundled();
+    job.then(
       (all) => {
         if (live) setSteps({ key, steps: all[canonicalId(id)] });
       },
@@ -28,6 +37,6 @@ export function useInstructions(
     return () => {
       live = false;
     };
-  }, [id, lang, key, library]);
+  }, [id, lang, key, library, release]);
   return steps?.key === key ? steps.steps : undefined;
 }

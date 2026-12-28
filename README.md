@@ -160,7 +160,7 @@ for RepTile.
 
 | Command                 | Result                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
-| `pnpm official:web`     | Hosted PWA in `apps/client/dist-official/`                                                    |
+| `pnpm official:web`     | Optional bundled PWA in `apps/client/dist-official/`                                          |
 | `pnpm official:native`  | Offline build in `apps/client/dist-official-native/`, copied to Android and iOS via Capacitor |
 | `pnpm official:android` | Unsigned Play bundle with the official API and passkey domain                                 |
 
@@ -168,14 +168,84 @@ Official native commands target `https://reptile-api.reedus.dev`. Both editions
 use the same native projects. Run the desired edition's sync again before
 building from Xcode or Android Studio. Standard `cap:sync` restores the public assets.
 
-For the hosted site, transfer only the contents of `dist-official/` to a
-private, versioned directory on the web host. Set `REPTILE_OFFICIAL_WEB_DIR`
-in `infra/.env` to that directory's absolute path and use `infra/run.sh`.
-Use the matching API release for account exports. The launcher mounts the
-finished site read-only over the web image and keeps the existing API and
-service worker configuration. Change the path for each release. Leave it
-empty for self-hosting. Keep the pack, manifest, and build outputs out of
-public repositories, release archives and public images.
+#### Hosted MoveKit with the standard web image
+
+This is the recommended deployment for the hosted web app. Use a standard
+web release containing the runtime media integration. The account API is
+optional. The native apps continue to bundle their own assets.
+
+**Prepare a release on the machine with the licensed pack.** Put the ZIP and
+metadata in the paths above and run these commands from the repository root.
+The update command includes the import step.
+
+```sh
+pnpm movekit:update
+pnpm movekit:deploy --dry-run
+```
+
+Review `private/movekit/update-report.json`. The first run establishes the
+metadata baseline. Subsequent runs compare with the previous successful
+preparation, which may differ from the live release. The report lists additions,
+removals, changed video sources, instructions, mistakes and metadata fields
+(including muscles and catalog tracking), missing public mappings and new
+family assignments to review. A failed update clears the deploy candidate.
+No diary IDs change. Additions and removals require a coordinated catalog
+release, including updated translations, self-hosted mappings and a version
+bump. Update the catalog first and rerun preparation. Changes to names,
+muscles or tracking also need an app release to reach the picker.
+
+**Deploy from the same machine.** Use SSH and rsync on both machines and
+Python 3.9+ on the host. Choose a dedicated directory writable by the SSH
+user and readable by the web container. Set the following variables in your
+local shell, replacing the example destination.
+
+```sh
+export REPTILE_SSH_TARGET=deploy@example.com
+export REPTILE_MOVEKIT_DIR=/srv/reptile/movekit
+pnpm movekit:deploy
+```
+
+Only referenced content-hashed objects and a release manifest are eligible for
+transfer. Rsync skips matching files. The receiver checks the files, sizes and
+guidance before atomically switching `current.json`. Keep the previous version
+ID printed by the command. Old objects and manifests stay on disk for existing
+clients and rollback. Monitor storage as the library grows.
+
+**Enable once on the web host.** Set these values in `infra/.env` and run
+`infra/run.sh` from the repository root after deploying the first release.
+
+```dotenv
+REPTILE_MEDIA_PROVIDER=movekit
+REPTILE_MOVEKIT_DIR=/srv/reptile/movekit
+REPTILE_OFFICIAL_WEB_DIR=
+```
+
+The web container mounts the release directory read-only. Verify the version
+with `curl -fsS https://YOUR_HOST/api/v1/exercises/media/manifest`. Keep that
+endpoint out of proxy caches. Nginx serves the anonymous read-only JSON API
+and supports video ranges. Anyone who can access the site can retrieve the
+published files. No directory listing or raw ZIP is served. Keep the pack,
+private metadata, review files and built releases out of public images and Git.
+
+For later media or guidance updates, repeat preparation, review and deployment.
+No container restart or web build is needed for an unchanged catalog. Clients
+check at launch, on reconnect, on return to the tab and every 30 minutes while
+visible. Cached media and guidance remain usable offline. The diary and bundled
+instructions remain available even if the media API is down.
+
+```sh
+pnpm movekit:deploy --rollback PREVIOUS_VERSION_ID
+```
+
+For a local rehearsal, use `pnpm movekit:deploy --local /absolute/test/directory`
+instead of SSH. Use the same option with rollback. The dry run verifies the
+prepared release locally and does not contact the server.
+
+Self-hosters can keep the default `gymvisual` provider. For the older bundled
+web deployment, use `pnpm official:web`, transfer only the contents of
+`apps/client/dist-official/` to a private versioned directory, and set
+`REPTILE_OFFICIAL_WEB_DIR` to its absolute path with the default provider.
+Use a matching API release for account exports.
 
 ### Pre-commit checks
 

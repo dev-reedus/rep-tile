@@ -164,3 +164,18 @@ assert mount["read_only"] and mount["source"]=="/srv/rep-tile/release"
 assert not mount["bind"].get("create_host_path")
 '
 )
+
+# Runtime media is available without the account service or a private web image.
+(
+  export REPTILE_WEB_ENABLED=true REPTILE_API_ENABLED=false REPTILE_IMAGE_TAG=v1.2.3
+  export REPTILE_MEDIA_PROVIDER=movekit REPTILE_MOVEKIT_DIR=/srv/rep-tile/media
+  . ./compose.sh
+  "${compose[@]}" config --format json | python3 -c '
+import json,sys
+web=json.load(sys.stdin)["services"]["web"]
+assert web["environment"]["REPTILE_MEDIA_PROVIDER"]=="movekit"
+mount,=web["volumes"]
+assert mount["target"]=="/srv/movekit" and mount["read_only"]
+assert mount["source"]=="/srv/rep-tile/media" and not mount["bind"].get("create_host_path")
+'
+)

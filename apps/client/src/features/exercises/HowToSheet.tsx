@@ -1,3 +1,4 @@
+import { useRelease } from "../../sync/media.ts";
 import { CommonMistakes } from "./CommonMistakes.tsx";
 import {
   SEEDS_BY_ID,
@@ -34,6 +35,7 @@ export function HowToSheet({
 }) {
   const { t } = useTranslation();
   const name = exerciseDisplayName(exercise, lang);
+  const release = useRelease();
   const steps = useInstructions(exercise.id, lang);
   // A custom exercise has only a map: nothing to fill a wide sheet with.
   const library = SEEDS_BY_ID.has(exercise.id);
@@ -63,13 +65,14 @@ export function HowToSheet({
                 <li key={i}>{step}</li>
               ))}
             </ol>
-            {OFFICIAL && CATALOG_BY_ID.has(canonicalId(exercise.id)) && (
-              <CommonMistakes
-                key={exercise.id + lang}
-                id={canonicalId(exercise.id)}
-                lang={lang}
-              />
-            )}
+            {(OFFICIAL || release) &&
+              CATALOG_BY_ID.has(canonicalId(exercise.id)) && (
+                <CommonMistakes
+                  key={exercise.id + lang + (release?.version ?? "")}
+                  id={canonicalId(exercise.id)}
+                  lang={lang}
+                />
+              )}
           </div>
         )}
         <div className="flex flex-col items-center gap-3">

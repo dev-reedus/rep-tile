@@ -1,3 +1,4 @@
+import { hostedMedia, mediaStore, mediaFor } from "./sync/media.ts";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
@@ -59,33 +60,60 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-// Once the app has settled, drop media from earlier catalogs, then download
-// every visible exercise's still for offline lists (web only; on-screen ones
-// already load through <img>).
-window.addEventListener("load", () => {
-  setTimeout(() => {
+// A failed refresh must never prune an offline installation's media.
+let timer: number | undefined;
+function scheduleImages() {
+  window.clearTimeout(timer);
+  timer = window.setTimeout(() => {
+    const release = mediaStore.snapshot();
+    if (hostedMedia && !release) return;
+    if (release && navigator.onLine) {
+      const lang = document.documentElement.lang === "it" ? "it" : "en";
+      void mediaStore.guidance(release, lang).catch(() => undefined);
+    }
     const deps = browserMediaDeps(Capacitor.isNativePlatform());
-    const keep = new Set(
-      CATALOG.flatMap((e) =>
-        e.media ? [mediaUrl(e.media.still), mediaUrl(e.media.video)] : [],
-      ),
+    const clips = CATALOG.filter((e) => isLoggable(e.tracking)).flatMap(
+      (e) => mediaFor(e.id, release) ?? [],
     );
+    const keep = new Set(
+      clips.flatMap((media) => [mediaUrl(media.still), mediaUrl(media.video)]),
+    );
+    const official = hostedMedia || OFFICIAL;
     void pruneMediaCaches(keep, deps)
       .catch(() => undefined)
       .then(() =>
         prefetchStills(
-          CATALOG.filter((e) => isLoggable(e.tracking)).flatMap((e) =>
-            e.media ? [mediaUrl(e.media.still)] : [],
-          ),
+          clips.map((media) => mediaUrl(media.still)),
           deps,
-          OFFICIAL
+          official
             ? undefined
             : async () =>
                 (await import("virtual:exercise-still-packs")).default,
-          OFFICIAL ? idleThumbnailBatch : undefined,
+          official
+            ? async () =>
+                mediaStore.snapshot() === release &&
+                (await idleThumbnailBatch())
+            : undefined,
         ),
       )
       .then(() => window.dispatchEvent(new Event("reptile:thumbnails")))
       .catch(() => undefined);
   }, 3000);
-});
+}
+if (hostedMedia) {
+  mediaStore.subscribe(scheduleImages);
+  const refresh = () => {
+    void mediaStore.refresh();
+  };
+  refresh();
+  window.addEventListener("online", refresh);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refresh();
+  });
+  window.setInterval(
+    () => {
+      if (!document.hidden) refresh();
+    },
+    30 * 60 * 1000,
+  );
+} else window.addEventListener("load", scheduleImages);
