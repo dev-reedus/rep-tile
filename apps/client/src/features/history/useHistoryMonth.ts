@@ -2,7 +2,6 @@ import {
   bodyAreas,
   workoutTotals,
   type BodyArea,
-  type Exercise,
   type PrRecord,
   type WeightUnit,
   type Workout,
@@ -18,13 +17,19 @@ import { finishedWorkouts, getAllExerciseHistories } from "../../db/queries.ts";
 import { useDbQuery } from "../../db/react/hooks.ts";
 import { listRows } from "../../db/repository.ts";
 import { dayMarks } from "../workout/copyQueries.ts";
-import { recordsByWorkout } from "./stats.ts";
+import {
+  recordsByWorkout,
+  trainedMuscles,
+  type SummaryExercise,
+  type WorkoutSummary,
+} from "./stats.ts";
 import { weightUnit } from "./useWorkoutSummary.ts";
 
 export type HistoryRowData = {
   workout: Workout;
-  /** In workout order; the row shows their display names. */
-  exercises: Exercise[];
+  /** In workout order, with their completed sets. */
+  exercises: SummaryExercise[];
+  muscles: WorkoutSummary["muscles"];
   totals: ReturnType<typeof workoutTotals>;
   /** Most sets first. */
   areas: BodyArea[];
@@ -46,7 +51,11 @@ export async function loadHistoryMonth(
   return {
     rows: workouts.map(({ workout, exercises }) => ({
       workout,
-      exercises: exercises.map((e) => e.exercise),
+      exercises: exercises.map(({ exercise, sets }) => ({
+        exercise,
+        sets: sets.filter((s) => s.completed_at !== null),
+      })),
+      muscles: trainedMuscles(exercises),
       totals: workoutTotals(
         workout,
         exercises.flatMap((e) => e.sets),

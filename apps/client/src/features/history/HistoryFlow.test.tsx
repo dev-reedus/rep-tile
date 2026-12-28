@@ -85,14 +85,39 @@ describe("history list", () => {
     expect(links).toHaveLength(3);
     const newest = links[0];
     if (newest === undefined) throw new Error("no rows");
-    expect(newest.textContent).toContain(
-      "Barbell Bench Press, Barbell Deadlift, Barbell Romanian Deadlift +1",
+    expect(newest).toHaveTextContent(
+      /Barbell Bench Press ★ 105×5.*Barbell Deadlift 105×5.*Barbell Romanian Deadlift 105×5.*Barbell Squat ★ 105×5/,
     );
     expect(newest.textContent).toContain("1 h 00 min · 4 sets · 2,100 kg");
     // Bench 105 beats 100; squat 105 beats 100.
     expect(within(newest).getByLabelText("2 personal records")).toBeTruthy();
     expect(links[2]?.textContent).toContain("Barbell Bench Press");
     expect(links[2]?.textContent).not.toContain("★");
+  });
+
+  it("rows show each exercise's sets, the note and the muscle map", async () => {
+    const ctx = await seeded();
+    await workout(ctx, 1, ["barbell-bench-press"]);
+    const w = await workout(
+      ctx,
+      3,
+      ["barbell-bench-press", "barbell-back-squat"],
+      105,
+    );
+    await updateRow(ctx, "workouts", w.id, { notes: "slept badly" });
+    await renderApp("/history", { ctx });
+    const [newest] = within(await list()).getAllByRole("link");
+    if (newest === undefined) throw new Error("no rows");
+    // Only the bench beat an earlier session.
+    expect(newest).toHaveTextContent(
+      /Barbell Bench Press ★ 105×5 ?Barbell Squat 105×5/,
+    );
+    expect(newest).toHaveTextContent("slept badly");
+    const look = (m: string) =>
+      newest.querySelector(`[data-muscle="${m}"]`)?.getAttribute("class");
+    expect(look("chest")).toBe("fill-muscle-primary");
+    expect(look("triceps")).toBe("fill-muscle-secondary");
+    expect(look("biceps")).toBe("fill-muscle");
   });
 
   it("the in-progress workout is not listed", async () => {
@@ -259,7 +284,7 @@ describe("history list", () => {
 });
 
 describe("workout titles", () => {
-  it("a titled row leads with the title, exercises below; untitled unchanged", async () => {
+  it("a titled row leads with the title, an untitled one with its date", async () => {
     const ctx = await seeded();
     await workout(ctx, 1, ["barbell-bench-press"]);
     await workout(ctx, 3, ["barbell-bench-press", "overhead-press"], 100, {
@@ -267,14 +292,16 @@ describe("workout titles", () => {
     });
     await renderApp("/history", { ctx });
     const [titled, plain] = within(await list()).getAllByRole("link");
-    const titledLines = [...(titled?.children ?? [])].map((c) => c.textContent);
-    expect(titledLines.slice(1, 3)).toEqual([
+    const lines = (row?: HTMLElement) =>
+      [...(row?.firstElementChild?.children ?? [])].map((c) => c.textContent);
+    expect(lines(titled)).toEqual([
+      expect.stringContaining("Nov 3"),
       "Push",
-      "Barbell Bench Press, Barbell Overhead Press",
+      "1 h 00 min · 2 sets · 1,000 kg",
+      "ChestShoulders",
     ]);
-    const plainLines = [...(plain?.children ?? [])].map((c) => c.textContent);
-    expect(plainLines.slice(1)).toEqual([
-      "Barbell Bench Press",
+    expect(lines(plain)).toEqual([
+      expect.stringContaining("Nov 1"),
       "1 h 00 min · 1 set · 500 kg",
       "Chest",
     ]);
