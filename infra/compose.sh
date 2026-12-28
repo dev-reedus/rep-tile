@@ -45,3 +45,17 @@ fi
 if [[ $web_enabled == true && -n $(compose_setting REPTILE_OFFICIAL_WEB_DIR) ]]; then
   compose+=(-f compose.official.yml)
 fi
+
+if [[ $web_enabled == true ]]; then
+  case "$(compose_setting REPTILE_MEDIA_PROVIDER)" in
+    ""|gymvisual) ;;
+    movekit)
+      if [[ -n $(compose_setting REPTILE_OFFICIAL_WEB_DIR) || $(compose_setting REPTILE_MOVEKIT_DIR) != /* ]]; then
+        echo "Set an absolute REPTILE_MOVEKIT_DIR and clear REPTILE_OFFICIAL_WEB_DIR." >&2
+        exit 2
+      fi
+      compose+=(-f compose.movekit.yml)
+      ;;
+    *) echo "Unknown REPTILE_MEDIA_PROVIDER" >&2; exit 2 ;;
+  esac
+fi

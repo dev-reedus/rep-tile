@@ -142,6 +142,7 @@ export default defineConfig(({ mode }) => {
         injectRegister: false,
         workbox: {
           navigateFallbackDenylist: [
+            /^\/api\/v1\/exercises\//,
             /^\/(?:it\/)?(?:privacy|delete-account)(?:[/?]|$)/,
           ],
           // Exercise media is not precached. Web thumbnails are unpacked in

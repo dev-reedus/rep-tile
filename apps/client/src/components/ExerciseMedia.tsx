@@ -1,3 +1,4 @@
+import { hostedMedia, mediaFor, useRelease } from "../sync/media.ts";
 import { AnimationViewer } from "./AnimationViewer.tsx";
 import {
   canonicalId,
@@ -33,7 +34,8 @@ export function mediaUrl(file: string): string {
 const CARD = "overflow-hidden rounded-xl bg-white";
 
 // The wide clips of the official edition need a wide large thumbnail.
-const WIDE_STILLS = CATALOG.some((e) => e.media?.provider === "movekit");
+const WIDE_STILLS =
+  hostedMedia || CATALOG.some((e) => e.media?.provider === "movekit");
 const LARGE_THUMB = WIDE_STILLS
   ? "aspect-video w-28 @3xl/page:w-32 @5xl/page:w-44"
   : "size-20 @3xl/page:size-24 @5xl/page:size-28";
@@ -50,13 +52,15 @@ export function ExerciseThumb({
   exercise: MediaExercise;
   large?: boolean;
 }) {
-  const media = CATALOG_BY_ID.get(canonicalId(exercise.id))?.media;
-  const [failed, setFailed] = useState(false);
+  const media = mediaFor(exercise.id, useRelease());
+  const [failed, setFailed] = useState<string>();
   return (
     <span
       className={`flex shrink-0 items-center justify-center ${large ? LARGE_THUMB : "h-10 w-10"} ${CARD}`}
     >
-      {media !== undefined && !isWeakDemo(exercise.id) && !failed ? (
+      {media !== undefined &&
+      (hostedMedia || !isWeakDemo(exercise.id)) &&
+      failed !== media.still ? (
         <img
           src={mediaUrl(media.still)}
           alt=""
@@ -65,7 +69,7 @@ export function ExerciseThumb({
           loading="lazy"
           decoding="async"
           onError={() => {
-            setFailed(true);
+            setFailed(media.still);
           }}
           className="h-full w-full object-contain"
         />
@@ -88,12 +92,13 @@ export function ExerciseThumb({
  * and while the app is hidden; falls back to the still if the video fails.
  */
 export function ExerciseAnimation(props: AnimationProps) {
-  return <Demo key={props.exercise.id} {...props} />;
+  const release = useRelease();
+  return <Demo key={props.exercise.id + (release?.version ?? "")} {...props} />;
 }
 function Demo(props: AnimationProps) {
   const { t, i18n } = useTranslation();
   const [show, setShow] = useState(false);
-  if (!show && isWeakDemo(props.exercise.id)) {
+  if (!hostedMedia && !show && isWeakDemo(props.exercise.id)) {
     const source = CATALOG_BY_ID.get(canonicalId(props.exercise.id))?.media
       ?.variantOf;
     if (!source) return null;
@@ -120,7 +125,7 @@ type AnimationProps = {
 };
 function Player({ exercise, name, large = false }: AnimationProps) {
   const { t, i18n } = useTranslation();
-  const media = CATALOG_BY_ID.get(canonicalId(exercise.id))?.media;
+  const media = mediaFor(exercise.id, useRelease());
   const reduced = usePrefersReducedMotion();
   const [wanted, setWanted] = useState(!reduced);
   // Reduced motion switched on mid-view: stop, and wait for Play again.

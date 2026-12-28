@@ -1,3 +1,4 @@
+import { mediaStore, useRelease } from "../../sync/media.ts";
 import type { Instructions } from "@reptile/exercise-data";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import type { Language } from "../../i18n/language.ts";
 // The official Vite plugin fills these empty modules at build time.
 export function CommonMistakes({ id, lang }: { id: string; lang: Language }) {
   const { t } = useTranslation();
+  const release = useRelease();
   const [tips, setTips] = useState<readonly string[] | null>();
   return (
     <details
@@ -14,9 +16,13 @@ export function CommonMistakes({ id, lang }: { id: string; lang: Language }) {
         if (!event.currentTarget.open || tips?.length) return;
         setTips(undefined);
         void (
-          lang === "it"
-            ? import("./mistakes.it.json")
-            : import("./mistakes.en.json")
+          release
+            ? mediaStore
+                .guidance(release, lang)
+                .then((data) => ({ default: data.mistakes }))
+            : lang === "it"
+              ? import("./mistakes.it.json")
+              : import("./mistakes.en.json")
         ).then(
           ({ default: data }) => {
             setTips((data as Instructions)[id] ?? null);
