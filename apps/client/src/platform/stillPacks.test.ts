@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { makeStillPacks } from "../../build/stillPacks.ts";
-import { prefetchStills, STILLS_CACHE } from "./prefetchStills.ts";
+import {
+  allowBackgroundImages,
+  prefetchStills,
+  STILLS_CACHE,
+} from "./prefetchStills.ts";
 
 function setup() {
   const files = Array.from(
@@ -87,4 +91,31 @@ describe("thumbnail packs", () => {
       changed.filter((p, i) => p.index.url !== packs[i]?.index.url),
     ).toHaveLength(1);
   });
+});
+
+it("yields between batches and skips images already loaded by the list", async () => {
+  const urls = Array.from({ length: 32 }, (_, i) => "/" + String(i));
+  const match = vi.fn((url: string) =>
+    Promise.resolve(url === "/2" ? new Response() : undefined),
+  );
+  const put = vi.fn();
+  const caches = {
+    open: () =>
+      Promise.resolve({ keys: () => Promise.resolve([]), match, put }),
+  } as unknown as CacheStorage;
+  const fetch = vi.fn(() => Promise.resolve(new Response()));
+  const schedule = vi.fn().mockResolvedValueOnce(true).mockResolvedValue(false);
+  await prefetchStills(
+    urls,
+    { caches, fetch, native: false },
+    undefined,
+    schedule,
+  );
+  expect(schedule).toHaveBeenCalledTimes(2);
+  expect(fetch).toHaveBeenCalledTimes(15);
+  expect(put).toHaveBeenCalledTimes(15);
+  expect(allowBackgroundImages({ saveData: true })).toBe(false);
+  for (const effectiveType of ["slow-2g", "2g"])
+    expect(allowBackgroundImages({ effectiveType })).toBe(false);
+  expect(allowBackgroundImages()).toBe(true);
 });

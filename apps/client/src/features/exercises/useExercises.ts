@@ -1,3 +1,4 @@
+import { historicalAliases } from "@reptile/exercise-data";
 import { CATALOG_BY_ID, isLoggable } from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { listExercises } from "../../db/queries.ts";
@@ -15,7 +16,9 @@ export function isVisibleExercise(
 ): boolean {
   if (e.is_custom) return true;
   const c = CATALOG_BY_ID.get(e.id);
-  return c === undefined ? used.has(e.id) : isLoggable(c.tracking);
+  return c === undefined
+    ? !historicalAliases.has(e.id) && used.has(e.id)
+    : isLoggable(c.tracking);
 }
 
 /** The exercises the Exercises page and picker offer. */

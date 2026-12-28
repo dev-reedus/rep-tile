@@ -38,12 +38,48 @@ async function unpack(
   }
 }
 
+type NetworkHints = { saveData?: boolean; effectiveType?: string };
+export function allowBackgroundImages(connection?: NetworkHints) {
+  return (
+    !connection?.saveData &&
+    connection?.effectiveType !== "slow-2g" &&
+    connection?.effectiveType !== "2g"
+  );
+}
+
+// Visible images load directly in the list. Give them and user interactions
+// priority over speculative requests. Missing files resume on the next launch.
+export async function idleThumbnailBatch(): Promise<boolean> {
+  const { connection } = navigator as Navigator & { connection?: NetworkHints };
+  const available = () => navigator.onLine && allowBackgroundImages(connection);
+  if (!available()) return false;
+  if (document.hidden)
+    await new Promise<void>((resolve) => {
+      function visible() {
+        if (!document.hidden) {
+          document.removeEventListener("visibilitychange", visible);
+          resolve();
+        }
+      }
+      document.addEventListener("visibilitychange", visible);
+    });
+  await new Promise<void>((resolve) => setTimeout(resolve, 200));
+  if (typeof window.requestIdleCallback === "function")
+    await new Promise<void>((resolve) => {
+      window.requestIdleCallback(() => {
+        resolve();
+      });
+    });
+  return !document.hidden && available();
+}
+
 /** Resume from cached image URLs. Never refetch the whole library individually
  * when a pack fails. A later launch can retry just the missing parts. */
 export async function prefetchStills(
   urls: readonly string[],
   deps: Deps,
   loadPacks?: () => Promise<readonly StillPack[]>,
+  nextBatch?: () => Promise<boolean>,
 ): Promise<void> {
   if (deps.native || deps.caches === undefined) return;
   const cache = await deps.caches.open(STILLS_CACHE);
@@ -69,11 +105,12 @@ export async function prefetchStills(
 
   // Small updates are cheaper as individual WebPs.
   let next = 0;
-  async function worker() {
-    while (next < singles.length) {
+  async function worker(end: number) {
+    while (next < end) {
       const url = singles[next++];
       if (!url) return;
       try {
+        if (nextBatch && (await cache.match(url))) continue;
         const res = await deps.fetch(url, { priority: "low" });
         if (res.status === 200) await cache.put(url, res);
       } catch {
@@ -81,9 +118,18 @@ export async function prefetchStills(
       }
     }
   }
-  await Promise.all(
-    Array.from({ length: Math.min(singles.length, IN_FLIGHT) }, worker),
-  );
+  while (next < singles.length) {
+    if (nextBatch && !(await nextBatch())) return;
+    const end = nextBatch
+      ? Math.min(next + 16, singles.length)
+      : singles.length;
+    await Promise.all(
+      Array.from(
+        { length: Math.min(end - next, nextBatch ? 2 : IN_FLIGHT) },
+        () => worker(end),
+      ),
+    );
+  }
 }
 
 /** Cache the service worker serves videos from (vite.config.ts runtimeCaching). */

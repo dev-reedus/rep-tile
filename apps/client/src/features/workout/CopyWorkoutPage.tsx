@@ -1,4 +1,5 @@
-import { exerciseKindOf, type Workout, type WorkoutSet } from "@reptile/shared";
+import { exerciseKindFor } from "../exercises/tracking.ts";
+import { type Workout, type WorkoutSet } from "@reptile/shared";
 import { Link } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { useState } from "react";
@@ -28,7 +29,7 @@ import { useWorkoutNav } from "./WorkoutNav.tsx";
 /** "3 × 5 @ 80 kg" when the working sets match, else "4 sets". */
 export function setsSummary(
   sets: readonly WorkoutSet[],
-  kind: ReturnType<typeof exerciseKindOf>,
+  kind: ReturnType<typeof exerciseKindFor>,
   locale: string,
   t: TFunction,
 ): string {
@@ -153,12 +154,7 @@ function Picker({ first, last }: { first: IsoDay; last: IsoDay }) {
                   {exerciseDisplayName(exercise, lang)}
                 </span>
                 <span className="shrink-0 text-muted tabular-nums">
-                  {setsSummary(
-                    sets,
-                    exerciseKindOf(exercise.equipment),
-                    lang,
-                    t,
-                  )}
+                  {setsSummary(sets, exerciseKindFor(exercise), lang, t)}
                 </span>
               </li>
             ))}

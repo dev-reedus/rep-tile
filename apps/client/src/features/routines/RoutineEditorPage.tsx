@@ -1,5 +1,6 @@
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import { ProgressionSheet } from "./ProgressionSheet.tsx";
-import { exerciseKindOf, groupLabels } from "@reptile/shared";
+import { groupLabels } from "@reptile/shared";
 import { GroupSheet, GroupBadge } from "../workout/GroupSheet.tsx";
 import { saveGroup } from "../workout/groups.ts";
 import { timedMode } from "@reptile/exercise-data";
@@ -178,7 +179,7 @@ export function RoutineEditorPage() {
     const reps = item.row.target_reps_min;
     const eligible =
       !timedMode(item.exercise.id) &&
-      exerciseKindOf(item.exercise.equipment) === "weighted";
+      exerciseKindFor(item.exercise) === "weighted";
     const step = eligible ? item.row.progression_step : null;
     return (
       <article

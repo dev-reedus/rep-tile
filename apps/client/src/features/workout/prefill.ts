@@ -1,3 +1,4 @@
+import { isCarry, isAssisted } from "@reptile/exercise-data";
 import type { SetType, WeightUnit, WorkoutSet } from "@reptile/shared";
 
 export type NewSet = {
@@ -9,6 +10,13 @@ export type NewSet = {
   distance_m?: number | null;
   rir: number | null;
 };
+
+export function forNewSet(id: string, set: NewSet): NewSet {
+  if (isCarry(id)) return { ...set, reps: null };
+  if (isAssisted(id) && set.weight_value !== null && set.weight_value > 0)
+    return { ...set, weight_value: -set.weight_value };
+  return set;
+}
 
 const MAX_PREFILLED = 10;
 

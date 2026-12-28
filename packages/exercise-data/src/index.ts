@@ -4,7 +4,17 @@ import type { CatalogExercise, TrackingType } from "./types.ts";
 
 export type { CatalogExercise, Delt, TrackingType } from "./types.ts";
 export { ATTRIBUTION } from "./attribution.ts";
-export { CATALOG, CATALOG_VERSION, OFFICIAL, SEEDS_BY_ID } from "./editions.ts";
+export {
+  canonicalId,
+  historyIds,
+  historicalAliases,
+  isWeakDemo,
+  isCarry,
+  CATALOG,
+  CATALOG_VERSION,
+  OFFICIAL,
+  SEEDS_BY_ID,
+} from "./editions.ts";
 
 export const CATALOG_BY_ID: ReadonlyMap<string, CatalogExercise> = new Map(
   CATALOG.map((e) => [e.id, e]),
@@ -13,6 +23,9 @@ export const CATALOG_BY_SLUG: ReadonlyMap<string, CatalogExercise> = new Map(
   CATALOG.map((e) => [e.slug, e]),
 );
 
+export function isAssisted(id: string) {
+  return CATALOG_BY_ID.get(id)?.tracking === "assisted_reps";
+}
 export function timedMode(id: string) {
   const tracking = SEEDS_BY_ID.get(id)?.tracking;
   return tracking === "duration" || tracking === "distance_duration"

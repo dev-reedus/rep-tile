@@ -1,3 +1,8 @@
+import {
+  historicalAliases,
+  historyIds,
+  isAssisted,
+} from "@reptile/exercise-data";
 import type { PrSession } from "@reptile/shared";
 import { decodeRow, decodeRows } from "./codec.ts";
 import type { DbContext } from "./context.ts";
@@ -10,6 +15,20 @@ type Exercise = RowOf<"exercises">;
 type Workout = RowOf<"workouts">;
 type WorkoutExercise = RowOf<"workout_exercises">;
 type WorkoutSet = RowOf<"sets">;
+
+// Shared by the all-history and shortcut aggregates. Bind IDs as query parameters.
+export const historyBindings = Array.from(historicalAliases).flat();
+export const historyExpression =
+  "CASE we.exercise_id " +
+  Array.from(historicalAliases, () => "WHEN ? THEN ?").join(" ") +
+  " ELSE we.exercise_id END";
+
+// Older machine logs stored the assistance amount as a positive weight.
+function performanceSet(id: string, set: WorkoutSet): WorkoutSet {
+  return set.weight_value !== null && set.weight_value > 0 && isAssisted(id)
+    ? { ...set, weight_value: -set.weight_value }
+    : set;
+}
 
 export type WorkoutDetail = {
   workout: Workout;
@@ -44,17 +63,22 @@ export async function getWorkoutDetail(
     const sets = await listRows(ctx, "sets", {
       where: { workout_exercise_id: workoutExercise.id },
     });
-    exercises.push({ workoutExercise, sets });
+    exercises.push({
+      workoutExercise,
+      sets: sets.map((s) => performanceSet(workoutExercise.exercise_id, s)),
+    });
   }
   return { workout, exercises };
 }
 
 // A set counts only if it, its workout exercise and its workout are all live.
-const LIVE_SET_JOIN = `
+const liveSetJoin = (id: string) => `
   FROM sets s
   JOIN workout_exercises we ON we.id = s.workout_exercise_id AND we.deleted_at IS NULL
   JOIN workouts w ON w.id = we.workout_id AND w.deleted_at IS NULL
-  WHERE s.deleted_at IS NULL AND we.exercise_id = ?`;
+  WHERE s.deleted_at IS NULL AND we.exercise_id IN (${historyIds(id)
+    .map(() => "?")
+    .join(",")})`;
 
 /**
  * Sets of `exerciseId` from the most recent finished workout that started
@@ -71,22 +95,24 @@ export async function getPreviousPerformance(
     throw new NotFoundError(`workouts ${currentWorkoutId} not found`);
 
   const previous = await ctx.db.all<{ id: string }>(
-    `SELECT w.id ${LIVE_SET_JOIN}
+    `SELECT w.id ${liveSetJoin(exerciseId)}
        AND s.completed_at IS NOT NULL
        AND w.ended_at IS NOT NULL AND w.started_at < ? AND w.id <> ?
      ORDER BY w.started_at DESC, w.id DESC LIMIT 1`,
-    [exerciseId, current.started_at, current.id],
+    [...historyIds(exerciseId), current.started_at, current.id],
   );
   const workoutId = previous[0]?.id;
   if (workoutId === undefined) return [];
 
   const rows = await ctx.db.all(
-    `SELECT s.* ${LIVE_SET_JOIN}
+    `SELECT s.* ${liveSetJoin(exerciseId)}
        AND s.completed_at IS NOT NULL AND w.id = ?
      ORDER BY we.position, we.id, s.position, s.id`,
-    [exerciseId, workoutId],
+    [...historyIds(exerciseId), workoutId],
   );
-  return decodeRows(TABLES.sets, rows, ctx.onInvalidRow) as WorkoutSet[];
+  return (decodeRows(TABLES.sets, rows, ctx.onInvalidRow) as WorkoutSet[]).map(
+    (s) => performanceSet(exerciseId, s),
+  );
 }
 
 /**
@@ -99,11 +125,11 @@ export async function getExerciseHistory(
   exerciseId: string,
 ): Promise<PrSession[]> {
   const rows = await ctx.db.all(
-    `SELECT s.*, w.id AS session_workout_id, w.started_at AS session_started_at ${LIVE_SET_JOIN}
+    `SELECT s.*, w.id AS session_workout_id, w.started_at AS session_started_at ${liveSetJoin(exerciseId)}
      ORDER BY w.started_at, w.id, we.position, we.id, s.position, s.id`,
-    [exerciseId],
+    [...historyIds(exerciseId)],
   );
-  return groupSessions(ctx, rows);
+  return groupSessions(ctx, rows, exerciseId);
 }
 
 /** getExerciseHistory for every exercise at once, in one query. */
@@ -111,13 +137,14 @@ export async function getAllExerciseHistories(
   ctx: DbContext,
 ): Promise<Map<string, PrSession[]>> {
   const rows = await ctx.db.all(
-    `SELECT s.*, we.exercise_id AS session_exercise_id,
+    `SELECT s.*, ${historyExpression} AS session_exercise_id,
             w.id AS session_workout_id, w.started_at AS session_started_at
        FROM sets s
        JOIN workout_exercises we ON we.id = s.workout_exercise_id AND we.deleted_at IS NULL
        JOIN workouts w ON w.id = we.workout_id AND w.deleted_at IS NULL
       WHERE s.deleted_at IS NULL
-      ORDER BY we.exercise_id, w.started_at, w.id, we.position, we.id, s.position, s.id`,
+      ORDER BY session_exercise_id, w.started_at, w.id, we.position, we.id, s.position, s.id`,
+    historyBindings,
   );
   const byExercise = new Map<string, Row[]>();
   for (const raw of rows) {
@@ -131,14 +158,18 @@ export async function getAllExerciseHistories(
   }
   const out = new Map<string, PrSession[]>();
   for (const [id, list] of byExercise) {
-    const sessions = groupSessions(ctx, list);
+    const sessions = groupSessions(ctx, list, id);
     if (sessions.length > 0) out.set(id, sessions);
   }
   return out;
 }
 
 /** Rows ordered by workout (with session_* columns) → one session per workout. */
-function groupSessions(ctx: DbContext, rows: readonly Row[]): PrSession[] {
+function groupSessions(
+  ctx: DbContext,
+  rows: readonly Row[],
+  id: string,
+): PrSession[] {
   const sessions: {
     workoutId: string;
     startedAt: string;
@@ -156,7 +187,7 @@ function groupSessions(ctx: DbContext, rows: readonly Row[]): PrSession[] {
       [raw],
       ctx.onInvalidRow,
     ) as WorkoutSet[];
-    if (set !== undefined) last.sets.push(set);
+    if (set !== undefined) last.sets.push(performanceSet(id, set));
   }
   return sessions.filter((session) => session.sets.length > 0);
 }
@@ -223,7 +254,9 @@ export async function getWorkoutsDetail(
   for (const workoutExercise of wes) {
     byWorkout.get(workoutExercise.workout_id)?.exercises.push({
       workoutExercise,
-      sets: setsByWe.get(workoutExercise.id) ?? [],
+      sets: (setsByWe.get(workoutExercise.id) ?? []).map((s) =>
+        performanceSet(workoutExercise.exercise_id, s),
+      ),
     });
   }
   return ids.flatMap((id) => {

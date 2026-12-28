@@ -1,5 +1,7 @@
+import { getExerciseHistory } from "../../db/queries.ts";
+import { timedText } from "./setLabels.ts";
 import { it, expect } from "vitest";
-import { CATALOG } from "@reptile/exercise-data";
+import { CATALOG, isCarry, isAssisted } from "@reptile/exercise-data";
 import {
   testContext,
   addWorkout,
@@ -14,7 +16,7 @@ import { buildCsv } from "../data/exportCsv.ts";
 import { importExport, readExport } from "../data/importJson.ts";
 import { summarizeWorkout } from "../history/stats.ts";
 import { copiedSetsFor } from "./prefill.ts";
-import { setDone, updateSet } from "./actions.ts";
+import { addSet as appendSet, setDone, updateSet } from "./actions.ts";
 it("requires both measures for a run and keeps them through backup", async () => {
   const ctx = await testContext();
   await syncCatalog(ctx);
@@ -110,3 +112,44 @@ it.each([1, 2])(
     });
   },
 );
+
+it("keeps historical carry reps but starts new carries with load and time", async () => {
+  const ctx = await testContext();
+  await syncCatalog(ctx);
+  const carries = CATALOG.filter((e) => isCarry(e.id));
+  expect(carries).toHaveLength(5);
+  expect(carries.every((e) => e.tracking === "duration")).toBe(true);
+  const farmer = carries.find((e) => e.slug === "farmers-walk");
+  if (!farmer) throw Error("missing carry");
+  const w = await addWorkout(ctx);
+  const we = await addWorkoutExercise(ctx, w.id, farmer.id);
+  const old = await addSet(ctx, we.id, {
+    weight_value: 24,
+    reps: 12,
+    completed_at: null,
+  });
+  await setDone(ctx, old.id, true);
+  const fresh = await appendSet(ctx, we.id);
+  expect(fresh).toMatchObject({ weight_value: 24, reps: null });
+  await expect(setDone(ctx, fresh.id, true)).rejects.toThrow();
+  await updateSet(ctx, fresh.id, { duration_sec: 45 });
+  await setDone(ctx, fresh.id, true);
+  expect(await buildCsv(ctx, "en")).toContain("24,kg,,,,,45,");
+  expect(timedText({ ...fresh, duration_sec: 45 })).toBe("24 kg · 45 s");
+  expect((await getRow(ctx, "sets", old.id))?.reps).toBe(12);
+});
+it("reads older positive assistance as a deduction without changing backup values", async () => {
+  const ctx = await testContext();
+  await syncCatalog(ctx);
+  const machines = CATALOG.filter((e) => isAssisted(e.id));
+  expect(machines).toHaveLength(2);
+  for (const machine of machines) {
+    const w = await addWorkout(ctx);
+    const we = await addWorkoutExercise(ctx, w.id, machine.id);
+    const s = await addSet(ctx, we.id, { weight_value: 25 });
+    expect(
+      (await getExerciseHistory(ctx, machine.id))[0]?.sets[0]?.weight_value,
+    ).toBe(-25);
+    expect((await getRow(ctx, "sets", s.id))?.weight_value).toBe(25);
+  }
+});

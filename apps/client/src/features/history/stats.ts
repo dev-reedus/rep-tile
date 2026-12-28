@@ -1,7 +1,8 @@
+import { canonicalId } from "@reptile/exercise-data";
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import {
   countsForSummary,
   detectPrs,
-  exerciseKindOf,
   mergePrRecords,
   prSetIds,
   workoutTotals,
@@ -60,10 +61,10 @@ export function summarizeWorkout(
   const seen = new Set<string>();
   if (precomputed !== undefined) records.push(...precomputed.records);
   for (const { exercise } of precomputed === undefined ? exercises : []) {
-    if (seen.has(exercise.id)) continue;
-    seen.add(exercise.id);
+    if (seen.has(canonicalId(exercise.id))) continue;
+    seen.add(canonicalId(exercise.id));
     const history = histories.get(exercise.id) ?? [];
-    const kind = exerciseKindOf(exercise.equipment);
+    const kind = exerciseKindFor(exercise);
     records.push(
       ...mergePrRecords(
         detectPrs(history, kind).filter((e) => e.workoutId === workout.id),
@@ -92,7 +93,7 @@ export function recordsByWorkout(
     const exercise = kinds.get(exerciseId);
     if (exercise === undefined) continue;
     const byWorkout = new Map<string, PrEvent[]>();
-    for (const e of detectPrs(history, exerciseKindOf(exercise.equipment))) {
+    for (const e of detectPrs(history, exerciseKindFor(exercise))) {
       const list = byWorkout.get(e.workoutId) ?? [];
       list.push(e);
       byWorkout.set(e.workoutId, list);

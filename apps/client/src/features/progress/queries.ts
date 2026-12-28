@@ -1,5 +1,5 @@
+import { exerciseKindFor } from "../exercises/tracking.ts";
 import {
-  exerciseKindOf,
   type Exercise,
   type ExerciseKind,
   type WeightUnit,
@@ -56,7 +56,7 @@ export async function loadExerciseProgress(
   });
   return {
     exercise,
-    kind: exerciseKindOf(exercise.equipment),
+    kind: exerciseKindFor(exercise),
     unit: exercise.unit_override ?? (await weightUnit(ctx)),
     sessions,
   };

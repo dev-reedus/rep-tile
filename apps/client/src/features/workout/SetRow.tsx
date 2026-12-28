@@ -84,6 +84,8 @@ export function SetRow({
   queue,
   onDelete,
   mode = null,
+  assisted = false,
+  carry = false,
   pr = false,
   onDoneChange,
 }: {
@@ -93,6 +95,8 @@ export function SetRow({
   queue: Queue;
   onDelete: (set: WorkoutSet) => void;
   /** A record set: ★ instead of ✓, plus text for screen readers. */
+  assisted?: boolean;
+  carry?: boolean;
   mode?: "duration" | "distance_duration" | null;
   pr?: boolean;
   /** The user ticked (true) or unticked (false) this set. */
@@ -151,13 +155,23 @@ export function SetRow({
     write(shownPatch, (ctx) => updateSet(ctx, set.id, patch));
   };
 
+  const amount = (v: number | null) =>
+    assisted && v !== null ? Math.abs(v) : v;
+  const stored = (v: number | null) => (assisted && v ? -Math.abs(v) : v);
+  const inputKind = assisted ? "weighted" : kind;
   const adjustWeight = (dir: 1 | -1) => {
     const cur = latest.current;
     edit({
-      weight_value: stepWeight(cur.weight_value, cur.weight_unit, dir, kind),
+      weight_value: stored(
+        stepWeight(amount(cur.weight_value), cur.weight_unit, dir, inputKind),
+      ),
     });
   };
-  const weightText = formatWeight(shown.weight_value, kind, locale);
+  const weightText = formatWeight(
+    amount(shown.weight_value),
+    inputKind,
+    locale,
+  );
   const isBw = kind === "bodyweight" && weightText === "BW";
   const weightLabel =
     weightText === ""
@@ -189,6 +203,27 @@ export function SetRow({
           ▾
         </span>
       </button>
+      {(!mode || carry) && (
+        <Stepper
+          label={t(assisted ? "log.assistance" : "log.weight")}
+          valueLabel={t(assisted ? "log.assistanceValue" : "log.weightValue", {
+            value: weightLabel,
+          })}
+          display={weightText}
+          {...(isBw ? {} : { unit: shown.weight_unit })}
+          decLabel={t(assisted ? "log.assistanceDown" : "log.weightDown")}
+          incLabel={t(assisted ? "log.assistanceUp" : "log.weightUp")}
+          invalidLabel={t("log.invalid")}
+          editText={editNumber(amount(shown.weight_value), locale)}
+          inputMode="decimal"
+          parse={(text) => parseWeightInput(text, kind)}
+          compactWeight
+          onStep={adjustWeight}
+          onCommit={(value) => {
+            edit({ weight_value: stored(value) });
+          }}
+        />
+      )}
       {mode ? (
         (["duration_sec", "distance_m"] as const).map((field) => {
           if (field === "distance_m" && mode === "duration") return null;
@@ -236,23 +271,6 @@ export function SetRow({
       ) : (
         <>
           {" "}
-          <Stepper
-            label={t("log.weight")}
-            valueLabel={t("log.weightValue", { value: weightLabel })}
-            display={weightText}
-            {...(isBw ? {} : { unit: shown.weight_unit })}
-            decLabel={t("log.weightDown")}
-            incLabel={t("log.weightUp")}
-            invalidLabel={t("log.invalid")}
-            editText={editNumber(shown.weight_value, locale)}
-            inputMode="decimal"
-            parse={(text) => parseWeightInput(text, kind)}
-            compactWeight
-            onStep={adjustWeight}
-            onCommit={(value) => {
-              edit({ weight_value: value });
-            }}
-          />
           <Stepper
             label={t("log.reps")}
             valueLabel={t("log.repsValue", {
@@ -344,19 +362,21 @@ export function SetRow({
                 );
               },
             })),
-            ...(mode
+            ...(mode && !carry
               ? []
               : [
                   {
                     kind: "item" as const,
-                    label: t("log.weightDown"),
+                    label: t(
+                      assisted ? "log.assistanceDown" : "log.weightDown",
+                    ),
                     onSelect: () => {
                       adjustWeight(-1);
                     },
                   },
                   {
                     kind: "item" as const,
-                    label: t("log.weightUp"),
+                    label: t(assisted ? "log.assistanceUp" : "log.weightUp"),
                     onSelect: () => {
                       adjustWeight(1);
                     },

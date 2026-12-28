@@ -1,3 +1,4 @@
+import { canonicalId } from "@reptile/exercise-data";
 import { timedText } from "../workout/setLabels.ts";
 import {
   fromKg,
@@ -542,7 +543,7 @@ export function ExerciseProgressPage() {
       )}
       {/* Side by side: stacked, the two would push the history off a phone screen. */}
       <div className="flex items-center justify-center gap-3">
-        {CATALOG_BY_ID.get(data.exercise.id)?.media && (
+        {CATALOG_BY_ID.get(canonicalId(data.exercise.id))?.media && (
           <div className="min-w-0 flex-1 basis-1/2">
             <ExerciseAnimation exercise={data.exercise} name={name} />
           </div>

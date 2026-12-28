@@ -87,7 +87,7 @@ export const ExercisesSearchSchema = z.object({
     .optional()
     .catch(undefined),
   view: z
-    .enum(["mine", "recent", "frequent", "favorites"])
+    .enum(["mine", "recent", "frequent", "favorites", "legacy"])
     .optional()
     .catch(undefined),
   equipment: EquipmentSchema.optional().catch(undefined),

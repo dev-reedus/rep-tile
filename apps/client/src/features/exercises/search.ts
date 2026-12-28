@@ -1,4 +1,4 @@
-import { CATALOG_BY_ID } from "@reptile/exercise-data";
+import { SEEDS_BY_ID, historyIds } from "@reptile/exercise-data";
 import type { Equipment, Exercise, Muscle } from "@reptile/shared";
 import type { Language } from "../../i18n/language.ts";
 import { exerciseDisplayName } from "./names.ts";
@@ -28,15 +28,18 @@ export function searchTerms(e: Exercise): readonly string[] {
   const key = `${e.name}\u0000${e.aliases.join("\u0000")}`;
   const hit = cache.get(e.id);
   if (hit?.key === key) return hit.terms;
-  const lib = CATALOG_BY_ID.get(e.id);
+
   const parts = [e.name, ...e.aliases];
-  if (lib !== undefined)
-    parts.push(
-      lib.names.en,
-      lib.names.it,
-      ...lib.aliases.en,
-      ...lib.aliases.it,
-    );
+  for (const id of historyIds(e.id)) {
+    const lib = SEEDS_BY_ID.get(id);
+    if (lib !== undefined)
+      parts.push(
+        lib.names.en,
+        lib.names.it,
+        ...lib.aliases.en,
+        ...lib.aliases.it,
+      );
+  }
   const terms = [...new Set(parts.map(normalizeForSearch))];
   cache.set(e.id, { key, terms });
   return terms;
