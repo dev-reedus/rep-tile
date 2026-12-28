@@ -1,3 +1,4 @@
+import { AnimationViewer } from "./AnimationViewer.tsx";
 import {
   canonicalId,
   isWeakDemo,
@@ -130,16 +131,26 @@ function Player({ exercise, name, large = false }: AnimationProps) {
   }
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState<HTMLVideoElement | null>(null);
   const onScreen = useRef(true);
 
-  const apply = useCallback((want: boolean) => {
-    const v = ref.current;
-    if (v === null) return;
-    if (want && onScreen.current && document.visibilityState !== "hidden")
-      // Autoplay can be refused (power saving); the toggle still works.
-      v.play().catch(() => undefined);
-    else v.pause();
-  }, []);
+  const apply = useCallback(
+    (want: boolean) => {
+      const v = ref.current;
+      if (v === null) return;
+      if (
+        !expanded &&
+        want &&
+        onScreen.current &&
+        document.visibilityState !== "hidden"
+      )
+        // Autoplay can be refused (power saving); the toggle still works.
+        v.play().catch(() => undefined);
+      else v.pause();
+    },
+    [expanded],
+  );
 
   useEffect(() => {
     if (reduced) apply(false);
@@ -148,6 +159,7 @@ function Player({ exercise, name, large = false }: AnimationProps) {
   useEffect(() => {
     const v = ref.current;
     if (v === null) return;
+    if (expanded) v.pause();
     const io =
       typeof IntersectionObserver === "function"
         ? new IntersectionObserver((entries) => {
@@ -164,9 +176,15 @@ function Player({ exercise, name, large = false }: AnimationProps) {
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [apply, wanted]);
+  }, [apply, wanted, expanded]);
 
   if (media === undefined) return null;
+  const cache = () => {
+    void cacheVideo(
+      mediaUrl(media.video),
+      browserMediaDeps(Capacitor.isNativePlatform()),
+    );
+  };
   const wide = media.provider === "movekit";
   const size = wide ? "max-w-lg" : large ? "max-w-60 md:max-w-80" : "max-w-60";
   const frame = wide
@@ -216,14 +234,50 @@ function Player({ exercise, name, large = false }: AnimationProps) {
           onError={() => {
             setFailed(true);
           }}
-          onPlaying={() => {
-            void cacheVideo(
-              mediaUrl(media.video),
-              browserMediaDeps(Capacitor.isNativePlatform()),
-            );
-          }}
+          onPlaying={cache}
           className={frame}
         />
+        <button
+          type="button"
+          ref={opener}
+          aria-label={t("media.expand")}
+          className="absolute inset-0 flex items-end justify-start p-1"
+          onClick={() => {
+            const v = ref.current;
+            if (v) {
+              v.pause();
+              setExpanded(v);
+            }
+          }}
+        >
+          <span className="grid size-11 place-items-center rounded-full bg-black/50 text-white">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="size-5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" />
+            </svg>
+          </span>
+        </button>
+        {expanded && (
+          <AnimationViewer
+            title={label}
+            source={expanded}
+            playing={wanted}
+            onPlayChange={setWanted}
+            onPlaying={cache}
+            onClose={(time) => {
+              if (time !== undefined && ref.current)
+                ref.current.currentTime = time;
+              setExpanded(null);
+              opener.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
         <button
           type="button"
           aria-label={wanted ? t("media.pause") : t("media.play")}

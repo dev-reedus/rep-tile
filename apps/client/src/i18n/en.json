@@ -823,6 +823,8 @@
   "howTo": {
     "open": "How to do {{name}}",
     "menu": "How to",
+    "mistakes": "Common mistakes",
+    "tipsError": "Couldn’t load common mistakes. Reopen to retry.",
     "cues": "Cues",
     "close": "Close"
   },
@@ -856,6 +858,13 @@
     "play": "Play",
     "pause": "Pause",
     "demo": "{{name}} demonstration",
+    "expand": "Full screen",
+    "speed": "Playback speed",
+    "seek": "Video position",
+    "suggestions": "Related exercises",
+    "otherExercises": "Other exercises",
+    "families": "Browse exercise families",
+    "allExercises": "All exercises",
     "showRelated": "Show related exercise · {{name}}",
     "related": "Related movement only · {{name}}",
     "variation": "Similar exercise shown: {{name}}"

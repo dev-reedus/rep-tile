@@ -1,4 +1,10 @@
-import { SEEDS_BY_ID } from "@reptile/exercise-data";
+import { CommonMistakes } from "./CommonMistakes.tsx";
+import {
+  SEEDS_BY_ID,
+  canonicalId,
+  CATALOG_BY_ID,
+  OFFICIAL,
+} from "@reptile/exercise-data";
 import type { Exercise } from "@reptile/shared";
 import { useTranslation } from "react-i18next";
 import { ExerciseAnimation } from "../../components/ExerciseMedia.tsx";
@@ -47,15 +53,24 @@ export function HowToSheet({
         </h2>
         <ExerciseAnimation exercise={exercise} name={name} large />
         {steps !== undefined && steps.length > 0 && (
-          <ol
-            aria-label={t("howTo.cues")}
-            className="flex list-decimal flex-col gap-1 pl-6 md:col-start-2 md:row-span-2 md:row-start-2 md:gap-3 md:text-lg"
-          >
-            {steps.map((step, i) => (
-              // A fixed list: the index is a stable key.
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
+          <div className="space-y-4 md:col-start-2 md:row-span-2 md:row-start-2 md:text-lg">
+            <ol
+              aria-label={t("howTo.cues")}
+              className="flex list-decimal flex-col gap-1 pl-6 md:gap-3"
+            >
+              {steps.map((step, i) => (
+                // A fixed list: the index is a stable key.
+                <li key={i}>{step}</li>
+              ))}
+            </ol>
+            {OFFICIAL && CATALOG_BY_ID.has(canonicalId(exercise.id)) && (
+              <CommonMistakes
+                key={exercise.id + lang}
+                id={canonicalId(exercise.id)}
+                lang={lang}
+              />
+            )}
+          </div>
         )}
         <div className="flex flex-col items-center gap-3">
           <MuscleMap

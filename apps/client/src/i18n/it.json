@@ -823,6 +823,8 @@
   "howTo": {
     "open": "Come si esegue: {{name}}",
     "menu": "Come si esegue",
+    "mistakes": "Errori comuni",
+    "tipsError": "Impossibile caricare gli errori comuni. Riapri per riprovare.",
     "cues": "Indicazioni",
     "close": "Chiudi"
   },
@@ -856,6 +858,13 @@
     "play": "Riproduci",
     "pause": "Pausa",
     "demo": "Dimostrazione: {{name}}",
+    "expand": "Schermo intero",
+    "speed": "Velocità di riproduzione",
+    "seek": "Posizione del video",
+    "suggestions": "Esercizi correlati",
+    "otherExercises": "Altri esercizi",
+    "families": "Esplora per famiglia",
+    "allExercises": "Tutti gli esercizi",
     "showRelated": "Mostra esercizio correlato · {{name}}",
     "related": "Solo movimento correlato · {{name}}",
     "variation": "Esercizio simile mostrato: {{name}}"

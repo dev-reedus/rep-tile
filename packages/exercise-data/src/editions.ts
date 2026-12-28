@@ -1,3 +1,4 @@
+import familyData from "./families.json" with { type: "json" };
 import legacy from "./generated/catalog.json" with { type: "json" };
 import movekit from "./generated/movekit.json" with { type: "json" };
 import type { CatalogExercise } from "./types.ts";
@@ -43,6 +44,20 @@ function masterId(slug: string) {
   if (!entry) throw Error("Unknown exercise " + slug);
   return entry.id;
 }
+// Curated discovery links only. Family membership never changes logging IDs.
+type Family = { en: string; it: string; ids: readonly string[] };
+const families = new Map<string, Family>();
+for (const { en, it, slugs } of familyData) {
+  const family = { en, it, ids: slugs.map(masterId) };
+  for (const id of family.ids) {
+    if (families.has(id)) throw Error("Duplicate exercise family for " + id);
+    families.set(id, family);
+  }
+}
+export function exerciseFamily(id: string) {
+  return families.get(canonicalId(id));
+}
+
 const aliases = new Map<string, string>();
 const groups = new Map<string, string[]>();
 for (const [slug, target] of Object.entries(equivalents)) {

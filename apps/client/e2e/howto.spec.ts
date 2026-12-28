@@ -78,3 +78,68 @@ test("How to from the card menu", async ({ page }) => {
   await expect(sheet).toBeHidden();
   await expect(card(page, BENCH)).toBeVisible();
 });
+
+test("the full-screen viewer preserves playback position and returns focus to How to", async ({
+  page,
+}) => {
+  await openDiary(page, "/exercises/" + benchId);
+  await page.getByRole("button", { name: "How to do " + BENCH }).click();
+  const sheet = page.getByRole("dialog", { name: BENCH, exact: true });
+  const expand = sheet.getByRole("button", { name: en.media.expand });
+  await expand.click();
+  const viewer = page.locator("dialog");
+  const video = viewer.locator("video");
+  await viewer.getByRole("button", { name: "0.5×" }).click();
+  await expect(video).toHaveJSProperty("playbackRate", 0.5);
+  await viewer.getByRole("button", { name: en.media.pause }).click();
+  const slider = viewer.getByRole("slider");
+  await expect(slider).toBeEnabled();
+  await slider.press("Home");
+  await slider.press("ArrowRight");
+  const time = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  expect(time).toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await expect(expand).toBeFocused();
+  await expect(sheet.locator("video")).toHaveJSProperty("paused", true);
+  expect(
+    await sheet
+      .locator("video")
+      .evaluate((v: HTMLVideoElement) => v.currentTime),
+  ).toBeCloseTo(time, 2);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+});
+
+test("families retain picker selections and swaps offer other exercises", async ({
+  page,
+}) => {
+  await openDiary(page, "/workout");
+  await page.getByRole("button", { name: en.workout.start }).click();
+  await surface(page).getByRole("button", { name: en.log.addExercise }).click();
+  const picker = page.getByRole("dialog", { name: en.picker.title });
+  await picker.getByRole("button", { name: en.media.families }).click();
+  const family = picker.getByRole("button", { name: /Bench press \d+/ });
+  await family.click();
+  await picker.getByRole("button", { name: BENCH, exact: true }).click();
+  await family.click();
+  await picker
+    .getByRole("button", { name: en.media.allExercises, exact: true })
+    .click();
+  await picker.getByRole("searchbox").fill(BENCH);
+  await expect(
+    picker.getByRole("button", { name: BENCH, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await picker.getByRole("button", { name: /^Add \(/ }).click();
+  await card(page, BENCH)
+    .getByRole("button", { name: "Options for " + BENCH })
+    .click();
+  await page.getByRole("menuitem", { name: en.log.swap }).click();
+  const suggestions = page.getByRole("region", { name: en.media.suggestions });
+  await expect(suggestions.getByRole("button")).toHaveCount(4);
+  await expect(
+    suggestions.getByRole("button", { name: BENCH, exact: true }),
+  ).toHaveCount(0);
+  const option = suggestions.getByRole("button").first();
+  await option.click();
+  await expect(option).toHaveAttribute("aria-pressed", "true");
+});
