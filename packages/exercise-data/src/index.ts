@@ -5,6 +5,7 @@ import type { CatalogExercise, TrackingType } from "./types.ts";
 export type { CatalogExercise, Delt, TrackingType } from "./types.ts";
 export { ATTRIBUTION } from "./attribution.ts";
 export {
+  exerciseFamily,
   canonicalId,
   historyIds,
   historicalAliases,

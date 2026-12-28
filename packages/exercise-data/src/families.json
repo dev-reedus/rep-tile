@@ -1,0 +1,930 @@
+[
+  {
+    "en": "Abdominal stretch",
+    "it": "Stretching addominale",
+    "slugs": [
+      "abdominals-stretch-variation-four",
+      "abdominals-stretch-variation-one",
+      "abdominals-stretch-variation-three",
+      "abdominals-stretch-variation-two"
+    ]
+  },
+  {
+    "en": "Back extension",
+    "it": "Estensioni dorsali",
+    "slugs": [
+      "back-extension",
+      "dumbbell-back-extension",
+      "machine-45-degree-back-extension",
+      "machine-back-extension",
+      "single-leg-back-extension"
+    ]
+  },
+  {
+    "en": "Bench press",
+    "it": "Distensioni su panca",
+    "slugs": [
+      "barbell-bench-press",
+      "barbell-close-grip-bench-press",
+      "barbell-high-incline-bench-press",
+      "barbell-incline-bench-press",
+      "cable-bench-press",
+      "cable-decline-bench-press",
+      "cable-incline-bench-press",
+      "decline-barbell-bench-press",
+      "dumbbell-bench-press",
+      "dumbbell-decline-bench-press",
+      "dumbbell-incline-bench-press",
+      "dumbbell-neutral-high-incline-bench-press",
+      "hammer-strength-iso-lateral-bench-press",
+      "kettlebell-bench-press",
+      "kettlebell-incline-bench-press",
+      "neutral-grip-dumbbell-bench-press",
+      "reverse-grip-barbell-bench-press",
+      "single-arm-dumbbell-bench-press",
+      "smith-machine-bench-press",
+      "smith-machine-close-grip-bench-press",
+      "smith-machine-decline-bench-press",
+      "smith-machine-incline-bench-press",
+      "wide-grip-barbell-bench-press"
+    ]
+  },
+  {
+    "en": "Biceps curl",
+    "it": "Curl per bicipiti",
+    "slugs": [
+      "alternating-hammer-curl",
+      "backpack-curls",
+      "band-curl",
+      "barbell-curl",
+      "barbell-drag-curl",
+      "bayesian-curl",
+      "cable-bar-curl",
+      "cable-bar-reverse-grip-curl",
+      "cable-rope-hammer-curl",
+      "cable-straight-bar-reverse-curl",
+      "close-grip-barbell-curl",
+      "cross-body-hammer-curl",
+      "dumbbell-concentration-curl",
+      "dumbbell-curl",
+      "dumbbell-hammer-curl",
+      "dumbbell-hammer-preacher-curl",
+      "dumbbell-incline-curl",
+      "dumbbell-incline-hammer-curl",
+      "dumbbell-preacher-curl",
+      "dumbbell-single-arm-incline-bench-preacher-curl",
+      "dumbbell-standing-single-arm-curl",
+      "dumbbell-standing-single-arm-hammer-curl",
+      "ez-bar-preacher-curl",
+      "ez-bar-reverse-preacher-curl",
+      "kettlebell-curl",
+      "kettlebell-goblet-curl",
+      "machine-preacher-curl",
+      "reverse-grip-barbell-curl",
+      "seated-dumbbell-curl",
+      "spider-curl",
+      "suspension-biceps-curl",
+      "suspension-inverted-biceps-curl",
+      "suspension-reverse-biceps-curl",
+      "suspension-single-arm-biceps-curl",
+      "towel-isometric-curls",
+      "wide-grip-barbell-curl",
+      "zottman-curl"
+    ]
+  },
+  {
+    "en": "Body saw",
+    "it": "Body saw",
+    "slugs": ["body-saw", "suspension-body-saw"]
+  },
+  {
+    "en": "Burpee",
+    "it": "Burpee",
+    "slugs": ["burpee", "suspension-burpee"]
+  },
+  {
+    "en": "Calf raise",
+    "it": "Sollevamenti sui polpacci",
+    "slugs": [
+      "bodyweight-donkey-calf-raise",
+      "calf-raise-seated",
+      "dumbbell-single-leg-calf-raise",
+      "kettlebell-calf-raise",
+      "machine-seated-calf-raises",
+      "seated-calf-raise",
+      "single-leg-standing-calf-raise",
+      "smith-machine-calf-raise",
+      "standing-calf-raise-machine",
+      "horizontal-leg-press-calf-press",
+      "leg-press-calf-raise",
+      "bent-knee-soleus-raise",
+      "horizontal-calf-extension-machine",
+      "eccentric-calf-lowers"
+    ]
+  },
+  {
+    "en": "Carry",
+    "it": "Trasporti",
+    "slugs": [
+      "dumbbell-farmer-carry",
+      "dumbbell-suitcase-carry",
+      "kettlebell-farmers-carry",
+      "kettlebell-suitcase-carry",
+      "trap-bar-carry"
+    ]
+  },
+  {
+    "en": "Chest fly",
+    "it": "Croci per il petto",
+    "slugs": [
+      "cable-bench-chest-fly",
+      "dumbbell-chest-fly",
+      "dumbbell-decline-chest-fly",
+      "dumbbell-incline-chest-fly",
+      "incline-dumbbell-fly-with-twist",
+      "suspension-chest-fly",
+      "cable-high-to-low-fly",
+      "cable-low-to-high-fly",
+      "cable-pec-fly",
+      "machine-pec-fly",
+      "single-arm-cable-fly"
+    ]
+  },
+  {
+    "en": "Chest press",
+    "it": "Chest press",
+    "slugs": [
+      "cable-chest-press",
+      "cable-standing-single-arm-chest-press",
+      "decline-machine-chest-press",
+      "dumbbell-single-arm-chest-press",
+      "incline-machine-chest-press",
+      "lever-incline-single-arm-chest-press",
+      "lever-lying-chest-press-plate-loaded",
+      "machine-chest-press",
+      "suspension-chest-press",
+      "suspension-single-arm-chest-press",
+      "suspension-single-leg-chest-press"
+    ]
+  },
+  {
+    "en": "Clean",
+    "it": "Girata",
+    "slugs": ["hang-clean", "hang-power-clean", "power-clean"]
+  },
+  {
+    "en": "Clean and press",
+    "it": "Girata e distensione",
+    "slugs": [
+      "barbell-clean-and-press",
+      "double-kettlebell-clean-and-press",
+      "dumbbell-single-arm-clean-and-press"
+    ]
+  },
+  {
+    "en": "Crunch",
+    "it": "Crunch",
+    "slugs": [
+      "bicycle-crunches",
+      "crunches",
+      "decline-crunch",
+      "dumbbell-decline-crunch-behind-head",
+      "kneeling-cable-crunch",
+      "machine-crunch",
+      "reverse-crunch"
+    ]
+  },
+  {
+    "en": "Cycling",
+    "it": "Ciclismo",
+    "slugs": [
+      "cycling-cooldown",
+      "cycling-intervals",
+      "cycling-sprint",
+      "cycling-warmup",
+      "indoor-cycling-spin",
+      "steady-state-ride"
+    ]
+  },
+  {
+    "en": "Dead bug",
+    "it": "Dead bug",
+    "slugs": ["dead-bug", "dead-bug-weighted"]
+  },
+  {
+    "en": "Deadlift",
+    "it": "Stacco da terra",
+    "slugs": [
+      "band-romanian-deadlift",
+      "barbell-deadlift",
+      "barbell-romanian-deadlift",
+      "barbell-stiff-leg-deadlifts",
+      "bodyweight-deadlift",
+      "deficit-barbell-romanian-deadlift",
+      "deficit-deadlift",
+      "deficit-dumbbell-romanian-deadlift",
+      "dumbbell-cross-body-romanian-deadlift",
+      "dumbbell-deadlift",
+      "dumbbell-stiff-leg-deadlift",
+      "hip-hinge-speed-romanian-deadlift",
+      "kettlebell-romanian-deadlift",
+      "kettlebell-sumo-deadlift",
+      "kickstand-dumbbell-romanian-deadlift",
+      "lever-romanian-deadlift-plate-loaded",
+      "single-leg-dumbbell-romanian-deadlift",
+      "single-leg-kettlebell-romanian-deadlift-deficit",
+      "single-legged-romanian-deadlifts",
+      "smith-machine-sumo-romanian-deadlift",
+      "snatch-grip-deadlift",
+      "sumo-deadlift",
+      "trap-bar-deadlift"
+    ]
+  },
+  {
+    "en": "Dips",
+    "it": "Dip",
+    "slugs": [
+      "assisted-dip-machine",
+      "bench-dips",
+      "machine-dips",
+      "parralel-bar-dips"
+    ]
+  },
+  {
+    "en": "External rotation",
+    "it": "Rotazioni esterne",
+    "slugs": ["cable-external-rotation", "band-external-rotation"]
+  },
+  {
+    "en": "Face pull",
+    "it": "Face pull",
+    "slugs": [
+      "band-high-face-pull",
+      "cable-bar-face-pull",
+      "cable-rope-kneeling-face-pull",
+      "cable-seated-rope-face-pull",
+      "machine-face-pulls",
+      "suspension-face-pull"
+    ]
+  },
+  {
+    "en": "Floor press",
+    "it": "Distensioni a terra",
+    "slugs": ["barbell-floor-press", "floor-press", "kettlebell-floor-press"]
+  },
+  {
+    "en": "Front raise",
+    "it": "Alzate frontali",
+    "slugs": [
+      "barbell-front-raise",
+      "cable-front-raise",
+      "dumbbell-front-raise",
+      "dumbbell-incline-front-raise",
+      "kettlebell-front-raise",
+      "plate-front-raise"
+    ]
+  },
+  {
+    "en": "Glute bridge",
+    "it": "Ponte per glutei",
+    "slugs": [
+      "band-glute-bridge",
+      "barbell-glute-bridge",
+      "dumbbell-feet-elevated-glute-bridge",
+      "glute-bridge",
+      "single-leg-glute-bridge"
+    ]
+  },
+  {
+    "en": "Glute kickback",
+    "it": "Slanci posteriori",
+    "slugs": [
+      "cable-bench-straight-leg-kickback",
+      "cable-kickback",
+      "glute-kickback-machine"
+    ]
+  },
+  {
+    "en": "Good morning",
+    "it": "Good morning",
+    "slugs": ["band-good-morning", "dumbbell-good-morning", "good-mornings"]
+  },
+  {
+    "en": "Halo",
+    "it": "Halo",
+    "slugs": ["dumbbell-halo", "kettlebell-halo"]
+  },
+  {
+    "en": "Hip abduction",
+    "it": "Abduzioni dell’anca",
+    "slugs": [
+      "band-hip-abduction",
+      "bodyweight-hip-abduction",
+      "cable-hip-abduction",
+      "machine-hip-abduction",
+      "standing-cable-hip-abduction"
+    ]
+  },
+  {
+    "en": "Hip thrust",
+    "it": "Hip thrust",
+    "slugs": [
+      "b-stance-hip-thrust",
+      "barbell-hip-thrust",
+      "dumbbell-figure-four-heels-elevated-hip-thrust",
+      "dumbbell-heels-elevated-hip-thrust",
+      "dumbbell-single-leg-hip-thrust",
+      "kettlebell-hip-thrust",
+      "machine-hip-thrust",
+      "single-leg-hip-thrust"
+    ]
+  },
+  {
+    "en": "Jefferson curl",
+    "it": "Jefferson curl",
+    "slugs": [
+      "barbell-spinal-jefferson-curl",
+      "bodyweight-spinal-jefferson-curl",
+      "dumbbell-spinal-jefferson-curl",
+      "kettlebell-spinal-jefferson-curl"
+    ]
+  },
+  {
+    "en": "Knee raise",
+    "it": "Sollevamenti delle ginocchia",
+    "slugs": [
+      "dip-bar-knee-raise",
+      "captains-chair-knee-raise",
+      "hanging-knee-raises"
+    ]
+  },
+  {
+    "en": "Landmine press",
+    "it": "Landmine press",
+    "slugs": ["landmine-press", "single-arm-landmine-press"]
+  },
+  {
+    "en": "Lat pulldown",
+    "it": "Lat machine",
+    "slugs": [
+      "band-kneeling-pulldown",
+      "band-seated-pulldown",
+      "band-straight-arm-pulldown",
+      "lat-pulldown",
+      "lever-lateral-wide-pulldown",
+      "machine-pulldown",
+      "narrow-pulldown",
+      "neutral-grip-lat-pulldown",
+      "shoulder-width-neutral-grip-bar-lat-pulldown",
+      "single-arm-lat-pulldown",
+      "straight-arm-lat-pulldown",
+      "straight-arm-rope-pulldown-light",
+      "wide-grip-lat-pulldown"
+    ]
+  },
+  {
+    "en": "Lateral raise",
+    "it": "Alzate laterali",
+    "slugs": [
+      "band-lateral-raise",
+      "band-single-arm-lateral-raise",
+      "cable-low-single-arm-lateral-raise",
+      "dumbbell-lateral-raise",
+      "dumbbell-lying-single-arm-rear-lateral-raise",
+      "dumbbell-seated-full-lateral-raise",
+      "dumbbell-seated-lateral-raises",
+      "lateral-raise-to-front-raise",
+      "leaning-cable-lateral-raise",
+      "leaning-single-arm-dumbbell-lateral-raise",
+      "lying-single-arm-lateral-raise",
+      "machine-lateral-raise",
+      "machine-seated-lateral-raise",
+      "prone-lateral-raises",
+      "seated-machine-lateral-raise-elbow-pads",
+      "single-arm-incline-lateral-raise"
+    ]
+  },
+  {
+    "en": "Leg curl",
+    "it": "Leg curl",
+    "slugs": [
+      "band-leg-curl",
+      "cable-single-leg-laying-leg-curl",
+      "dumbbell-leg-curl",
+      "hamstring-curl",
+      "lying-leg-curl",
+      "nordic-hamstring-curl",
+      "seated-leg-curl",
+      "slider-leg-curl",
+      "stability-ball-leg-curl",
+      "suspension-hamstring-curl",
+      "towel-slide-leg-curl"
+    ]
+  },
+  {
+    "en": "Leg extension",
+    "it": "Leg extension",
+    "slugs": ["machine-leg-extension", "machine-plate-loaded-leg-extension"]
+  },
+  {
+    "en": "Leg press",
+    "it": "Leg press",
+    "slugs": [
+      "machine-45-degree-single-leg-press",
+      "machine-horizontal-leg-press",
+      "machine-leg-press",
+      "single-leg-press"
+    ]
+  },
+  {
+    "en": "Leg raise",
+    "it": "Sollevamenti delle gambe",
+    "slugs": [
+      "hanging-leg-raise",
+      "lying-straight-leg-raise",
+      "weighted-parallel-bar-straight-leg-raise"
+    ]
+  },
+  {
+    "en": "Leg swings",
+    "it": "Slanci delle gambe",
+    "slugs": ["leg-swings", "leg-swings-front-to-back"]
+  },
+  {
+    "en": "Lunge",
+    "it": "Affondi",
+    "slugs": [
+      "barbell-forward-lunges",
+      "barbell-lunge",
+      "barbell-reverse-lunge",
+      "barbell-walking-lunge",
+      "bodyweight-alternating-lateral-lunge",
+      "bodyweight-alternating-reverse-lunges",
+      "bodyweight-deficit-reverse-lunge",
+      "bodyweight-reverse-lunge",
+      "dumbbell-alternating-forward-lunge",
+      "dumbbell-goblet-alternating-curtsy-lunge",
+      "dumbbell-goblet-forward-lunge",
+      "dumbbell-goblet-reverse-lunge",
+      "dumbbell-lateral-lunge",
+      "dumbbell-reverse-lunge",
+      "dumbbell-walking-lunges",
+      "forward-lunge",
+      "kettlebell-alternating-curtsy-lunge",
+      "kettlebell-walking-lunges",
+      "lunge-walking",
+      "plate-forward-lunge",
+      "smith-machine-lunge",
+      "suspension-assisted-lateral-lunge",
+      "suspension-assisted-reverse-lunge",
+      "suspension-crossing-balance-lunge",
+      "suspension-lunge",
+      "walking-lunge-with-twist"
+    ]
+  },
+  {
+    "en": "Mountain climber",
+    "it": "Mountain climber",
+    "slugs": ["mountain-climber", "suspension-mountain-climber"]
+  },
+  {
+    "en": "Open book",
+    "it": "Open book",
+    "slugs": ["open-book-rotation", "open-book-rotations"]
+  },
+  {
+    "en": "Pallof press",
+    "it": "Pallof press",
+    "slugs": ["cable-pallof-press", "pallof-press"]
+  },
+  {
+    "en": "Plank",
+    "it": "Plank",
+    "slugs": ["front-plank", "hand-plank", "rkc-plank", "suspension-high-plank"]
+  },
+  {
+    "en": "Pull-through",
+    "it": "Pull-through",
+    "slugs": ["band-pull-through", "cable-pull-through"]
+  },
+  {
+    "en": "Pull-up",
+    "it": "Trazioni",
+    "slugs": [
+      "band-assisted-pull-up",
+      "chin-ups",
+      "foot-assisted-pull-up",
+      "l-sit-pull-up",
+      "machine-assisted-pull-up",
+      "neutral-grip-pull-up",
+      "pull-ups",
+      "scapular-pull-up",
+      "weighted-pull-ups",
+      "wide-grip-pull-up"
+    ]
+  },
+  {
+    "en": "Pullover",
+    "it": "Pullover",
+    "slugs": [
+      "band-pullover",
+      "barbell-pullover",
+      "cable-rope-pullover",
+      "dumbbell-pullover",
+      "machine-lat-pullover"
+    ]
+  },
+  {
+    "en": "Push press",
+    "it": "Push press",
+    "slugs": ["dumbbell-push-press", "kettlebell-push-press"]
+  },
+  {
+    "en": "Push-up",
+    "it": "Piegamenti",
+    "slugs": [
+      "archer-push-up",
+      "bodyweight-elevated-push-up",
+      "bodyweight-knee-push-ups",
+      "close-grip-incline-push-up",
+      "decline-push-up",
+      "diamond-push-ups",
+      "dumbbell-close-grip-push-up",
+      "incline-push-up",
+      "incline-push-up-depth-jump",
+      "pike-push-up",
+      "plyometric-kettlebell-push-up",
+      "push-up",
+      "push-up-plus",
+      "reverse-grip-incline-push-up",
+      "stability-ball-feet-elevated-push-up",
+      "suspension-atomic-push-up",
+      "suspension-feet-elevated-push-up",
+      "wide-incline-push-up",
+      "wide-push-up",
+      "wide-push-ups"
+    ]
+  },
+  {
+    "en": "Reverse fly",
+    "it": "Croci inverse",
+    "slugs": [
+      "cable-crossover-rear-delt-fly",
+      "cable-standing-rear-delt-fly",
+      "dumbbell-laying-reverse-fly",
+      "dumbbell-rear-delt-fly",
+      "dumbbell-seated-rear-delt-fly",
+      "reverse-pec-deck",
+      "single-arm-reverse-pec-deck"
+    ]
+  },
+  {
+    "en": "Row",
+    "it": "Rematore",
+    "slugs": [
+      "backpack-row",
+      "band-row",
+      "barbell-bent-over-row",
+      "barbell-bent-over-row-overhand",
+      "barbell-landmine-row",
+      "barbell-rear-delt-row",
+      "cable-row-bar-standing-row",
+      "cable-seated-single-arm-row",
+      "cable-single-arm-high-row-bench-supported",
+      "cable-single-arm-neutral-grip-row",
+      "cable-single-arm-rear-delt-row",
+      "cable-single-arm-underhand-grip-row",
+      "cable-supinating-row",
+      "chest-supported-dumbbell-row",
+      "chest-supported-t-bar-row",
+      "dumbbell-incline-row",
+      "dumbbell-neutral-grip-bent-over-row",
+      "dumbbell-row-bilateral",
+      "dumbbell-row-unilateral",
+      "dumbbell-single-arm-row",
+      "hammer-strength-high-row",
+      "hammer-strength-iso-lateral-row",
+      "hammer-strength-single-arm-high-row",
+      "hammer-strength-single-arm-iso-lateral-row",
+      "inverted-row",
+      "kettlebell-gorilla-row",
+      "kettlebell-renegade-rows",
+      "kettlebell-row",
+      "kettlebell-row-single",
+      "kettlebell-single-arm-row",
+      "landmine-t-bar-rows",
+      "lying-cambered-barbell-row",
+      "machine-neutral-row",
+      "machine-plate-loaded-t-bar-row",
+      "machine-seated-cable-row",
+      "machine-underhand-row",
+      "meadows-row",
+      "pendlay-row",
+      "seal-row",
+      "single-arm-landmine-row",
+      "smith-machine-bent-over-row",
+      "straight-bar-bench-mid-row",
+      "suspension-inverted-row",
+      "suspension-row",
+      "suspension-single-arm-row",
+      "towel-doorframe-row",
+      "underhand-barbell-row",
+      "wide-grip-seated-cable-row",
+      "yates-row"
+    ]
+  },
+  {
+    "en": "Rowing machine",
+    "it": "Vogatore",
+    "slugs": [
+      "rowing-intervals",
+      "rowing-machine-steady-state",
+      "rowing-sprint"
+    ]
+  },
+  {
+    "en": "Running",
+    "it": "Corsa",
+    "slugs": [
+      "long-run",
+      "running-cooldown",
+      "running-intervals",
+      "tempo-run",
+      "trail-run",
+      "treadmill-run"
+    ]
+  },
+  {
+    "en": "Russian twist",
+    "it": "Russian twist",
+    "slugs": ["bodyweight-russian-twist", "dumbbell-russian-twist"]
+  },
+  {
+    "en": "Shoulder press",
+    "it": "Distensioni sopra la testa",
+    "slugs": [
+      "arnold-press",
+      "band-overhead-press",
+      "barbell-overhead-press",
+      "cable-overhead-press",
+      "dumbbell-seated-overhead-press",
+      "dumbbell-single-arm-neutral-overhead-press",
+      "kettlebell-seated-overhead-press",
+      "machine-front-military-press",
+      "seated-barbell-military-press",
+      "selectorized-overhead-press-machine",
+      "single-arm-dumbbell-overhead-press",
+      "single-arm-kettlebell-military-press-to-side",
+      "smith-machine-overhead-press",
+      "smith-machine-seated-overhead-press",
+      "smith-machine-single-arm-shoulder-press-seated-side-on",
+      "standing-alternating-dumbbell-overhead-press",
+      "standing-dumbbell-overhead-press",
+      "standing-neutral-grip-dumbbell-overhead-press",
+      "suspension-inverted-shoulder-press",
+      "two-arm-kettlebell-military-press",
+      "behind-the-neck-press",
+      "bradford-press",
+      "z-press"
+    ]
+  },
+  {
+    "en": "Shrug",
+    "it": "Scrollate",
+    "slugs": [
+      "band-shrug",
+      "barbell-behind-the-back-30-degree-shrug",
+      "barbell-shrug",
+      "cable-30-degree-shrug",
+      "dumbbell-seated-shrug",
+      "dumbbell-shrug",
+      "kettlebell-shrug",
+      "smith-machine-standing-shrugs",
+      "standing-calf-raise-machine-shrug",
+      "trap-bar-shrug"
+    ]
+  },
+  {
+    "en": "Side bend",
+    "it": "Flessioni laterali",
+    "slugs": [
+      "cable-side-bend",
+      "dumbbell-side-bend",
+      "roman-chair-45-degree-side-bend"
+    ]
+  },
+  {
+    "en": "Side plank",
+    "it": "Plank laterale",
+    "slugs": [
+      "dumbbell-side-plank",
+      "elbow-side-plank",
+      "suspension-side-plank",
+      "copenhagen-plank",
+      "side-plank-lateral-raise"
+    ]
+  },
+  {
+    "en": "Single-leg balance",
+    "it": "Equilibrio su una gamba",
+    "slugs": ["single-leg-balance", "single-leg-balance-reach"]
+  },
+  {
+    "en": "Sit-up",
+    "it": "Sit-up",
+    "slugs": ["decline-sit-up", "press-sit-up", "sit-up", "dumbbell-situp"]
+  },
+  {
+    "en": "Snatch",
+    "it": "Strappo",
+    "slugs": [
+      "barbell-muscle-snatch",
+      "barbell-power-snatch",
+      "barbell-snatch",
+      "hang-snatch",
+      "single-arm-dumbbell-snatch"
+    ]
+  },
+  {
+    "en": "Split squat",
+    "it": "Squat bulgaro e varianti",
+    "slugs": [
+      "barbell-bulgarian-split-squat",
+      "barbell-split-squat",
+      "bulgarian-split-squat",
+      "dumbbell-bulgarian-split-squat",
+      "dumbbell-goblet-bulgarian-split-squat",
+      "dumbbell-goblet-split-squat",
+      "front-foot-elevated-split-squat",
+      "kettlebell-assisted-bulgarian-split-squat",
+      "smith-machine-bulgarian-split-squat",
+      "split-squat-isometric-hold"
+    ]
+  },
+  {
+    "en": "Squat",
+    "it": "Squat",
+    "slugs": [
+      "assisted-pistol-squat",
+      "band-squat",
+      "barbell-banded-back-squat",
+      "barbell-box-squats",
+      "barbell-hack-squat",
+      "barbell-squat",
+      "belt-squat",
+      "bodyweight-box-squat",
+      "bodyweight-squat",
+      "cossack-squat",
+      "dumbbell-cossack-squat",
+      "dumbbell-front-squat",
+      "dumbbell-front-squat-tempo",
+      "dumbbell-goblet-squat",
+      "dumbbell-overhead-squat",
+      "dumbbell-squat",
+      "dumbbell-sumo-squat",
+      "front-squat",
+      "goblet-squat-prying-hold",
+      "heel-elevated-dumbbell-front-squat",
+      "jump-squats",
+      "kettlebell-goblet-squat",
+      "machine-goblet-sissy-squat",
+      "machine-hack-squat",
+      "pause-squat",
+      "pendulum-squat-v-squat",
+      "pistol-squat",
+      "prying-goblet-squat",
+      "reverse-hack-squat",
+      "single-leg-barbell-squat",
+      "sissy-squat",
+      "smith-machine-front-squat",
+      "smith-machine-squat",
+      "squat-to-calf-raise",
+      "suspension-assisted-jump-squat",
+      "suspension-assisted-single-leg-squat",
+      "suspension-squat",
+      "zercher-squat"
+    ]
+  },
+  {
+    "en": "Step-up",
+    "it": "Step-up",
+    "slugs": [
+      "barbell-front-rack-step-up-knee-drive",
+      "barbell-step-up-knee-drive",
+      "bodyweight-step-up",
+      "dumbbell-step-up-high",
+      "dumbbell-step-up-low",
+      "step-up"
+    ]
+  },
+  {
+    "en": "Swimming",
+    "it": "Nuoto",
+    "slugs": [
+      "backstroke-swim",
+      "breaststroke-swim",
+      "butterfly-swim",
+      "freestyle-swim",
+      "swim-kick-drill",
+      "swim-pull-drill",
+      "swim-sprint-intervals"
+    ]
+  },
+  {
+    "en": "Thruster",
+    "it": "Thruster",
+    "slugs": ["barbell-thruster", "dumbbell-thruster", "kettlebell-thruster"]
+  },
+  {
+    "en": "Tibialis raise",
+    "it": "Sollevamenti delle punte",
+    "slugs": [
+      "tibialis-raise",
+      "banded-eccentric-tibialis-raise",
+      "dumbbell-tibialis-raise"
+    ]
+  },
+  {
+    "en": "Triceps extension",
+    "it": "Estensioni dei tricipiti",
+    "slugs": [
+      "barbell-skullcrusher",
+      "cable-rope-overhead-tricep-extension",
+      "cross-body-cable-tricep-extension",
+      "dumbbell-decline-skullcrusher",
+      "dumbbell-seated-overhead-tricep-extension",
+      "dumbbell-skullcrusher",
+      "ez-bar-skullcrusher",
+      "machine-tricep-extension",
+      "single-arm-tricep-extension",
+      "suspension-kneeling-triceps-extension",
+      "suspension-standing-triceps-extension",
+      "cable-overhead-straight-bar-extensions",
+      "cable-overhead-tricep-press",
+      "single-arm-overhead-cable-extension",
+      "tate-press"
+    ]
+  },
+  {
+    "en": "Triceps kickback",
+    "it": "Kickback per tricipiti",
+    "slugs": [
+      "band-tricep-kickbacks",
+      "cable-tricep-kickback",
+      "dumbbell-tricep-kickback"
+    ]
+  },
+  {
+    "en": "Triceps pushdown",
+    "it": "Pushdown",
+    "slugs": [
+      "cable-bar-pushdown",
+      "cable-rope-pushdown",
+      "cable-single-arm-rope-pushdown",
+      "machine-cable-v-bar-push-downs",
+      "reverse-grip-tricep-pushdown"
+    ]
+  },
+  {
+    "en": "Turkish get-up",
+    "it": "Turkish get-up",
+    "slugs": [
+      "turkish-get-up",
+      "dumbbell-turkish-get-up",
+      "kettlebell-turkish-get-up"
+    ]
+  },
+  {
+    "en": "Upright row",
+    "it": "Tirate al mento",
+    "slugs": [
+      "barbell-upright-row",
+      "cable-rope-upright-row",
+      "cable-upright-row",
+      "dumbbell-single-arm-upright-row",
+      "dumbbell-upright-row",
+      "ez-bar-upright-row"
+    ]
+  },
+  {
+    "en": "Windmill",
+    "it": "Windmill",
+    "slugs": ["dumbbell-windmill", "kettlebell-windmill"]
+  },
+  {
+    "en": "Wood chop",
+    "it": "Wood chop",
+    "slugs": [
+      "band-wood-chopper",
+      "cable-chop",
+      "cable-standing-low-to-high-wood-chopper",
+      "cable-wood-chopper",
+      "standing-cable-chop"
+    ]
+  },
+  {
+    "en": "Wrist curl",
+    "it": "Flessioni del polso",
+    "slugs": ["barbell-wrist-curl", "cable-wrist-curl", "dumbbell-wrist-curl"]
+  }
+]

@@ -1,3 +1,7 @@
+import { exerciseDisplayName } from "./names.ts";
+import { canonicalId } from "@reptile/exercise-data";
+import { FamilyList } from "./FamilyList.tsx";
+import { suggestedAlternatives } from "./RelatedExercises.tsx";
 import { ExerciseSearch, type ListJump } from "./ListNavigation.tsx";
 import { emptyViewKey, useShortcuts, type View } from "./Shortcuts.tsx";
 import { EmptyMessage } from "../../components/EmptyState.tsx";
@@ -50,13 +54,26 @@ export function ExercisePicker({
   const [view, setView] = useState<View>("all");
   const { pool: all, compare, stars } = useShortcuts(data, view);
   const pool = useMemo(
-    () => (replaceId ? all.filter((e) => e.id !== replaceId) : all),
+    () =>
+      replaceId ? all.filter((e) => e.id !== canonicalId(replaceId)) : all,
     [all, replaceId],
   );
   const results = useMemo(
     () => filterExercises(pool, { query, muscles, equipment }, lang, compare),
     [pool, query, muscles, equipment, lang, compare],
   );
+
+  const [byFamily, setByFamily] = useState(false);
+  const canGroup = view === "all" && !query.trim() && results.length > 0;
+  const grouped = canGroup && byFamily;
+  const List = grouped ? FamilyList : ExerciseList;
+  const suggestions = useMemo(() => {
+    if (!replaceId || !canGroup || grouped) return [];
+    const available = new Map(results.map((e) => [e.id, e]));
+    return suggestedAlternatives(replaceId, lang, 4, available).flatMap(
+      (e) => available.get(e.id) ?? [],
+    );
+  }, [replaceId, canGroup, grouped, results, lang]);
 
   // Offer to create only when the name itself matches nothing (not when a
   // chip hides the match), so it doesn't invite duplicates.
@@ -143,7 +160,7 @@ export function ExercisePicker({
               onQuery={setQuery}
               view={view}
               onView={setView}
-              exercises={results}
+              exercises={grouped ? [] : results}
               lang={lang}
               jump={jump}
               autoFocus
@@ -171,6 +188,39 @@ export function ExercisePicker({
                   setEquipment((cur) => (cur === q ? null : q));
                 }}
               />
+              {suggestions.length > 0 && (
+                <section aria-label={t("media.suggestions")}>
+                  <h3 className="text-sm font-semibold">
+                    {t("media.suggestions")}
+                  </h3>
+                  <div className="flex gap-2 overflow-x-auto py-1">
+                    {suggestions.map((e) => (
+                      <button
+                        type="button"
+                        key={e.id}
+                        aria-pressed={selected.includes(e.id)}
+                        className="min-h-11 shrink-0 rounded-xl border border-border px-3 text-sm aria-pressed:border-accent aria-pressed:text-accent"
+                        onClick={() => {
+                          toggle(e);
+                        }}
+                      >
+                        {exerciseDisplayName(e, lang)}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
+              {canGroup && (
+                <button
+                  type="button"
+                  className="min-h-11 rounded-xl bg-surface px-3 text-sm font-medium text-accent"
+                  onClick={() => {
+                    setByFamily(!byFamily);
+                  }}
+                >
+                  {t(grouped ? "media.allExercises" : "media.families")}
+                </button>
+              )}
             </div>
             <ScrollParentProvider value={scroller}>
               {results.length === 0 && data !== undefined && (
@@ -184,7 +234,7 @@ export function ExercisePicker({
                   </EmptyMessage>
                 </div>
               )}
-              <ExerciseList
+              <List
                 jump={jump}
                 stars={stars}
                 exercises={results}

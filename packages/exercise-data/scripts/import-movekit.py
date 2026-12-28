@@ -67,22 +67,27 @@ def write_instructions(folder, slugs):
     """Extract the English and Italian steps from the metadata download."""
     english = json.loads((folder / "metadata.json").read_text("utf-8"))
     italian = json.loads((folder / "i18n" / "it.json").read_text("utf-8"))["exercises"]
+    for field, filename in (("instructions", "instructions.json"), ("commonMistakes", "mistakes.json")):
+        write_guidance(english, italian, slugs, field, filename)
+
+
+def write_guidance(english, italian, slugs, field, filename):
     steps = {
-        lang: {row["slug"]: row["instructions"] for row in rows}
+        lang: {row["slug"]: row[field] for row in rows}
         for lang, rows in (("en", english), ("it", italian))
     }
     for lang, rows in steps.items():
         missing = [s for s in slugs if not rows.get(s) or not all(
             isinstance(x, str) and x.strip() for x in rows[s])]
         if missing:
-            raise ValueError(f"No {lang} instructions for: {', '.join(missing)}")
+            raise ValueError(f"No {lang} {field} for: {', '.join(missing)}")
     with TemporaryDirectory(dir=OUT) as work:
-        temp = Path(work) / "instructions.json"
+        temp = Path(work) / filename
         temp.write_text(json.dumps(
             {lang: {s: rows[s] for s in slugs} for lang, rows in steps.items()},
             ensure_ascii=False, indent=2) + "\n", "utf-8")
-        temp.replace(OUT / "instructions.json")
-    print(f"Prepared instructions for {len(slugs)} exercises")
+        temp.replace(OUT / filename)
+    print(f"Prepared {field} for {len(slugs)} exercises")
 
 
 def main():

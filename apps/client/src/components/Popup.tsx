@@ -1,7 +1,8 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useBackHandler } from "../platform/backHandlers.ts";
 
-const FOCUSABLE = "button:not(:disabled), [href], input, select, textarea";
+const FOCUSABLE =
+  "button:not(:disabled), [href], input, select, textarea, summary";
 
 /**
  * A modal bottom sheet that centers on larger screens. Tapping the backdrop or

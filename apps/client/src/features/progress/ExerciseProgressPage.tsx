@@ -1,3 +1,4 @@
+import { RelatedExercises } from "../exercises/RelatedExercises.tsx";
 import { canonicalId } from "@reptile/exercise-data";
 import { timedText } from "../workout/setLabels.ts";
 import {
@@ -560,6 +561,7 @@ export function ExerciseProgressPage() {
       ) : (
         <Body kind={data.kind} unit={data.unit} sessions={data.sessions} />
       )}
+      <RelatedExercises id={data.exercise.id} lang={lang} />
     </div>
   );
 }

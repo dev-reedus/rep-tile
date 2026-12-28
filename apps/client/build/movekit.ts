@@ -68,15 +68,23 @@ export function readMoveKit(dir: string) {
  * by old workouts, keep their public steps.
  */
 export function moveKitInstructions(dir: string): Plugin {
-  const steps = JSON.parse(
-    readFileSync(join(dir, "instructions.json"), "utf8"),
-  ) as Record<string, Record<string, string[]>>;
+  const readGuidance = (key: string) =>
+    JSON.parse(readFileSync(join(dir, key + ".json"), "utf8")) as Record<
+      string,
+      Record<string, string[]>
+    >;
+  const steps = readGuidance("instructions");
+  const mistakes = readGuidance("mistakes");
   return {
     name: "reptile-movekit-instructions",
     enforce: "pre",
     load(id) {
       const file = id.split("?")[0] ?? "";
+      const tips = /\/features\/exercises\/mistakes\.(en|it)\.json$/.exec(
+        file,
+      )?.[1];
       const lang =
+        tips ??
         /\/exercise-data\/src\/generated\/instructions\.(\w+)\.json$/.exec(
           file,
         )?.[1];
@@ -85,9 +93,11 @@ export function moveKitInstructions(dir: string): Plugin {
         ...(JSON.parse(readFileSync(file, "utf8")) as Instructions),
       };
       for (const [slug, exercise] of Object.entries(catalog)) {
-        const own = steps[lang]?.[slug];
+        const own = (tips ? mistakes : steps)[lang]?.[slug];
         if (!own?.length)
-          throw Error(`Missing MoveKit instructions (${lang}): ${slug}`);
+          throw Error(
+            `Missing MoveKit ${tips ? "mistakes" : "instructions"} (${lang}): ${slug}`,
+          );
         all[exercise.id] = own;
       }
       return JSON.stringify(all);

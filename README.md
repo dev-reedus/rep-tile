@@ -68,6 +68,10 @@ RepTile fits a straight line through the estimates and divides its slope by thei
 
 The library has 711 exercises, based on the [MoveKit](https://movekit.com/) exercise list. The official apps show MoveKit animations. Self-hosted copies have the same exercises with Gym visual animations, so several exercises may share one animation or show a similar variation. A caption identifies each variation. For loosely related clips, review the instructions and muscle map first, then choose **Show related exercise** to watch the other movement.
 
+Tap a demonstration to open it full screen. Pause, drag the timeline or choose 0.25×, 0.5× or 1× speed. Closing the viewer keeps the playback position. In official builds, expand **Common mistakes** under **How to** for additional MoveKit guidance.
+
+In the workout or routine picker, choose **Browse exercise families** to expand related variations. Unclassified exercises appear under **Other exercises**. Typing a search returns to individual results. Exercise pages and **Swap exercise** suggest related variations when available. Each variation keeps its own records, history and progression.
+
 Use the menu beside search to show Favorites, Recent, Frequent or Legacy. Legacy lists retired exercises used in workouts or routines. Equivalent older names are searchable and share progress, records and previous sets with the current exercise. Backups preserve the original IDs. Tap a star in the library or workout picker to save an exercise. Recent and Frequent use finished workouts with at least one completed set of that exercise. Each workout counts once.
 
 For assisted machine pull-ups and dips, enter the amount of assistance as a positive number. History treats it as a deduction. For carries, enter time and optionally weight. Older carry sets recorded in reps keep their original units.
@@ -131,12 +135,12 @@ Both accept an alternative ZIP path. Install Python 3.9+, FFmpeg with libx264,
 ffprobe and ImageMagick 7 first.
 
 The importer prepares 320p H.264 clips, WebP posters, a slug-to-file manifest
-and the English and Italian instructions in `private/movekit/optimized/`. Repeat imports reuse unchanged
+and English and Italian instructions and common mistakes in `private/movekit/optimized/`. Run the importer again for older packs missing `mistakes.json`. Repeat imports reuse unchanged
 assets. Only the current manifest identifies active files. Keep this folder
 private. Importing leaves the default catalog and app builds unchanged.
 
 `pnpm dev` shows the self-hosted version. Run `pnpm official:dev` to use the
-MoveKit animations and instructions instead.
+MoveKit animations, instructions and common mistakes.
 
 #### Official releases
 
