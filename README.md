@@ -1,6 +1,6 @@
 # ![RepTile — Your training. Your progress.](.github/reptile-banner.png)
 
-**[v0.11.1 beta](CHANGELOG.md#0111-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
+**[v0.12.0 beta](CHANGELOG.md#0120-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
 
 Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Account sync is optional and off by default.
 
@@ -397,7 +397,7 @@ Both options keep the local diary by default. To erase it, select **Also remove 
 {
   "service": "reptile",
   "name": "RepTile",
-  "version": "0.11.1",
+  "version": "0.12.0",
   "apiVersion": 1,
   "features": {
     "accounts": true,
