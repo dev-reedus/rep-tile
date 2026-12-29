@@ -138,3 +138,30 @@ test("the search and letter controls fit a narrow screen at 200% text", async ({
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("scrolling exercises stay below the status bar", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Safe area emulation requires CDP");
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: { top: 56 },
+  });
+  await openDiary(page, "/exercises");
+  await expect(page.locator("[data-index]").first()).toBeVisible();
+  const main = page.getByRole("main");
+  await main.evaluate((el) => {
+    el.scrollTop = 800;
+  });
+  await expect
+    .poll(() => main.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(500);
+  expect(await main.evaluate((el) => el.getBoundingClientRect().top)).toBe(56);
+  const header = main
+    .locator(".sticky")
+    .filter({ has: page.getByRole("searchbox") });
+  expect(await header.evaluate((el) => el.getBoundingClientRect().top)).toBe(
+    56,
+  );
+});

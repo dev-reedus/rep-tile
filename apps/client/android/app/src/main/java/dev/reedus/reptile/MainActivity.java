@@ -29,5 +29,6 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LiveRest.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+        NavigationBarBackdrop.install(this);
     }
 }

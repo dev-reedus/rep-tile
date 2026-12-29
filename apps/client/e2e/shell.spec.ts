@@ -334,3 +334,24 @@ test("phone swipes switch tabs without interrupting a workout", async ({
   await bar(page).click();
   await expect(surface(page)).toBeVisible();
 });
+
+test("the floating nav leaves a gap above a tall system bar", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Safe area emulation requires CDP");
+  await page.setViewportSize({ width: 393, height: 852 });
+  await openDiary(page, "/workout");
+  const session = await page.context().newCDPSession(page);
+  const nav = page.locator('nav[data-placement="bottom"]');
+  for (const [bottom, offset] of [
+    [48, 60],
+    [24, 24],
+    [0, 12],
+  ] as const) {
+    await session.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { bottom },
+    });
+    await expect(nav).toHaveCSS("bottom", `${String(offset)}px`);
+  }
+});

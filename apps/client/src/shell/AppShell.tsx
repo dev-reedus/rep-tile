@@ -36,7 +36,7 @@ export function AppShell({
       >
         <main
           ref={setScroller}
-          className="relative flex-1 overflow-y-auto pt-[env(safe-area-inset-top)]"
+          className="relative flex-1 overflow-y-auto mt-[env(safe-area-inset-top)]"
         >
           <ScrollParentProvider value={scroller}>
             <div

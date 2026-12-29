@@ -140,7 +140,7 @@ describe("AppShell", () => {
     for (const width of [390, 800]) {
       await renderAt("/workout", width);
       expect(screen.getByRole("main").className).toContain(
-        "safe-area-inset-top",
+        "mt-[env(safe-area-inset-top)]",
       );
       cleanup();
     }

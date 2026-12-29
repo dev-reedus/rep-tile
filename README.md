@@ -1,6 +1,6 @@
 # ![RepTile — Your training. Your progress.](.github/reptile-banner.png)
 
-**[v0.12.0 beta](CHANGELOG.md#0120-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
+**[v0.12.1 beta](CHANGELOG.md#0121-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
 
 Offline-first strength training log for web, Android and iOS. Self-hostable. The current version stores workouts locally and supports JSON backups. Account sync is optional and off by default.
 
@@ -105,6 +105,14 @@ pnpm test                           # unit tests
 pnpm e2e                            # browser tests (Playwright)
 pnpm typecheck && pnpm lint
 ```
+
+### Clean generated files
+
+Run `pnpm clean --dry-run` to preview the directories, then `pnpm clean` to remove web and test builds, the Vite cache, Android build output, the project's Gradle cache and Capacitor's copied Android and iOS web assets. Dependencies, signed releases in `release-local/` and the private MoveKit library stay in place.
+
+Before building directly in Android Studio or Xcode again, run `pnpm --filter @reptile/client cap:sync` for the public edition or `pnpm official:native` for the official edition.
+
+Run `pnpm clean:releases --dry-run` to preview older Android binaries. After backing up any builds you need, run `pnpm clean:releases` to keep the two highest Android version codes with both an APK and an AAB. This removes older RepTile APKs, AABs and `universal.apks` archives from `release-local/android/`. Release notes, checksums, mapping files and signing scripts stay in place.
 
 ### Exercise library
 
@@ -397,7 +405,7 @@ Both options keep the local diary by default. To erase it, select **Also remove 
 {
   "service": "reptile",
   "name": "RepTile",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "apiVersion": 1,
   "features": {
     "accounts": true,

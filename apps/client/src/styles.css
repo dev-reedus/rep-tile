@@ -326,7 +326,11 @@ html {
 /* Keep the scrollport full height. Only the end of the list and sticky
    controls need clearance for the dock and the optional workout bar. */
 .phone-shell {
-  --dock-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  /* Keep the usual gesture inset. Taller button bars get up to 12px
+     of breathing room, matching the gap when the inset is zero. */
+  --dock-inset: env(safe-area-inset-bottom, 0px);
+  --dock-gap: clamp(0px, var(--dock-inset) - 36px, 12px);
+  --dock-bottom: max(0.75rem, var(--dock-inset) + var(--dock-gap));
   --dock-space: calc(var(--dock-bottom) + 4rem + 2px);
   --dock-clearance: var(--dock-space);
 }

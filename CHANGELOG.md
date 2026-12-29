@@ -1,5 +1,10 @@
 # RepTile changelog
 
+## 0.12.1 beta
+
+- Scrolling content stays below the status bar. In the exercise library, the search controls stay pinned beneath the clock and system icons.
+- On Android phones with three-button navigation, a translucent light or dark background helps keep system buttons readable over scrolling content. The floating app bar also leaves more room above tall navigation bars.
+
 ## 0.12.0 beta
 
 **Upgrading from 0.11.1** — Back up your diary before upgrading. If you use sync, update the API and clients together so they recognize the same exercise IDs. Existing workouts and routines keep their original IDs. Use **Legacy** to find retired exercises you’ve logged or saved in routines.

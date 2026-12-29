@@ -106,10 +106,7 @@ export function ExercisesPage() {
           />
         </Popup>
       )}
-      <div
-        ref={setStickyHeader}
-        className="sticky top-[env(safe-area-inset-top)] z-20 -my-2 bg-bg py-2"
-      >
+      <div ref={setStickyHeader} className="sticky top-0 z-20 -my-2 bg-bg py-2">
         <ExerciseSearch
           query={query}
           onQuery={setQuery}
