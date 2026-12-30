@@ -1,3 +1,4 @@
+import { createOperations, listenForStatus } from "./operations.ts";
 import { pruneSync } from "./syncStore.ts";
 import { pruneExpired } from "./authStore.ts";
 import { createMailer } from "./mail.ts";
@@ -15,9 +16,11 @@ try {
     process.env,
   );
   failure = "api.startup.failed";
+  const operations = createOperations();
+  const maxConnections = 5;
   const pool = new Pool({
     connectionString: databaseUrl,
-    max: 5,
+    max: maxConnections,
     connectionTimeoutMillis: 3000,
     statement_timeout: 10000,
     query_timeout: 12000,
@@ -27,11 +30,12 @@ try {
   });
 
   close = () => pool.end();
+  const checkDatabase = async () => {
+    // Check the schema too if the database is replaced while the API runs.
+    await pool.query("SELECT id FROM users LIMIT 0");
+  };
   const server = createServer(
-    async () => {
-      // Check the schema too if the database is replaced while the API runs.
-      await pool.query("SELECT id FROM users LIMIT 0");
-    },
+    checkDatabase,
     auth
       ? {
           pool,
@@ -45,25 +49,46 @@ try {
       : undefined,
     serverName,
   );
-  server.addHook("onClose", () => pool.end());
+  server.addHook("onResponse", async (request, reply) => {
+    if (request.routeOptions.url !== "/health") {
+      operations.response(reply.statusCode, reply.elapsedTime);
+    }
+  });
+  let listener: ReturnType<typeof listenForStatus> | undefined;
+  server.addHook("onClose", async () => {
+    listener?.close();
+    await pool.end();
+  });
   close = () => server.close();
 
   failure = "db.migration.failed";
   await migrate(pool);
   logEvent("db.migration.completed");
   failure = "db.cleanup.failed";
-  await pruneExpired(pool);
-  await pruneSync(pool);
+  await operations.runCleanup(async () => {
+    await pruneExpired(pool);
+    await pruneSync(pool);
+  });
   failure = "api.startup.failed";
   await server.listen({ host, port });
+  if (process.argv.includes("--operations")) {
+    listener = listenForStatus(() =>
+      operations.report(pool, maxConnections, checkDatabase),
+    );
+    listener.on("error", (error) => {
+      logEvent("api.status.failed", error);
+    });
+  }
   logEvent("api.started");
 
   const cleanup = setInterval(() => {
-    void Promise.all([pruneExpired(pool), pruneSync(pool)]).catch(
-      (error: unknown) => {
+    void operations
+      .runCleanup(async () => {
+        await Promise.all([pruneExpired(pool), pruneSync(pool)]);
+      })
+      .catch((error: unknown) => {
         logEvent("db.cleanup.failed", error);
-      },
-    );
+      });
   }, 3600000);
   cleanup.unref();
 
