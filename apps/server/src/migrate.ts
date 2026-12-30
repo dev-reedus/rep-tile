@@ -41,8 +41,9 @@ export async function migrate(pool: Pool) {
         row.version !== index + 1 ||
         row.checksum !== migrations[index]?.checksum
       )
-        throw new Error(
-          "Incompatible database migration " + String(row.version),
+        throw Object.assign(
+          new Error("Incompatible database migration " + String(row.version)),
+          { code: "MIGRATION_MISMATCH" },
         );
     }
     for (const migration of migrations.slice(rows.length)) {

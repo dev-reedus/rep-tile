@@ -16,6 +16,8 @@ it.skipIf(!process.env.TEST_DATABASE_URL)(
       await pool.query(
         "UPDATE schema_migrations SET checksum = 'changed' WHERE version=1",
       );
-      await expect(migrate(pool)).rejects.toThrow(/migration/i);
+      await expect(migrate(pool)).rejects.toMatchObject({
+        code: "MIGRATION_MISMATCH",
+      });
     }),
 );

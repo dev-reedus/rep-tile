@@ -1,3 +1,4 @@
+import { logEvent } from "./events.ts";
 import { timingSafeEqual } from "node:crypto";
 import type { RegistrationPolicy } from "./config.ts";
 import { exportDiary } from "./export.ts";
@@ -96,7 +97,7 @@ export async function authRoutes(
   await app.register(rateLimit, { max: 30, timeWindow: "1 minute" });
   app.setErrorHandler((error: Error & { statusCode?: number }, _req, reply) => {
     const status = error.statusCode ?? 500;
-    if (status >= 500) console.error("Account service error");
+    if (status >= 500) logEvent("account.request.failed", error);
     void reply.code(status).send({
       error:
         status === 429
@@ -239,8 +240,8 @@ export async function authRoutes(
         const message = await issueCode(pool, { ...data.data, purpose });
         // Waiting for provider delivery here would expose whether an account exists.
         if (message)
-          void send(message).catch(() => {
-            console.error("Account email delivery failed");
+          void send(message).catch((error: unknown) => {
+            logEvent("mail.delivery.failed", error);
           });
         return reply.code(202).send({ status: "accepted" });
       },

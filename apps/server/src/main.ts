@@ -5,63 +5,91 @@ import { Pool } from "pg";
 import { parseConfig } from "./config.ts";
 import { migrate } from "./migrate.ts";
 import { createServer } from "./server.ts";
+import { logEvent, type EventName } from "./events.ts";
 
-const { serverName, host, port, databaseUrl, auth } = parseConfig(process.env);
-const pool = new Pool({
-  connectionString: databaseUrl,
-  max: 5,
-  connectionTimeoutMillis: 3000,
-  statement_timeout: 10000,
-  query_timeout: 12000,
-});
-pool.on("error", () => {
-  console.error("Idle database connection lost");
-});
-const server = createServer(
-  async () => {
-    // Check the schema too if the database is replaced while the API runs.
-    await pool.query("SELECT id FROM users LIMIT 0");
-  },
-  auth
-    ? {
-        pool,
-        origin: auth.origin,
-        passkeyOrigin: auth.passkeyOrigin,
-        androidOrigins: auth.androidOrigins,
-        registration: auth.registration,
-        send: createMailer(auth.mail),
-      }
-    : undefined,
-  serverName,
-);
-server.addHook("onClose", () => pool.end());
+let failure: EventName = "api.config.failed";
+let close: (() => Promise<void>) | undefined;
 
 try {
+  const { serverName, host, port, databaseUrl, auth } = parseConfig(
+    process.env,
+  );
+  failure = "api.startup.failed";
+  const pool = new Pool({
+    connectionString: databaseUrl,
+    max: 5,
+    connectionTimeoutMillis: 3000,
+    statement_timeout: 10000,
+    query_timeout: 12000,
+  });
+  pool.on("error", (error) => {
+    logEvent("db.connection.lost", error);
+  });
+
+  close = () => pool.end();
+  const server = createServer(
+    async () => {
+      // Check the schema too if the database is replaced while the API runs.
+      await pool.query("SELECT id FROM users LIMIT 0");
+    },
+    auth
+      ? {
+          pool,
+          origin: auth.origin,
+          passkeyOrigin: auth.passkeyOrigin,
+          androidOrigins: auth.androidOrigins,
+          registration: auth.registration,
+          send: createMailer(auth.mail),
+        }
+      : undefined,
+    serverName,
+  );
+  server.addHook("onClose", () => pool.end());
+  close = () => server.close();
+
+  failure = "db.migration.failed";
   await migrate(pool);
+  logEvent("db.migration.completed");
+  failure = "db.cleanup.failed";
   await pruneExpired(pool);
   await pruneSync(pool);
+  failure = "api.startup.failed";
+  await server.listen({ host, port });
+  logEvent("api.started");
+
   const cleanup = setInterval(() => {
-    void Promise.all([pruneExpired(pool), pruneSync(pool)]).catch(() => {
-      console.error("Account cleanup failed");
-    });
+    void Promise.all([pruneExpired(pool), pruneSync(pool)]).catch(
+      (error: unknown) => {
+        logEvent("db.cleanup.failed", error);
+      },
+    );
   }, 3600000);
   cleanup.unref();
-  server.addHook("onClose", (_app, done) => {
+
+  let closing = false;
+  const shutdown = async () => {
+    if (closing) return;
+    closing = true;
     clearInterval(cleanup);
-    done();
-  });
-  await server.listen({ host, port });
-  console.log("RepTile API listening on port " + String(port));
+    try {
+      await server.close();
+      logEvent("api.stopped");
+    } catch (error) {
+      logEvent("api.shutdown.failed", error);
+      process.exitCode = 1;
+    }
+  };
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.once(signal, () => {
-      void server.close();
+      void shutdown();
     });
   }
 } catch (error) {
-  console.error(
-    "RepTile API startup failed",
-    error instanceof Error ? error.name : "",
-  );
-  await server.close();
+  logEvent(failure, error);
   process.exitCode = 1;
+  try {
+    await close?.();
+  } catch (cause) {
+    logEvent("api.shutdown.failed", cause);
+  }
 }
