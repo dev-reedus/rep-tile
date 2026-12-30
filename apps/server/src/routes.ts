@@ -1,3 +1,4 @@
+import { rateLimitKey, type ClientAddressPolicy } from "./clientAddress.ts";
 import { logEvent } from "./events.ts";
 import { timingSafeEqual } from "node:crypto";
 import type { RegistrationPolicy } from "./config.ts";
@@ -43,6 +44,7 @@ import {
 
 export type AuthOptions = {
   events?: typeof logEvent;
+  clientAddress?: ClientAddressPolicy;
   registration?: RegistrationPolicy;
   pool: Pool;
   origin: string | null;
@@ -82,6 +84,7 @@ export async function authRoutes(
   {
     pool,
     events = logEvent,
+    clientAddress,
     origin,
     passkeyOrigin = origin,
     androidOrigins = [],
@@ -104,7 +107,11 @@ export async function authRoutes(
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Reptile-Client"],
   });
-  await app.register(rateLimit, { max: 30, timeWindow: "1 minute" });
+  await app.register(rateLimit, {
+    max: 30,
+    timeWindow: "1 minute",
+    keyGenerator: clientAddress ? rateLimitKey(clientAddress) : undefined,
+  });
   app.setErrorHandler((error: Error & { statusCode?: number }, req, reply) => {
     const status = error.statusCode ?? 500;
     if (status >= 500) {

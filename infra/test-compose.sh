@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 docker=(docker)
 env_file=.env.example
 export REPTILE_API_ENABLED=false REPTILE_PROXY_NETWORK=unused
-unset REPTILE_LOG_MAX_SIZE REPTILE_LOG_MAX_FILES
+unset REPTILE_LOG_MAX_SIZE REPTILE_LOG_MAX_FILES REPTILE_TRUSTED_PROXIES REPTILE_CLIENT_IP_HEADER
 . ./compose.sh
 REPTILE_PORT=8099 "${compose[@]}" config --format json | python3 -c '
 import json, sys
@@ -24,10 +24,14 @@ export REPTILE_BACKUP_ENV=backup/.env.example REPTILE_BACKUP_NETWORK=database
 # Override both defaults on the standalone API and its database.
 REPTILE_LOG_MAX_SIZE=4m REPTILE_LOG_MAX_FILES=2 docker compose --env-file server/.env.example -f server/compose.yml config --format json | python3 -c '
 import json, sys
-for service in json.load(sys.stdin)["services"].values():
+services = json.load(sys.stdin)["services"]
+for name in ("REPTILE_TRUSTED_PROXIES", "REPTILE_CLIENT_IP_HEADER"):
+    assert services["server"]["environment"][name] == ""
+for service in services.values():
     assert service["logging"] == {"driver": "local", "options": {"max-size": "4m", "max-file": "2"}}
 '
 
+export REPTILE_TRUSTED_PROXIES=192.0.2.10,2001:db8::10 REPTILE_CLIENT_IP_HEADER=CF-Connecting-IP
 for network_name in "" proxied; do
   export REPTILE_PROXY_NETWORK="$network_name"
   . ./compose.sh
@@ -37,6 +41,9 @@ model = json.load(sys.stdin)
 services = model["services"]
 for service in services.values():
     assert service["logging"] == {"driver": "local", "options": {"max-size": "10m", "max-file": "3"}}
+for key in ("REPTILE_TRUSTED_PROXIES", "REPTILE_CLIENT_IP_HEADER"):
+    assert services["server"]["environment"][key] == os.environ[key]
+    assert all(key not in s.get("environment", {}) for name, s in services.items() if name != "server")
 assert not any(s.get("ports") for name, s in services.items() if name in ("postgres", "backup"))
 port, = services["web"]["ports"]
 assert str(port["published"]) == "8092" and port["target"] == 8080
@@ -73,6 +80,7 @@ assert services["server"]["environment"]["WEB_ORIGIN"] == "https://web.example.c
 '
 done
 
+unset REPTILE_TRUSTED_PROXIES REPTILE_CLIENT_IP_HEADER
 # The official web/API pair should serve exactly the Play signing keys the API trusts.
 (
   export REPTILE_WEB_HOST=reptile.reedus.dev REPTILE_API_HOST=reptile-api.reedus.dev
@@ -112,6 +120,8 @@ services = model["services"]
 assert set(services) == {"server", "postgres"}
 server = services["server"]
 assert server["environment"]["WEB_ORIGIN"] == "native-only"
+assert server["environment"]["REPTILE_TRUSTED_PROXIES"] == ""
+assert server["environment"]["REPTILE_CLIENT_IP_HEADER"] == ""
 assert server["environment"]["MAIL_PROVIDER"] == "smtp"
 assert server["environment"]["SMTP_HOST"] == "smtp.example.test"
 assert server["environment"]["SMTP_PASSWORD"] == "dummy-smtp-password"

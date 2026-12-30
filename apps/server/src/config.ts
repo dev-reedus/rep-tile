@@ -1,5 +1,6 @@
 import { ServerName } from "@reptile/shared";
 import { z } from "zod";
+import { clientAddressPolicy } from "./clientAddress.ts";
 
 export type RegistrationPolicy =
   { mode: "open" | "closed" } | { mode: "invite"; code: string };
@@ -92,6 +93,7 @@ function mailConfig(
 export type MailConfig = ReturnType<typeof mailConfig>;
 
 export function parseConfig(env: NodeJS.ProcessEnv) {
+  const clientAddress = clientAddressPolicy(env);
   const result = config.safeParse(env);
   if (!result.success) {
     const fields = result.error.issues.map((i) => i.path.join("."));
@@ -167,6 +169,7 @@ export function parseConfig(env: NodeJS.ProcessEnv) {
     port,
     databaseUrl,
     auth: {
+      clientAddress,
       origin: origin === "native-only" ? null : origin,
       passkeyOrigin,
       androidOrigins,

@@ -529,7 +529,29 @@ Web POSTs require the configured Origin. Serve the app and API over HTTPS on the
 
 Sync uses the same bearer token. `POST /sync/push` accepts up to 50 row changes per request (1 MiB body limit) with the last cursor and the device time. `GET /sync/pull?since=0` starts a paginated pull. Continue with the returned cursor while `more` is true. Both endpoints require the account service.
 
-Email delivery is best effort. A 202 response acknowledges the request without revealing account status or guaranteeing delivery. Wait a minute before requesting another code. Rate limits use the direct peer IP and process memory. Configure trusted proxy boundaries and review limits before public deployment.
+Email delivery is best effort. A 202 response acknowledges the request without revealing account status or guaranteeing delivery. Wait a minute before requesting another code.
+
+### Client addresses and rate limits
+
+By default, the API groups requests by the direct connection address and ignores client-IP headers. This applies to both web and native apps. The rate limiter keeps quotas in process memory, grouping IPv4 clients by address and IPv6 clients by /64. Restarts reset the counters. Separate API replicas have independent counters.
+
+When a reverse proxy connects to the API, all users behind it can share one quota. To separate them, configure **both** settings on the API host in `infra/.env` or `infra/server/.env`. Leave both blank unless the last proxy has a dedicated, stable peer address and replaces the selected header with a single verified client IP. The example uses a documentation address.
+
+```dotenv
+REPTILE_TRUSTED_PROXIES=192.0.2.10
+REPTILE_CLIENT_IP_HEADER=X-Real-IP
+```
+
+| Ingress                               | Operator checks                                                                                                                                                                                                                                                                                                |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Direct connection                     | Leave both settings blank.                                                                                                                                                                                                                                                                                     |
+| Reverse proxy                         | List the exact socket peer addresses seen by the API, separated by commas. Select `X-Real-IP` or `X-Forwarded-For` only if the proxy overwrites it with one address. Header chains are ignored.                                                                                                                |
+| Cloudflare Tunnel                     | Use `CF-Connecting-IP` only when the immediate peer is a dedicated connector or controlled proxy and every path through it enforces [Cloudflare's client address semantics](https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip). Review Workers and any alternate routes. |
+| Docker bridge or shared proxy network | Network membership alone grants no trust. If other clients can appear as the same gateway address, leave trust off until the proxy has an isolated path. Check address assignments after container recreation.                                                                                                 |
+
+The API accepts literal IPv4 and IPv6 peers only. Partial configuration, hostnames, wildcards, CIDR ranges and unspecified addresses stop startup. Missing, invalid or multi-address headers fall back to the socket peer. Only rate limiting uses the selected address. It never sets the request origin, host, protocol or account identity. The API event writer omits addresses.
+
+**Rollout.** Recreate the API with the chosen settings in staging. Confirm two controlled clients from distinct networks receive independent remaining quotas on the same limited route. Check that the normal app sign-in and sync flows still work. If the network path changes, clear both settings and recreate the API until you can verify the new peer.
 
 ### Email delivery
 
