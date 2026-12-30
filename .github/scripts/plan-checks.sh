@@ -32,7 +32,7 @@ case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
       git diff --no-renames --name-only -z HEAD^1 HEAD > "$files"
       while IFS= read -r -d '' path; do
         case "$path" in
-          docs/* | README.md | CHANGELOG.md | PRIVACY.md | AGENT.md | LICENSE) ;;
+          docs/* | README.md | */README.md | CONTRIBUTING.md | infra/LOGGING.md | CHANGELOG.md | PRIVACY.md | AGENT.md | LICENSE) ;;
           *) browser=true; break ;;
         esac
       done < "$files"
