@@ -355,15 +355,33 @@ Schema 1 includes a UTC `time`, server `version`, `level` and `event`. Errors in
 | `api.config.failed`, `api.startup.failed`, `api.shutdown.failed` | Invalid settings or failed startup or shutdown                                                |
 | `db.migration.completed`, `db.migration.failed`                  | Startup schema check and any pending migrations, including a successful check with no changes |
 | `db.connection.lost`, `db.cleanup.failed`                        | Idle pool connection failure or failed account or sync cleanup                                |
-| `account.request.failed`, `mail.delivery.failed`                 | Server error in the account or sync routes, or asynchronous mail failure                      |
+| `account.request.failed`                                         | Server error in an authentication or account route                                            |
+| `sync.push.failed`, `sync.pull.failed`                           | Server error while uploading or downloading changes                                           |
+| `mail.delivery.failed`                                           | Asynchronous mail delivery failure                                                            |
 
 The [event writer](apps/server/src/events.ts) maps recognized causes to stable codes and uses `UNKNOWN` otherwise. It excludes exception text, SQL, request data, credentials and diary contents. Consumers should tolerate new events and codes within the same schema. Events can be dropped if stdout is blocked or broken. Reverse proxies, hosting providers and separate database log files have independent settings.
+
+#### Finding a failed request
+
+Authentication, account and sync responses include a fresh server-generated `X-Request-ID`. The server ignores incoming IDs. Registration and password reset return an ID even when no email is sent. A `202` response only confirms acceptance. If delivery fails later, the mail event uses the original ID. Response bodies are unchanged.
+
+Ask for the response ID and approximate time. Avoid collecting headers, screenshots of credentials or diary exports. Replace the sample ID below. For the standalone development stack, substitute `infra/server/compose.yml` for `infra/compose.api.yml`.
+
+```sh
+request_id=f24a93df-75be-4fd7-9cce-1b0dfbba5a63
+docker compose -f infra/compose.api.yml logs --no-log-prefix --since 1h server |
+  grep -F -- "$request_id"
+```
+
+Only the first logged failure in each group carries `requestId` and `durationMs`. The duration measures time to the request error or time spent attempting mail delivery. For a missing ID, check events around the reported time for a matching operation and a repeat or overflow summary. A summary cannot identify an individual request. Successful requests and routine denials have no individual log entry.
+
+Five process-local counters track invalid requests (400, 413, 415), unauthorized requests (401), forbidden requests (403), conflicts (409) and rate limits (429). They contain no request or user identifiers, survive error-window resets and start over on process restart. They are internal only.
 
 #### Repeated errors and disk usage
 
 The first recurring error starts a 60-second window in each API process. The API immediately writes the first event for each combination of event name and normalized error code, up to eight combinations. At the end of the window it writes one summary per repeated combination. For example, 500 identical failures produce the first error and a summary with `"repeated": 499`. A single `log.throttled` warning counts occurrences outside those eight groups in `suppressed`. Lifecycle and fatal startup or shutdown messages remain visible.
 
-The API keeps only counters and fixed identifiers in memory. It clears them after the window or on graceful shutdown. There is no idle timer or periodic log write. A crash or blocked output can lose counts. Silence alone does not confirm recovery.
+The deduplication window keeps only counters and fixed identifiers in memory. It clears them on expiry or graceful shutdown. There is no idle timer or periodic log write. A crash or blocked output can lose counts. Silence alone does not confirm recovery.
 
 All supplied Compose services use Docker’s [local logging driver](https://docs.docker.com/engine/logging/drivers/local/). Each container keeps up to three files including the active one, rotating at 10 MB each by default. Change `REPTILE_LOG_MAX_SIZE` and `REPTILE_LOG_MAX_FILES` in the deployment’s Compose environment file to override these values. Recreate containers with the updated Compose configuration to apply changes. Save any needed logs first. The explicit local driver replaces the daemon default for these containers, so check existing log forwarding before rollout.
 

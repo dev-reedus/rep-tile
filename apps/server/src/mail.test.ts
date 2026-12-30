@@ -133,3 +133,15 @@ it("rejects incomplete or insecure configuration without exposing credentials", 
       /^(?!.*hidden-password).*(MAIL_PROVIDER|SMTP_)/,
     );
 });
+
+it("classifies rejected delivery without copying the provider response", async () => {
+  vi.stubGlobal("fetch", () =>
+    Promise.resolve(new Response("private email", { status: 403 })),
+  );
+  await expect(
+    mail({ RESEND_API_KEY: "secret" })(message),
+  ).rejects.toMatchObject({
+    code: "MAIL_REJECTED",
+    message: "Email delivery failed",
+  });
+});

@@ -116,6 +116,9 @@ export function createMailer(config: MailConfig): SendMail {
       }),
     });
     await response.body?.cancel();
-    if (!response.ok) throw Error("Email delivery failed");
+    if (!response.ok)
+      throw Object.assign(Error("Email delivery failed"), {
+        code: "MAIL_REJECTED",
+      });
   };
 }

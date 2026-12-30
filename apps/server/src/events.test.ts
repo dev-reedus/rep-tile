@@ -245,3 +245,19 @@ it("exits with a safe event when server configuration is invalid", () => {
     code: "INVALID_CONFIG",
   });
 });
+
+it("omits untrusted correlation metadata and keeps fixed totals separate from log windows", () => {
+  const { write, lines } = capture();
+  write("sync.push.failed", Error("private"), "private-id", NaN);
+  write.countDenial(409);
+  write.countDenial(200);
+  write.flush();
+  expect(lines).toHaveLength(1);
+  const event: unknown = JSON.parse(lines[0] ?? "");
+  expect(event).not.toHaveProperty("requestId");
+  expect(event).not.toHaveProperty("durationMs");
+  const totals = write.denialCounts();
+  expect(totals.conflict).toBe(1);
+  totals.conflict = 0;
+  expect(write.denialCounts().conflict).toBe(1);
+});
