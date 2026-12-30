@@ -332,6 +332,33 @@ Set `TEST_DATABASE_URL` to a separate disposable database to run migration, acco
 
 For an API deployment, configure [encrypted PostgreSQL backups and monthly restore tests](infra/backup/README.md). Remote backups are disabled by default. To enable them, configure `infra/backup/.env` on the API host manually or with `./infra/backup/setup-r2.sh`, save the encryption password off-host and run `./infra/run.sh`. The launcher builds the backup image, initializes a new repository or verifies the existing one, then starts the nightly backup and isolated restore services alongside the API. Use `./infra/run.sh --stop` to stop the stack, including backups.
 
+### API operational events
+
+The API writes one JSON object per event to stdout. Routine Fastify access logging stays off. For the standalone stack, inspect recent events with `docker compose -f infra/server/compose.yml logs --no-log-prefix --tail 100 server`.
+
+Schema 1 includes a UTC `time`, server `version`, `level` and `event`. Errors include a fixed `code`. A startup check that detects a changed migration produces an event like this.
+
+```json
+{
+  "schema": 1,
+  "time": "2026-12-30T04:17:21.035Z",
+  "version": "0.12.1",
+  "level": "error",
+  "event": "db.migration.failed",
+  "code": "MIGRATION_MISMATCH"
+}
+```
+
+| Events                                                           | Meaning                                                                                       |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `api.started`, `api.stopped`                                     | Listening or gracefully stopped                                                               |
+| `api.config.failed`, `api.startup.failed`, `api.shutdown.failed` | Invalid settings or failed startup or shutdown                                                |
+| `db.migration.completed`, `db.migration.failed`                  | Startup schema check and any pending migrations, including a successful check with no changes |
+| `db.connection.lost`, `db.cleanup.failed`                        | Idle pool connection failure or failed account or sync cleanup                                |
+| `account.request.failed`, `mail.delivery.failed`                 | Server error in the account or sync routes, or asynchronous mail failure                      |
+
+The [event writer](apps/server/src/events.ts) maps recognized causes to stable codes and uses `UNKNOWN` otherwise. It excludes exception text, SQL, request data, credentials and diary contents. Consumers should tolerate new events and codes within the same schema. Events can be dropped if stdout is blocked or broken. Configure retention separately on the host. PostgreSQL, reverse proxies and hosting providers have independent logging settings.
+
 ### Choose a server on Android or iOS
 
 On the welcome screen or under **Settings → Account**, choose **Use a custom server** or **Change server**. Tap **Scan QR code** or enter the HTTPS origin, for example `https://api.example.com`, without a path. Tap **Test connection**, check the displayed address and server name, then **Use this server**. The test contacts that address without credentials. A compatible response does not verify who runs the server. Choose an operator you trust with your credentials and any data you sync.
