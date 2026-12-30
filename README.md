@@ -357,7 +357,17 @@ Schema 1 includes a UTC `time`, server `version`, `level` and `event`. Errors in
 | `db.connection.lost`, `db.cleanup.failed`                        | Idle pool connection failure or failed account or sync cleanup                                |
 | `account.request.failed`, `mail.delivery.failed`                 | Server error in the account or sync routes, or asynchronous mail failure                      |
 
-The [event writer](apps/server/src/events.ts) maps recognized causes to stable codes and uses `UNKNOWN` otherwise. It excludes exception text, SQL, request data, credentials and diary contents. Consumers should tolerate new events and codes within the same schema. Events can be dropped if stdout is blocked or broken. Configure retention separately on the host. PostgreSQL, reverse proxies and hosting providers have independent logging settings.
+The [event writer](apps/server/src/events.ts) maps recognized causes to stable codes and uses `UNKNOWN` otherwise. It excludes exception text, SQL, request data, credentials and diary contents. Consumers should tolerate new events and codes within the same schema. Events can be dropped if stdout is blocked or broken. Reverse proxies, hosting providers and separate database log files have independent settings.
+
+#### Repeated errors and disk usage
+
+The first recurring error starts a 60-second window in each API process. The API immediately writes the first event for each combination of event name and normalized error code, up to eight combinations. At the end of the window it writes one summary per repeated combination. For example, 500 identical failures produce the first error and a summary with `"repeated": 499`. A single `log.throttled` warning counts occurrences outside those eight groups in `suppressed`. Lifecycle and fatal startup or shutdown messages remain visible.
+
+The API keeps only counters and fixed identifiers in memory. It clears them after the window or on graceful shutdown. There is no idle timer or periodic log write. A crash or blocked output can lose counts. Silence alone does not confirm recovery.
+
+All supplied Compose services use Docker’s [local logging driver](https://docs.docker.com/engine/logging/drivers/local/). Each container keeps up to three files including the active one, rotating at 10 MB each by default. Change `REPTILE_LOG_MAX_SIZE` and `REPTILE_LOG_MAX_FILES` in the deployment’s Compose environment file to override these values. Recreate containers with the updated Compose configuration to apply changes. Save any needed logs first. The explicit local driver replaces the daemon default for these containers, so check existing log forwarding before rollout.
+
+Rotation limits retained container logs by size. It does not enforce deletion after a fixed number of days or limit PostgreSQL data, write-ahead logs or backups.
 
 ### Choose a server on Android or iOS
 

@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { Writable } from "node:stream";
 import { fileURLToPath } from "node:url";
-import { expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import manifest from "../package.json" with { type: "json" };
 import { createEventWriter } from "./events.ts";
 
@@ -81,6 +81,109 @@ it("discards unknown event names, arbitrary codes and nested sensitive data", ()
     expect(line).not.toMatch(/athlete|secret|workout/);
     expect(JSON.parse(line)).toMatchObject({ code: "UNKNOWN" });
   }
+});
+
+describe("error windows", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("summarizes repeats even after traffic stops, then releases the window", () => {
+    vi.useFakeTimers();
+    const { write, lines } = capture();
+    expect(vi.getTimerCount()).toBe(0);
+    for (let i = 0; i < 10_000; i++) {
+      write("account.request.failed", { code: "private-" + String(i) });
+    }
+    expect(lines).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(59_999);
+    expect(lines).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(lines).toHaveLength(2);
+    expect(JSON.parse(lines[1] ?? "")).toMatchObject({
+      event: "account.request.failed",
+      code: "UNKNOWN",
+      repeated: 9999,
+    });
+    expect(lines.join("")).not.toContain("private-");
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(600_000);
+    expect(lines).toHaveLength(2);
+    write("account.request.failed");
+    expect(lines).toHaveLength(3);
+    vi.advanceTimersByTime(60_000);
+    expect(lines).toHaveLength(3);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("separates event names and codes and flushes once at shutdown", () => {
+    vi.useFakeTimers();
+    const { write, lines } = capture();
+    write("db.connection.lost", { code: "ETIMEDOUT" });
+    write("db.connection.lost", { code: "ECONNRESET" });
+    write("mail.delivery.failed", { code: "ETIMEDOUT" });
+    write("db.connection.lost", { code: "ETIMEDOUT" });
+    expect(lines).toHaveLength(3);
+    write.flush();
+    write.flush();
+    expect(vi.getTimerCount()).toBe(0);
+    expect(lines).toHaveLength(4);
+    expect(JSON.parse(lines[3] ?? "")).toMatchObject({
+      event: "db.connection.lost",
+      code: "TIMEOUT",
+      repeated: 1,
+    });
+  });
+
+  it("limits distinct groups while keeping lifecycle events visible", () => {
+    vi.useFakeTimers();
+    const { write, lines } = capture();
+    for (const code of [
+      "28P01",
+      "53300",
+      "57014",
+      "42501",
+      "ECONNRESET",
+      "ECONNREFUSED",
+      "ETIMEDOUT",
+      "UNKNOWN",
+      "EADDRINUSE",
+    ]) {
+      write("account.request.failed", { code });
+      write("account.request.failed", { code });
+    }
+    expect(lines).toHaveLength(8);
+    write("api.shutdown.failed");
+    expect(lines[8]).toContain("api.shutdown.failed");
+    vi.advanceTimersByTime(60_000);
+    expect(lines).toHaveLength(18);
+    expect(JSON.parse(lines.at(-1) ?? "")).toMatchObject({
+      event: "log.throttled",
+      level: "warn",
+      suppressed: 2,
+    });
+    write("account.request.failed", { code: "EADDRINUSE" });
+    expect(lines.at(-1)).toContain("ADDRESS_IN_USE");
+    write.flush();
+    expect(lines).toHaveLength(19);
+  });
+
+  it("clears pending summaries when the destination fails", () => {
+    vi.useFakeTimers();
+    const output = new Writable({
+      write(_chunk, _encoding, done) {
+        done();
+      },
+    });
+    const write = createEventWriter(output);
+    write("mail.delivery.failed");
+    write("mail.delivery.failed");
+    output.emit("error", Error("closed"));
+    expect(vi.getTimerCount()).toBe(0);
+    write("mail.delivery.failed");
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 it("drops events under backpressure and resumes on drain", async () => {

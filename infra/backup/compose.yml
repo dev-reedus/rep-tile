@@ -1,5 +1,10 @@
 # Compose resolves paths from the first file (infra/ or infra/server/).
 x-backup: &backup
+  logging:
+    driver: local
+    options:
+      max-size: "${REPTILE_LOG_MAX_SIZE:-10m}"
+      max-file: "${REPTILE_LOG_MAX_FILES:-3}"
   image: reptile-backup:17
   restart: unless-stopped
   init: true
