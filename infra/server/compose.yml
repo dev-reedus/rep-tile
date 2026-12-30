@@ -1,6 +1,11 @@
 name: reptile-api
 services:
   postgres:
+    logging: &logging
+      driver: local
+      options:
+        max-size: "${REPTILE_LOG_MAX_SIZE:-10m}"
+        max-file: "${REPTILE_LOG_MAX_FILES:-3}"
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: reptile
@@ -14,6 +19,7 @@ services:
       timeout: 3s
       retries: 20
   server:
+    logging: *logging
     build:
       context: ../..
       dockerfile: infra/server/Dockerfile

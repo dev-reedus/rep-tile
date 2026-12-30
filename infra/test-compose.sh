@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 docker=(docker)
 env_file=.env.example
 export REPTILE_API_ENABLED=false REPTILE_PROXY_NETWORK=unused
+unset REPTILE_LOG_MAX_SIZE REPTILE_LOG_MAX_FILES
 . ./compose.sh
 REPTILE_PORT=8099 "${compose[@]}" config --format json | python3 -c '
 import json, sys
@@ -20,6 +21,13 @@ export REPTILE_REGISTRATION=invite REPTILE_INVITE_CODE=test-only-invite-code
 export REPTILE_WEB_HOST=web.example.com REPTILE_API_HOST=api.example.com
 export REPTILE_DB_PASSWORD=abcdef RESEND_API_KEY=test MAIL_FROM=test@example.com
 export REPTILE_BACKUP_ENV=backup/.env.example REPTILE_BACKUP_NETWORK=database
+# Override both defaults on the standalone API and its database.
+REPTILE_LOG_MAX_SIZE=4m REPTILE_LOG_MAX_FILES=2 docker compose --env-file server/.env.example -f server/compose.yml config --format json | python3 -c '
+import json, sys
+for service in json.load(sys.stdin)["services"].values():
+    assert service["logging"] == {"driver": "local", "options": {"max-size": "4m", "max-file": "2"}}
+'
+
 for network_name in "" proxied; do
   export REPTILE_PROXY_NETWORK="$network_name"
   . ./compose.sh
@@ -27,6 +35,8 @@ for network_name in "" proxied; do
 import json, os, sys
 model = json.load(sys.stdin)
 services = model["services"]
+for service in services.values():
+    assert service["logging"] == {"driver": "local", "options": {"max-size": "10m", "max-file": "3"}}
 assert not any(s.get("ports") for name, s in services.items() if name in ("postgres", "backup"))
 port, = services["web"]["ports"]
 assert str(port["published"]) == "8092" and port["target"] == 8080

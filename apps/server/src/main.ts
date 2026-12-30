@@ -73,8 +73,10 @@ try {
     clearInterval(cleanup);
     try {
       await server.close();
+      logEvent.flush();
       logEvent("api.stopped");
     } catch (error) {
+      logEvent.flush();
       logEvent("api.shutdown.failed", error);
       process.exitCode = 1;
     }
@@ -86,6 +88,7 @@ try {
   }
 } catch (error) {
   logEvent(failure, error);
+  logEvent.flush();
   process.exitCode = 1;
   try {
     await close?.();

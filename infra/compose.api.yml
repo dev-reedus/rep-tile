@@ -2,6 +2,11 @@
 name: reptile
 services:
   server:
+    logging:
+      driver: local
+      options:
+        max-size: "${REPTILE_LOG_MAX_SIZE:-10m}"
+        max-file: "${REPTILE_LOG_MAX_FILES:-3}"
     build:
       context: ..
       dockerfile: infra/server/Dockerfile
