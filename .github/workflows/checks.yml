@@ -1,11 +1,69 @@
 name: Checks
-on: [push, pull_request]
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - converted_to_draft
+      - edited # Includes PRs retargeted to main.
+  workflow_dispatch:
+
+# Manual runs and releases each get an independent group.
+concurrency:
+  group: checks-${{ github.event_name }}-${{ (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch') && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' && github.event_name != 'workflow_dispatch' }}
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      check: ${{ steps.plan.outputs.check }}
+      infra: ${{ steps.plan.outputs.infra }}
+      browser: ${{ steps.plan.outputs.browser }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: bash .github/scripts/plan-checks.sh
+
+  static:
+    needs: plan
+    if: needs.plan.outputs.check == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+
+  tests:
+    needs: plan
+    if: needs.plan.outputs.check == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -27,29 +85,53 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
       - run: pnpm test
         env:
           TEST_DATABASE_URL: postgres://postgres:local_ci_only@127.0.0.1:5432/reptile_test
-      - run: pnpm --filter @reptile/client exec playwright install --with-deps chromium webkit
+
+  e2e:
+    needs: plan
+    if: needs.plan.outputs.browser == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium-desktop
+            browser: chromium
+          - project: chromium-phone
+            browser: chromium
+          - project: webkit-phone
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @reptile/client exec playwright install --with-deps ${{ matrix.browser }}
       # Playwright builds and serves a fresh production bundle.
-      - run: pnpm e2e
+      - run: pnpm --filter @reptile/client e2e --project=${{ matrix.project }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: |
             apps/client/playwright-report/
             apps/client/test-results/
           retention-days: 14
 
   backup:
+    needs: plan
+    if: needs.plan.outputs.infra == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+      - run: bash .github/scripts/test-plan-checks.sh
       - run: bash infra/test-compose.sh
       - run: python3 packages/exercise-data/scripts/test-movekit.py
       - run: bash infra/test-admin.sh
@@ -61,9 +143,40 @@ jobs:
             -v "$PWD/infra/backup/test.sh:/test.sh:ro" \
             --entrypoint sh reptile-backup:17 /test.sh
 
+  verify:
+    # Only PRs produce the required check. A branch push cannot satisfy it.
+    name: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && 'verify' || 'build result' }}
+    needs: [plan, static, tests, backup, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every planned job to succeed
+        env:
+          PLAN: ${{ needs.plan.result }}
+          CHECK: ${{ needs.plan.outputs.check }}
+          INFRA: ${{ needs.plan.outputs.infra }}
+          BROWSER: ${{ needs.plan.outputs.browser }}
+          STATIC: ${{ needs.static.result }}
+          TESTS: ${{ needs.tests.result }}
+          BACKUP: ${{ needs.backup.result }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          [[ "$PLAN" == success ]] || exit 1
+          require_result() {
+            if [[ "$1:$2" != true:success && "$1:$2" != false:skipped ]]; then
+              echo "::error::$3 was planned=$1 but returned $2"
+              exit 1
+            fi
+          }
+          require_result "$CHECK" "$STATIC" static
+          require_result "$CHECK" "$TESTS" tests
+          require_result "$INFRA" "$BACKUP" backup
+          require_result "$BROWSER" "$E2E" e2e
+
   images:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    needs: [verify, backup]
+    needs: verify
     permissions:
       contents: read
       packages: write

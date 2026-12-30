@@ -106,6 +106,16 @@ pnpm e2e                            # browser tests (Playwright)
 pnpm typecheck && pnpm lint
 ```
 
+### Pull request checks
+
+[Checks](.github/workflows/checks.yml) runs formatting, lint, type checks, unit tests and PostgreSQL integration tests on branch pushes. When a branch already has a PR to `main` for the same commit, its PR run handles those checks. New commits cancel superseded branch or PR runs.
+
+PRs to `main` also run infrastructure checks. Marking a draft ready for review starts three parallel Playwright jobs for desktop Chromium, mobile Chromium and mobile WebKit. Documentation-only PRs skip browser tests. Pushes to `main` run the fast checks and infrastructure tests without repeating Playwright.
+
+Use **Actions → Checks → Run workflow** for full validation on demand. Version tags run the full suite before publishing images. Manual runs never publish.
+
+For branch protection on `main`, require a pull request and the **verify** status check after the first ready PR has run. This single check requires every planned job to pass. Branch pushes and drafts report **build result** instead.
+
 ### Clean generated files
 
 Run `pnpm clean --dry-run` to preview the directories, then `pnpm clean` to remove web and test builds, the Vite cache, Android build output, the project's Gradle cache and Capacitor's copied Android and iOS web assets. Dependencies, signed releases in `release-local/` and the private MoveKit library stay in place.
