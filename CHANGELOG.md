@@ -1,5 +1,17 @@
 # RepTile changelog
 
+## 0.13.0 beta
+
+This release focuses on running a RepTile server. Offline diaries and existing backups need no changes. Android stays on 0.12.1 (build 6) and works with the 0.13.0 server.
+
+- Use [`./infra/admin.sh status`](infra/README.md#account-administration-over-ssh) over SSH to check API readiness, database connections, cleanup results, response times and errors. Counters reset on restart.
+- Trace a [failed request](apps/server/README.md#finding-a-failed-request) with a server-generated request ID. The API groups recurring errors and keeps routine access logging off.
+- Docker rotates logs by size. The launcher [checks rotation settings](infra/LOGGING.md) after startup.
+- Behind a reverse proxy, you can [configure per-client rate limits](apps/server/README.md#client-addresses-and-rate-limits) using a trusted proxy address and a verified client IP header. Forwarded addresses are ignored by default.
+- The [documentation](README.md#documentation) now has separate guides for the app, server, self-hosting, development and exercise library.
+
+**Upgrading with Docker** — Use the matching `infra/` files and recreate the containers to apply log rotation. For prebuilt images, set `REPTILE_IMAGE_TAG=v0.13.0` once the images are available.
+
 ## 0.12.1 beta
 
 - Scrolling content stays below the status bar. In the exercise library, the search controls stay pinned beneath the clock and system icons.

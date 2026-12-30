@@ -40,7 +40,7 @@ Use HTTPS on the same site for the web app and API. Set the server's `WEB_ORIGIN
 {
   "service": "reptile",
   "name": "RepTile",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "apiVersion": 1,
   "features": {
     "accounts": true,
@@ -193,7 +193,7 @@ Schema 1 includes a UTC `time`, server `version`, `level` and `event`. Errors in
 {
   "schema": 1,
   "time": "2026-12-30T04:17:21.035Z",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "level": "error",
   "event": "db.migration.failed",
   "code": "MIGRATION_MISMATCH"
@@ -211,7 +211,7 @@ Schema 1 includes a UTC `time`, server `version`, `level` and `event`. Errors in
 | `sync.push.failed`, `sync.pull.failed`                           | Server error while uploading or downloading changes                                           |
 | `mail.delivery.failed`                                           | Asynchronous mail delivery failure                                                            |
 
-The [event writer](src/events.ts) maps recognized causes to stable codes and uses `UNKNOWN` otherwise. It excludes exception text, SQL, request data, credentials and diary contents. Consumers should tolerate new events and codes within the same schema. Events can be dropped if stdout is blocked or broken. Reverse proxies, hosting providers and separate database log files have independent settings.
+The [event writer](src/events.ts) maps recognized causes to stable codes and uses `UNKNOWN` otherwise. It excludes exception text, SQL, request data, credentials and diary contents. For SMTP, `MAIL_SOCKET_FAILED` indicates a socket failure while `MAIL_AUTH_FAILED` indicates an authentication failure. Consumers should tolerate new events and codes within the same schema. Events can be dropped if stdout is blocked or broken. Reverse proxies, hosting providers and separate database log files have independent settings.
 
 ### Finding a failed request
 

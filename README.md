@@ -2,7 +2,7 @@
 
 **RepTile** is an offline-first strength training diary for web, Android and iOS. Log a workout without an account, keep your history on your device and choose whether to sync across devices.
 
-**[v0.12.1 beta](CHANGELOG.md#0121-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
+**[v0.13.0 beta](CHANGELOG.md#0130-beta)** · [Self-host with Docker](#self-hosting-with-docker) · [Privacy policy](PRIVACY.md)
 
 ## What you can do
 
