@@ -2,6 +2,8 @@
 
 Use this on the API host with Bash, Docker Compose and a running API. With `REPTILE_API_ENABLED=true` in `infra/.env`, the backup script uses the [self-hosted stack](../compose.api.yml). Otherwise it targets the [standalone API](../server/compose.yml). The archive includes accounts, authentication records and synced diaries. Offline-only data stays on devices. Store server configuration and recovery credentials separately.
 
+Manual recovery commands disable Docker logging on temporary repository and verification containers. The receiving end of a dump still sees decrypted data. Keep it out of terminal capture, CI logs and shared files. See the [logging inventory](../LOGGING.md#output-inventory).
+
 ## Optional remote storage
 
 Remote backups are off by default. With no `infra/backup/.env` or blank repository and credentials, the launcher skips the backup image and starts no backup services. Partial configuration fails before contacting storage. The standalone development stack supports manual backups through `infra/backup/run.sh`. The automatic scheduler is part of the self-hosted API stack.

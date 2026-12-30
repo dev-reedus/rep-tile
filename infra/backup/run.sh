@@ -21,8 +21,10 @@ if [[ $backup_enabled == false && $1 == backup ]]; then
   exit 0
 fi
 
+# "dump" streams a decrypted database archive on stdout. Keep temporary
+# recovery containers out of the daemon's configured log destination.
 repository() {
-  docker run --rm --env-file .env --cap-drop ALL --security-opt no-new-privileges \
+  docker run --rm --log-driver none --env-file .env --cap-drop ALL --security-opt no-new-privileges \
     "$image" "$@"
 }
 
@@ -45,7 +47,7 @@ case "${1:-}" in
     ;;
   verify)
     repository dump "${2:-latest}" |
-      docker run --rm -i --network none --cap-drop ALL --security-opt no-new-privileges \
+      docker run --rm --log-driver none -i --network none --cap-drop ALL --security-opt no-new-privileges \
         "$image" verify
     ;;
   dump)

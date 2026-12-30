@@ -385,6 +385,8 @@ The deduplication window keeps only counters and fixed identifiers in memory. It
 
 All supplied Compose services use Docker’s [local logging driver](https://docs.docker.com/engine/logging/drivers/local/). Each container keeps up to three files including the active one, rotating at 10 MB each by default. Change `REPTILE_LOG_MAX_SIZE` and `REPTILE_LOG_MAX_FILES` in the deployment’s Compose environment file to override these values. Recreate containers with the updated Compose configuration to apply changes. Save any needed logs first. The explicit local driver replaces the daemon default for these containers, so check existing log forwarding before rollout.
 
+After startup, `./infra/run.sh` checks the active rotation settings. Run `./infra/check-logs.sh` to repeat the check without starting services, or add `--standalone` for the separate development stack. See the [logging inventory and operator checks](infra/LOGGING.md) for storage, permissions and troubleshooting.
+
 Rotation limits retained container logs by size. It does not enforce deletion after a fixed number of days or limit PostgreSQL data, write-ahead logs or backups.
 
 ### Choose a server on Android or iOS

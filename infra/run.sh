@@ -142,3 +142,8 @@ if [ "$api_enabled" = true ]; then
     echo "==> API available at http://$("${compose[@]}" port server 3001)"
   fi
 fi
+
+# Verify the engine's active limits after Compose has reconciled containers.
+# shellcheck source=check-logs.sh
+. ./check-logs.sh
+check_log_rotation

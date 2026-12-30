@@ -133,6 +133,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: bash .github/scripts/test-plan-checks.sh
       - run: bash infra/test-compose.sh
+      - run: bash infra/test-logs.sh
       - run: python3 packages/exercise-data/scripts/test-movekit.py
       - run: bash infra/test-admin.sh
       - run: bash infra/backup/test-schedule.sh
