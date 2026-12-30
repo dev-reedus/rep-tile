@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { relyingParty } from "./passkeys.ts";
 import { API_VERSION, ServerInfo } from "@reptile/shared";
 import manifest from "../package.json" with { type: "json" };
@@ -9,7 +10,13 @@ export function createServer(
   auth?: AuthOptions,
   serverName = "RepTile",
 ) {
-  const server = Fastify({ logger: false, bodyLimit: 1024 * 1024 });
+  const server = Fastify({
+    logger: false,
+    bodyLimit: 1024 * 1024,
+    // Never use an inbound header as a diagnostic identifier.
+    requestIdHeader: false,
+    genReqId: () => randomUUID(),
+  });
   server.addHook("onRequest", async (_req, reply) => {
     reply
       .header("Cache-Control", "no-store")

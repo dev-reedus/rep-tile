@@ -12,6 +12,8 @@ const levels = {
   "db.migration.completed": "info",
   "db.migration.failed": "error",
   "db.cleanup.failed": "error",
+  "sync.push.failed": "error",
+  "sync.pull.failed": "error",
   "account.request.failed": "error",
   "mail.delivery.failed": "error",
 } as const;
@@ -24,6 +26,10 @@ function failureCode(event: EventName, error: unknown) {
   if (error && typeof error === "object") {
     const code: unknown = Object.getOwnPropertyDescriptor(error, "code")?.value;
     switch (code) {
+      case "EAUTH":
+        return "MAIL_AUTH_FAILED";
+      case "MAIL_REJECTED":
+        return "MAIL_REJECTED";
       case "ECONNREFUSED":
         return "CONNECTION_REFUSED";
       case "ECONNRESET":
@@ -47,6 +53,8 @@ function failureCode(event: EventName, error: unknown) {
   return "UNKNOWN";
 }
 
+const requestIdPattern =
+  /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const windowMs = 60_000;
 const maxGroups = 8;
 type FailureCode = ReturnType<typeof failureCode>;
@@ -58,6 +66,36 @@ export function createEventWriter(output: Writable) {
   let suppressed = 0;
   let timer: NodeJS.Timeout | undefined;
   let failed = false;
+
+  // Fixed totals since startup, independent of the output stream and error windows.
+  const denials = {
+    invalid: 0,
+    unauthorized: 0,
+    forbidden: 0,
+    conflict: 0,
+    rateLimited: 0,
+  };
+  function countDenial(status: number) {
+    switch (status) {
+      case 400:
+      case 413:
+      case 415:
+        denials.invalid++;
+        break;
+      case 401:
+        denials.unauthorized++;
+        break;
+      case 403:
+        denials.forbidden++;
+        break;
+      case 409:
+        denials.conflict++;
+        break;
+      case 429:
+        denials.rateLimited++;
+        break;
+    }
+  }
 
   function reset() {
     clearTimeout(timer);
@@ -73,7 +111,13 @@ export function createEventWriter(output: Writable) {
 
   function emit(
     entry:
-      | { event: EventName; code?: FailureCode; repeated?: number }
+      | {
+          event: EventName;
+          code?: FailureCode;
+          repeated?: number;
+          requestId?: string;
+          durationMs?: number;
+        }
       | { event: "log.throttled"; suppressed: number },
   ) {
     if (failed || !output.writable || output.writableNeedDrain) return;
@@ -99,7 +143,12 @@ export function createEventWriter(output: Writable) {
     reset();
   }
 
-  function write(event: EventName, error?: unknown) {
+  function write(
+    event: EventName,
+    error?: unknown,
+    requestId?: string,
+    durationMs?: number,
+  ) {
     if (
       failed ||
       !output.writable ||
@@ -134,11 +183,29 @@ export function createEventWriter(output: Writable) {
     } else {
       timer ??= setTimeout(flush, windowMs).unref();
       groups.set(key, { event, code, repeated: 0 });
-      emit({ event, code });
+      // Only the first event in a window carries correlation metadata.
+      emit({
+        event,
+        code,
+        requestId:
+          typeof requestId === "string" && requestIdPattern.test(requestId)
+            ? requestId
+            : undefined,
+        durationMs:
+          typeof durationMs === "number" &&
+          Number.isFinite(durationMs) &&
+          durationMs >= 0
+            ? Math.round(durationMs)
+            : undefined,
+      });
     }
   }
 
-  return Object.assign(write, { flush });
+  return Object.assign(write, {
+    flush,
+    countDenial,
+    denialCounts: () => ({ ...denials }),
+  });
 }
 
 export const logEvent = createEventWriter(process.stdout);

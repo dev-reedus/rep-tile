@@ -42,6 +42,7 @@ import {
 } from "./authStore.ts";
 
 export type AuthOptions = {
+  events?: typeof logEvent;
   registration?: RegistrationPolicy;
   pool: Pool;
   origin: string | null;
@@ -80,6 +81,7 @@ export async function authRoutes(
   app: FastifyInstance,
   {
     pool,
+    events = logEvent,
     origin,
     passkeyOrigin = origin,
     androidOrigins = [],
@@ -87,17 +89,34 @@ export async function authRoutes(
     registration = { mode: "open" },
   }: AuthOptions,
 ) {
+  // Include accepted mail requests too. Delivery completes after the 202.
+  app.addHook("onRequest", async (req, reply) => {
+    reply.header("X-Request-ID", req.id);
+  });
+  app.addHook("onResponse", async (_req, reply) => {
+    events.countDenial(reply.statusCode);
+  });
   await app.register(cookie);
   await app.register(cors, {
     origin: origin === null ? nativeOrigins : [origin, ...nativeOrigins],
     credentials: true,
+    exposedHeaders: ["X-Request-ID"],
     methods: ["GET", "POST"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Reptile-Client"],
   });
   await app.register(rateLimit, { max: 30, timeWindow: "1 minute" });
-  app.setErrorHandler((error: Error & { statusCode?: number }, _req, reply) => {
+  app.setErrorHandler((error: Error & { statusCode?: number }, req, reply) => {
     const status = error.statusCode ?? 500;
-    if (status >= 500) logEvent("account.request.failed", error);
+    if (status >= 500) {
+      const route = req.routeOptions.url;
+      const event =
+        route === "/sync/push"
+          ? "sync.push.failed"
+          : route === "/sync/pull"
+            ? "sync.pull.failed"
+            : "account.request.failed";
+      events(event, error, req.id, reply.elapsedTime);
+    }
     void reply.code(status).send({
       error:
         status === 429
@@ -239,10 +258,18 @@ export async function authRoutes(
         if (!data.success) return invalid(reply);
         const message = await issueCode(pool, { ...data.data, purpose });
         // Waiting for provider delivery here would expose whether an account exists.
-        if (message)
+        if (message) {
+          const requestId = req.id;
+          const started = performance.now();
           void send(message).catch((error: unknown) => {
-            logEvent("mail.delivery.failed", error);
+            events(
+              "mail.delivery.failed",
+              error,
+              requestId,
+              performance.now() - started,
+            );
           });
+        }
         return reply.code(202).send({ status: "accepted" });
       },
     );
