@@ -27,6 +27,10 @@ function failureCode(event: EventName, error: unknown) {
   if (error && typeof error === "object") {
     const code: unknown = Object.getOwnPropertyDescriptor(error, "code")?.value;
     switch (code) {
+      case "ESOCKET":
+        return event === "mail.delivery.failed"
+          ? "MAIL_SOCKET_FAILED"
+          : "UNKNOWN";
       case "EAUTH":
         return "MAIL_AUTH_FAILED";
       case "MAIL_REJECTED":

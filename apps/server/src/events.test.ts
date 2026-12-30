@@ -53,6 +53,21 @@ it("writes one versioned JSON line per event with no caller-supplied fields", ()
   ]);
 });
 
+it("classifies SMTP socket failures without logging the relay or credentials", () => {
+  const { write, lines } = capture();
+  const error = Object.assign(new Error("private relay"), {
+    code: "ESOCKET",
+    address: "private host",
+    cause: { password: "private credential" },
+  });
+  write("mail.delivery.failed", error);
+  write("db.connection.lost", error);
+  write.flush();
+  expect(lines[0]).toContain('"code":"MAIL_SOCKET_FAILED"');
+  expect(lines[1]).toContain('"code":"UNKNOWN"');
+  expect(lines.join("")).not.toContain("private");
+});
+
 it("discards unknown event names, arbitrary codes and nested sensitive data", () => {
   const { write, lines } = capture();
   const sensitive = "athlete@example.test\nBearer secret\nworkout notes";
