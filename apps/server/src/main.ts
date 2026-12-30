@@ -36,6 +36,7 @@ try {
       ? {
           pool,
           origin: auth.origin,
+          clientAddress: auth.clientAddress,
           passkeyOrigin: auth.passkeyOrigin,
           androidOrigins: auth.androidOrigins,
           registration: auth.registration,
