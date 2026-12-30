@@ -16,6 +16,10 @@ case "$*" in
     printf 'REPTILE_WEB_ENABLED=false\nREPTILE_API_ENABLED=true\nREPTILE_DB_PASSWORD=abcdef\n'
     exit 0
     ;;
+  *'config --services') printf 'server\npostgres\n'; exit 0 ;;
+  *' ps -q '*) echo test-id; exit 0 ;;
+  'container inspect '*) echo 'running local 10m 3'; exit 0 ;;
+  'run '*) [[ "$*" == *'--log-driver none '* ]] || exit 1; action=${!#} ;;
   *' config') echo 'name: reptile'; exit 0 ;;
   *'backup backup') action=backup ;;
   *) action=${!#} ;;
@@ -50,7 +54,7 @@ grep -qx backup "$LOG"
 
 # The switch pauses backups with valid credentials. Recovery commands still work.
 mkdir "$work/infra"
-cp "$source"/../{run,compose}.sh "$work/infra"
+cp "$source"/../{run,compose,check-logs}.sh "$work/infra"
 ln -s ../backup "$work/infra/backup"
 : > "$work/infra/.env"
 "$work/infra/run.sh"
@@ -63,6 +67,8 @@ echo 'BACKUP_ENABLED=false' >> .env
 if grep -qx ensure "$LOG"; then exit 1; fi
 ./run.sh snapshots
 grep -qx snapshots "$LOG"
+./run.sh dump latest > "$work/archive"
+./run.sh verify
 sed -i 's/^BACKUP_ENABLED=.*/BACKUP_ENABLED=true/' .env
 : > "$LOG"
 ./run.sh backup
