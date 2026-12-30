@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Local operator tool. Uses the running Compose database, never a public endpoint.
+# Local operator tool. Uses the running Compose services, never a public endpoint.
 set -euo pipefail
 cd "$(dirname "$0")"
 
 usage() {
   cat <<'HELP'
 Usage: infra/admin.sh [--standalone] COMMAND
+  status                Show private API readiness and process metrics
   stats                 Show account, session and sync totals
   users [PAGE]          List accounts, 50 per page starting at 1
   user [EMAIL]          Show account metadata without diary contents
@@ -22,7 +23,7 @@ if [[ ${1:-} == --standalone ]]; then standalone=true; shift; fi
 command=${1:-help}
 case "$command" in
   help|-h|--help) usage; exit 0 ;;
-  stats) [[ $# == 1 ]] || fail 'stats takes no arguments.' ;;
+  stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
   users)
     page=${2-1}
     [[ $# -le 2 && $page =~ ^[1-9][0-9]{0,7}$ ]] || fail 'Enter a positive page number (up to 8 digits).'
@@ -61,6 +62,9 @@ db() {
   "${compose[@]}" exec -T postgres psql -X -q -P pager=off -v ON_ERROR_STOP=1 -U reptile -d reptile "$@"
 }
 case "$command" in
+  status)
+    "${compose[@]}" exec -T server node src/status.ts
+    ;;
   stats)
     db -x <<'SQL'
 SELECT count(*) AS accounts,

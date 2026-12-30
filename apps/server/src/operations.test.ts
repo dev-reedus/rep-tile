@@ -1,0 +1,50 @@
+import { expect, test } from "vitest";
+import { createOperations } from "./operations.ts";
+
+const pool = { totalCount: 3, idleCount: 2, waitingCount: 0 };
+const ok = async () => {};
+
+test("shows empty samples on startup and resets counters per process", async () => {
+  const ops = createOperations();
+  ops.response(500, 101);
+  const fresh = await createOperations().report(pool, 5, ok);
+  expect(fresh.ready).toBe(true);
+  expect(fresh.summary).toContain("unknown (no completed run)");
+  expect(fresh.summary).toContain("1/5 in use, 0 waiting");
+  expect(fresh.summary).toMatch(/Total\s+0\n/);
+  expect(fresh.summary.match(/no samples/g)).toHaveLength(3);
+});
+
+test("counts errors, throttling and exact latency boundaries without resetting on reads", async () => {
+  const ops = createOperations();
+  ops.response(200, 99.99);
+  ops.response(429, 100);
+  ops.response(500, 500);
+  ops.response(503, 500.01);
+  for (let i = 0; i < 2; i++) {
+    const { summary } = await ops.report(pool, 5, ok);
+    expect(summary).toMatch(/Total\s+4\n/);
+    expect(summary).toMatch(/Server errors\s+2 /);
+    expect(summary).toMatch(/Rate limited\s+1 /);
+    expect(summary).toMatch(/<100 ms\s+1 \(25.0%\)/);
+    expect(summary).toMatch(/100–500 ms\s+2 \(50.0%\)/);
+    expect(summary).toMatch(/>500 ms\s+1 \(25.0%\)/);
+  }
+});
+
+test("preserves pre-probe saturation and reports failures without exception text", async () => {
+  const ops = createOperations();
+  const busy = { totalCount: 5, idleCount: 0, waitingCount: 2 };
+  const fail = () => Promise.reject(new Error("private marker"));
+  await expect(ops.runCleanup(fail)).rejects.toThrow("private marker");
+  const failed = await ops.report(busy, 5, async () => {
+    busy.waitingCount++;
+    await fail();
+  });
+  expect(failed.ready).toBe(false);
+  expect(failed.summary).toContain("5/5 in use, 2 waiting");
+  expect(failed.summary).toContain("failed at ");
+  expect(failed.summary).not.toContain("private marker");
+  await ops.runCleanup(ok);
+  expect((await ops.report(pool, 5, ok)).summary).toContain("successful at ");
+});

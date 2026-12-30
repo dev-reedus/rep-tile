@@ -5,6 +5,8 @@ web=$1/web:$2
 server=$1/server:$2
 docker run --rm --network none "$server" node -e "require('@node-rs/argon2').hashSync('test')"
 
+bash "$(dirname "$0")/test-status.sh" "$1" "$2"
+
 container=
 cleanup() {
   if [ -n "$container" ]; then docker rm -f "$container" >/dev/null; fi

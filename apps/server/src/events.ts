@@ -3,6 +3,7 @@ import manifest from "../package.json" with { type: "json" };
 
 // Contract v1. Only values produced here may cross the logging boundary.
 const levels = {
+  "api.status.failed": "error",
   "api.started": "info",
   "api.stopped": "info",
   "api.config.failed": "error",

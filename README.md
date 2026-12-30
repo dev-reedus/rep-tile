@@ -692,14 +692,19 @@ For a backend-only deployment with a shared network, add `-f compose.network.yml
 
 ### Account administration over SSH
 
-Run these commands from the checkout root on the API host, using the same Docker context and Compose project as the deployment. The CLI uses the running PostgreSQL container. It exposes no HTTP routes and needs Docker access. For the separate development stack in `infra/server`, put `--standalone` before the command.
+Run these commands from the checkout root on the API host, using the same Docker context and Compose project as the deployment. The CLI runs inside the API container for status and the PostgreSQL container for account commands. It exposes no HTTP routes and needs Docker access. For the separate development stack in `infra/server`, put `--standalone` before the command.
 
-| Command                        | Result                                                                           |
-| ------------------------------ | -------------------------------------------------------------------------------- |
-| `./infra/admin.sh stats`       | Account, verification, session and sync totals                                   |
-| `./infra/admin.sh users`       | Newest accounts first, 50 per page. Use `users 2` for the next page.             |
-| `./infra/admin.sh user`        | Prompt for an email and show account metadata, session count and last sync write |
-| `./infra/admin.sh delete-user` | Prompt for an email, show the matching account and require explicit confirmation |
+| Command                        | Result                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| `./infra/admin.sh status`      | API version, uptime, readiness, database pool, cleanup, response totals and latency |
+| `./infra/admin.sh stats`       | Account, verification, session and sync totals                                      |
+| `./infra/admin.sh users`       | Newest accounts first, 50 per page. Use `users 2` for the next page.                |
+| `./infra/admin.sh user`        | Prompt for an email and show account metadata, session count and last sync write    |
+| `./infra/admin.sh delete-user` | Prompt for an email, show the matching account and require explicit confirmation    |
+
+Run `./infra/admin.sh status` over SSH after deploying a compatible API image. It samples busy and waiting database connections before running the same read-only schema check as `/health`. A failed check still prints the available metrics and returns a nonzero exit code. If the API container is stopped or the private socket is unavailable, the command fails without a report. Last cleanup shows the outcome and UTC completion time of the most recent startup or hourly cleanup.
+
+The API keeps fixed counters in memory from process start. Restarting resets them. Completed HTTP responses except `/health` contribute to the total and latency percentages, including errors and rate-limited responses. The summary retains no request content or client identifiers and writes no periodic snapshots. The Docker image enables a Linux abstract Unix socket inside the API network namespace. Keep that namespace private to the API container.
 
 Both single-account commands accept an address as the last argument. Omit it to keep the address out of shell history. Keep terminal output private. Session counts include unexpired sessions on devices that may be offline. Sync row counts include retained deletion records.
 
