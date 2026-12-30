@@ -35,7 +35,8 @@ check_plan push refs/heads/main true true false
 check_plan push refs/tags/v1.0.0 true true true
 check_plan workflow_dispatch refs/heads/feature true true true
 
-paths=(README.md 'docs/some guide.md')
+paths=(README.md 'docs/some guide.md' CONTRIBUTING.md apps/client/README.md apps/server/README.md
+  packages/exercise-data/README.md infra/README.md infra/LOGGING.md)
 check_plan pull_request refs/pull/42/merge true true false
 paths+=(apps/client/src/styles.css)
 check_plan pull_request refs/pull/42/merge true true true

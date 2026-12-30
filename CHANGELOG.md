@@ -13,7 +13,7 @@
 - Open demonstrations full screen, scrub through a lift and slow playback to 0.5× or 0.25×. Official MoveKit installations include English and Italian cues and common mistakes.
 - Review sets, notes and muscle maps directly on workout history cards. Ten equivalent legacy exercises now share progress and records with their current entries. Distinct variations keep separate histories.
 - Enter machine assistance as a positive amount for pull-ups and dips. Log carries by time with optional weight. Older carry sets recorded in reps keep their original units.
-- Self-hosted installations keep Gym visual demonstrations by default. Loosely related clips now require a tap to play. Licensed operators can [deploy MoveKit separately](README.md#hosted-movekit-with-the-standard-web-image) and update videos and guidance without rebuilding the web app. The public images exclude the purchased media and coaching text.
+- Self-hosted installations keep Gym visual demonstrations by default. Loosely related clips now require a tap to play. Licensed operators can [deploy MoveKit separately](packages/exercise-data/README.md#hosted-movekit-with-the-standard-web-image) and update videos and guidance without rebuilding the web app. The public images exclude the purchased media and coaching text.
 
 ## 0.11.1 beta
 
@@ -29,7 +29,7 @@
 - Calculate warm-up sets from your working weight and available plates. Set optional weight increases for each exercise in a routine when all prescribed sets reach the target reps.
 - Swap exercises during a workout while keeping completed sets. Review training frequency, records by rep count and one-month or six-month chart ranges.
 - Follow the rest countdown on the lock screen. Android 16 and later can show a Live Update. Other Android devices use an ongoing notification. iOS 16.2 and later supports Live Activities.
-- Add, rename and revoke passkeys in Manage account on supported deployments. Email and password sign-in stays available. A password reset revokes all passkeys and sessions. See [passkey setup](README.md#passkeys) for mobile domain requirements.
+- Add, rename and revoke passkeys in Manage account on supported deployments. Email and password sign-in stays available. A password reset revokes all passkeys and sessions. See [passkey setup](apps/server/README.md#passkeys) for mobile domain requirements.
 - Check storage usage and get low-space warnings. Settings dialogs adapt to smaller screens, and the two-column exercise library keeps its scroll position more reliably.
 
 ## 0.10.0 beta
