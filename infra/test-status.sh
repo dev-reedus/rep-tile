@@ -21,6 +21,8 @@ report=$(./admin.sh status)
 echo "$report"
 [[ $report == *'API readiness    ready'* && $report == *'Last cleanup     successful'* ]]
 [[ $report == *'Total            0'* ]]
+probe=$(./admin.sh alert-probe)
+[[ $probe == *'db 1'* && $probe == *'disk '* && $probe == *'"syncFailures":0'* ]]
 report=$(./admin.sh db-status)
 echo "$report"
 [[ $report == *'matches checkout'* && $report == *'Cleanup age'* && $report == *'GiB free'* ]]

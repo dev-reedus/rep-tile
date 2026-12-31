@@ -11,7 +11,7 @@ repository() {
 
 case "$1" in
   schedule) exec backup-schedule ;;
-  status) exec backup-status ;;
+  status) exec backup-status "${2:-}" ;;
   listen)
     # By default socat hangs up 0.5 seconds after the dump ends, even if the
     # restore is still running. Match the scheduler's three-hour limit.

@@ -137,6 +137,7 @@ jobs:
       - run: python3 packages/exercise-data/scripts/test-movekit.py
       - run: bash infra/test-admin.sh
       - run: bash infra/backup/test-schedule.sh
+      - run: python3 -B infra/alerts/test_alerts.py
       - run: docker build -t reptile-backup:17 infra/backup
       - run: |
           docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \

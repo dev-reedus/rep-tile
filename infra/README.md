@@ -138,6 +138,7 @@ Run these commands from the checkout root on the API host, using the same Docker
 
 | Command                          | Result                                                                                          |
 | -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `./infra/admin.sh alerts`        | [Operational alerts](alerts/README.md), enabled channels and recorded incidents                 |
 | `./infra/admin.sh backup-status` | [Scheduled backup health](backup/README.md#backup-health), pruning and isolated restore results |
 | `./infra/admin.sh db-status`     | [Database health](DATABASE.md#database-health), disk space, lock waits, migrations and cleanup  |
 | `./infra/admin.sh status`        | API version, uptime, readiness, database pool, cleanup, response totals and latency             |

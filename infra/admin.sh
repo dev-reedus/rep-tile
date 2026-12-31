@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 usage() {
   cat <<'HELP'
 Usage: infra/admin.sh [--standalone] COMMAND
+  alerts                Show local alert configuration and incidents
   status                Show private API readiness and process metrics
   backup-status         Show scheduled snapshot, prune and restore health
   db-status             Show PostgreSQL, storage and maintenance health
@@ -27,7 +28,14 @@ if [[ ${1:-} == --standalone ]]; then standalone=true; shift; fi
 command=${1:-help}
 case "$command" in
   help|-h|--help) usage; exit 0 ;;
-  backup-status|db-status|grants|stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
+  alerts)
+    [[ $# == 1 && $standalone == false ]] || fail 'Use admin.sh alerts on the self-hosted API.'
+    exec ./alerts/run.sh --status
+    ;;
+  backup-status)
+    [[ $# == 1 || ( $# == 2 && $2 == --alerts ) ]] || fail 'backup-status takes no arguments.'
+    ;;
+  alert-probe|db-status|grants|stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
   users)
     page=${2-1}
     [[ $# -le 2 && $page =~ ^[1-9][0-9]{0,7}$ ]] || fail 'Enter a positive page number (up to 8 digits).'
@@ -66,6 +74,13 @@ db() {
   "${compose[@]}" exec -T postgres psql -X -q -P pager=off -v ON_ERROR_STOP=1 -U reptile -d reptile "$@"
 }
 case "$command" in
+  alert-probe)
+    # Independent readings. An unavailable service must not hide the others.
+    if db -Atc 'SELECT 1' >/dev/null 2>&1; then echo 'db 1'; else echo 'db 0'; fi
+    "${compose[@]}" exec -T postgres sh -c 'df -Pk "$PGDATA"' 2>/dev/null |
+      awk 'NR == 2 && $4 ~ /^[0-9]+$/ && $2 > 0 { print "disk", 100 * $4 / $2 }' || true
+    "${compose[@]}" exec -T server node src/status.ts --alerts 2>/dev/null || true
+    ;;
   backup-status)
     if $standalone; then
       echo 'Scheduled backups disabled (standalone supports manual backups only).'
@@ -79,11 +94,13 @@ case "$command" in
       --filter label=com.docker.compose.service=backup --filter label=com.docker.compose.oneoff=False)
     if [[ $backup_fields == 0 || $backup_enabled == false ]]; then
       [[ -z $scheduler ]] || fail 'Backups disabled in configuration but scheduler still running. Redeploy to apply.'
+      if [[ ${2:-} == --alerts ]]; then echo disabled; exit 0; fi
       echo 'Scheduled backups disabled (snapshot, prune and restore drill).'
       exit 0
     fi
     [[ -n $scheduler && $scheduler != *$'\n'* ]] || fail 'Backup scheduler unavailable. Check the deployment.'
-    if docker exec "$scheduler" backup-job status 2>/dev/null; then exit 0; else result=$?; fi
+    shift
+    if docker exec "$scheduler" backup-job status "$@" 2>/dev/null; then exit 0; else result=$?; fi
     if [[ $result == 3 ]]; then exit 1; fi
     fail 'Backup status unavailable. Check the scheduler image and state volume.'
     ;;

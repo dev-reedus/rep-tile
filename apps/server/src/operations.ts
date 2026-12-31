@@ -22,10 +22,23 @@ export function createOperations() {
     medium = 0,
     slow = 0;
   let cleanup = "unknown (no completed run)";
+  let cleanupFailures = 0;
+  // Bounded one-minute buckets, independent of log suppression.
+  const syncErrors = Array.from({ length: 15 }, () => ({
+    minute: -1,
+    count: 0,
+  }));
   let completedAt: number | undefined;
 
   return {
-    response(status: number, ms: number) {
+    response(status: number, ms: number, route?: string) {
+      if (status >= 500 && (route === "/sync/push" || route === "/sync/pull")) {
+        const minute = Math.floor(process.uptime() / 60);
+        const index = minute % syncErrors.length;
+        const bucket = syncErrors[index];
+        if (bucket?.minute === minute) bucket.count++;
+        else syncErrors[index] = { minute, count: 1 };
+      }
       total++;
       if (status >= 500) errors++;
       if (status === 429) rateLimited++;
@@ -36,8 +49,10 @@ export function createOperations() {
     async runCleanup(run: () => Promise<void>) {
       try {
         await run();
+        cleanupFailures = 0;
         cleanup = "successful";
       } catch (error) {
+        cleanupFailures++;
         cleanup = "failed";
         throw error;
       } finally {
@@ -93,7 +108,18 @@ export function createOperations() {
         `Last cleanup     ${cleanup}`,
         `Cleanup age      ${age}`,
       ].join("\n");
-      return { ready, summary, database };
+      const minute = Math.floor(process.uptime() / 60);
+      const syncFailures = syncErrors.reduce(
+        (sum, bucket) =>
+          sum + (minute - bucket.minute < syncErrors.length ? bucket.count : 0),
+        0,
+      );
+      return {
+        ready,
+        summary,
+        database,
+        alerts: { ready, syncFailures, cleanupFailures },
+      };
     },
   };
 }

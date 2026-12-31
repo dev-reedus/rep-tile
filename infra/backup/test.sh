@@ -177,3 +177,8 @@ echo "$report" | grep -Eq '^Snapshot +stale'
 NOW=$((slot + 40 * 86400)) unhealthy
 echo "$report" | grep -Eq '^Restore drill +stale'
 echo 'Backup health checks passed'
+
+backup-status --alerts | grep -x 'snapshot healthy'
+NOW=$((slot + 86400 + 3600)) backup-status --alerts | grep -x 'snapshot stale'
+NOW=$(date -u -d '2027-02-01 03:15:00' +%s) backup-status --alerts | grep -x 'drill pending'
+NOW=$(date -u -d '2027-02-02 02:15:00' +%s) backup-status --alerts | grep -x 'drill stale'

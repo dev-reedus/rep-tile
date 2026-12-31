@@ -72,3 +72,35 @@ test("database details use monotonic cleanup age and expose no error text", asyn
     uptime.mockRestore();
   }
 });
+
+test("alert counters isolate sync 5xx and consecutive cleanup failures", async () => {
+  const uptime = vi.spyOn(process, "uptime").mockReturnValue(0);
+  try {
+    const ops = createOperations();
+    ops.response(500, 1, "/sync/push");
+    ops.response(503, 1, "/sync/pull");
+    ops.response(429, 1, "/sync/pull");
+    ops.response(500, 1, "/account");
+    for (let i = 0; i < 2; i++) {
+      await expect(
+        ops.runCleanup(() => Promise.reject(new Error("private"))),
+      ).rejects.toThrow();
+    }
+    const metrics = async () => (await ops.report(pool, 5, ok)).alerts;
+    uptime.mockReturnValue(899);
+    expect(await metrics()).toEqual({
+      ready: true,
+      syncFailures: 2,
+      cleanupFailures: 2,
+    });
+    uptime.mockReturnValue(900);
+    await ops.runCleanup(ok);
+    expect(await metrics()).toEqual({
+      ready: true,
+      syncFailures: 0,
+      cleanupFailures: 0,
+    });
+  } finally {
+    uptime.mockRestore();
+  }
+});

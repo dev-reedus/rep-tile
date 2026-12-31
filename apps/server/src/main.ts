@@ -51,7 +51,11 @@ try {
   );
   server.addHook("onResponse", async (request, reply) => {
     if (request.routeOptions.url !== "/health") {
-      operations.response(reply.statusCode, reply.elapsedTime);
+      operations.response(
+        reply.statusCode,
+        reply.elapsedTime,
+        request.routeOptions.url,
+      );
     }
   });
   let listener: ReturnType<typeof listenForStatus> | undefined;
