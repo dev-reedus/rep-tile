@@ -54,7 +54,7 @@ Pushing a Git tag in the form `vMAJOR.MINOR.PATCH` triggers the release jobs in 
 
 ## Optional accounts and sync
 
-The API uses PostgreSQL and [Resend or SMTP](../apps/server/README.md#email-delivery). The examples below use Resend. Use a verified sender and a unique database password generated with `openssl rand -hex 32`. Keep the password with the database volume and restrict access to `infra/.env`.
+The API uses PostgreSQL and [Resend or SMTP](../apps/server/README.md#email-delivery). The examples below use Resend. Use a verified sender. For a new installation, run `openssl rand -hex 32` twice to generate distinct database and runtime passwords. Keep both values with the database volume and restrict access to `infra/.env`.
 
 ### Backend only
 
@@ -64,6 +64,7 @@ To run Fastify and PostgreSQL for native clients, set these values in `infra/.en
 REPTILE_WEB_ENABLED=false
 REPTILE_API_ENABLED=true
 REPTILE_DB_PASSWORD=
+REPTILE_RUNTIME_PASSWORD=
 RESEND_API_KEY=
 MAIL_FROM=
 ```
@@ -82,6 +83,7 @@ REPTILE_API_ENABLED=true
 REPTILE_WEB_HOST=app.example.com
 REPTILE_API_HOST=api.example.com
 REPTILE_DB_PASSWORD=
+REPTILE_RUNTIME_PASSWORD=
 RESEND_API_KEY=
 MAIL_FROM=
 ```
@@ -102,6 +104,12 @@ By default, the API binds to loopback on `REPTILE_API_PORT` (3001). Set `REPTILE
 Check `/health` on the API host and `/healthz` on the web host if enabled. Verify email delivery and [configure backups](backup/README.md) before rollout.
 
 Review [client addresses and rate limits](../apps/server/README.md#client-addresses-and-rate-limits) before enabling forwarded headers. For sign-in options, see [registration policy](../apps/server/README.md#registration-policy) and [passkeys](../apps/server/README.md#passkeys).
+
+## Database permissions
+
+**Upgrading from 0.13.0** — Keep `REPTILE_DB_PASSWORD` unchanged. Generate a separate `REPTILE_RUNTIME_PASSWORD` with `openssl rand -hex 32` and add it to `infra/.env` before starting the matching API image. Web-only installations need no changes.
+
+The migration job creates the restricted login automatically and checks it on subsequent deployments. See the [PostgreSQL role guide](DATABASE.md) for verification, rotation and rollback.
 
 ## Database backups
 
@@ -131,6 +139,7 @@ Run these commands from the checkout root on the API host, using the same Docker
 | Command                        | Result                                                                              |
 | ------------------------------ | ----------------------------------------------------------------------------------- |
 | `./infra/admin.sh status`      | API version, uptime, readiness, database pool, cleanup, response totals and latency |
+| `./infra/admin.sh grants`      | Inspect database roles and effective table privileges                               |
 | `./infra/admin.sh stats`       | Account, verification, session and sync totals                                      |
 | `./infra/admin.sh users`       | Newest accounts first, 50 per page. Use `users 2` for the next page.                |
 | `./infra/admin.sh user`        | Prompt for an email and show account metadata, session count and last sync write    |

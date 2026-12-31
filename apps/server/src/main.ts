@@ -4,7 +4,7 @@ import { pruneExpired } from "./authStore.ts";
 import { createMailer } from "./mail.ts";
 import { Pool } from "pg";
 import { parseConfig } from "./config.ts";
-import { migrate } from "./migrate.ts";
+import { migrate, verifyRuntime } from "./migrate.ts";
 import { createServer } from "./server.ts";
 import { logEvent, type EventName } from "./events.ts";
 
@@ -62,7 +62,11 @@ try {
   close = () => server.close();
 
   failure = "db.migration.failed";
-  await migrate(pool);
+  if (process.argv.includes("--verify-schema")) {
+    await verifyRuntime(pool);
+  } else {
+    await migrate(pool);
+  }
   logEvent("db.migration.completed");
   failure = "db.cleanup.failed";
   await operations.runCleanup(async () => {

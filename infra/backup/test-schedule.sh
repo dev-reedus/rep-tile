@@ -13,7 +13,7 @@ cat > "$work/bin/docker" <<'STUB'
 case "$*" in
   info|'build '*|'compose version') exit 0 ;;
   *'config --environment')
-    printf 'REPTILE_WEB_ENABLED=false\nREPTILE_API_ENABLED=true\nREPTILE_DB_PASSWORD=abcdef\n'
+    printf 'REPTILE_WEB_ENABLED=false\nREPTILE_API_ENABLED=true\nREPTILE_DB_PASSWORD=abcdef\nREPTILE_RUNTIME_PASSWORD=%064d\n'
     exit 0
     ;;
   *'config --services') printf 'server\npostgres\n'; exit 0 ;;

@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export COMPOSE_PROJECT_NAME="reptile-admin-test-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
-export REPTILE_DB_PASSWORD=test-only REPTILE_API_ENABLED=true REPTILE_WEB_ENABLED=false
+export REPTILE_RUNTIME_PASSWORD=$(printf 'a%.0s' {1..64}) REPTILE_DB_PASSWORD=abcdef REPTILE_API_ENABLED=true REPTILE_WEB_ENABLED=false
 export MAIL_FROM=test@example.test REPTILE_PROXY_NETWORK='' REPTILE_IMAGE_TAG=''
 compose=(docker compose --env-file .env.example -f compose.api.yml)
 cleanup() { "${compose[@]}" down -v; }

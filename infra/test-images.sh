@@ -6,6 +6,7 @@ server=$1/server:$2
 docker run --rm --network none "$server" node -e "require('@node-rs/argon2').hashSync('test')"
 
 bash "$(dirname "$0")/test-status.sh" "$1" "$2"
+bash "$(dirname "$0")/test-roles.sh" "$1" "$2"
 
 container=
 cleanup() {

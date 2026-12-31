@@ -2,7 +2,7 @@
 
 [RepTile](../../README.md) · [Docker deployment](../../infra/README.md) · [Account administration](../../infra/README.md#account-administration-over-ssh) · [Client guide](../client/README.md)
 
-The Fastify service in `apps/server` exposes `GET /health` and optional account routes. It applies PostgreSQL migrations before listening. The client stores the diary locally. Account requests go to the server selected on the device or configured in the build. Sync requires a separate opt-in.
+The Fastify service in `apps/server` exposes `GET /health` and optional account routes. In [Docker deployments](../../infra/DATABASE.md), a dedicated job provisions the runtime login and applies migrations. The API verifies the resulting history before listening. Local Node development runs migrations in the API process. The client stores the diary locally. Account requests go to the server selected on the device or configured in the build. Sync requires a separate opt-in.
 
 [Local development](#local-development) · [Accounts](#optional-account-api) · [Email](#email-delivery) · [Passkeys](#passkeys) · [Rate limits](#client-addresses-and-rate-limits) · [Diagnostics](#api-operational-events)
 
@@ -10,12 +10,12 @@ The Fastify service in `apps/server` exposes `GET /health` and optional account 
 
 Run commands from the repository root.
 
-To run the development stack separately from the web app, create `infra/server/.env` once from [the example](../../infra/server/.env.example). Set `REPTILE_DB_PASSWORD` to the output of `openssl rand -hex 32`. Keep the same password when reusing the database volume.
+To run the development stack separately from the web app, create `infra/server/.env` once from [the example](../../infra/server/.env.example). Generate separate values for `REPTILE_DB_PASSWORD` and `REPTILE_RUNTIME_PASSWORD` by running `openssl rand -hex 32` twice. Keep existing values when reusing the database volume.
 
 ```sh
-docker compose -f infra/server/compose.yml up --build --wait
+docker compose --env-file infra/server/.env -f infra/server/compose.yml up --build --wait
 curl -fsS http://127.0.0.1:3001/health
-docker compose -f infra/server/compose.yml down
+docker compose --env-file infra/server/.env -f infra/server/compose.yml down
 ```
 
 The API binds to loopback on the host. PostgreSQL stays on the Compose network. Stopping the stack retains the database volume. The health endpoint returns HTTP 200 when the database is ready and 503 when it is unavailable.
@@ -185,7 +185,7 @@ The API accepts literal IPv4 and IPv6 peers only. Partial configuration, hostnam
 
 ## API operational events
 
-The API writes one JSON object per event to stdout. Routine Fastify access logging stays off. For the standalone stack, inspect recent events with `docker compose -f infra/server/compose.yml logs --no-log-prefix --tail 100 server`.
+The API writes one JSON object per event to stdout. Routine Fastify access logging stays off. For the standalone stack, inspect recent events with `docker compose --env-file infra/server/.env -f infra/server/compose.yml logs --no-log-prefix --tail 100 server`.
 
 Schema 1 includes a UTC `time`, server `version`, `level` and `event`. Errors include a fixed `code`. A startup check that detects a changed migration produces an event like this.
 

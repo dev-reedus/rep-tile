@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 docker=(docker)
 env_file=.env.example
 export REPTILE_API_ENABLED=false REPTILE_PROXY_NETWORK=unused
-unset REPTILE_LOG_MAX_SIZE REPTILE_LOG_MAX_FILES REPTILE_TRUSTED_PROXIES REPTILE_CLIENT_IP_HEADER
+unset REPTILE_RUNTIME_PASSWORD REPTILE_LOG_MAX_SIZE REPTILE_LOG_MAX_FILES REPTILE_TRUSTED_PROXIES REPTILE_CLIENT_IP_HEADER
 . ./compose.sh
 REPTILE_PORT=8099 "${compose[@]}" config --format json | python3 -c '
 import json, sys
@@ -19,6 +19,7 @@ unset REPTILE_PORT
 export REPTILE_API_ENABLED=true REPTILE_API_PORT=3001
 export REPTILE_REGISTRATION=invite REPTILE_INVITE_CODE=test-only-invite-code
 export REPTILE_WEB_HOST=web.example.com REPTILE_API_HOST=api.example.com
+export REPTILE_RUNTIME_PASSWORD=$(printf 'a%.0s' {1..64})
 export REPTILE_DB_PASSWORD=abcdef RESEND_API_KEY=test MAIL_FROM=test@example.com
 export REPTILE_BACKUP_ENV=backup/.env.example REPTILE_BACKUP_NETWORK=database
 # Override both defaults on the standalone API and its database.
@@ -117,7 +118,7 @@ for network_name in "" proxied; do
 import json, os, sys
 model = json.load(sys.stdin)
 services = model["services"]
-assert set(services) == {"server", "postgres"}
+assert set(services) == {"server", "postgres", "migrate"}
 server = services["server"]
 assert server["environment"]["WEB_ORIGIN"] == "native-only"
 assert server["environment"]["REPTILE_TRUSTED_PROXIES"] == ""
@@ -198,4 +199,32 @@ mount,=web["volumes"]
 assert mount["target"]=="/srv/movekit" and mount["read_only"]
 assert mount["source"]=="/srv/rep-tile/media" and not mount["bind"].get("create_host_path")
 '
+)
+
+# Only the one-shot job and PostgreSQL receive the owner password.
+(
+  export REPTILE_WEB_ENABLED=false REPTILE_API_ENABLED=true REPTILE_PROXY_NETWORK=proxied
+  export REPTILE_DB_PASSWORD=$(printf 'b%.0s' {1..64})
+  if REPTILE_RUNTIME_PASSWORD='' docker compose --env-file .env.example -f compose.api.yml config -q 2>/dev/null; then exit 1; fi
+  for REPTILE_IMAGE_TAG in '' v1.2.3; do
+    export REPTILE_IMAGE_TAG
+    . ./compose.sh
+    "${compose[@]}" config --format json | python3 -c '
+import json, os, sys
+services = json.load(sys.stdin)["services"]
+job = services["migrate"]
+api = services["server"]
+assert api["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
+assert set(job["networks"]) == {"database"} and not job.get("ports")
+assert set(job["environment"]) == {"DATABASE_URL", "REPTILE_RUNTIME_PASSWORD"}
+assert os.environ["REPTILE_DB_PASSWORD"] not in json.dumps(api)
+assert os.environ["REPTILE_DB_PASSWORD"] in job["environment"]["DATABASE_URL"]
+assert os.environ["REPTILE_RUNTIME_PASSWORD"] in api["environment"]["DATABASE_URL"]
+assert all(os.environ["REPTILE_RUNTIME_PASSWORD"] not in json.dumps(v) for k,v in services.items() if k not in ("server","migrate"))
+if os.environ["REPTILE_IMAGE_TAG"]:
+    assert job["image"] == api["image"] and "build" not in job
+else:
+    assert job["build"] == api["build"], (job["build"], api["build"])
+'
+  done
 )

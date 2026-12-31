@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export COMPOSE_PROJECT_NAME="reptile-status-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
-export REPTILE_DB_PASSWORD=test-only REPTILE_API_ENABLED=true REPTILE_WEB_ENABLED=false
+export REPTILE_RUNTIME_PASSWORD=$(printf 'a%.0s' {1..64}) REPTILE_DB_PASSWORD=abcdef REPTILE_API_ENABLED=true REPTILE_WEB_ENABLED=false
 export MAIL_FROM=test@example.test RESEND_API_KEY=test-only REPTILE_PROXY_NETWORK='' REPTILE_IMAGE_TAG=''
 export REPTILE_API_PORT=0 MAIL_PROVIDER=resend REPTILE_TRUSTED_PROXIES='' REPTILE_CLIENT_IP_HEADER=''
 export REPTILE_IMAGE_PREFIX=${1:?Specify the local image prefix}

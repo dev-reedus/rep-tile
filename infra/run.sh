@@ -85,6 +85,12 @@ fi
 
 if [ "$api_enabled" = true ]; then
   "${compose[@]}" config -q
+  runtime_password=$(compose_setting REPTILE_RUNTIME_PASSWORD)
+  if [[ ! $runtime_password =~ ^[a-fA-F0-9]{64}$ || $runtime_password == "$(compose_setting REPTILE_DB_PASSWORD)" ]]; then
+    echo 'Set a distinct 64-character hexadecimal runtime password.' >&2
+    exit 2
+  fi
+  unset runtime_password
   if [[ ! $(compose_setting REPTILE_DB_PASSWORD) =~ ^[a-fA-F0-9]+$ ]]; then
     echo "Set a hexadecimal database password." >&2
     exit 2

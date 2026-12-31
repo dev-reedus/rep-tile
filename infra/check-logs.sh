@@ -18,7 +18,11 @@ check_log_rotation() {
   [[ -n $services ]] || { echo 'No configured services.' >&2; return 1; }
   format='{{.State.Status}} {{.HostConfig.LogConfig.Type}} {{with .HostConfig.LogConfig.Config}}{{index . "max-size"}} {{index . "max-file"}}{{end}}'
   while read -r service; do
-    ids=$("${compose[@]}" ps -q "$service")
+    if [[ $service == migrate ]]; then
+      ids=$("${compose[@]}" ps -aq "$service")
+    else
+      ids=$("${compose[@]}" ps -q "$service")
+    fi
     if [[ -z $ids ]]; then
       echo "FAIL $service has no running container." >&2
       failed=1
@@ -26,7 +30,10 @@ check_log_rotation() {
     fi
     while read -r id; do
       actual=$("${docker[@]}" container inspect --format "$format" "$id")
-      if [[ $actual == "running local $size $files" ]]; then
+      if [[ $service == migrate && $actual == "exited local $size $files" &&
+            $("${docker[@]}" container inspect --format '{{.State.ExitCode}}' "$id") == 0 ]]; then
+        echo "OK migrate completed with local rotation ($files files at $size each)."
+      elif [[ $actual == "running local $size $files" ]]; then
         echo "OK $service uses local rotation ($files files at $size each)."
       else
         echo "FAIL $service expected a running container with local rotation ($files files at $size each). Check for a stale container." >&2

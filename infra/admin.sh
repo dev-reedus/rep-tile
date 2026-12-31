@@ -7,6 +7,7 @@ usage() {
   cat <<'HELP'
 Usage: infra/admin.sh [--standalone] COMMAND
   status                Show private API readiness and process metrics
+  grants                Show database role and table privileges
   stats                 Show account, session and sync totals
   users [PAGE]          List accounts, 50 per page starting at 1
   user [EMAIL]          Show account metadata without diary contents
@@ -18,12 +19,13 @@ HELP
 }
 fail() { echo "$1" >&2; exit 1; }
 
+grants_file=$PWD/database-grants.sql
 standalone=false
 if [[ ${1:-} == --standalone ]]; then standalone=true; shift; fi
 command=${1:-help}
 case "$command" in
   help|-h|--help) usage; exit 0 ;;
-  stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
+  grants|stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
   users)
     page=${2-1}
     [[ $# -le 2 && $page =~ ^[1-9][0-9]{0,7}$ ]] || fail 'Enter a positive page number (up to 8 digits).'
@@ -62,6 +64,9 @@ db() {
   "${compose[@]}" exec -T postgres psql -X -q -P pager=off -v ON_ERROR_STOP=1 -U reptile -d reptile "$@"
 }
 case "$command" in
+  grants)
+    db < "$grants_file"
+    ;;
   status)
     "${compose[@]}" exec -T server node src/status.ts
     ;;

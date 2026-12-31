@@ -18,14 +18,30 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
-  server:
+  migrate:
     logging: *logging
-    build:
+    build: &api_build
       context: ../..
       dockerfile: infra/server/Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
+    command: ["node", "src/migrateDatabase.ts"]
+    healthcheck:
+      disable: true
+    environment:
+      DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD}@postgres:5432/reptile
+      REPTILE_RUNTIME_PASSWORD: ${REPTILE_RUNTIME_PASSWORD:?Set a separate runtime password}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  server:
+    logging: *logging
+    build: *api_build
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: ["node", "src/main.ts", "--operations", "--verify-schema"]
     environment:
       REPTILE_REGISTRATION: ${REPTILE_REGISTRATION:-open}
       REPTILE_INVITE_CODE: ${REPTILE_INVITE_CODE:-}
@@ -45,7 +61,7 @@ services:
       SMTP_TIMEOUT_MS:
       SMTP_ALLOW_PLAINTEXT:
       MAIL_FROM:
-      DATABASE_URL: postgres://reptile:${REPTILE_DB_PASSWORD}@postgres:5432/reptile
+      DATABASE_URL: postgres://reptile_runtime:${REPTILE_RUNTIME_PASSWORD:?Set a separate runtime password}@postgres:5432/reptile
     ports:
       - "127.0.0.1:${REPTILE_API_PORT:-3001}:3001"
     read_only: true
