@@ -63,6 +63,9 @@ sql <<< 'REVOKE CREATE ON SCHEMA public FROM PUBLIC;'
 check_runtime
 # The migration job must validate the existing login without resetting its password.
 if REPTILE_RUNTIME_PASSWORD=$(printf 'b%.0s' {1..64}) stack run --rm --no-deps -T migrate; then exit 1; fi
+sql <<< 'GRANT SELECT (snapshot) ON sync_rows TO reptile_monitor;'
+if stack run --rm --no-deps -T migrate; then exit 1; fi
+sql <<< 'REVOKE SELECT (snapshot) ON sync_rows FROM reptile_monitor;'
 sql <<< 'GRANT CREATE ON SCHEMA public TO reptile_runtime;'
 if stack run --rm --no-deps -T migrate; then exit 1; fi
 sql <<< 'REVOKE CREATE ON SCHEMA public FROM reptile_runtime;'

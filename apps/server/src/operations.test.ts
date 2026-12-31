@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createOperations } from "./operations.ts";
 
 const pool = { totalCount: 3, idleCount: 2, waitingCount: 0 };
@@ -47,4 +47,28 @@ test("preserves pre-probe saturation and reports failures without exception text
   expect(failed.summary).not.toContain("private marker");
   await ops.runCleanup(ok);
   expect((await ops.report(pool, 5, ok)).summary).toContain("successful at ");
+});
+
+test("database details use monotonic cleanup age and expose no error text", async () => {
+  const uptime = vi.spyOn(process, "uptime").mockReturnValue(120);
+  try {
+    const ops = createOperations();
+    expect((await ops.report(pool, 5, ok)).database).toContain(
+      "Cleanup age      unknown",
+    );
+    await ops.runCleanup(ok);
+    uptime.mockReturnValue(3781);
+    const report = await ops.report(pool, 5, ok);
+    expect(report.database).toContain("1/5 in use, 2 idle, 0 waiting");
+    expect(report.database).toContain("0d 1h 1m 1s");
+    await expect(
+      ops.runCleanup(() => Promise.reject(new Error("private marker"))),
+    ).rejects.toThrow();
+    const failed = await ops.report(pool, 5, ok);
+    expect(failed.database).toContain("failed at");
+    expect(failed.database).toContain("0d 0h 0m 0s");
+    expect(failed.database).not.toContain("private marker");
+  } finally {
+    uptime.mockRestore();
+  }
 });

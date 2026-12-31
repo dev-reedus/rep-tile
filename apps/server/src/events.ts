@@ -51,6 +51,8 @@ function failureCode(event: EventName, error: unknown) {
         return "DB_QUERY_CANCELLED";
       case "42501":
         return "DB_PERMISSION_DENIED";
+      case "UNSAFE_MONITOR":
+        return "UNSAFE_MONITOR";
       case "UNSAFE_RUNTIME":
         return "UNSAFE_RUNTIME";
       case "MIGRATION_MISMATCH":

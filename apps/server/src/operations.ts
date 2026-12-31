@@ -22,6 +22,7 @@ export function createOperations() {
     medium = 0,
     slow = 0;
   let cleanup = "unknown (no completed run)";
+  let completedAt: number | undefined;
 
   return {
     response(status: number, ms: number) {
@@ -40,6 +41,7 @@ export function createOperations() {
         cleanup = "failed";
         throw error;
       } finally {
+        completedAt = process.uptime();
         cleanup += " at " + new Date().toISOString();
       }
     },
@@ -49,7 +51,8 @@ export function createOperations() {
       checkDatabase: () => Promise<void>,
     ) {
       // Sample before the probe so it doesn't count itself as a busy client.
-      const busy = pool.totalCount - pool.idleCount;
+      const idle = pool.idleCount;
+      const busy = pool.totalCount - idle;
       const waiting = pool.waitingCount;
       let ready = true;
       try {
@@ -81,13 +84,22 @@ export function createOperations() {
         `100–500 ms       ${bucket(medium)}`,
         `>500 ms          ${bucket(slow)}`,
       ].join("\n");
-      return { ready, summary };
+      const age =
+        completedAt === undefined
+          ? "unknown"
+          : duration(Math.floor(process.uptime() - completedAt));
+      const database = [
+        `API pool         ${String(busy)}/${String(max)} in use, ${String(idle)} idle, ${String(waiting)} waiting`,
+        `Last cleanup     ${cleanup}`,
+        `Cleanup age      ${age}`,
+      ].join("\n");
+      return { ready, summary, database };
     },
   };
 }
 
 export function listenForStatus(
-  report: () => Promise<{ ready: boolean; summary: string }>,
+  report: () => Promise<{ ready: boolean; summary: string; database: string }>,
 ) {
   const listener = createServer((socket) => {
     socket.on("error", () => socket.destroy());

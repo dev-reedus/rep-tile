@@ -120,6 +120,45 @@ async function ensureRuntime(client: PoolClient, runtime: URL) {
   `);
 }
 
+// SSH switches to this non-login role for catalog queries. Never grant
+// pg_monitor or pg_read_all_stats, which expose other sessions' SQL text.
+async function ensureMonitor(client: PoolClient) {
+  await client.query(`
+    DO $monitor$
+    BEGIN
+      IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'reptile_monitor') THEN
+        CREATE ROLE reptile_monitor NOLOGIN;
+      END IF;
+    END
+    $monitor$;
+  `);
+  const result = await client.query(`
+    SELECT 1 FROM pg_roles r
+    WHERE rolname = 'reptile_monitor' AND NOT rolcanlogin
+      AND NOT (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls)
+      AND NOT EXISTS (SELECT FROM pg_auth_members WHERE member = r.oid OR roleid = r.oid)
+      AND NOT has_database_privilege(r.oid, current_database(), 'CREATE')
+      AND NOT has_schema_privilege(r.oid, 'public', 'CREATE')
+      AND NOT EXISTS (
+        SELECT FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace
+        AND c.relkind IN ('r','p','v','m','f') AND (
+          c.relowner = r.oid OR has_table_privilege(r.oid,c.oid,'DELETE,TRUNCATE,TRIGGER')
+          OR has_any_column_privilege(r.oid,c.oid,'INSERT,UPDATE,REFERENCES')
+          OR (c.relname <> 'schema_migrations' AND has_any_column_privilege(r.oid,c.oid,'SELECT'))
+        )
+      )
+  `);
+  if (result.rowCount !== 1) {
+    throw Object.assign(new Error("Unsafe monitoring role"), {
+      code: "UNSAFE_MONITOR",
+    });
+  }
+  await client.query(`
+    GRANT USAGE ON SCHEMA public TO reptile_monitor;
+    GRANT SELECT ON public.schema_migrations TO reptile_monitor;
+  `);
+}
+
 export async function migrate(pool: Pool, runtime?: URL) {
   const client = await pool.connect();
   try {
@@ -142,6 +181,7 @@ export async function migrate(pool: Pool, runtime?: URL) {
     }
     if (runtime) {
       await checkRuntime(client, false);
+      await ensureMonitor(client);
       await client.query(`
         GRANT USAGE ON SCHEMA public TO reptile_runtime;
         GRANT SELECT ON public.schema_migrations TO reptile_runtime;
