@@ -38,7 +38,7 @@ export function ProgressionSheet({
     "min-h-11 w-24 max-w-full rounded-xl bg-bg px-2 text-center font-semibold tabular-nums";
   const label = "flex flex-wrap items-center justify-between gap-2";
   return (
-    <Popup label={t("progression.title")} onClose={close}>
+    <Popup size="form" label={t("progression.title")} onClose={close}>
       <div className="flex flex-col gap-3 p-4 [overflow-wrap:anywhere]">
         <h2 className="text-xl font-bold">{t("progression.title")}</h2>
         <p className="font-semibold">{name}</p>

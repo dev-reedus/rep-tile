@@ -387,6 +387,7 @@ export function DataSettings() {
 
       {info !== null && (
         <Popup
+          size="form"
           label={t(info === "backup" ? "data.backup" : "data.csv")}
           onClose={() => {
             setInfo(null);
@@ -436,6 +437,7 @@ export function DataSettings() {
       )}
       {step.kind === "choose" && (
         <Popup
+          size="form"
           label={t("data.importTitle")}
           onClose={() => {
             setStep({ kind: "idle" });

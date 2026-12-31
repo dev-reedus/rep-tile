@@ -70,6 +70,7 @@ export function CsvPreviewSheet({
     ).filter((e) => group.every((s) => compatible(e.id, s)));
     return (
       <Popup
+        size="form"
         key="match"
         label={editing}
         onClose={() => {

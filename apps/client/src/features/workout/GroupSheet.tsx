@@ -44,7 +44,7 @@ export function GroupSheet({
   );
   const title = t(group ? "groups.edit" : "groups.create");
   return (
-    <Popup label={title} onClose={close}>
+    <Popup size="form" label={title} onClose={close}>
       <div className="flex flex-col gap-3 p-4 [overflow-wrap:anywhere]">
         <h2 className="text-xl font-bold">{title}</h2>
         <p className="text-sm text-muted">{t("groups.help")}</p>

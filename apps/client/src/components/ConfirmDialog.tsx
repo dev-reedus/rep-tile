@@ -63,7 +63,7 @@ export function ConfirmDialog(p: Props) {
         aria-labelledby="confirm-title"
         aria-describedby="confirm-body"
         onKeyDown={onKeyDown}
-        className="sheet-enter relative max-h-full w-full max-w-sm overflow-y-auto [overflow-wrap:anywhere] rounded-[var(--rt-sheet-radius)] bg-surface p-6"
+        className="sheet-enter relative max-h-full w-full sm:max-w-md lg:max-w-lg overflow-y-auto [overflow-wrap:anywhere] rounded-[var(--rt-sheet-radius)] bg-surface p-6"
       >
         <h2 id="confirm-title" className="section-title">
           {p.title}

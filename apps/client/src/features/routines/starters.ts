@@ -42,6 +42,18 @@ const lowerHypertrophy: StarterRoutine = {
   ],
 };
 
+const legs: StarterRoutine = {
+  nameKey: "routines.starters.legs",
+  items: [
+    i("barbell-back-squat", 3, 5),
+    i("romanian-deadlift", 3, 8),
+    i("leg-press", 2, 12),
+    i("leg-extension", 2, 12),
+    i("seated-leg-curl", 2, 12),
+    i("seated-calf-raise", 3, 12),
+  ],
+};
+
 // Editable starting points with fixed targets. Progression is up to the lifter.
 export const STARTERS = {
   fullBody: [
@@ -103,17 +115,7 @@ export const STARTERS = {
         i("hammer-curl", 2, 12),
       ],
     },
-    {
-      nameKey: "routines.starters.legs",
-      items: [
-        i("barbell-back-squat", 3, 5),
-        i("romanian-deadlift", 3, 8),
-        i("leg-press", 2, 12),
-        i("leg-extension", 2, 12),
-        i("seated-leg-curl", 2, 12),
-        i("seated-calf-raise", 3, 12),
-      ],
-    },
+    legs,
   ],
   fiveByFive: [
     {
@@ -176,6 +178,97 @@ export const STARTERS = {
       ],
     },
   ],
+  dumbbell: [
+    {
+      nameKey: "routines.starters.dumbbell",
+      items: [
+        i("dumbbell-squat", 3, 10),
+        i("dumbbell-bench-press", 3, 10),
+        i("dumbbell-incline-row", 3, 10),
+        i("dumbbell-deadlift", 3, 10),
+        i("dumbbell-lateral-raise", 2, 12),
+      ],
+    },
+  ],
+  arnold: [
+    {
+      nameKey: "routines.starters.chestBack",
+      items: [
+        i("barbell-bench-press", 3, 8),
+        i("barbell-row", 3, 8),
+        i("incline-dumbbell-press", 3, 10),
+        i("lat-pulldown", 3, 10),
+      ],
+    },
+    {
+      nameKey: "routines.starters.shouldersArms",
+      items: [
+        i("overhead-press", 3, 8),
+        i("dumbbell-lateral-raise", 3, 12),
+        i("barbell-curl", 3, 10),
+        i("triceps-pushdown", 3, 10),
+        i("hammer-curl", 2, 12),
+        i("movekit-dumbbell-seated-overhead-tricep-extension", 2, 12),
+      ],
+    },
+    legs,
+  ],
+  bodyPart: [
+    {
+      nameKey: "routines.starters.chest",
+      items: [
+        i("barbell-bench-press", 4, 6),
+        i("incline-dumbbell-press", 3, 10),
+        i("dumbbell-decline-bench-press", 3, 12),
+      ],
+    },
+    {
+      nameKey: "routines.starters.back",
+      items: [
+        i("pull-up", 3, 8),
+        i("barbell-row", 3, 8),
+        i("movekit-machine-seated-cable-row", 3, 12),
+        i("face-pull", 3, 15),
+      ],
+    },
+    legs,
+    {
+      nameKey: "routines.starters.shoulders",
+      items: [
+        i("overhead-press", 4, 8),
+        i("dumbbell-lateral-raise", 3, 12),
+        i("face-pull", 3, 15),
+      ],
+    },
+    {
+      nameKey: "routines.starters.arms",
+      items: [
+        i("barbell-curl", 3, 10),
+        i("triceps-pushdown", 3, 10),
+        i("hammer-curl", 3, 12),
+        i("movekit-dumbbell-seated-overhead-tricep-extension", 3, 12),
+      ],
+    },
+  ],
 } satisfies Record<string, readonly StarterRoutine[]>;
 export type StarterId = keyof typeof STARTERS;
 export const STARTER_IDS = Object.keys(STARTERS) as StarterId[];
+
+export const STARTER_INFO = {
+  fullBody: { weekly: 2, level: "beginner", goal: "mixed" },
+  upperLower: { weekly: 2, level: "beginner", goal: "mixed" },
+  pushPullLegs: { weekly: 3, level: "intermediate", goal: "growth" },
+  fiveByFive: { weekly: 3, level: "beginner", goal: "strength" },
+  phul: { weekly: 4, level: "intermediate", goal: "mixed" },
+  phat: { weekly: 5, level: "advanced", goal: "mixed" },
+  dumbbell: { weekly: 2, level: "beginner", goal: "growth" },
+  arnold: { weekly: 6, level: "advanced", goal: "growth" },
+  bodyPart: { weekly: 5, level: "intermediate", goal: "growth" },
+} satisfies Record<
+  StarterId,
+  {
+    weekly: number;
+    level: "beginner" | "intermediate" | "advanced";
+    goal: "mixed" | "growth" | "strength";
+  }
+>;

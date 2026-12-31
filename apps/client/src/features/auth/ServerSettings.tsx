@@ -88,6 +88,7 @@ export function ServerSettings({ close }: { close: () => void }) {
   if (!select) return null;
   return (
     <Popup
+      size="form"
       label={t("server.title")}
       onClose={() => {
         if (scanning) setScanning(false);

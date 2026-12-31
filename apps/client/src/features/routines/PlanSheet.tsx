@@ -48,7 +48,7 @@ export function PlanSheet({
     setRows(next);
   };
   return (
-    <Popup label={title} onClose={onClose}>
+    <Popup size="form" label={title} onClose={onClose}>
       <form
         className="flex flex-col gap-3 p-2"
         onSubmit={(e) => {

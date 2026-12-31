@@ -13,9 +13,12 @@ describe("STARTERS", () => {
       "fiveByFive",
       "phul",
       "phat",
+      "dumbbell",
+      "arnold",
+      "bodyPart",
     ]);
     expect(Object.values(STARTERS).map((plan) => plan.length)).toEqual([
-      1, 2, 3, 2, 4, 5,
+      1, 2, 3, 2, 4, 5, 1, 3, 5,
     ]);
     expect(STARTERS.fullBody.map((r) => r.nameKey)).toEqual([
       "routines.starters.fullBody",

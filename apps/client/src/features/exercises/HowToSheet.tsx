@@ -40,7 +40,7 @@ export function HowToSheet({
   // A custom exercise has only a map: nothing to fill a wide sheet with.
   const library = SEEDS_BY_ID.has(exercise.id);
   return (
-    <Popup label={name} onClose={onClose} size={library ? "wide" : "compact"}>
+    <Popup label={name} onClose={onClose} size={library ? "wide" : "form"}>
       <div
         className={`flex flex-col gap-3 p-2 ${library ? "md:grid md:grid-cols-2 md:grid-rows-[auto_auto_1fr_auto] md:gap-x-8 md:gap-y-5" : ""}`}
       >

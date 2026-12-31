@@ -4,6 +4,15 @@ import { useBackHandler } from "../platform/backHandlers.ts";
 const FOCUSABLE =
   "button:not(:disabled), [href], input, select, textarea, summary";
 
+// Phones use the full sheet width. Larger screens leave room for the backdrop
+// and cap line lengths according to the content.
+const widths = {
+  compact: "sm:max-w-md lg:max-w-lg",
+  form: "sm:max-w-xl lg:max-w-2xl",
+  document: "sm:max-w-2xl lg:max-w-3xl",
+  wide: "sm:max-w-2xl md:max-w-5xl xl:max-w-6xl",
+};
+
 /**
  * A modal bottom sheet that centers on larger screens. Tapping the backdrop or
  * pressing Escape closes it. Focus starts on the control marked
@@ -20,7 +29,7 @@ export function Popup({
 }: {
   label: string;
   onClose: () => void;
-  size?: "compact" | "wide" | "document";
+  size?: keyof typeof widths;
   onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
@@ -86,13 +95,7 @@ export function Popup({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`sheet-enter relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--rt-sheet-radius)] bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:rounded-[var(--rt-sheet-radius)] ${
-          size === "document"
-            ? "max-w-3xl sm:w-[calc(100%-3rem)] sm:p-5 [overflow-wrap:anywhere]"
-            : size === "wide"
-              ? "max-w-sm sm:w-[calc(100%-3rem)] sm:max-w-2xl sm:p-5 md:max-w-5xl"
-              : "max-w-sm"
-        }`}
+        className={`sheet-enter relative max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-t-[var(--rt-sheet-radius)] bg-surface p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] wrap-anywhere sm:w-[calc(100%-3rem)] sm:rounded-[var(--rt-sheet-radius)] sm:p-4 lg:p-5 ${widths[size]}`}
       >
         <div
           aria-hidden="true"

@@ -309,3 +309,27 @@ test("set a progression range, reload and turn it off", async ({ page }) => {
   await sheet.getByRole("button", { name: en.progression.off }).click();
   await expect(open).toBeVisible();
 });
+
+test("starter previews resize with the display", async ({ page }) => {
+  await openDiary(page, "/workout");
+  await page
+    .getByRole("button", { name: en.routines.new, exact: true })
+    .click();
+  const sheet = page.getByRole("dialog", { name: en.routines.sheet.title });
+  await sheet.getByText(en.routines.starters.preview).first().click();
+  await expect(sheet.getByRole("img").first()).toBeVisible();
+  for (const width of [1280, 700, 430, 320]) {
+    await page.setViewportSize({ width, height: 540 });
+    const bounds = await sheet.evaluate((el) => ({
+      width: el.clientWidth,
+      height: el.clientHeight,
+      overflow: el.scrollWidth > el.clientWidth,
+    }));
+    expect(bounds.width).toBeGreaterThanOrEqual(
+      Math.min(width, width >= 1024 ? 640 : 540),
+    );
+    expect(bounds.width).toBeLessThanOrEqual(width);
+    expect(bounds.height).toBeLessThanOrEqual(540);
+    expect(bounds.overflow).toBe(false);
+  }
+});

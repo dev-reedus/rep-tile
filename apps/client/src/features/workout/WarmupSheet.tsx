@@ -87,7 +87,7 @@ export function WarmupSheet({
   }
   const title = t("warmups.title");
   return (
-    <Popup label={title} onClose={close}>
+    <Popup size="form" label={title} onClose={close}>
       <div className="flex flex-col gap-3 p-4 [overflow-wrap:anywhere]">
         <h2 className="text-xl font-bold">{title}</h2>
         <label className="flex flex-wrap items-center justify-between gap-2 font-semibold">

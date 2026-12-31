@@ -332,6 +332,7 @@ export function AccountSheet({
 
   return (
     <Popup
+      size="form"
       label={t("auth.title")}
       onClose={() => {
         if (!busy) close();

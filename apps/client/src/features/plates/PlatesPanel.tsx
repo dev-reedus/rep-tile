@@ -247,7 +247,7 @@ export function PlatesPanel({
   }
 
   return (
-    <Popup label={t("plates.panel.title")} onClose={close}>
+    <Popup size="form" label={t("plates.panel.title")} onClose={close}>
       <div
         data-plates-content=""
         tabIndex={-1}

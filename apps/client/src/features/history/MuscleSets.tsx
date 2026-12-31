@@ -123,7 +123,7 @@ function MuscleSheet({ close }: { close: () => void }) {
   const nav =
     "size-[48px] rounded-full bg-bg text-[28px] leading-none text-accent disabled:opacity-35";
   return (
-    <Popup label={t("history.muscleSets.title")} onClose={close}>
+    <Popup size="form" label={t("history.muscleSets.title")} onClose={close}>
       <div className="flex flex-col gap-3 p-[12px] [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <h2 className="text-xl font-bold">{t("history.muscleSets.title")}</h2>

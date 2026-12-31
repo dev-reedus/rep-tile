@@ -10,7 +10,7 @@ On first launch, choose **Continue offline** to open your diary immediately. Bui
 
 In **Workout → New plan**, name the plan, add existing routines or create new ones, then arrange them in training order. Select a plan to start any routine. Open a routine to edit its exercises. Changes apply everywhere that routine is used. Deleting a plan keeps its routines and past workouts.
 
-Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL or PHAT. Each copy has its own routines. These simplified templates provide set and rep targets.
+Choose a starter under **New routine** or **Browse starter plans** to add an editable copy of Full Body, Upper / Lower, Push / Pull / Legs, 5×5 A/B, PHUL, PHAT, Dumbbell Full Body, Arnold Split or the 5-Day Body Part Split. Compare suggested weekly frequency, experience and goals, then expand a preview for equipment and primary muscles by session. Each copy has its own routines. These simplified templates provide set and rep targets.
 
 ## Weight progression
 

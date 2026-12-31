@@ -88,6 +88,7 @@ export function ExercisesPage() {
       </header>
       {creating && (
         <Popup
+          size="form"
           label={t("custom.title")}
           onClose={() => {
             setCreating(false);

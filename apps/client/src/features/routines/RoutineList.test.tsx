@@ -62,7 +62,8 @@ describe("Workout tab routines", () => {
   });
 
   it("the sheet offers Blank and all starter plans", async () => {
-    await renderApp("/workout", { ctx: await seeded() });
+    const ctx = await seeded();
+    await renderApp("/workout", { ctx });
     await userEvent.click(
       within(await routinesRegion()).getByRole("button", {
         name: en.routines.new,
@@ -71,18 +72,24 @@ describe("Workout tab routines", () => {
     const sheet = await screen.findByRole("dialog", {
       name: en.routines.sheet.title,
     });
-    const names = within(sheet)
-      .getAllByRole("button")
-      .map((b) => b.textContent);
-    expect(names).toEqual([
-      "BlankAdd your own exercises",
-      "Full Body1 routine",
-      "Upper / Lower2 routines",
-      "Push / Pull / Legs3 routines",
-      "5×5 A/B2 routines",
-      "PHUL · Upper / Lower4 routines",
-      "PHAT · Power & Hypertrophy5 routines",
-    ]);
+    const options = within(sheet).getAllByRole("button");
+    expect(options).toHaveLength(10);
+    expect(options[0]).toHaveTextContent("Blank");
+    expect(options[8]).toHaveTextContent("Arnold Split");
+    expect(options[8]).toHaveTextContent("6 sessions/week");
+    const preview = within(sheet).getAllByText("Session preview")[7];
+    if (!preview) throw Error("Missing Arnold preview");
+    await userEvent.click(preview);
+    const session = within(sheet).getByText("Chest & back").closest("li");
+    if (!session) throw Error("Missing chest and back session");
+    expect(session).toBeVisible();
+    const map = await within(session).findByRole("img");
+    expect(map.querySelector('[data-muscle="chest"]')).toHaveClass(
+      "fill-muscle-primary",
+    );
+    expect(map.querySelector(".fill-muscle-secondary")).toBeTruthy();
+    expect(session).toHaveTextContent(/Primary muscles · Chest/);
+    expect(await listRows(ctx, "plans")).toHaveLength(0);
   });
 
   it("a plan adds its routines, with an undo", async () => {
