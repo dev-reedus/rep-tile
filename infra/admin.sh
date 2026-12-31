@@ -7,6 +7,7 @@ usage() {
   cat <<'HELP'
 Usage: infra/admin.sh [--standalone] COMMAND
   status                Show private API readiness and process metrics
+  backup-status         Show scheduled snapshot, prune and restore health
   db-status             Show PostgreSQL, storage and maintenance health
   grants                Show database role and table privileges
   stats                 Show account, session and sync totals
@@ -26,7 +27,7 @@ if [[ ${1:-} == --standalone ]]; then standalone=true; shift; fi
 command=${1:-help}
 case "$command" in
   help|-h|--help) usage; exit 0 ;;
-  db-status|grants|stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
+  backup-status|db-status|grants|stats|status) [[ $# == 1 ]] || fail "$command takes no arguments." ;;
   users)
     page=${2-1}
     [[ $# -le 2 && $page =~ ^[1-9][0-9]{0,7}$ ]] || fail 'Enter a positive page number (up to 8 digits).'
@@ -65,6 +66,27 @@ db() {
   "${compose[@]}" exec -T postgres psql -X -q -P pager=off -v ON_ERROR_STOP=1 -U reptile -d reptile "$@"
 }
 case "$command" in
+  backup-status)
+    if $standalone; then
+      echo 'Scheduled backups disabled (standalone supports manual backups only).'
+      exit 0
+    fi
+    # shellcheck source=backup/config.sh
+    . ./backup/config.sh
+    project=$("${compose[@]}" config | sed -n 's/^name: //p')
+    [[ -n $project ]] || fail 'Missing Compose project name.'
+    scheduler=$(docker ps -q --filter "label=com.docker.compose.project=$project" \
+      --filter label=com.docker.compose.service=backup --filter label=com.docker.compose.oneoff=False)
+    if [[ $backup_fields == 0 || $backup_enabled == false ]]; then
+      [[ -z $scheduler ]] || fail 'Backups disabled in configuration but scheduler still running. Redeploy to apply.'
+      echo 'Scheduled backups disabled (snapshot, prune and restore drill).'
+      exit 0
+    fi
+    [[ -n $scheduler && $scheduler != *$'\n'* ]] || fail 'Backup scheduler unavailable. Check the deployment.'
+    if docker exec "$scheduler" backup-job status 2>/dev/null; then exit 0; else result=$?; fi
+    if [[ $result == 3 ]]; then exit 1; fi
+    fail 'Backup status unavailable. Check the scheduler image and state volume.'
+    ;;
   db-status)
     # shellcheck source=database-status.sh
     . "$infra_dir/database-status.sh"

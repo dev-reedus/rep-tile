@@ -59,7 +59,7 @@ Keep routine web and API request logging disabled. Configure any reverse proxy, 
 
 No host cron or systemd timer is needed. Disable any earlier cron entry or user timer (`systemctl --user disable --now reptile-backup.timer`) to avoid duplicate jobs. Run `./infra/run.sh` with the API enabled and the backup settings filled in. The launcher includes two low-priority services. The scheduler sleeps between jobs. The restore helper waits on a private Unix socket, with no network or access to the production database, cloud credentials or Docker daemon.
 
-The scheduler runs at **02:15 UTC**. On first startup or after missing a run it catches up once. A named volume records completed work per repository across deployments. The first cycle of each UTC month runs `restic check` and restores the latest archive. Failed steps get three retries 15 minutes apart. A failed drill or heartbeat does not repeat a completed upload. The app can start before the first backup finishes. Check for both `Restore verified` and `Backup cycle completed` in the logs.
+The scheduler runs at **02:15 UTC**. On first startup or after missing a run it catches up once. A named volume records completed work per repository across deployments. The first cycle of each UTC month runs `restic check` and restores the latest archive. Failed steps get three retries 15 minutes apart. A failed prune, drill or heartbeat retries from the unfinished step. The scheduler records a successful upload before applying retention and runs pruning even if a previous attempt already removed expired snapshots. The app can start before the first backup finishes. Check for both `Restore verified` and `Backup cycle completed` in the logs.
 
 ```sh
 # From the checkout root, for the default deployment project
@@ -67,7 +67,21 @@ docker compose --env-file infra/.env -f infra/compose.api.yml -f infra/backup/co
 ./infra/backup/run.sh snapshots
 ```
 
-For missed-run alerts, set `BACKUP_HEARTBEAT_URL` in `infra/backup/.env` to a private HTTPS success URL and redeploy. Configure an independent monitor to expect a daily GET with enough grace for the backup, retries and monthly drill. No diary content is sent. Without a monitor, failures appear only in the container logs.
+For missed-run alerts, set `BACKUP_HEARTBEAT_URL` in `infra/backup/.env` to a private HTTPS success URL and redeploy. Configure an independent monitor to expect a daily GET with enough grace for the backup, retries and monthly drill. No diary content is sent. The external monitor can detect outages while the host is offline.
+
+### Backup health
+
+Run `./infra/admin.sh backup-status` over SSH from the deployed checkout. It reads the running scheduler's local state for its configured repository. It makes no storage requests. Manual operations, heartbeat delivery and current remote availability are outside the report. Use `./infra/backup/run.sh check` to check the repository directly.
+
+The report shows the next regular run and the last successful completion time in UTC for each operation. Snapshot and prune are due daily. The isolated restore drill includes a repository check and is due on the first scheduled run of each UTC month.
+
+- **Healthy** means the operation succeeded for the current period. The previous period counts until 03:15 UTC on the due date to allow for retries.
+- **Stale** means a previous success exists and the grace period passed without a new success.
+- **Never run** means there is no recorded result for this repository on this volume.
+- **Failed** appears immediately after a failed attempt and persists until that same operation succeeds. Other successful operations cannot clear it.
+- **Disabled** applies to all scheduled operations when storage is unconfigured, scheduling is switched off or the standalone stack is selected.
+
+Healthy and intentionally disabled reports exit zero. Other states, an unavailable scheduler and a scheduler still running after configuration was disabled return nonzero. Redeploy with `./infra/run.sh` to apply configuration changes. Existing combined backup records count as both snapshot and prune successes until the first separate upload. Completion times come from state file modification times, so preserve timestamps when moving the volume.
 
 ### Stop or disable backups
 

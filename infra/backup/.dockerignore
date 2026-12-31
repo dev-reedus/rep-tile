@@ -2,3 +2,4 @@
 !Dockerfile
 !job.sh
 !schedule.sh
+!status.sh

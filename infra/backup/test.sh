@@ -52,6 +52,7 @@ for i in $(seq 1 90); do
 done
 test -s /schedule/*.done
 test -s /schedule/*.drill
+backup-job status
 kill "$scheduler" "$listener"
 wait "$scheduler"
 test "$(restic snapshots --tag age-31 --json)" = '[]'
@@ -79,14 +80,16 @@ mkdir /tmp/scheduler-bin
 cd /tmp/scheduler-bin
 cat > date <<'SH'
 #!/bin/sh
-if [ "$2" = +%s ]; then echo 1800000000; else /bin/date "$@"; fi
+if [ "$2" = +%s ]; then echo "${NOW:-1800000000}"; else /bin/date "$@"; fi
 SH
 cat > backup-job <<'SH'
 #!/bin/sh
 echo "$1" >> /tmp/events
 case "$1" in
   dump) echo archive ;;
-  backup) [ "${FAIL_BACKUP:-}" != yes ] ;;
+  snapshot) [ "${FAIL_BACKUP:-}" != yes ] ;;
+  prune) [ "${FAIL_PRUNE:-}" != yes ] ;;
+  check) [ "${FAIL_DRILL:-}" != yes ] ;;
 esac
 SH
 cat > socat <<'SH'
@@ -114,7 +117,7 @@ run_cycle() {
   test "$result" = 42
 }
 run_cycle
-test "$(grep -cx backup /tmp/events)" = 1
+test "$(grep -cx snapshot /tmp/events)" = 1
 test "$(grep -cx retry /tmp/events)" = 1
 test "$(grep -cx dump /tmp/events)" = 2
 test "$(grep -cx ping /tmp/events)" = 1
@@ -123,7 +126,54 @@ run_cycle
 test ! -s /tmp/events
 export FAIL_BACKUP=yes RESTIC_REPOSITORY=test-failure
 run_cycle
-test "$(grep -cx backup /tmp/events)" = 4
+test "$(grep -cx snapshot /tmp/events)" = 4
 test "$(grep -cx retry /tmp/events)" = 3
 if grep -qx ping /tmp/events; then exit 1; fi
 echo 'Scheduler retry and restart checks passed'
+
+# Status must work without the repository, and keep each result independent.
+unhealthy() {
+  result=0
+  report=$(backup-status) || result=$?
+  test "$result" = 3
+  echo "$report"
+}
+unhealthy
+echo "$report" | grep -Eq '^Snapshot +failed'
+unset FAIL_BACKUP
+export RESTIC_REPOSITORY=test-health
+unhealthy
+test "$(echo "$report" | grep -c 'never run')" = 3
+: > /tmp/events
+FAIL_PRUNE=yes run_cycle
+test "$(grep -cx snapshot /tmp/events)" = 1
+test "$(grep -cx prune /tmp/events)" = 4
+unhealthy
+echo "$report" | grep -Eq '^Snapshot +healthy'
+echo "$report" | grep -Eq '^Prune +failed'
+echo "$report" | grep -Eq '^Restore drill +never run'
+FAIL_DRILL=yes run_cycle
+test "$(grep -cx snapshot /tmp/events)" = 1
+unhealthy
+echo "$report" | grep -Eq '^Prune +healthy'
+echo "$report" | grep -Eq '^Restore drill +failed'
+export NOW=1800086400
+unhealthy
+test "$(echo "$report" | grep -c stale)" = 2
+FAIL_DRILL=yes run_cycle
+unhealthy
+echo "$report" | grep -Eq '^Snapshot +healthy'
+echo "$report" | grep -Eq '^Restore drill +failed'
+run_cycle
+backup-status
+# A deployment predating separate snapshot markers still reports success.
+repo=$(printf '%s' "$RESTIC_REPOSITORY" | sha256sum | cut -d' ' -f1)
+mv "/schedule/$repo.snapshot" /tmp/old-marker
+backup-status
+slot=$(( (NOW - 8100) / 86400 * 86400 + 8100 ))
+NOW=$((slot + 86400 + 3599)) backup-status
+NOW=$((slot + 86400 + 3600)) unhealthy
+echo "$report" | grep -Eq '^Snapshot +stale'
+NOW=$((slot + 40 * 86400)) unhealthy
+echo "$report" | grep -Eq '^Restore drill +stale'
+echo 'Backup health checks passed'

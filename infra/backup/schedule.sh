@@ -17,19 +17,34 @@ record() {
   mv "$1.tmp" "$1"
 }
 
+drill() {
+  backup-job check || return 1
+  # The helper has no network, production volumes or credentials.
+  result=$(backup-job dump latest | socat -t 10800 STDIO UNIX-CONNECT:/drill/verify.sock) || return 1
+  [ "$result" = 'Restore verified' ] || return 1
+  echo "$result"
+}
+
+step() {
+  marker="$repo.$1"
+  due=$2
+  shift 2
+  if [ "$(cat "$marker" 2>/dev/null || true)" = "$due" ]; then return 0; fi
+  if ! "$@"; then
+    record "$marker.failed" "$due" || return 1
+    return 1
+  fi
+  record "$marker" "$due" || return 1
+  rm -f "$marker.failed"
+}
+
 run_due() {
+  # .backup remains the combined success marker for older deployments.
   if [ "$(cat "$repo.backup" 2>/dev/null || true)" != "$slot" ]; then
-    backup-job backup || return 1
-    record "$repo.backup" "$slot" || return 1
+    step snapshot "$slot" backup-job snapshot || return 1
+    step backup "$slot" backup-job prune || return 1
   fi
-  if [ "$(cat "$repo.drill" 2>/dev/null || true)" != "$month" ]; then
-    backup-job check || return 1
-    # The helper has no network, production volumes or credentials.
-    result=$(backup-job dump latest | socat -t 10800 STDIO UNIX-CONNECT:/drill/verify.sock) || return 1
-    [ "$result" = 'Restore verified' ] || return 1
-    echo "$result"
-    record "$repo.drill" "$month" || return 1
-  fi
+  step drill "$month" drill || return 1
   if [ -n "${BACKUP_HEARTBEAT_URL:-}" ]; then
     case "$BACKUP_HEARTBEAT_URL" in
       https://*) ;;

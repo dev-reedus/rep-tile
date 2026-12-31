@@ -11,6 +11,7 @@ repository() {
 
 case "$1" in
   schedule) exec backup-schedule ;;
+  status) exec backup-status ;;
   listen)
     # By default socat hangs up 0.5 seconds after the dump ends, even if the
     # restore is still running. Match the scheduler's three-hour limit.
@@ -40,11 +41,17 @@ case "$1" in
   init) exec restic init ;;
   check) exec restic check ;;
   snapshots) repository snapshots ;;
-  backup)
+  backup|snapshot)
     # A failed pg_dump must never publish a partial snapshot or trigger pruning.
     restic backup --host reptile-postgres --stdin-filename reptile.dump \
       --stdin-from-command -- pg_dump -w -Fc --no-acl
-    repository forget --keep-within 30d --prune
+    # Manual backups still perform both steps. The scheduler retries separately.
+    if [ "$1" = backup ]; then repository forget --keep-within 30d --prune; fi
+    ;;
+  prune)
+    # A previous attempt may already have removed the expired snapshots.
+    repository forget --keep-within 30d
+    restic prune
     ;;
   dump)
     case "$2" in

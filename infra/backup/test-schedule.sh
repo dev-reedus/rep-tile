@@ -11,6 +11,8 @@ cp run.sh setup-r2.sh config.sh .env.example "$work/backup"
 cat > "$work/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
+  'ps -q '*) echo "${SCHEDULER:-}"; exit 0 ;;
+  'exec scheduler backup-job status') echo 'Scheduler running'; exit "${STATUS:-0}" ;;
   info|'build '*|'compose version') exit 0 ;;
   *'config --environment')
     printf 'REPTILE_WEB_ENABLED=false\nREPTILE_API_ENABLED=true\nREPTILE_DB_PASSWORD=abcdef\nREPTILE_RUNTIME_PASSWORD=%064d\n'
@@ -53,8 +55,8 @@ if ./setup-r2.sh; then exit 1; fi
 grep -qx backup "$LOG"
 
 # The switch pauses backups with valid credentials. Recovery commands still work.
-mkdir "$work/infra"
-cp "$source"/../{run,compose,check-logs}.sh "$work/infra"
+mkdir -p "$work/infra/server"
+cp "$source"/../{run,compose,check-logs,admin}.sh "$work/infra"
 ln -s ../backup "$work/infra/backup"
 : > "$work/infra/.env"
 "$work/infra/run.sh"
@@ -75,4 +77,14 @@ sed -i 's/^BACKUP_ENABLED=.*/BACKUP_ENABLED=true/' .env
 grep -qx backup "$LOG"
 sed -i 's/^BACKUP_ENABLED=.*/BACKUP_ENABLED=nope/' .env
 if ./run.sh backup; then exit 1; fi
+admin="$work/infra/admin.sh"
+"$admin" --standalone backup-status | grep -q disabled
+sed -i 's/^BACKUP_ENABLED=.*/BACKUP_ENABLED=false/' .env
+"$admin" backup-status | grep -q disabled
+if SCHEDULER=scheduler "$admin" backup-status; then exit 1; fi
+sed -i 's/^BACKUP_ENABLED=.*/BACKUP_ENABLED=true/' .env
+if "$admin" backup-status; then exit 1; fi
+SCHEDULER=scheduler "$admin" backup-status | grep -qx 'Scheduler running'
+if SCHEDULER=scheduler STATUS=3 "$admin" backup-status; then exit 1; fi
+if "$admin" backup-status unexpected; then exit 1; fi
 echo 'Backup setup checks passed.'
